@@ -1,0 +1,680 @@
+\documentclass[12pt,letterpaper]{article}
+
+% PAM planning and design document: characters, wardrobe, props and actions.
+% Portable pdfLaTeX source (same preamble style as pam-the-road-to-blender_outline.tex).
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\IfFileExists{newtxtext.sty}{\usepackage{newtxtext,newtxmath}}{\usepackage{mathptmx}} % Times
+\usepackage[american]{babel}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{array,booktabs,tabularx,longtable}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{caption}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,
+ pdftitle={PAM: Characters, Wardrobe, Props and Actions},
+ pdfauthor={PAM planning and design document}}
+
+\definecolor{pamblue}{HTML}{426B88}
+\definecolor{pamteal}{HTML}{277D75}
+\definecolor{pampurple}{HTML}{775BA0}
+\definecolor{codebg}{HTML}{F5F7F8}
+\definecolor{coderule}{HTML}{DDE3E6}
+\definecolor{codeword}{HTML}{1E4663}
+\definecolor{decidebg}{HTML}{FFF6E0}
+\titleformat{\section}{\normalfont\Large\bfseries\color{pamblue}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{0.7em}{}
+\setlist[itemize]{topsep=4pt,itemsep=2pt,parsep=0pt,leftmargin=*}
+\setlist[enumerate]{topsep=4pt,itemsep=3pt,parsep=0pt,leftmargin=*}
+\renewcommand{\arraystretch}{1.16}
+\captionsetup{font=small,labelfont=bf}
+\lstdefinestyle{pamjson}{
+ basicstyle=\ttfamily\footnotesize,
+ backgroundcolor=\color{codebg},
+ frame=single,rulecolor=\color{coderule},
+ breaklines=true,breakatwhitespace=false,
+ showstringspaces=false,
+ columns=fullflexible,
+ keepspaces=true,
+ tabsize=2,
+ keywordstyle=\color{codeword},
+ literate={\_}{{\_}}1,
+ xleftmargin=0.8em,xrightmargin=0.8em,
+ aboveskip=8pt,belowskip=8pt
+}
+\lstset{style=pamjson}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small PAM: Characters, Wardrobe, Props and Actions}
+\fancyhead[R]{\small Planning and design}
+\fancyfoot[C]{\thepage}
+\setlength{\headsep}{19pt}
+\setlength{\emergencystretch}{3em}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\completion}[1]{\par\medskip\noindent\textbf{Completion test.} #1\par}
+\newcommand{\blender}[1]{\par\medskip\noindent\textbf{Blender side.} #1\par}
+\newcommand{\pam}{\textsc{pam}}
+\newcommand{\decide}[1]{\par\smallskip\noindent\colorbox{decidebg}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{Decision for David.} #1}}\par\smallskip}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\begin{center}
+{\huge\bfseries PAM: Characters, Wardrobe,\\[0.2em] Props and Actions}\par
+\vspace{0.5em}
+{\Large A Planning and Design Document}\par
+\vspace{0.7em}
+{\normalsize Revision 1 --- November 29, 2026}\par
+\vspace{0.3em}
+{\small Repository: \url{https://github.com/wdjoyner/pam}}\par
+\vspace{0.3em}
+{\small Collected by Claude from reviews by Claude, ChatGPT and Carbon (Gemini), for David Joyner}\par
+\end{center}
+\vspace{0.5em}
+
+\begin{abstract}
+\pam{} can now perform a complete, timed, six-scene short (\emph{Abraham and Isaac, Revisited}) in Manim and rebuild it in Blender from a semantic motion trace. Its casting, however, is still narrow: four figure classes, one kitten built on the dog, and clothing spread over a dozen unrelated mechanisms. This document plans the next phase of development: \emph{characters} (including talking cats, dogs and birds), \emph{clothing and costumes}, \emph{props}, and the \emph{wider range of scripted actions} they make possible. It merges three independent reviews of the repository, records where they agree, settles where they differ (or marks the point as a decision for David), and lays out seven phases, each with a completion test and a Blender part. The central idea, on which all three reviews agree, is to treat characters, garments and props as structured, stateful objects that meet through named attachment points (\emph{sockets}) and the existing constraint and prop-state machinery. Wardrobe is the first substantial visible deliverable.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+%======================================================================
+\section{Purpose, sources and scope}
+
+David asked the same question of three AI collaborators: how should further \pam{} work on \emph{characters} (including animals that can talk), \emph{clothing}, and \emph{props} be organized so that characters can perform a wider variety of scripted actions? The three answers were:
+
+\begin{itemize}
+\item \textbf{Claude} (in chat, after inspecting the repository at the CatGraph merge, pull request \#22): a four-layer model (skeleton family, species and build, wardrobe, props) joined by sockets and a capability table; garments as props attached to body regions; a bird skeleton; a test short; a staged order.
+\item \textbf{ChatGPT} (``A development roadmap for characters, costumes, props, and acting''): four ``departments'' (casting, costume, props, acting); parametric character definitions; three levels of clothing complexity; prop anatomy (parts, anchors, states, affordances); semantic anatomy; acting modifiers; galleries; seven milestones; three short films as integration tests.
+\item \textbf{Carbon} (Gemini): declarative rig descriptions (\texttt{RigSpec}) with semantic nodes; a bird rig with dual-state wings; clothing as a post-pose skinning pass with three garment classes and deterministic layering slots; universal sockets on characters and props; explicit re-parenting; two-bone inverse kinematics; a macro expansion pass for high-level verbs; a four-phase rollout.
+\end{itemize}
+
+The three reviews agree on far more than they disagree. Section~\ref{sec:principles} states the shared principles; Section~\ref{sec:differences} settles the differences. The plan itself is in Sections~\ref{sec:characters}--\ref{sec:phases}.
+
+\paragraph{Relation to the Blender roadmap.} This document follows the Blender roadmap, \nolinkurl{pam-the-road-to-blender_outline.tex}, (Revision 2) and does not replace it. Milestones 1--8 of that roadmap are merged; Milestone 9 (documentation and release readiness) is still open. The phases here are numbered C1--C7 so they cannot be confused with roadmap milestones. Phase C1 can start once Milestone 9 is done, or alongside it, since C1 changes no rendering.
+
+\paragraph{Conventions carried over.} Everything in the Blender roadmap's \emph{Project decisions and conventions} section still applies: the 15 fps frame clock; the compatibility rule (existing screenplays render as before, and every golden trace matches unless David approves re-recording it); new syntax listed in each pull request; any change to existing syntax raised with David first; American English throughout code, comments and documentation.
+
+%======================================================================
+\section{Where PAM stands now}\label{sec:now}
+
+This inventory was checked against the code (repository \texttt{main} at commit \texttt{26513fe}). Two of the reviews' suggestions turn out to be already done; they are marked.
+
+\begin{longtable}{@{}p{0.22\linewidth}p{0.73\linewidth}@{}}
+\toprule
+\textbf{Area} & \textbf{Current state} \\
+\midrule
+\endhead
+Figure classes & \file{HumanGraph} (15 joints), \file{AlienGraph} (a HumanGraph subclass), \file{DogGraph} (19 joints, 18 edges, near legs solid and far legs dashed), \file{GovernorGraph}, all in \file{pam/figure.py} (about 3,300 lines). \\
+Kittens & \file{CatGraph} in \file{pam/cat.py} is a DogGraph with cat poses, a size factor, a filled body, curved tail, ears, whiskers, markings (tabby, tuxedo) and a face driven by \file{mouth_open}, \file{blink} and \file{look}. Every dog action works on a cat. This is the pattern to generalize. \\
+Builds & \file{pam/builds.py}: human body presets (\file{default}, \file{narrow}, \file{broad}, \file{alien}) of proportions plus palette. There are no quadruped builds yet. \\
+Faces & \file{pam/face_builder.py}: parametric cartoon faces from JSON, including hair styles, a \file{cloth_color} torso fill, a chest \file{panel}, and hats (for Factor and Nona). \\
+Clothing & Spread across: style keys (\file{torso_color}, \file{clothed_limbs} tapered bands); figure methods and actions (\file{attach_gloves}, \file{attach_shoes}, \file{attach_torso_icon}, dog \file{harness}, \file{attach_name_tag}); face-builder clothing and hats; accessories spawned as props with \file{on_head_of} and \file{on_torso_of} (\file{cheap_suit}, \file{silver_hair}, \file{delivery_cap}, \file{hat}); and Blender exporter flags (\texttt{-{}-shoes}, chest color). None of these share state, and none can be taken off and handed to someone. \\
+Props & About 46 builders in \file{props_carried.py}, \file{props_furniture.py}, \file{props_environment.py}, \file{props_flora.py}, \file{props_letters.py}, \file{props_accessories.py}. Since Milestone 4: state machines (\file{pam/prop_states.py}), composite props (knife, barbell), a text-bearing scroll, a deformable rope traced frame by frame, attachment modes (\file{held}, \file{on}, \file{in}, \file{embedded}, \file{free}, \file{around}), \file{reparent_prop}, and the continuity ledger in the cast-and-props sidecar. \textbf{Re-parenting with world-position baking (Carbon's Phase 1 parenting) already exists.} \\
+Constraints & \file{pam/constraints.py}: \file{joint_to_joint}, \file{joint_to_prop}, \file{joint_to_point}, \file{root_lock}, with an analytic two-bone solver (\file{solve_two_bone}). \textbf{Carbon's Phase 2 inverse kinematics already exists}, but only for the four human limb chains (\file{lwrist}, \file{rwrist}, \file{lankle}, \file{rankle}); dog and cat legs have no chains. \\
+Choreography & \file{pam/choreography.py} and timed \file{parallel} blocks: routines such as \file{pull_immovable}, \file{mismatched_hug}, \file{catch_by_collar}, \file{tie_wrist_loop}, all written for the Abraham--Isaac gags. The \file{perform} action (acting phases) and \file{pam/tics.py}. There is no generic reach--grasp--release, pick-up, sit-on or put-on routine yet. \\
+Actions & 74 registered actions in \file{pam/actions.py}, plus the player's own (\file{say}, \file{spawn_prop}, \file{perform}, \dots). Many name human joints directly. \\
+Trace and Blender & Trace version 5 (semantic events, opacity, step parameters), replay test, golden traces, and \file{trace2blender.py} with a \texttt{-{}-parity} mode. The exporter recognizes dogs by class name; there is no cat-specific Blender build, and most clothing and accessories are not exported. \\
+\bottomrule
+\end{longtable}
+
+%======================================================================
+\section{Design principles all three reviews share}\label{sec:principles}
+
+\begin{enumerate}
+\item \textbf{Separate appearance from behavior.} A costume change must not touch a walk cycle; a new prop drawing must not touch the action that picks it up; a new breed must not need a new class.
+\item \textbf{Three levels of identity: skeleton family, species or build, individual.} New Python classes only for genuinely new skeletons (a bird). Breeds, kitten sizes, a fox or a lion are builds of the quadruped, as \file{builds.py} does for humans and as CatGraph already does for the dog.
+\item \textbf{Semantic anatomy.} Actions ask for a role (\emph{manipulator}, \emph{speech origin}, \emph{head top}) rather than a joint name, and each skeleton family maps the role onto its joints. An action a character cannot perform is a validation error, not a silent wrong animation.
+\item \textbf{One attachment and state system.} Garments and props attach through the same sockets and change state through the same machinery built in Milestone 4. A hat that is taken off is a prop changing attachment, exactly like the knife.
+\item \textbf{Python for mechanisms, data for content.} Characters, garments, outfits and props are described in JSON wherever practical; Python supplies the construction and the behavior.
+\item \textbf{Compose actions from primitives.} New screenplay verbs (\emph{drinks}, \emph{sits}, \emph{puts on}) are built from a small set of primitives (pose, reach, attach, move, state change, look, speak) rather than new animation code each time.
+\item \textbf{Manim stays fast and predictable.} No cloth physics in Manim. Expensive realism belongs to Blender.
+\item \textbf{Blender is never an afterthought.} Each new body part, garment or prop behavior is recorded in the trace and has a Blender build in the same pull request (at least a simple one), so that the Blender export does not fall behind.
+\item \textbf{Driven by short test films.} As \emph{Abraham and Isaac} drove Milestones 3--6, short comic scenes drive this phase; each gag becomes an acceptance test.
+\item \textbf{Local, open-source, deterministic.} No dependence on paid services in the pipeline.
+\end{enumerate}
+
+%======================================================================
+\section{Where the reviews differ, and the recommendation}\label{sec:differences}
+
+\begin{longtable}{@{}p{0.2\linewidth}p{0.36\linewidth}p{0.38\linewidth}@{}}
+\toprule
+\textbf{Question} & \textbf{The proposals} & \textbf{Recommendation} \\
+\midrule
+\endhead
+How much to move into data & Carbon: extract the humanoid graph into \file{rigs/humanoid.json} and drive figures from rig files. ChatGPT and Claude: add data descriptions alongside the existing classes. & Write a \emph{rig description} (joints, chains, sockets, roles, capabilities) as data for every existing class, read by the validator, the choreography and the Blender exporter. Leave the drawing code in \file{figure.py} and \file{cat.py} where it is. A full extraction would risk every golden trace for little gain. New families (the bird) can be data-first from the start. \\
+Quadruped limb segments & Carbon: four three-segment limbs with a hock, for digitigrade silhouettes. & Keep the 19-joint dog skeleton: every dog and cat pose, every kitten episode and several golden traces depend on it. A hock variant can come later as an optional second quadruped family if a script needs it. \\
+Bird wings & Claude: wings as two-bone arm chains. Carbon: two states, a compact folded hull when perched and an articulated chain when flying. & Adopt Carbon's two-state wing, with the articulated state built as a two-bone chain so the existing solver works on it. \\
+Upright cartoon animals & ChatGPT: use the biped skeleton with species decorations rather than convert quadruped motion. & Adopt. Record ``natural'' or ``anthropomorphic'' as a character property (Section~\ref{sec:anthro}). \\
+Order of the work & ChatGPT: anatomy, wardrobe, props, acting, animals, galleries, Blender last. Carbon: sockets, inverse kinematics and macros, rigs, wardrobe. Claude: sockets, wardrobe, region garments, bird, quadruped builds, follow-through. & Sockets and anatomy first (no visual change), wardrobe second as the first visible deliverable, then props and generic routines, then animal actors. Blender work in every phase rather than at the end. See Section~\ref{sec:phases}. \\
+High-level verbs & Carbon: a macro expansion pass before playback. ChatGPT: three levels (narrative, choreography, primitives). Existing \pam{}: choreography routines and timed blocks. & One mechanism: a \emph{macro} is a routine whose phases are built from primitives and the target's sockets, expanded into an ordinary timed \file{parallel} block. The trace therefore records only primitives, and Blender needs nothing new. \\
+Layering & Carbon: fixed numeric z sub-slots per character, swapped on a facing flip. & Adopt the named slots, mapped onto the existing depth system (\file{apply_depth_z}, which already bumps attachments by small fractional steps above the figure's depth). \\
+Acting modifiers and personality & ChatGPT: \file{acting} (emotion, energy, exaggeration, attention) and a \file{personality} block. & Defer to Phase C6, built on the existing \file{perform} phases and tic profiles. \\
+Repository layout & ChatGPT: new \file{library/}, \file{galleries/}, \file{demos/}, \file{docs/} folders. & Add \file{library/} for reusable data (rigs, garments, outfits, props) and \file{galleries/} for gallery scripts. Do not move existing files: screenplays and scripts refer to their paths. Production-specific assets stay in their project folders. \\
+Mathematical props & ChatGPT: a \file{props_math.py} with a blackboard, MINIMOG board, polyhedra, graphs, cards. & Put only general-purpose items in \pam{} (blackboard, whiteboard, pointer, playing cards, a generic graph). The MINIMOG board and the series' own diagrams stay with the kitten series in \file{alg-graph-thry/mog/animation}. \\
+Design documents & ChatGPT: four Markdown design notes in \file{docs/}. & This document is the roadmap. Each phase's pull request adds the corresponding chapter to the player manual and the reference book, as Milestone 9 does. \\
+\bottomrule
+\end{longtable}
+
+%======================================================================
+\section{Characters}\label{sec:characters}
+
+\subsection{Skeleton families}
+
+\begin{longtable}{@{}p{0.16\linewidth}p{0.3\linewidth}p{0.48\linewidth}@{}}
+\toprule
+\textbf{Family} & \textbf{Classes} & \textbf{Notes} \\
+\midrule
+\endhead
+Biped & \file{HumanGraph}, \file{AlienGraph} & Humans, aliens, and upright cartoon animals (a lecturing bear, a cat in trousers) with species decorations. \\
+Quadruped & \file{DogGraph}, \file{CatGraph} & Dogs, cats and other four-legged animals as builds. Needs limb chains (Phase C1) so the solver can place a paw on a prop. \\
+Avian & \file{BirdGraph} (new, Phase C5) & Parrots, crows, owls, pigeons as builds. \\
+Artificial & \file{GovernorGraph} & Geometric or mechanical beings; a family of their own. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Rig descriptions}
+
+Each family gets a rig description in \file{library/rigs/}. It does not replace the class that draws the figure; it tells the rest of \pam{} what the figure is. A sketch (proposed syntax, not current \pam{} syntax):
+
+\begin{lstlisting}
+{
+  "rig": "quadruped",
+  "classes": ["DogGraph", "CatGraph"],
+  "ground_joint": "fl_paw",
+  "chains": {
+    "fl_paw": ["fl_hip", "fl_knee", "fl_paw"],
+    "fr_paw": ["fr_hip", "fr_knee", "fr_paw"]
+  },
+  "roles": {
+    "speech_origin": "head",
+    "manipulator": ["mouth", "fl_paw"],
+    "support": ["fl_paw", "fr_paw", "rl_paw", "rr_paw"],
+    "attention": "head",
+    "head_top": "head"
+  },
+  "sockets": {
+    "mouth":    {"joint": "head", "offset": [0.22, -0.06]},
+    "head_top": {"joint": "head", "offset": [0.0, 0.24]},
+    "back":     {"joint": "spine_mid", "offset": [0.0, 0.10]},
+    "neck":     {"joint": "neck", "offset": [0.0, 0.0]}
+  },
+  "capabilities": ["walk", "trot", "sit", "hold_in_mouth", "wear", "speak"]
+}
+\end{lstlisting}
+
+Offsets are in the figure's local frame, scaled with the figure, and mirrored for a left-facing figure.
+
+\subsection{Semantic roles}
+
+\begin{longtable}{@{}p{0.2\linewidth}p{0.17\linewidth}p{0.17\linewidth}p{0.17\linewidth}p{0.17\linewidth}@{}}
+\toprule
+\textbf{Role} & \textbf{Human} & \textbf{Dog} & \textbf{Cat} & \textbf{Bird} \\
+\midrule
+\endhead
+Manipulator & hand (wrist) & mouth & forepaw or mouth & beak or foot \\
+Support & feet & paws & paws & feet \\
+Speech origin & mouth & muzzle & muzzle & beak \\
+Attention & eyes & eyes & eyes & eyes \\
+Head top & head & head & head & head \\
+Gesture & arms, head & tail, ears, head & tail, ears, head & wings, head, crest \\
+\bottomrule
+\end{longtable}
+
+Then \file{pick_up}, \file{look_at}, \file{wave} and \file{say} can have species-specific implementations behind one interface. A dog waves with a paw, a bird with a wing.
+
+\subsection{Character definitions}
+
+A character is a rig family, a build, an appearance, a voice and an outfit. A sketch (proposed syntax) for one of the kittens:
+
+\begin{lstlisting}
+{
+  "name": "ada",
+  "rig": "quadruped",
+  "class": "CatGraph",
+  "build": "kitten",
+  "style": {"coat": "#C99052", "markings": "tabby"},
+  "behavior": "natural",
+  "voice": {"engine": "kokoro", "voice": "af_sarah"},
+  "outfit": "bow_tie"
+}
+\end{lstlisting}
+
+This extends the existing cast block of the cast-and-props sidecar; it does not replace it. Existing cast entries keep working unchanged.
+
+\subsection{Natural and anthropomorphic animals}\label{sec:anthro}
+
+A talking animal does not need a human body: a cat can deliver a lecture while moving like a cat. Record the choice as a character property.
+
+\begin{longtable}{@{}p{0.2\linewidth}p{0.34\linewidth}p{0.38\linewidth}@{}}
+\toprule
+& \textbf{Natural} (quadruped rig) & \textbf{Anthropomorphic} (biped rig) \\
+\midrule
+\endhead
+Locomotion & four paws & two legs \\
+Speech & talking muzzle & talking muzzle \\
+Holding & mouth or paw & paw as a hand \\
+Sitting & on haunches & on haunches or a chair \\
+Clothing & collar, harness, bow tie, hat & jacket, trousers, hat \\
+\bottomrule
+\end{longtable}
+
+\subsection{Faces and speech}
+
+Speech is already independent of species: \file{say}, the Kokoro voice tracks and the talking mouths in Blender do not care who is talking. What should be shared is CatGraph's \emph{face interface}: \file{mouth_open} (0 to 1), \file{blink} (0 to 1) and \file{look} (an eye offset). Every family exposes these three, mapped onto lips, a muzzle, or upper and lower beaks. Later, an audio-derived viseme sequence can drive the same interface for every species. For now, mouth opening synchronized to speech, pauses, blinks, eye movement and head motion are enough.
+
+\subsection{Birds}
+
+\file{BirdGraph} is the one genuinely new skeleton. Deriving it from HumanGraph or DogGraph would cause more trouble than it saves.
+
+\begin{itemize}
+\item \textbf{Body:} a tilted pelvis--keel--neck--head chain, with a tail fan.
+\item \textbf{Beak:} upper and lower parts; the lower opens with \file{mouth_open}.
+\item \textbf{Legs:} two perching legs whose visible joint bends backward (the two-bone solver's other bend direction), with toes.
+\item \textbf{Wings:} two states. \emph{Folded}: a compact hull against the body, so a perched bird reads cleanly. \emph{Open}: a shoulder--elbow--wrist chain that the solver can drive, used for flapping, gestures and holding.
+\item \textbf{Movement:} walk, hop, take off, fly along a path (a flap cycle plus root motion), land, perch (a \file{root_lock} on a prop socket), peck, preen.
+\end{itemize}
+
+A parrot is the right first bird: it stands fairly upright, it talks, and perching gives a gag at once.
+
+%======================================================================
+\section{Wardrobe}\label{sec:wardrobe}
+
+Clothing is the cheapest way to turn a simple figure into a recognizable character: a scientist, a police officer and an ancient shepherd can share a skeleton, and the audience tells them apart by costume. It is also where \pam{} is weakest now (Section~\ref{sec:now}). The wardrobe is the first substantial visible deliverable of this phase.
+
+\subsection{The central idea}
+
+\emph{A garment is a prop whose attachment is a body region.} It keeps its identity and appearance while its attachment changes between \emph{worn}, \emph{held} and \emph{placed}. Taking off a hat, handing it to someone and putting it on a dog are attachment changes handled by the Milestone 4 machinery, recorded in the trace, and tracked by the continuity ledger. If Alice takes off her jacket in Scene~3, she is not wearing it in Scene~4 unless a step puts it back on.
+
+\subsection{Three garment classes}
+
+The three reviews describe the same three classes in different words. Garments are drawn in a post-pose pass from the current joint positions, so they follow any pose interpolation with no keyframes of their own.
+
+\begin{longtable}{@{}p{0.2\linewidth}p{0.42\linewidth}p{0.32\linewidth}@{}}
+\toprule
+\textbf{Class} & \textbf{Geometry} & \textbf{Examples} \\
+\midrule
+\endhead
+1. Rigid accessory & A fixed shape attached to one socket, following both its position and the bone's angle, so it tilts when the head tilts. & Hats, glasses, badges, watches, shoes, gloves, collars, bow ties, a bird's top hat \\
+2a. Bone band & A tapered strip swept along a bone chain from a fraction $t_0$ to $t_1$, with optional cuff flare and rounded corners at joints. The existing \file{clothed_limbs} bands are the first case. & Sleeves, trouser legs, socks, rolled cuffs \\
+2b. Region hull & A closed polygon whose vertices are weighted combinations of two to four joints (for example shoulders and hips), with an optional downward bias for loose hems. & Shirts, vests, jackets, lab coats, robes, tunics, skirts, dresses, dog sweaters \\
+3. Loose follow-through & Control points that lag behind the skeleton (a small, deterministic spring). & Capes, coattails, scarves, long sleeves, and also ears and tails \\
+\bottomrule
+\end{longtable}
+
+Classes 1 and 2 are the main target. Class 3 comes last (Phase C7), and Section~\ref{sec:phases} records a decision about where it is computed.
+
+\subsection{Attachment by garment}
+
+\begin{longtable}{@{}p{0.22\linewidth}p{0.42\linewidth}p{0.28\linewidth}@{}}
+\toprule
+\textbf{Garment} & \textbf{Attachment} & \textbf{Class} \\
+\midrule
+\endhead
+Shirt, vest, jacket & shoulders, torso, hips & region hull, with sleeves as bands \\
+Trousers & hips, then hip--knee--ankle chains & hull at the waist, bands on the legs \\
+Robe, tunic, skirt, dress & shoulders or waist; hem from the knees & region hull (hem may later use class 3) \\
+Shoes, sandals, boots & ankle & rigid \\
+Gloves & wrist & rigid \\
+Hat, cap, hood & head top & rigid (a hood has up and down states) \\
+Glasses & face (eye line) & rigid \\
+Tie, bow tie & neck, with an optional swing & rigid (swing is class 3) \\
+Cape, cloak & shoulders plus loose control points & class 3 \\
+Backpack, satchel & back socket, with straps over the shoulders & rigid plus bands \\
+Dog harness, collar, sweater & spine and chest; neck; body hull & rigid, rigid, region hull \\
+\bottomrule
+\end{longtable}
+
+\subsection{Layering}
+
+Draw order inside a character uses named slots (Carbon's proposal), from back to front:
+
+\begin{center}
+\small
+far limb $\to$ far sleeve $\to$ cape, tail $\to$ torso $\to$ torso garment $\to$ collar, tie $\to$ head, face $\to$ hat, glasses $\to$ held prop $\to$ near limb $\to$ near sleeve
+\end{center}
+
+When a figure flips facing, the left and right limbs swap between the far and near slots. The slots are realized as small fractional offsets above the figure's depth, extending what \file{apply_depth_z} already does for faces, torso icons, gloves and shoes. Inner garments sit under outer ones (a shirt under a jacket) by the order in the outfit.
+
+\subsection{Outfits}
+
+An outfit is a list of garments, not a special build. The same outfit can dress several characters; garments size themselves from the wearer's joints.
+
+\begin{lstlisting}
+{
+  "outfit": "lab_scientist",
+  "garments": [
+    {"type": "shirt",    "color": "#6699CC"},
+    {"type": "trousers", "color": "#444444"},
+    {"type": "lab_coat", "color": "#FFFFFF", "state": "open"},
+    {"type": "shoes",    "color": "#332211"},
+    {"type": "glasses",  "style": "round"},
+    {"type": "name_tag", "text": "DR. ALICE"}
+  ]
+}
+\end{lstlisting}
+
+Reusable outfits go in \file{library/outfits/}; a production's own outfits go in its project folder. A cast entry names a default outfit, and per-scene costume changes are recorded in the sidecar (proposed syntax).
+
+\subsection{Garment states and costume actions}
+
+Garments use the same state machines as props: worn, held, placed; open or closed (a jacket); up or down (a hood); tipped (a hat); later torn or dirty. Costume actions (\emph{put on}, \emph{take off}, \emph{hand over}, \emph{adjust}, \emph{button}) are routines built from reach, attach and state-change primitives (Section~\ref{sec:actions}).
+
+\subsection{Moving the existing mechanisms}
+
+The existing clothing mechanisms keep their syntax and become thin front ends over the wardrobe, so every screenplay renders as before.
+
+\begin{longtable}{@{}p{0.36\linewidth}p{0.58\linewidth}@{}}
+\toprule
+\textbf{Existing} & \textbf{New home} \\
+\midrule
+\endhead
+\file{torso_color}, face-builder \file{cloth_color} and \file{panel} & a default shirt (region hull) \\
+\file{clothed_limbs} & sleeves and trouser legs (bone bands) \\
+\file{attach_gloves}, \file{attach_shoes} & rigid accessories on wrist and ankle sockets \\
+\file{attach_torso_icon}, \file{attach_name_tag} & rigid accessories on a chest socket \\
+dog \file{harness} & rigid accessory on the quadruped's back socket \\
+face-builder hats; \file{hat} and \file{delivery_cap} props with \file{on_head_of} & rigid accessories on the head-top socket \\
+\file{cheap_suit} prop with \file{on_torso_of} & a suit outfit (jacket hull plus sleeves) \\
+\file{silver_hair} & body, not wardrobe: a hair style in the face builder \\
+\bottomrule
+\end{longtable}
+
+\decide{whether the old actions stay as permanent aliases or are deprecated with a warning after the wardrobe is documented. Either way, nothing is removed without asking.}
+
+\subsection{Wardrobe library}
+
+Start with a practical stock rather than arbitrary garment construction:
+
+\begin{itemize}
+\item \textbf{Everyday:} shirt, trousers, jeans, sweater, dress, skirt, sneakers.
+\item \textbf{Occupational:} lab coat, business suit, uniform, apron, work boots.
+\item \textbf{Historical:} tunic, robe, cloak, belt, sandals (for \emph{Abraham and Isaac} and similar projects).
+\item \textbf{Animal:} collar, harness, sweater, bow tie, glasses, hats (for the kitten series).
+\end{itemize}
+
+%======================================================================
+\section{Props}\label{sec:props}
+
+The prop system is already the most developed part of \pam{}: the breakaway knife, the revisable scroll and the rope that snaps are the model for where props should go. What is missing is a uniform way for any character to use any prop.
+
+\subsection{Sockets on props and characters}
+
+Every rig and every prop exposes named local sockets $(x, y, \theta)$ in its own frame:
+
+\begin{itemize}
+\item \textbf{Character sockets:} \file{hand_r}, \file{hand_l}, \file{head_top}, \file{mouth}, \file{back}, \file{chest}, \file{pocket_r}, \file{perch_feet}.
+\item \textbf{Prop sockets:} a mug's \file{handle} and \file{bottom}; a desk's \file{surface_left}, \file{surface_center}, \file{surface_right}; a chair's \file{seat} and \file{backrest}; a branch's \file{perch_1}; a briefcase's \file{handle}.
+\end{itemize}
+
+Rather than adopting a second attachment schema, add two keys to the existing attachment dictionary in \file{prop_states.py} (\file{to}, \file{joint}, \file{point}, \file{by}, \file{offset}, \file{mode}, \dots): \file{socket} (on the target) and \file{grip} (on the prop). The existing \file{point} values (\file{center}, \file{top}, \dots) become predefined sockets on every prop. Proposed syntax:
+
+\begin{lstlisting}
+{"action": "reparent_prop", "prop": "mug",
+ "parent": {"to": "bob", "socket": "hand_r", "grip": "handle", "mode": "held"}}
+\end{lstlisting}
+
+Props can attach to props the same way (the mug's \file{bottom} on the desk's \file{surface_right}), and a perching bird is a \file{root_lock} of its \file{perch_feet} on a chair's \file{backrest}.
+
+\subsection{Prop anatomy}
+
+Standardize four properties for interactive props:
+
+\begin{itemize}
+\item \textbf{Parts:} individually addressable pieces (as the knife's handle and blade already are).
+\item \textbf{Sockets:} where to grasp, press, sit, stand, place or attach.
+\item \textbf{States:} open, closed, broken, empty, full, locked, on, off.
+\item \textbf{Affordances:} the actions the prop supports, so the validator can reject ``Bob sits on the cup''.
+\end{itemize}
+
+\subsection{Behavioral categories}
+
+The current files group props for finding builders. A second grouping by behavior, recorded in each prop's description, lets shared code serve each category. A prop can belong to several.
+
+\begin{longtable}{@{}p{0.2\linewidth}p{0.3\linewidth}p{0.42\linewidth}@{}}
+\toprule
+\textbf{Category} & \textbf{Examples} & \textbf{Shared behavior} \\
+\midrule
+\endhead
+Rigid & rock, pencil, ball & pick up, carry, drop, throw \\
+Articulated & door, scissors, laptop & rotate parts, open, close \\
+Container & box, bag, cup & put in, take out, fill, empty \\
+Text-bearing & book, card, scroll & read, write, revise, display \\
+Deformable & rope, scarf, hose & bend, coil, tie (as the rope does) \\
+Composite & barbell, knife, machine & assemble, take apart, break \\
+Support surface & chair, desk, ladder & sit, stand, climb, place on \\
+Electronic & phone, computer, television & switch on, display, press \\
+Vehicle & car, bicycle, cart & board, steer, move, exit \\
+\bottomrule
+\end{longtable}
+
+\subsection{Library expansion}
+
+\begin{longtable}{@{}p{0.16\linewidth}p{0.78\linewidth}@{}}
+\toprule
+\textbf{Priority} & \textbf{New or expanded props} \\
+\midrule
+\endhead
+First & cup, glass, plate, teapot, book, pen, paper, box, suitcase; sockets on the existing chair, desk, door and briefcase \\
+Second & playing cards, blackboard, whiteboard, pointer, chalk, keys; bed, sofa, stairs, ladder, cabinet \\
+Third & umbrella, scissors, broom, hammer, shopping bag; a perch branch \\
+Later & bicycle, wheelchair, car, shopping cart; liquids, fire and smoke \\
+\bottomrule
+\end{longtable}
+
+Playing cards, a blackboard and a generic graph prop with meaningful operations (highlight a vertex, add an edge) make \pam{} useful for mathematics animation, where characters interact with the mathematics.
+
+%======================================================================
+\section{Scripted actions}\label{sec:actions}
+
+Props and costumes help only if characters can use them convincingly. This is where the variety of scripted actions comes from.
+
+\subsection{Three levels}
+
+\begin{enumerate}
+\item \textbf{Narrative} (the screenplay): ``Alice takes a book from the shelf and reads it.''
+\item \textbf{Routines} (reusable choreography): approach, reach, grasp, withdraw, open, read.
+\item \textbf{Primitives}: pose interpolation, joint constraints (with the two-bone solver), attachment changes, eye targets, root movement, state transitions, timing.
+\end{enumerate}
+
+\subsection{Macros}
+
+A \emph{macro} is a routine whose phases are computed from the actors' positions, sizes and limb lengths and from the target's sockets, as the Abraham--Isaac routines are computed today. It expands into an ordinary timed \file{parallel} block before playback, so hand-written JSON and \file{fountain2pam.py} can both use it, and the trace records only primitives. Examples:
+
+\begin{itemize}
+\item \file{pick_up}(actor, prop): walk near the prop's approach socket; reach the manipulator to its grip socket; re-parent the prop to the manipulator; settle into a carrying pose.
+\item \file{place}(actor, prop, target socket): reach; re-parent to the target; withdraw.
+\item \file{sit_on}(actor, chair): walk to the chair's front; move the root to the seat while blending into a seated pose.
+\item \file{put_on}, \file{take_off}(actor, garment): reach to the garment's socket; change its attachment between worn and held.
+\item \file{use_prop}(actor, prop, state): reach to the prop's control socket and change the prop's state in sync.
+\end{itemize}
+
+For a dog, \file{pick_up} uses the mouth socket; for a bird, the beak; for a human, a hand. The macro reads the role from the rig description.
+
+\subsection{Action priorities}
+
+\begin{longtable}{@{}p{0.2\linewidth}p{0.74\linewidth}@{}}
+\toprule
+\textbf{Category} & \textbf{Actions} \\
+\midrule
+\endhead
+Manipulation & pick up, place, give, take, push, pull, lift, pour, drink, open, close, read \\
+Clothing & put on, take off, hand over, adjust, button, hood up and down, tip hat \\
+Body & sit on, stand up, kneel, lean, lie down, get up, climb \\
+Social & shake hands, embrace, pat, help up, exchange objects \\
+Gestures & point, beckon, applaud, cross arms, salute \\
+Comedy & trip, stumble, double take, recoil, spit take \\
+Educational & point at a diagram, write on a board, deal a card, demonstrate \\
+Animal & wag tail, sniff, scratch, pounce, groom, beg, sit \\
+Bird & perch, flap, take off, land, peck, preen \\
+\bottomrule
+\end{longtable}
+
+Physical comedy and educational gestures deserve priority alongside ordinary movement, given the films David is making.
+
+\subsection{Acting styles (later)}
+
+The same walk can read as nervous, confident or exhausted through posture, timing and exaggeration. An optional \file{acting} block (emotion, energy, exaggeration, attention target) on locomotion and routines can come in Phase C6, built on the existing \file{perform} phases and tic profiles rather than as a separate system.
+
+%======================================================================
+\section{Galleries and a catalog}
+
+\file{character_gallery.py} exists; extend the idea:
+
+\begin{itemize}
+\item \textbf{Character gallery:} each character in side and front views, a few expressions, a walk and a line of dialogue.
+\item \textbf{Costume gallery:} each outfit on several compatible builds, through arm movements, a turn, sitting and walking. This is where layering bugs show up.
+\item \textbf{Prop gallery:} each prop at rest, then through its states and affordances.
+\item \textbf{Action gallery:} a short standard clip of each action, performed by each family that supports it.
+\end{itemize}
+
+Each gallery renders in Manim and, where supported, in Blender, side by side. A capability matrix (which family can do which action, with which socket) is \emph{generated} from the rig descriptions rather than maintained by hand, and a static Markdown catalog with thumbnails and JSON examples lets people and AI collaborators find what exists before writing new code.
+
+%======================================================================
+\section{Phases}\label{sec:phases}
+
+Each phase is one or more pull requests, keeps every golden trace unchanged unless David approves re-recording it, lists its new syntax, and has a Blender part.
+
+\subsection*{Prerequisite: finish Blender roadmap Milestone 9}
+
+Documentation and release readiness for the work already merged. Phase C1 may run alongside it.
+
+\subsection{Phase C1: Anatomy and sockets (no visual change)}
+
+\begin{itemize}
+\item Rig descriptions in \file{library/rigs/} for HumanGraph, AlienGraph, DogGraph, CatGraph and GovernorGraph: chains, roles, sockets, capabilities.
+\item Limb chains for the quadruped, so the solver and \file{joint_to_prop} work on paws.
+\item Sockets as aliases over joints with offsets; \file{socket} and \file{grip} keys in the attachment dictionary; the existing \file{point} values as predefined prop sockets.
+\item \file{on_head_of} and \file{on_torso_of} reimplemented over sockets, with identical output.
+\item Validator checks: an action the character's family cannot perform, an unknown socket, an unsupported affordance.
+\item The trace records socket names on attachments.
+\end{itemize}
+\completion{All golden traces match. New tests: a cat's paw placed on a prop by the solver; the validator rejects a dog holding a briefcase ``in its hand'' with a clear message.}
+\blender{Sockets resolve to the same positions in \file{trace2blender.py}; nothing new is drawn.}
+
+\subsection{Phase C2: Wardrobe, rigid accessories and bone bands}
+
+\begin{itemize}
+\item \file{pam/wardrobe.py}: garment registry, the layering slots, outfits in the sidecar, garment states (worn, held, placed) on the prop-state machinery, garments in the continuity ledger.
+\item Rigid accessories: hats, caps, glasses, gloves, shoes, collars, bow ties, name tags. Bone bands: sleeves and trouser legs.
+\item The existing mechanisms moved underneath (Section~\ref{sec:wardrobe}), with identical output.
+\item Macros \file{put_on}, \file{take_off} and \file{hand_over} for rigid accessories.
+\item A first costume gallery.
+\end{itemize}
+\completion{All golden traces match. A test scene: a hat goes from one head to a hand, to another head, and onto a dog; the ledger shows who wears it at the end of each scene.}
+\blender{Meshes for the rigid accessories and bands, following their sockets; garment state changes in the trace drive visibility and parenting.}
+
+\subsection{Phase C3: Region garments}
+
+\begin{itemize}
+\item Region hulls: shirt, vest, jacket (open and closed), lab coat, robe, tunic, skirt, dress, dog sweater.
+\item Layering of inner and outer garments; correct far and near sleeves through turns.
+\item \file{put_on} and \file{take_off} for a jacket; button and unbutton as a state change.
+\item Historical and occupational stock outfits.
+\end{itemize}
+\completion{Test film 1 (\emph{The Job Interview}, Section~\ref{sec:films}) renders with its costume gags; the costume gallery passes on three builds.}
+\blender{Garment meshes built from the traced hull outlines each frame (as the rope's curve is), given a little thickness.}
+
+\subsection{Phase C4: Interactive props and generic routines}
+
+\begin{itemize}
+\item Sockets and affordances on the existing furniture and carried props; containers (put in, take out, fill, empty).
+\item The first library expansion (cup, glass, plate, teapot, book, box, suitcase).
+\item Generic macros: \file{pick_up}, \file{place}, \file{give}, \file{sit_on}, \file{stand_up}, \file{drink}, \file{read}, \file{open}, \file{close}.
+\item A prop gallery and the first action gallery.
+\end{itemize}
+\completion{Each macro works for two characters of different sizes without hand-tuned coordinates; each has a gallery clip and a golden trace.}
+\blender{Prop sockets and container contents in the export.}
+
+\subsection{Phase C5: Animal actors}
+
+\begin{itemize}
+\item The shared face interface (\file{mouth_open}, \file{blink}, \file{look}) on every family.
+\item Quadruped builds (kitten, cat, small and large dog breeds) in place of one-off styles.
+\item \file{BirdGraph}, parrot first: folded and open wings, beak, perching, hopping, flight.
+\item Natural and anthropomorphic behavior as a character property; an upright animal on the biped rig.
+\item The macros of C4 for mouths, paws and beaks.
+\end{itemize}
+\completion{Test film 2 (\emph{The Unusual Tea Party}). The kitten episodes render frame for frame as before.}
+\blender{A cat build (body, tail, ears, face) and a bird build; talking mouths and beaks.}
+
+\subsection{Phase C6: Acting, comedy and education}
+
+\begin{itemize}
+\item Gestures, comedy routines and educational actions from the priority table.
+\item Optional \file{acting} modifiers built on \file{perform} and tics.
+\item General-purpose mathematical props: blackboard, pointer, playing cards, a graph prop.
+\item The generated capability matrix and the catalog.
+\end{itemize}
+\completion{Test film 3 (\emph{The Mathematics Lesson}).}
+\blender{The new props; acting modifiers need nothing new because they resolve to primitives.}
+
+\subsection{Phase C7: Follow-through}
+
+Capes, coattails, scarves, long ears and tails with lag behind the skeleton.
+
+\decide{where follow-through is computed. (a) A small deterministic spring in \pam{}, recorded in the trace so Blender reproduces it exactly and parity holds. (b) Blender only, as an embellishment that \texttt{-{}-parity} turns off, with Manim drawing the garment rigid. Option (a) keeps one source of truth; option (b) gives Blender real cloth simulation. Recommendation: (a) for tails and ears, (b) for capes and robes.}
+\completion{A cape and a wagging tail look right in the test films; replay tolerances hold for (a).}
+
+%======================================================================
+\section{Three short films as integration tests}\label{sec:films}
+
+Rather than developing the libraries in isolation, write three short comic scenes (30 to 90 seconds each) designed to exercise them. They double as regression tests and as public demonstrations. Their scripts would live in the \file{writing-guides} repository with the other shorts, and their \pam{} projects under \file{projects/}.
+
+\begin{enumerate}
+\item \textbf{The Job Interview} (Phases C2--C3). A nervous man dresses, tries on a jacket that is too large, fixes his tie, picks up a briefcase and goes to an interview. Tests costume changes, layering through turns and sitting, a door, a chair and a handshake.
+\item \textbf{The Unusual Tea Party} (Phases C4--C5). A cat, a dog and a parrot try to have a civilized conversation over tea, each with its own idea of how to hold a teacup. A hat changes heads, including the dog's; the parrot flies from a chair back to a shelf and comments on all of it. Tests the three skeleton families, species-specific manipulation, pouring and spilling, perching and flight. This film brings characters, clothing and props together and is the main stress test.
+\item \textbf{The Mathematics Lesson} (Phase C6). A kitten tries to teach the others a card trick; they interrupt, mishandle the cards and finally find the answer. Tests educational props, pointing, card handling, ensemble dialogue and comic reactions.
+\end{enumerate}
+
+\decide{whether to use these three premises, or test scenes drawn from the scripts that will actually be produced next (TNTD, the Avatar Academy screenplays, \emph{The Repairman}, more kitten episodes). The animals and costumes those scripts need should set the priorities within each phase.}
+
+%======================================================================
+\section{What to avoid}
+
+\begin{longtable}{@{}p{0.4\linewidth}p{0.54\linewidth}@{}}
+\toprule
+\textbf{Avoid, at least at first} & \textbf{Reason} \\
+\midrule
+\endhead
+Full cloth physics in Manim & slow and unpredictable; Manim is the fast animatic \\
+A class for every species or breed & duplication; use builds \\
+A separate action for every prop & combinatorial growth; use macros and affordances \\
+Rewriting \file{figure.py} or the player & risks a great deal of working functionality and every golden trace \\
+Changing the dog's 19-joint skeleton & breaks every dog and cat pose and the kitten episodes \\
+Free natural-language action execution & hard to validate and to reproduce \\
+Photorealistic characters & at odds with fast iteration \\
+Paid services in the pipeline & reproducibility and local independence \\
+\bottomrule
+\end{longtable}
+
+%======================================================================
+\section{Decisions for David before Phase C1}
+
+\begin{enumerate}
+\item Approve the overall order: C1 sockets and anatomy, C2--C3 wardrobe, C4 props and routines, C5 animal actors, C6 acting and education, C7 follow-through.
+\item Approve rig descriptions as data \emph{alongside} the existing classes, rather than extracting the figures into rig files.
+\item Approve keeping the 19-joint quadruped unchanged.
+\item Approve the new folders \file{library/} and \file{galleries/}, with no existing files moved.
+\item Approve \file{socket} and \file{grip} as the new attachment keys (extending, not replacing, the current attachment dictionary).
+\item Choose: old clothing actions as permanent aliases, or deprecated with a warning.
+\item Choose the test films: the three premises above, or scenes from upcoming scripts.
+\item Later (before C7): where follow-through is computed.
+\end{enumerate}
+
+%======================================================================
+\section*{Concluding principle}
+\addcontentsline{toc}{section}{Concluding principle}
+
+\pam{} already has graph-theoretic characters, screenplay-driven choreography, parametric builds, a frame timeline, analytic contact constraints, stateful and composite props, a continuity ledger, a semantic trace, a Blender export and golden-trace testing. None of this needs to start over. The one architectural step that connects everything proposed here is to treat characters, garments and props alike as structured, stateful objects that meet through named sockets and constraints. Each phase then adds content to that structure instead of new special cases.
+
+\end{document}
