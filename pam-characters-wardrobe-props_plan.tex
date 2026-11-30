@@ -72,7 +72,7 @@
 \vspace{0.5em}
 {\Large A Planning and Design Document}\par
 \vspace{0.7em}
-{\normalsize Revision 2 --- November 30, 2026}\par
+{\normalsize Revision 3 --- November 30, 2026}\par
 \vspace{0.3em}
 {\small Repository: \url{https://github.com/wdjoyner/pam}}\par
 \vspace{0.3em}
@@ -81,7 +81,7 @@
 \vspace{0.5em}
 
 \begin{abstract}
-\pam{} can now perform a complete, timed, six-scene short (\emph{Abraham and Isaac, Revisited}) in Manim and rebuild it in Blender from a semantic motion trace. Its casting, however, is still narrow: four figure classes, one kitten built on the dog, and clothing spread over a dozen unrelated mechanisms. This document plans the next phase of development: \emph{characters} (including talking cats, dogs and birds), \emph{clothing and costumes}, \emph{props}, and the \emph{wider range of scripted actions} they make possible. It merges three independent reviews of the repository, records where they agree, settles where they differ, and lays out seven phases, each with a completion test and a Blender part. David's decisions are recorded in Section~\ref{sec:decisions}; the three test films are his own shorts. The central idea, on which all three reviews agree, is to treat characters, garments and props as structured, stateful objects that meet through named attachment points (\emph{sockets}) and the existing constraint and prop-state machinery. Wardrobe is the first substantial visible deliverable.
+\pam{} can now perform a complete, timed, six-scene short (\emph{Abraham and Isaac, Revisited}) in Manim and rebuild it in Blender from a semantic motion trace. Its casting, however, is still narrow: four figure classes, one kitten built on the dog, and clothing spread over a dozen unrelated mechanisms. This document plans the next phase of development: \emph{characters} (including talking cats, dogs, donkeys, birds and sea creatures), \emph{clothing and costumes}, \emph{props}, and the \emph{wider range of scripted actions} they make possible. It merges three independent reviews of the repository, records where they agree, settles where they differ, and lays out seven phases, each with a completion test and a Blender part. David's decisions are recorded in Section~\ref{sec:decisions}; the three test films are his own shorts. The central idea, on which all three reviews agree, is to treat characters, garments and props as structured, stateful objects that meet through named attachment points (\emph{sockets}) and the existing constraint and prop-state machinery. Wardrobe is the first substantial visible deliverable.
 \end{abstract}
 
 \tableofcontents
@@ -103,6 +103,8 @@ The three reviews agree on far more than they disagree. Section~\ref{sec:princip
 \paragraph{Relation to the Blender roadmap.} This document follows the Blender roadmap, \nolinkurl{pam-the-road-to-blender_outline.tex}, (Revision 2) and does not replace it. Milestones 1--8 of that roadmap are merged; Milestone 9 (documentation and release readiness) is still open. The phases here are numbered C1--C7 so they cannot be confused with roadmap milestones. Phase C1 can start once Milestone 9 is done, or alongside it, since C1 changes no rendering.
 
 \paragraph{Revision 2.} David answered the decisions listed in Revision~1 (Section~\ref{sec:decisions}). The order of the phases, rig descriptions as data, the unchanged quadruped, the new folders and the \file{socket} and \file{grip} keys are approved; the old clothing actions are to be deprecated with a warning. The three invented test films are replaced by David's own shorts: \emph{Abraham and Isaac, Revisited}, \emph{Balak and Balaam}, and a scene in the lobby of the Ocean City Hilton (Section~\ref{sec:films}). Since none of them has a bird, \file{BirdGraph} becomes optional within Phase C5.
+
+\paragraph{Revision 3.} David added sea creatures to the cast: ordinary fish, a shark, a dolphin, an octopus and a clam. They need three new skeleton families (Section~\ref{sec:sea}), an underwater setting, and a solver for limbs with many segments. They are planned work in Phase C5, and Phase C1's rig descriptions now allow for figures that float, figures with many-segment limbs, and figures with a single hinge.
 
 \paragraph{Conventions carried over.} Everything in the Blender roadmap's \emph{Project decisions and conventions} section still applies: the 15 fps frame clock; the compatibility rule (existing screenplays render as before, and every golden trace matches unless David approves re-recording it); new syntax listed in each pull request; any change to existing syntax raised with David first; American English throughout code, comments and documentation.
 
@@ -180,6 +182,9 @@ Design documents & ChatGPT: four Markdown design notes in \file{docs/}. & This d
 Biped & \file{HumanGraph}, \file{AlienGraph} & Humans, aliens, and upright cartoon animals (a lecturing bear, a cat in trousers) with species decorations. \\
 Quadruped & \file{DogGraph}, \file{CatGraph} & Dogs, cats and other four-legged animals as builds. Needs limb chains (Phase C1) so the solver can place a paw on a prop. \\
 Avian & \file{BirdGraph} (new, Phase C5) & Parrots, crows, owls, pigeons as builds. \\
+Swimmer & \file{SwimmerGraph} (new, Phase C5) & Fish, sharks and dolphins as builds: a flexible spine with fins, and no ground joint. \\
+Cephalopod & \file{OctopusGraph} (new, Phase C5) & The octopus (and later a squid): a soft body with eight many-segment arms. \\
+Bivalve & \file{ClamGraph} (new, Phase C5) & The clam (and later an oyster or scallop): two shells on one hinge. \\
 Artificial & \file{GovernorGraph} & Geometric or mechanical beings; a family of their own. \\
 \bottomrule
 \end{longtable}
@@ -287,6 +292,52 @@ Speech is already independent of species: \file{say}, the Kokoro voice tracks an
 \end{itemize}
 
 A parrot is the right first bird: it stands fairly upright, it talks, and perching gives a gag at once. None of the three test films (Section~\ref{sec:films}) has a bird, so \file{BirdGraph} is built when a script needs one; the rig description and the role table should still allow for it from Phase C1.
+
+\subsection{Sea creatures}\label{sec:sea}
+
+Fish, a shark, a dolphin, an octopus and a clam do not fit one skeleton: a fish is a flexible spine, an octopus is eight flexible arms, and a clam is a hinge. They form three families. Family follows body plan, not biology: the dolphin is a mammal but shares the swimmer rig with the fish.
+
+\paragraph{Swimmers (\file{SwimmerGraph}): fish, shark, dolphin.}
+\begin{itemize}
+\item \textbf{Body:} a spine chain of about eight joints from snout to tail, drawn as a filled outline whose width varies along the spine, with fins attached to spine joints (dorsal, pectoral, pelvic, tail).
+\item \textbf{Swimming:} a wave that travels from head to tail along the spine, computed each frame from a phase, an amplitude and a speed, rather than keyframed poses. The amplitude grows toward the tail; faster swimming means a faster, larger wave. Turning bends the whole spine and uses the existing rotation bookkeeping.
+\item \textbf{Builds:} an ordinary fish (round body, fan tail, small mouth); a shark (long body, tall dorsal fin, forked tail, gill slits, a wide mouth with teeth); a dolphin (rostrum, blowhole, smooth gray body, a horizontal tail fluke whose up-and-down stroke shows clearly in side view, and pectoral flippers that can wave and point).
+\item \textbf{Movement:} swim to a point or along a path, glide, dart, circle, turn around, surface, dive; the dolphin also leaps from the water and stands on its tail.
+\item \textbf{Face:} eyes and a mouth on the shared face interface; the shark's \file{mouth_open} shows its teeth.
+\end{itemize}
+
+\paragraph{Cephalopods (\file{OctopusGraph}): the octopus.}
+\begin{itemize}
+\item \textbf{Body:} a soft mantle (head and body in one) with large eyes and a mouth below them, and eight arms, each a chain of about six joints, tapering to the tip. Near arms are drawn solid and far arms dimmer, as the dog's far legs are.
+\item \textbf{Arms:} the two-bone solver cannot place a six-joint arm, so this family needs a \emph{many-segment solver}. FABRIK (forward and backward reaching) is simple, iterative and deterministic, and fits the existing constraint system. It also serves later for a bird's neck, a dog's tail and a cat's tail. Between targets, each arm curls along a smooth curve, as the rope's shape is drawn.
+\item \textbf{Movement:} crawl on the arms along the sea floor, jet (the mantle squeezes and the body shoots backward, arms trailing), drift.
+\item \textbf{Gags it makes possible:} holding eight props at once (eight \file{hand}-like sockets at the arm tips), wearing eight gloves, an ink cloud, changing color (a state change, like the Governor's colors), squeezing through a gap.
+\end{itemize}
+
+\paragraph{Bivalves (\file{ClamGraph}): the clam.}
+\begin{itemize}
+\item \textbf{Body:} two shells joined by a single hinge joint. The gap between them is the mouth: \file{mouth_open} opens the shell, so a clam talks by opening and closing. Cartoon eyes peek out of the gap when it is open.
+\item \textbf{Sockets:} \file{inside} (a pearl, or a swallowed prop) and \file{top} (a hat).
+\item \textbf{Movement:} mostly none, which is its comedy: open, snap shut (on a finger or a tentacle), hop, tumble when knocked.
+\end{itemize}
+
+\paragraph{Underwater scenes.} A swimmer has no ground joint: its root moves freely in two dimensions, and the depth system (\file{"depth"}, perspective rescale) gives near and far water. Scenes need a water backdrop, a sand floor, rocks, seaweed (with the flora props), coral, rising bubbles and light rays. Speech bubbles can optionally be drawn as real bubbles.
+
+\paragraph{Roles for sea creatures.}
+\begin{longtable}{@{}p{0.17\linewidth}p{0.18\linewidth}p{0.16\linewidth}p{0.17\linewidth}p{0.19\linewidth}@{}}
+\toprule
+\textbf{Role} & \textbf{Fish, shark} & \textbf{Dolphin} & \textbf{Octopus} & \textbf{Clam} \\
+\midrule
+\endhead
+Manipulator & mouth & rostrum or flipper & any of eight arm tips & the shell (inside) \\
+Support & none (swims) & none (swims) & arms on the floor & bottom shell \\
+Speech origin & mouth & mouth & mouth & shell gap \\
+Head top & head & head & top of mantle & top shell \\
+Gesture & fins, tail & flippers, fluke, head & arms, color & opening and snapping \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Order of work.} Fish first (the swimmer rig and the swim wave), then shark and dolphin as builds, then the clam (small and quick), then the octopus (the many-segment solver is the largest piece). None of the three test films has a sea creature, so until a script does, each is tested by gallery clips (Section~\ref{sec:films}).
 
 %======================================================================
 \section{Wardrobe}\label{sec:wardrobe}
@@ -519,6 +570,7 @@ Educational & point at a diagram, write on a board, deal a card, demonstrate \\
 Animal & wag tail, sniff, scratch, pounce, groom, beg, sit, balk, lie down \\
 Riding & mount, ride, dismount, fall off, be thrown \\
 Bird & perch, flap, take off, land, peck, preen \\
+Sea & swim, glide, dart, circle, surface, dive, leap; crawl, jet, ink, change color; open and snap shut \\
 \bottomrule
 \end{longtable}
 
@@ -556,6 +608,7 @@ Documentation and release readiness for the work already merged. Phase C1 may ru
 \begin{itemize}
 \item Rig descriptions in \file{library/rigs/} for HumanGraph, AlienGraph, DogGraph, CatGraph and GovernorGraph: chains, roles, sockets, capabilities.
 \item Limb chains for the quadruped, so the solver and \file{joint_to_prop} work on paws.
+\item A rig description format that also covers the families to come: a figure with no ground joint (swimmers), chains of more than two segments (octopus arms, a bird's neck, tails), and a figure with a single hinge (the clam).
 \item Sockets as aliases over joints with offsets; \file{socket} and \file{grip} keys in the attachment dictionary; the existing \file{point} values as predefined prop sockets.
 \item \file{on_head_of} and \file{on_torso_of} reimplemented over sockets, with identical output.
 \item Validator checks: an action the character's family cannot perform, an unknown socket, an unsupported affordance.
@@ -606,11 +659,13 @@ Documentation and release readiness for the work already merged. Phase C1 may ru
 \item The shared face interface (\file{mouth_open}, \file{blink}, \file{look}) on every family.
 \item Quadruped builds (kitten, cat, small and large dog breeds, and a donkey) in place of one-off styles.
 \item Optional, when a script needs it: \file{BirdGraph}, parrot first (folded and open wings, beak, perching, hopping, flight).
+\item Sea creatures (Section~\ref{sec:sea}): \file{SwimmerGraph} with fish, shark and dolphin builds and the swim wave; \file{ClamGraph}; \file{OctopusGraph} with a many-segment (FABRIK) solver added to \file{pam/constraints.py}; underwater backdrop and props.
+\item \file{swim_to}, \file{jet_to} and \file{crawl_to} locomotion, and an action gallery clip for each sea creature.
 \item Natural and anthropomorphic behavior as a character property; an upright animal on the biped rig.
 \item The macros of C4 for mouths, paws and beaks.
 \end{itemize}
 \completion{Test film 2 (\emph{Balak and Balaam}): the donkey talks, balks, crushes Balaam's foot against the wall and lies down under him. The kitten episodes render frame for frame as before.}
-\blender{Cat and donkey builds (body, tail, ears, face), a rider on a mount, and talking muzzles; a bird build if \file{BirdGraph} is made.}
+\blender{Cat and donkey builds (body, tail, ears, face), a rider on a mount, and talking muzzles; a bird build if \file{BirdGraph} is made. Swimmer bodies and octopus arms as tubes swept along their traced spines, with varying radius (the same approach as the rope's curve); the clam as two shell meshes on a hinge; a tinted water volume.}
 
 \subsection{Phase C6: Acting, comedy and education}
 
@@ -643,7 +698,7 @@ Rather than developing the libraries in isolation, each group of phases is teste
 \item \textbf{The Ocean City Hilton lobby} (Phase C6). A scene in the lobby of the Ocean City Hilton with Mrs.~Bosch, Brad, Zane, Yannos and Freydoon. The latest version is being located; once found, it is copied to \file{writing-guides/shorts/}. It tests the opposite of the first two films: five characters in contemporary costume at once, hotel-lobby furniture and props, ensemble blocking and timing, and comic reactions.
 \end{enumerate}
 
-None of the three films has a bird or a classroom, so \file{BirdGraph} and the educational props are built only when a script needs them, and are tested by gallery clips until then.
+None of the three films has a bird, a sea creature or a classroom. \file{BirdGraph} and the educational props are built only when a script needs them. The sea creatures are planned work in Phase C5 regardless (David asked for them); until a script uses them, each is tested by gallery clips.
 
 %======================================================================
 \section{What to avoid}
@@ -683,6 +738,7 @@ David's answers (November 30, 2026) to the decisions listed in Revision~1:
 \begin{itemize}
 \item Before Phase C4: the latest versions of the \emph{Balak and Balaam} script and the Hilton lobby scene, copied to \file{writing-guides/shorts/}.
 \item Before Phase C7: where follow-through is computed (Section~\ref{sec:phases}).
+\item Revision 3 added sea creatures (fish, shark, dolphin, octopus, clam) at David's request; whether a script will feature them, and so serve as their test film, is open.
 \end{itemize}
 
 %======================================================================
