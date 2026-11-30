@@ -106,7 +106,7 @@ The three reviews agree on far more than they disagree. Section~\ref{sec:princip
 
 \paragraph{Revision 3.} David added sea creatures to the cast: ordinary fish, a shark, a dolphin, an octopus and a clam. They need three new skeleton families (Section~\ref{sec:sea}), an underwater setting, and a solver for limbs with many segments. They are planned work in Phase C5, and Phase C1's rig descriptions now allow for figures that float, figures with many-segment limbs, and figures with a single hinge.
 
-\paragraph{Revision 4.} David replaced the Ocean City Hilton lobby scene with \emph{Quarantine Dogs} as the third test film, and both new scripts are now in \file{writing-guides/shorts/}: \nolinkurl{balak-and-balaam/balak-and-balaam.fountain} (Draft 3) and \nolinkurl{quarantine-dogs/quarantine-dogs.fountain}, both dated November 30, 2026. Section~\ref{sec:films} now describes what each script actually needs. The Revision~2 guess at \emph{Balak and Balaam} (an angel, a sword, a wall) was wrong and is removed. \emph{Quarantine Dogs} has a dog shark, a school of fish and a clam, so the sea creatures now have a test film. New needs from the two scripts are added to Phases C2--C6: hats that drop over the eyes, a sandal pulled off and thrown, bodies that grow rounder or thinner from scene to scene, tunics that split, a prop that shoots out another prop, herds, dog behaviors, and a video-meeting grid of separate windows.
+\paragraph{Revision 4.} David replaced the Ocean City Hilton lobby scene with \emph{Quarantine Dogs} as the third test film, and both new scripts are now in \file{writing-guides/shorts/}: \nolinkurl{balak-and-balaam/balak-and-balaam.fountain} (Draft 3) and \nolinkurl{quarantine-dogs/quarantine-dogs.fountain}, both dated November 30, 2026. Section~\ref{sec:films} now describes what each script actually needs. The Revision~2 guess at \emph{Balak and Balaam} (an angel, a sword, a wall) was wrong and is removed. \emph{Quarantine Dogs} has a dog shark, a school of fish and a clam, so the sea creatures now have a test film. New needs from the two scripts are added to Phases C2--C6: hats that drop over the eyes, a sandal pulled off and thrown, bodies that grow rounder or thinner from scene to scene, tunics that split, a prop that shoots out another prop, herds, dog behaviors, and a video-meeting grid of separate windows. Appendix~\ref{app:mesh} compares Blender's mesh-based clothing with the planned \pam{} wardrobe.
 
 \paragraph{Conventions carried over.} Everything in the Blender roadmap's \emph{Project decisions and conventions} section still applies: the 15 fps frame clock; the compatibility rule (existing screenplays render as before, and every golden trace matches unless David approves re-recording it); new syntax listed in each pull request; any change to existing syntax raised with David first; American English throughout code, comments and documentation.
 
@@ -764,6 +764,7 @@ David's answers (November 30, 2026) to the decisions listed in Revision~1:
 \begin{itemize}
 \item Before Phase C5: \texttt{CHARACTER} and \texttt{CAMERA} lines for \emph{Quarantine Dogs} (a writing-guides pull request).
 \item Before Phase C7: where follow-through is computed (Section~\ref{sec:phases}).
+\item Eventually: whether \pam{}'s Blender characters move from rigid pieces per bone to skinned body and garment meshes (Appendix~\ref{app:mesh}).
 \item The look of a dog shark (how much dog to add to the shark: ears, a dog's nose, a tail fin that wags) is for David to choose when Douglas is built.
 \end{itemize}
 
@@ -772,5 +773,80 @@ David's answers (November 30, 2026) to the decisions listed in Revision~1:
 \addcontentsline{toc}{section}{Concluding principle}
 
 \pam{} already has graph-theoretic characters, screenplay-driven choreography, parametric builds, a frame timeline, analytic contact constraints, stateful and composite props, a continuity ledger, a semantic trace, a Blender export and golden-trace testing. None of this needs to start over. The one architectural step that connects everything proposed here is to treat characters, garments and props alike as structured, stateful objects that meet through named sockets and constraints. Each phase then adds content to that structure instead of new special cases.
+
+
+%======================================================================
+\appendix
+\section{Blender meshes and the planned PAM wardrobe}\label{app:mesh}
+
+Blender and the planned \pam{} wardrobe answer the same question differently: where is a garment's shape kept, and how does it follow the body? Blender \emph{stores} geometry and \emph{deforms} it. \pam{} stores a \emph{recipe} and \emph{rebuilds} the geometry from the joints every frame.
+
+\subsection{Blender: stored geometry, deformed by bones}
+
+A Blender mesh is explicit geometry:
+\begin{itemize}
+\item \textbf{Vertices:} positions in 3D, often thousands for a character.
+\item \textbf{Edges and faces:} triangles, quadrilaterals or larger polygons.
+\item \textbf{Per-corner data:} UV coordinates for textures, normals for shading, colors.
+\item \textbf{Per-face data:} materials.
+\end{itemize}
+The topology is fixed: the same vertices are connected the same way in every frame.
+
+Skin on a human character is a mesh modeled once in a \emph{rest pose} (usually a T or A pose). Each vertex has \emph{weights} in vertex groups, one per bone; for example, a vertex near the elbow might be 60\% upper arm and 40\% forearm. Every frame, the armature modifier moves each vertex by the weighted blend of its bones' transforms (linear blend skinning):
+\[
+  v' \;=\; \sum_i w_i\, M_i\, B_i^{-1}\, v, \qquad \sum_i w_i = 1,
+\]
+where $v$ is the rest position, $B_i$ the rest (bind) transform of bone $i$ and $M_i$ its current transform. Rotation is part of each $M_i$. Shape keys add sculpted corrective offsets (for example, to fix a collapsing elbow) and drive facial expressions.
+
+Clothing in Blender is usually a \emph{second mesh}, modeled over the body in the same rest pose and skinned to the same armature, its weights often copied from the body (the Data Transfer modifier). Further modifiers are stacked on top:
+\begin{itemize}
+\item \textbf{Solidify} gives the cloth thickness.
+\item \textbf{Shrinkwrap} or \textbf{Surface Deform} keeps it on the body.
+\item \textbf{A cloth simulation} handles loose parts: it treats the mesh as a network of springs that collides with the body, with ``pinned'' vertices that stay with the skin.
+\end{itemize}
+The classic difficulty is \emph{poke-through}: skin vertices pushing out through the garment in extreme poses. The usual remedy is to delete or mask the skin hidden under the clothes.
+
+\subsection{The planned PAM wardrobe: a recipe, rebuilt each frame}
+
+A \pam{} garment (Section~\ref{sec:wardrobe}) has no stored geometry and no rest pose. It is a short description (type, the joints or sockets it uses, widths, color, state), and its outline is computed after the figure is posed, directly from the current joint positions:
+\begin{itemize}
+\item \textbf{Rigid accessory:} one shape placed at a socket's position and angle.
+\item \textbf{Bone band:} a tapered strip swept along a joint chain, from fraction $t_0$ to $t_1$ of its length.
+\item \textbf{Region hull:} a polygon whose few corners (perhaps 4 to 20) are weighted combinations of two to four joint positions:
+\[
+  c_k \;=\; \sum_j \lambda_{kj}\, p_j, \qquad \sum_j \lambda_{kj} = 1,
+\]
+where $p_j$ are current joint positions, plus an optional offset (a width along the bone's normal, or a downward bias for a hem).
+\end{itemize}
+The region hull is two-dimensional linear blend skinning in miniature, with one difference: \pam{} blends joint \emph{positions} (points), while Blender blends bone \emph{transforms} (rotation and translation) applied to a stored rest vertex.
+
+\subsection{Side by side}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}@{}}
+\toprule
+& \textbf{Blender mesh} & \textbf{Planned \pam{} garment} \\
+\midrule
+\endhead
+Stored & dense geometry in a rest pose, plus weights & a recipe: type, joints, widths, color, state \\
+Each frame & deform the stored vertices & rebuild the outline from the current joints \\
+Follows the body by & bone transforms (rotation and position) & joint positions (affine combinations) \\
+Body changes shape & needs re-binding, shape keys or scaled bones & refits automatically: there is no rest shape \\
+Layering & true 3D depth plus offsets; poke-through is a real problem & draw order (the layering slots); poke-through cannot happen, but near and far sides must swap correctly \\
+Detail & folds, seams, UV textures, shading & flat fills and outlines \\
+Splits and tears & hard: topology is fixed, so separate pieces, masks or swapped meshes & easy: a garment state that swaps the recipe \\
+Loose cloth & physical simulation with collisions & a small deterministic spring on a few control points (Phase C7) \\
+Cost and predictability & expensive; simulation can surprise & cheap and exact; traces replay identically \\
+\bottomrule
+\end{longtable}
+
+Rebuilding every frame is what makes the test films' costume gags cheap in \pam{}. When Zophar and Kemuel grow rounder each day in \emph{Balak and Balaam}, their tunics refit with no extra work, and Kemuel's popping seam is a state change. In Blender, both are real modeling jobs. The price is detail: a \pam{} garment never folds, wrinkles or carries a texture the way a Blender mesh can.
+
+\subsection{Where the two meet}
+
+\pam{}'s characters in Blender do not use a skin mesh yet. The current export builds rigid pieces per bone (thick limbs, knee and elbow balls, a solid chest), closer to a wooden artist's mannequin than to a skinned character.
+
+So the Blender step of Phase C3 (garment meshes built from the traced outlines each frame, given a little thickness) is a \emph{parity} approach: Blender receives an animated outline rather than a skinned garment. It matches the Manim animatic exactly, but looks like flat cutouts with depth.
+
+The road to Pixar-like characters runs the other way: skinned body and garment meshes in Blender, driven by an armature built from \pam{}'s joints, with \pam{} sending only the meaning (which garment, its color, when its state changes). That path brings Blender's own work with it: weights, rest poses and avoiding poke-through. It is the same split between parity and embellishment as the follow-through decision in Phase C7, and will need a decision of its own (Section~\ref{sec:decisions}).
 
 \end{document}
