@@ -72,7 +72,7 @@
 \vspace{0.5em}
 {\Large A Planning and Design Document}\par
 \vspace{0.7em}
-{\normalsize Revision 1 --- November 29, 2026}\par
+{\normalsize Revision 2 --- November 30, 2026}\par
 \vspace{0.3em}
 {\small Repository: \url{https://github.com/wdjoyner/pam}}\par
 \vspace{0.3em}
@@ -81,7 +81,7 @@
 \vspace{0.5em}
 
 \begin{abstract}
-\pam{} can now perform a complete, timed, six-scene short (\emph{Abraham and Isaac, Revisited}) in Manim and rebuild it in Blender from a semantic motion trace. Its casting, however, is still narrow: four figure classes, one kitten built on the dog, and clothing spread over a dozen unrelated mechanisms. This document plans the next phase of development: \emph{characters} (including talking cats, dogs and birds), \emph{clothing and costumes}, \emph{props}, and the \emph{wider range of scripted actions} they make possible. It merges three independent reviews of the repository, records where they agree, settles where they differ (or marks the point as a decision for David), and lays out seven phases, each with a completion test and a Blender part. The central idea, on which all three reviews agree, is to treat characters, garments and props as structured, stateful objects that meet through named attachment points (\emph{sockets}) and the existing constraint and prop-state machinery. Wardrobe is the first substantial visible deliverable.
+\pam{} can now perform a complete, timed, six-scene short (\emph{Abraham and Isaac, Revisited}) in Manim and rebuild it in Blender from a semantic motion trace. Its casting, however, is still narrow: four figure classes, one kitten built on the dog, and clothing spread over a dozen unrelated mechanisms. This document plans the next phase of development: \emph{characters} (including talking cats, dogs and birds), \emph{clothing and costumes}, \emph{props}, and the \emph{wider range of scripted actions} they make possible. It merges three independent reviews of the repository, records where they agree, settles where they differ, and lays out seven phases, each with a completion test and a Blender part. David's decisions are recorded in Section~\ref{sec:decisions}; the three test films are his own shorts. The central idea, on which all three reviews agree, is to treat characters, garments and props as structured, stateful objects that meet through named attachment points (\emph{sockets}) and the existing constraint and prop-state machinery. Wardrobe is the first substantial visible deliverable.
 \end{abstract}
 
 \tableofcontents
@@ -101,6 +101,8 @@ David asked the same question of three AI collaborators: how should further \pam
 The three reviews agree on far more than they disagree. Section~\ref{sec:principles} states the shared principles; Section~\ref{sec:differences} settles the differences. The plan itself is in Sections~\ref{sec:characters}--\ref{sec:phases}.
 
 \paragraph{Relation to the Blender roadmap.} This document follows the Blender roadmap, \nolinkurl{pam-the-road-to-blender_outline.tex}, (Revision 2) and does not replace it. Milestones 1--8 of that roadmap are merged; Milestone 9 (documentation and release readiness) is still open. The phases here are numbered C1--C7 so they cannot be confused with roadmap milestones. Phase C1 can start once Milestone 9 is done, or alongside it, since C1 changes no rendering.
+
+\paragraph{Revision 2.} David answered the decisions listed in Revision~1 (Section~\ref{sec:decisions}). The order of the phases, rig descriptions as data, the unchanged quadruped, the new folders and the \file{socket} and \file{grip} keys are approved; the old clothing actions are to be deprecated with a warning. The three invented test films are replaced by David's own shorts: \emph{Abraham and Isaac, Revisited}, \emph{Balak and Balaam}, and a scene in the lobby of the Ocean City Hilton (Section~\ref{sec:films}). Since none of them has a bird, \file{BirdGraph} becomes optional within Phase C5.
 
 \paragraph{Conventions carried over.} Everything in the Blender roadmap's \emph{Project decisions and conventions} section still applies: the 15 fps frame clock; the compatibility rule (existing screenplays render as before, and every golden trace matches unless David approves re-recording it); new syntax listed in each pull request; any change to existing syntax raised with David first; American English throughout code, comments and documentation.
 
@@ -284,7 +286,7 @@ Speech is already independent of species: \file{say}, the Kokoro voice tracks an
 \item \textbf{Movement:} walk, hop, take off, fly along a path (a flap cycle plus root motion), land, perch (a \file{root_lock} on a prop socket), peck, preen.
 \end{itemize}
 
-A parrot is the right first bird: it stands fairly upright, it talks, and perching gives a gag at once.
+A parrot is the right first bird: it stands fairly upright, it talks, and perching gives a gag at once. None of the three test films (Section~\ref{sec:films}) has a bird, so \file{BirdGraph} is built when a script needs one; the rig description and the role table should still allow for it from Phase C1.
 
 %======================================================================
 \section{Wardrobe}\label{sec:wardrobe}
@@ -389,7 +391,7 @@ face-builder hats; \file{hat} and \file{delivery_cap} props with \file{on_head_o
 \bottomrule
 \end{longtable}
 
-\decide{whether the old actions stay as permanent aliases or are deprecated with a warning after the wardrobe is documented. Either way, nothing is removed without asking.}
+\noindent\textbf{Decided (Revision 2): deprecate with a warning.} Once the wardrobe is documented, each old action still works and renders exactly as before, but the validator prints a warning naming the wardrobe form that replaces it (for example, ``\file{attach_gloves} is deprecated; use a \file{gloves} garment''). A \emph{permanent alias}, the alternative, would have kept the old name working forever with no warning. Removing an old action altogether is a later, separate decision for David; nothing is removed without asking.
 
 \subsection{Wardrobe library}
 
@@ -398,8 +400,8 @@ Start with a practical stock rather than arbitrary garment construction:
 \begin{itemize}
 \item \textbf{Everyday:} shirt, trousers, jeans, sweater, dress, skirt, sneakers.
 \item \textbf{Occupational:} lab coat, business suit, uniform, apron, work boots.
-\item \textbf{Historical:} tunic, robe, cloak, belt, sandals (for \emph{Abraham and Isaac} and similar projects).
-\item \textbf{Animal:} collar, harness, sweater, bow tie, glasses, hats (for the kitten series).
+\item \textbf{Historical:} tunic, robe, cloak, belt, sash, collar, sandals, headcloth (for \emph{Abraham and Isaac} and \emph{Balak and Balaam}).
+\item \textbf{Animal:} collar, harness, bridle, saddle blanket, sweater, bow tie, glasses, hats (for the kitten series and Balaam's donkey).
 \end{itemize}
 
 %======================================================================
@@ -464,8 +466,8 @@ Vehicle & car, bicycle, cart & board, steer, move, exit \\
 \textbf{Priority} & \textbf{New or expanded props} \\
 \midrule
 \endhead
-First & cup, glass, plate, teapot, book, pen, paper, box, suitcase; sockets on the existing chair, desk, door and briefcase \\
-Second & playing cards, blackboard, whiteboard, pointer, chalk, keys; bed, sofa, stairs, ladder, cabinet \\
+First & sockets on the existing chair, desk, door, elevator, potted plant, briefcase, satchel and rope; cup, book, box, suitcase; a staff, a sword, a stone wall (\emph{Balak and Balaam}); a check-in desk, lobby sofa, luggage cart, bell (the Hilton lobby) \\
+Second & glass, plate, teapot, pen, paper, keys; playing cards, blackboard, whiteboard, pointer, chalk; bed, stairs, ladder, cabinet \\
 Third & umbrella, scissors, broom, hammer, shopping bag; a perch branch \\
 Later & bicycle, wheelchair, car, shopping cart; liquids, fire and smoke \\
 \bottomrule
@@ -514,7 +516,8 @@ Social & shake hands, embrace, pat, help up, exchange objects \\
 Gestures & point, beckon, applaud, cross arms, salute \\
 Comedy & trip, stumble, double take, recoil, spit take \\
 Educational & point at a diagram, write on a board, deal a card, demonstrate \\
-Animal & wag tail, sniff, scratch, pounce, groom, beg, sit \\
+Animal & wag tail, sniff, scratch, pounce, groom, beg, sit, balk, lie down \\
+Riding & mount, ride, dismount, fall off, be thrown \\
 Bird & perch, flap, take off, land, peck, preen \\
 \bottomrule
 \end{longtable}
@@ -570,7 +573,7 @@ Documentation and release readiness for the work already merged. Phase C1 may ru
 \item Macros \file{put_on}, \file{take_off} and \file{hand_over} for rigid accessories.
 \item A first costume gallery.
 \end{itemize}
-\completion{All golden traces match. A test scene: a hat goes from one head to a hand, to another head, and onto a dog; the ledger shows who wears it at the end of each scene.}
+\completion{All golden traces match. A test scene: a hat goes from one head to a hand, to another head, and onto a dog; the ledger shows who wears it at the end of each scene. First costume pass on test film 1 (\emph{Abraham and Isaac}): sandals, belts, collars, and Abraham's satchel strap.}
 \blender{Meshes for the rigid accessories and bands, following their sockets; garment state changes in the trace drive visibility and parenting.}
 
 \subsection{Phase C3: Region garments}
@@ -580,15 +583,17 @@ Documentation and release readiness for the work already merged. Phase C1 may ru
 \item Layering of inner and outer garments; correct far and near sleeves through turns.
 \item \file{put_on} and \file{take_off} for a jacket; button and unbutton as a state change.
 \item Historical and occupational stock outfits.
+\item Garment sockets that hold props or can be grabbed: the scroll tucked in Abraham's belt, Isaac catching Abraham by the collar.
 \end{itemize}
-\completion{Test film 1 (\emph{The Job Interview}, Section~\ref{sec:films}) renders with its costume gags; the costume gallery passes on three builds.}
+\completion{Test film 1 (\emph{Abraham and Isaac, Revisited}, Section~\ref{sec:films}): the six existing scenes render in costume, with every gag still working (the scroll from the belt, the catch by the collar, the slipping sandal); with the wardrobe turned off, their golden traces match. The costume gallery passes on three builds.}
 \blender{Garment meshes built from the traced hull outlines each frame (as the rope's curve is), given a little thickness.}
 
 \subsection{Phase C4: Interactive props and generic routines}
 
 \begin{itemize}
 \item Sockets and affordances on the existing furniture and carried props; containers (put in, take out, fill, empty).
-\item The first library expansion (cup, glass, plate, teapot, book, box, suitcase).
+\item The first library expansion (Section~\ref{sec:props}), led by what \emph{Balak and Balaam} needs.
+\item Riding: a rider attached to a quadruped's back socket (a \file{root_lock} with an astride pose), and macros \file{mount}, \file{dismount} and \file{ride_to}.
 \item Generic macros: \file{pick_up}, \file{place}, \file{give}, \file{sit_on}, \file{stand_up}, \file{drink}, \file{read}, \file{open}, \file{close}.
 \item A prop gallery and the first action gallery.
 \end{itemize}
@@ -599,13 +604,13 @@ Documentation and release readiness for the work already merged. Phase C1 may ru
 
 \begin{itemize}
 \item The shared face interface (\file{mouth_open}, \file{blink}, \file{look}) on every family.
-\item Quadruped builds (kitten, cat, small and large dog breeds) in place of one-off styles.
-\item \file{BirdGraph}, parrot first: folded and open wings, beak, perching, hopping, flight.
+\item Quadruped builds (kitten, cat, small and large dog breeds, and a donkey) in place of one-off styles.
+\item Optional, when a script needs it: \file{BirdGraph}, parrot first (folded and open wings, beak, perching, hopping, flight).
 \item Natural and anthropomorphic behavior as a character property; an upright animal on the biped rig.
 \item The macros of C4 for mouths, paws and beaks.
 \end{itemize}
-\completion{Test film 2 (\emph{The Unusual Tea Party}). The kitten episodes render frame for frame as before.}
-\blender{A cat build (body, tail, ears, face) and a bird build; talking mouths and beaks.}
+\completion{Test film 2 (\emph{Balak and Balaam}): the donkey talks, balks, crushes Balaam's foot against the wall and lies down under him. The kitten episodes render frame for frame as before.}
+\blender{Cat and donkey builds (body, tail, ears, face), a rider on a mount, and talking muzzles; a bird build if \file{BirdGraph} is made.}
 
 \subsection{Phase C6: Acting, comedy and education}
 
@@ -615,7 +620,7 @@ Documentation and release readiness for the work already merged. Phase C1 may ru
 \item General-purpose mathematical props: blackboard, pointer, playing cards, a graph prop.
 \item The generated capability matrix and the catalog.
 \end{itemize}
-\completion{Test film 3 (\emph{The Mathematics Lesson}).}
+\completion{Test film 3 (the Ocean City Hilton lobby scene): five characters in contemporary costume, lobby furniture, ensemble timing and comic reactions. The educational props have no test film; a gallery clip for each is their test.}
 \blender{The new props; acting modifiers need nothing new because they resolve to primitives.}
 
 \subsection{Phase C7: Follow-through}
@@ -628,15 +633,17 @@ Capes, coattails, scarves, long ears and tails with lag behind the skeleton.
 %======================================================================
 \section{Three short films as integration tests}\label{sec:films}
 
-Rather than developing the libraries in isolation, write three short comic scenes (30 to 90 seconds each) designed to exercise them. They double as regression tests and as public demonstrations. Their scripts would live in the \file{writing-guides} repository with the other shorts, and their \pam{} projects under \file{projects/}.
+Rather than developing the libraries in isolation, each group of phases is tested on one of David's own shorts. The films double as regression tests and as public demonstrations. Their scripts live in the \file{writing-guides} repository under \file{shorts/}, and their \pam{} projects under \file{projects/}. (Revision~1 proposed three invented premises: \emph{The Job Interview}, \emph{The Unusual Tea Party} and \emph{The Mathematics Lesson}. They are dropped.)
 
 \begin{enumerate}
-\item \textbf{The Job Interview} (Phases C2--C3). A nervous man dresses, tries on a jacket that is too large, fixes his tie, picks up a briefcase and goes to an interview. Tests costume changes, layering through turns and sitting, a door, a chair and a handshake.
-\item \textbf{The Unusual Tea Party} (Phases C4--C5). A cat, a dog and a parrot try to have a civilized conversation over tea, each with its own idea of how to hold a teacup. A hat changes heads, including the dog's; the parrot flies from a chair back to a shelf and comments on all of it. Tests the three skeleton families, species-specific manipulation, pouring and spilling, perching and flight. This film brings characters, clothing and props together and is the main stress test.
-\item \textbf{The Mathematics Lesson} (Phase C6). A kitten tries to teach the others a card trick; they interrupt, mishandle the cards and finally find the answer. Tests educational props, pointing, card handling, ensemble dialogue and comic reactions.
+\item \textbf{\emph{Abraham and Isaac, Revisited}} (Phases C2--C3). Script: \nolinkurl{writing-guides/shorts/abe-and-isaac}; \pam{} project: \nolinkurl{projects/abe-isaac}. The six scenes already run in Manim and Blender, so this film tests the wardrobe on a finished performance: robes, belts, collars and sandals on a small scholar (scale 0.48) and a huge wrestler (scale 0.80). Its gags put garments to work: the scroll is tucked in Abraham's belt and taken from it, Isaac catches Abraham by the collar and lets him dangle, Abraham's sandal slips, the satchel and the rope coil hang over his shoulder. With the wardrobe turned off, every existing golden trace must still match.
+
+\item \textbf{\emph{Balak and Balaam}} (Phases C4--C5). The latest version of the script is being located; once found, it is copied to \file{writing-guides/shorts/} before work on Phase C4 starts. If it follows Numbers~22, its central character is a talking animal acting as a natural one: Balaam rides a donkey, which sees an angel with a drawn sword in the road, turns aside, crushes Balaam's foot against a wall, lies down under him, and finally speaks. That tests a donkey build on the quadruped rig, riding, a talking muzzle, balking, a staff, a sword and a wall, and historical costume for Balak, his officials and Balaam. The script, once found, decides the details.
+
+\item \textbf{The Ocean City Hilton lobby} (Phase C6). A scene in the lobby of the Ocean City Hilton with Mrs.~Bosch, Brad, Zane, Yannos and Freydoon. The latest version is being located; once found, it is copied to \file{writing-guides/shorts/}. It tests the opposite of the first two films: five characters in contemporary costume at once, hotel-lobby furniture and props, ensemble blocking and timing, and comic reactions.
 \end{enumerate}
 
-\decide{whether to use these three premises, or test scenes drawn from the scripts that will actually be produced next (TNTD, the Avatar Academy screenplays, \emph{The Repairman}, more kitten episodes). The animals and costumes those scripts need should set the priorities within each phase.}
+None of the three films has a bird or a classroom, so \file{BirdGraph} and the educational props are built only when a script needs them, and are tested by gallery clips until then.
 
 %======================================================================
 \section{What to avoid}
@@ -658,18 +665,25 @@ Paid services in the pipeline & reproducibility and local independence \\
 \end{longtable}
 
 %======================================================================
-\section{Decisions for David before Phase C1}
+\section{Decisions}\label{sec:decisions}
+
+David's answers (November 30, 2026) to the decisions listed in Revision~1:
 
 \begin{enumerate}
-\item Approve the overall order: C1 sockets and anatomy, C2--C3 wardrobe, C4 props and routines, C5 animal actors, C6 acting and education, C7 follow-through.
-\item Approve rig descriptions as data \emph{alongside} the existing classes, rather than extracting the figures into rig files.
-\item Approve keeping the 19-joint quadruped unchanged.
-\item Approve the new folders \file{library/} and \file{galleries/}, with no existing files moved.
-\item Approve \file{socket} and \file{grip} as the new attachment keys (extending, not replacing, the current attachment dictionary).
-\item Choose: old clothing actions as permanent aliases, or deprecated with a warning.
-\item Choose the test films: the three premises above, or scenes from upcoming scripts.
-\item Later (before C7): where follow-through is computed.
+\item The overall order (C1 sockets and anatomy, C2--C3 wardrobe, C4 props and routines, C5 animal actors, C6 acting and education, C7 follow-through): \textbf{approved}.
+\item Rig descriptions as data alongside the existing classes, rather than extracting the figures into rig files: \textbf{approved}.
+\item The 19-joint quadruped unchanged: \textbf{approved}.
+\item New folders \file{library/} and \file{galleries/}, with no existing files moved: \textbf{approved}.
+\item \file{socket} and \file{grip} as new attachment keys, extending the current attachment dictionary: \textbf{approved}.
+\item The old clothing actions: \textbf{deprecated with a warning} (Section~\ref{sec:wardrobe}).
+\item The test films: \textbf{David's own shorts}: \emph{Abraham and Isaac, Revisited}; \emph{Balak and Balaam}; the Ocean City Hilton lobby scene (Section~\ref{sec:films}).
 \end{enumerate}
+
+\noindent Still open:
+\begin{itemize}
+\item Before Phase C4: the latest versions of the \emph{Balak and Balaam} script and the Hilton lobby scene, copied to \file{writing-guides/shorts/}.
+\item Before Phase C7: where follow-through is computed (Section~\ref{sec:phases}).
+\end{itemize}
 
 %======================================================================
 \section*{Concluding principle}
