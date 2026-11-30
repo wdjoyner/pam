@@ -72,7 +72,7 @@
 \vspace{0.5em}
 {\Large A Planning and Design Document}\par
 \vspace{0.7em}
-{\normalsize Revision 3 --- November 30, 2026}\par
+{\normalsize Revision 4 --- November 30, 2026}\par
 \vspace{0.3em}
 {\small Repository: \url{https://github.com/wdjoyner/pam}}\par
 \vspace{0.3em}
@@ -105,6 +105,8 @@ The three reviews agree on far more than they disagree. Section~\ref{sec:princip
 \paragraph{Revision 2.} David answered the decisions listed in Revision~1 (Section~\ref{sec:decisions}). The order of the phases, rig descriptions as data, the unchanged quadruped, the new folders and the \file{socket} and \file{grip} keys are approved; the old clothing actions are to be deprecated with a warning. The three invented test films are replaced by David's own shorts: \emph{Abraham and Isaac, Revisited}, \emph{Balak and Balaam}, and a scene in the lobby of the Ocean City Hilton (Section~\ref{sec:films}). Since none of them has a bird, \file{BirdGraph} becomes optional within Phase C5.
 
 \paragraph{Revision 3.} David added sea creatures to the cast: ordinary fish, a shark, a dolphin, an octopus and a clam. They need three new skeleton families (Section~\ref{sec:sea}), an underwater setting, and a solver for limbs with many segments. They are planned work in Phase C5, and Phase C1's rig descriptions now allow for figures that float, figures with many-segment limbs, and figures with a single hinge.
+
+\paragraph{Revision 4.} David replaced the Ocean City Hilton lobby scene with \emph{Quarantine Dogs} as the third test film, and both new scripts are now in \file{writing-guides/shorts/}: \nolinkurl{balak-and-balaam/balak-and-balaam.fountain} (Draft 3) and \nolinkurl{quarantine-dogs/quarantine-dogs.fountain}, both dated November 30, 2026. Section~\ref{sec:films} now describes what each script actually needs. The Revision~2 guess at \emph{Balak and Balaam} (an angel, a sword, a wall) was wrong and is removed. \emph{Quarantine Dogs} has a dog shark, a school of fish and a clam, so the sea creatures now have a test film. New needs from the two scripts are added to Phases C2--C6: hats that drop over the eyes, a sandal pulled off and thrown, bodies that grow rounder or thinner from scene to scene, tunics that split, a prop that shoots out another prop, herds, dog behaviors, and a video-meeting grid of separate windows.
 
 \paragraph{Conventions carried over.} Everything in the Blender roadmap's \emph{Project decisions and conventions} section still applies: the 15 fps frame clock; the compatibility rule (existing screenplays render as before, and every golden trace matches unless David approves re-recording it); new syntax listed in each pull request; any change to existing syntax raised with David first; American English throughout code, comments and documentation.
 
@@ -337,7 +339,7 @@ Gesture & fins, tail & flippers, fluke, head & arms, color & opening and snappin
 \bottomrule
 \end{longtable}
 
-\paragraph{Order of work.} Fish first (the swimmer rig and the swim wave), then shark and dolphin as builds, then the clam (small and quick), then the octopus (the many-segment solver is the largest piece). None of the three test films has a sea creature, so until a script does, each is tested by gallery clips (Section~\ref{sec:films}).
+\paragraph{Order of work.} The swimmer rig with the shark build first, because test film~3 (\emph{Quarantine Dogs}) needs Douglas the dog shark; then the school of small fish and the clam, which share his window. The dolphin and the octopus come after, and are tested by gallery clips until a script uses them (Section~\ref{sec:films}).
 
 %======================================================================
 \section{Wardrobe}\label{sec:wardrobe}
@@ -517,8 +519,8 @@ Vehicle & car, bicycle, cart & board, steer, move, exit \\
 \textbf{Priority} & \textbf{New or expanded props} \\
 \midrule
 \endhead
-First & sockets on the existing chair, desk, door, elevator, potted plant, briefcase, satchel and rope; cup, book, box, suitcase; a staff, a sword, a stone wall (\emph{Balak and Balaam}); a check-in desk, lobby sofa, luggage cart, bell (the Hilton lobby) \\
-Second & glass, plate, teapot, pen, paper, keys; playing cards, blackboard, whiteboard, pointer, chalk; bed, stairs, ladder, cabinet \\
+First & sockets on the existing chair, desk, door, briefcase, satchel and rope. \emph{Balak and Balaam}: a crown, a wax tablet and stylus, a punch card, a brass taxi meter and its receipt, a whip, foil-wrapped ribs, stone altars with smoke, a sign, a livestock pen, a tumbleweed, terrace steps. \emph{Quarantine Dogs}: a laptop, a dog bowl with olives, a water bowl, a sofa, an armchair, a wall clock, curtains, a window with a tree, a rock, a chunk of wetsuit \\
+Second & cup, glass, plate, teapot, book, box, suitcase, pen, paper, keys; playing cards, blackboard, whiteboard, pointer, chalk; bed, stairs, ladder, cabinet \\
 Third & umbrella, scissors, broom, hammer, shopping bag; a perch branch \\
 Later & bicycle, wheelchair, car, shopping cart; liquids, fire and smoke \\
 \bottomrule
@@ -567,8 +569,8 @@ Social & shake hands, embrace, pat, help up, exchange objects \\
 Gestures & point, beckon, applaud, cross arms, salute \\
 Comedy & trip, stumble, double take, recoil, spit take \\
 Educational & point at a diagram, write on a board, deal a card, demonstrate \\
-Animal & wag tail, sniff, scratch, pounce, groom, beg, sit, balk, lie down \\
-Riding & mount, ride, dismount, fall off, be thrown \\
+Animal & wag tail, sniff, scratch an ear with a back paw, lap from a bowl, bark, growl, flop the ears, pounce, groom, beg, sit, balk, lie down, lift a hoof over someone's foot \\
+Riding & mount, vault onto, ride, dismount, peel out, fall off, be thrown \\
 Bird & perch, flap, take off, land, peck, preen \\
 Sea & swim, glide, dart, circle, surface, dive, leap; crawl, jet, ink, change color; open and snap shut \\
 \bottomrule
@@ -624,6 +626,8 @@ Documentation and release readiness for the work already merged. Phase C1 may ru
 \item Rigid accessories: hats, caps, glasses, gloves, shoes, collars, bow ties, name tags. Bone bands: sleeves and trouser legs.
 \item The existing mechanisms moved underneath (Section~\ref{sec:wardrobe}), with identical output.
 \item Macros \file{put_on}, \file{take_off} and \file{hand_over} for rigid accessories.
+\item Hat states beyond worn and held: crooked, and dropped over the eyes (Balak's oversized crown). A worn garment that is pulled off and thrown becomes a free prop in flight (Balak's sandal).
+\item Accessories on animals from the start: a bow tie on a cat (Mr.~Mio in \emph{Quarantine Dogs}).
 \item A first costume gallery.
 \end{itemize}
 \completion{All golden traces match. A test scene: a hat goes from one head to a hand, to another head, and onto a dog; the ledger shows who wears it at the end of each scene. First costume pass on test film 1 (\emph{Abraham and Isaac}): sandals, belts, collars, and Abraham's satchel strap.}
@@ -636,7 +640,8 @@ Documentation and release readiness for the work already merged. Phase C1 may ru
 \item Layering of inner and outer garments; correct far and near sleeves through turns.
 \item \file{put_on} and \file{take_off} for a jacket; button and unbutton as a state change.
 \item Historical and occupational stock outfits.
-\item Garment sockets that hold props or can be grabbed: the scroll tucked in Abraham's belt, Isaac catching Abraham by the collar.
+\item Garment sockets that hold props or can be grabbed: the scroll tucked in Abraham's belt, Isaac catching Abraham by the collar; a sash holding a wax tablet, a stylus and a napkin (\emph{Balak and Balaam}).
+\item Bodies that change between scenes or during one: Zophar and Kemuel grow rounder each day while the guards grow gaunt. A build becomes a value that can be set per scene or animated; garments refit to it. A tunic can \emph{split} at a seam (a garment state), a napkin can hold it together, and a belt can be pulled one notch tighter.
 \end{itemize}
 \completion{Test film 1 (\emph{Abraham and Isaac, Revisited}, Section~\ref{sec:films}): the six existing scenes render in costume, with every gag still working (the scroll from the belt, the catch by the collar, the slipping sandal); with the wardrobe turned off, their golden traces match. The costume gallery passes on three builds.}
 \blender{Garment meshes built from the traced hull outlines each frame (as the rope's curve is), given a little thickness.}
@@ -646,37 +651,44 @@ Documentation and release readiness for the work already merged. Phase C1 may ru
 \begin{itemize}
 \item Sockets and affordances on the existing furniture and carried props; containers (put in, take out, fill, empty).
 \item The first library expansion (Section~\ref{sec:props}), led by what \emph{Balak and Balaam} needs.
-\item Riding: a rider attached to a quadruped's back socket (a \file{root_lock} with an astride pose), and macros \file{mount}, \file{dismount} and \file{ride_to}.
+\item Riding: a rider attached to a quadruped's back socket (a \file{root_lock} with an astride pose), and macros \file{mount} (including vaulting on), \file{dismount} and \file{ride_to}.
+\item A \file{throw} primitive: a prop leaves a socket along an arc and lands, or sticks to a target socket (the sandal past Balaam's ear; the receipt across Balak's face).
+\item Props that produce props: the brass taxi meter between the donkey's ears ticks, dings, flips a shekel on its dial, takes a flag-down, and shoots out a long receipt.
+\item Repeated scenery that accumulates across scenes: seven, fourteen, then twenty-one smoking altars on three hills.
 \item Generic macros: \file{pick_up}, \file{place}, \file{give}, \file{sit_on}, \file{stand_up}, \file{drink}, \file{read}, \file{open}, \file{close}.
 \item A prop gallery and the first action gallery.
 \end{itemize}
-\completion{Each macro works for two characters of different sizes without hand-tuned coordinates; each has a gallery clip and a golden trace.}
+\completion{Each macro works for two characters of different sizes without hand-tuned coordinates; each has a gallery clip and a golden trace. Test film 2 (\emph{Balak and Balaam}, Section~\ref{sec:films}) runs with its props and costume gags, at first with a placeholder donkey.}
 \blender{Prop sockets and container contents in the export.}
 
 \subsection{Phase C5: Animal actors}
 
 \begin{itemize}
 \item The shared face interface (\file{mouth_open}, \file{blink}, \file{look}) on every family.
-\item Quadruped builds (kitten, cat, small and large dog breeds, and a donkey) in place of one-off styles.
+\item Quadruped builds in place of one-off styles: kitten, cat, a Siamese cat, small and large dog breeds (a poodle, a retriever), a donkey, bulls and rams.
+\item Herds and crowds: a pen of bulls and rams that thins out scene by scene, and a crowd of peasants, as many light instances of one build.
+\item Dog and donkey behaviors: lapping from a bowl, scratching an ear with a back paw (a quadruped limb chain reaching the figure's own head socket), barking, growling, ears that flop to one side or the other (a body-part state), lifting a hoof over someone's foot, reading a scroll.
 \item Optional, when a script needs it: \file{BirdGraph}, parrot first (folded and open wings, beak, perching, hopping, flight).
-\item Sea creatures (Section~\ref{sec:sea}): \file{SwimmerGraph} with fish, shark and dolphin builds and the swim wave; \file{ClamGraph}; \file{OctopusGraph} with a many-segment (FABRIK) solver added to \file{pam/constraints.py}; underwater backdrop and props.
+\item Sea creatures (Section~\ref{sec:sea}): \file{SwimmerGraph} with the swim wave and a dog-shark build first (Douglas: upright, floating, magnificently toothy, a fin that can brush and tuck, a mouth that holds things), then fish (a school that drifts and scatters) and dolphin builds; breath bubbles; \file{ClamGraph}; \file{OctopusGraph} with a many-segment (FABRIK) solver added to \file{pam/constraints.py}; underwater backdrop and props.
 \item \file{swim_to}, \file{jet_to} and \file{crawl_to} locomotion, and an action gallery clip for each sea creature.
 \item Natural and anthropomorphic behavior as a character property; an upright animal on the biped rig.
 \item The macros of C4 for mouths, paws and beaks.
 \end{itemize}
-\completion{Test film 2 (\emph{Balak and Balaam}): the donkey talks, balks, crushes Balaam's foot against the wall and lies down under him. The kitten episodes render frame for frame as before.}
+\completion{Test film 2 (\emph{Balak and Balaam}) with its real donkey: she talks, keeps her meter running, threatens a guard's foot, reads her scroll, takes Balaam on board at a run and peels out. Test film 3 (\emph{Quarantine Dogs}): Polly, Randy, Douglas, the clam, the fish and Mr.~Mio all perform. The kitten episodes render frame for frame as before.}
 \blender{Cat and donkey builds (body, tail, ears, face), a rider on a mount, and talking muzzles; a bird build if \file{BirdGraph} is made. Swimmer bodies and octopus arms as tubes swept along their traced spines, with varying radius (the same approach as the rope's curve); the clam as two shell meshes on a hinge; a tinted water volume.}
 
 \subsection{Phase C6: Acting, comedy and education}
 
 \begin{itemize}
 \item Gestures, comedy routines and educational actions from the priority table.
+\item Multi-panel staging for \emph{Quarantine Dogs}: the frame divided into video-meeting windows, each a separate small stage with its own set and backdrop (Polly's living room, Randy's room with its window, Douglas's seabed), a lower-third label, and its own camera. Windows join with a sound, can be gray with the camera off, and the grid can carry an on-screen banner (``The host has muted all participants''). Muted barking: mouths move with no sound.
+\item Effects inside a window: a cloud of bubbles hiding a character, and a bubble stuck on the lens that magnifies one tooth.
 \item Optional \file{acting} modifiers built on \file{perform} and tics.
 \item General-purpose mathematical props: blackboard, pointer, playing cards, a graph prop.
 \item The generated capability matrix and the catalog.
 \end{itemize}
-\completion{Test film 3 (the Ocean City Hilton lobby scene): five characters in contemporary costume, lobby furniture, ensemble timing and comic reactions. The educational props have no test film; a gallery clip for each is their test.}
-\blender{The new props; acting modifiers need nothing new because they resolve to primitives.}
+\completion{Test film 3 (\emph{Quarantine Dogs}) complete: the meeting grid, the squirrel and curtains, the bubble gags, the three-count and the barking, and the muted ending. The educational props have no test film; a gallery clip for each is their test.}
+\blender{The new props; acting modifiers need nothing new because they resolve to primitives. Each meeting window is rendered as its own small Blender scene and composited into the grid, so Douglas's underwater window can have water and lighting of its own.}
 
 \subsection{Phase C7: Follow-through}
 
@@ -688,17 +700,30 @@ Capes, coattails, scarves, long ears and tails with lag behind the skeleton.
 %======================================================================
 \section{Three short films as integration tests}\label{sec:films}
 
-Rather than developing the libraries in isolation, each group of phases is tested on one of David's own shorts. The films double as regression tests and as public demonstrations. Their scripts live in the \file{writing-guides} repository under \file{shorts/}, and their \pam{} projects under \file{projects/}. (Revision~1 proposed three invented premises: \emph{The Job Interview}, \emph{The Unusual Tea Party} and \emph{The Mathematics Lesson}. They are dropped.)
+Rather than developing the libraries in isolation, each group of phases is tested on one of David's own shorts. The films double as regression tests and as public demonstrations. Their scripts live in the \file{writing-guides} repository under \file{shorts/}, and their \pam{} projects under \file{projects/}. (Revision~1 proposed three invented premises, and Revision~2 a scene in the Ocean City Hilton lobby. These are dropped.)
 
 \begin{enumerate}
 \item \textbf{\emph{Abraham and Isaac, Revisited}} (Phases C2--C3). Script: \nolinkurl{writing-guides/shorts/abe-and-isaac}; \pam{} project: \nolinkurl{projects/abe-isaac}. The six scenes already run in Manim and Blender, so this film tests the wardrobe on a finished performance: robes, belts, collars and sandals on a small scholar (scale 0.48) and a huge wrestler (scale 0.80). Its gags put garments to work: the scroll is tucked in Abraham's belt and taken from it, Isaac catches Abraham by the collar and lets him dangle, Abraham's sandal slips, the satchel and the rope coil hang over his shoulder. With the wardrobe turned off, every existing golden trace must still match.
 
-\item \textbf{\emph{Balak and Balaam}} (Phases C4--C5). The latest version of the script is being located; once found, it is copied to \file{writing-guides/shorts/} before work on Phase C4 starts. If it follows Numbers~22, its central character is a talking animal acting as a natural one: Balaam rides a donkey, which sees an angel with a drawn sword in the road, turns aside, crushes Balaam's foot against a wall, lies down under him, and finally speaks. That tests a donkey build on the quadruped rig, riding, a talking muzzle, balking, a staff, a sword and a wall, and historical costume for Balak, his officials and Balaam. The script, once found, decides the details.
+\item \textbf{\emph{Balak and Balaam}} (Phases C4--C5, with a costume pass from C2--C3). Script: \nolinkurl{writing-guides/shorts/balak-and-balaam/balak-and-balaam.fountain} (Draft 3). Five scenes on the palace terrace of Moab: Balaam sells King Balak a ``Deluxe Curse Number Two'' that never comes, while the king's livestock is eaten and his people starve. Its needs:
+ \begin{itemize}
+ \item \emph{Cast:} six humans at different scales (Balak 0.65, Balaam 0.80, the bulky associates Zophar and Kemuel 0.95, two guards 0.80), the donkey (a quadruped, 0.60), bulls and rams in a pen, starving peasants.
+ \item \emph{Costume:} an oversized crown that slips and drops over Balak's eyes; sandals (Balak hops on one foot, pulls one off and throws it); tunics that strain and split as Zophar and Kemuel grow rounder each day; a napkin tied on, untied, tucked into a sash, and later holding a tunic together; a belt pulled one notch tighter; guards who grow gaunt.
+ \item \emph{Props:} the donkey's brass taxi meter (ticking, dinging, shekels flipping, a flag-down, a receipt that shoots across the terrace and slaps Balak's face), a wax tablet and stylus, a punch card with an insert shot, foil-wrapped ribs carried like footballs, a whip, a ``VIP Chariot Loading'' sign, altars that multiply from 7 to 21 with smoke, an emptying livestock pen and a tumbleweed.
+ \item \emph{Animal acting:} the donkey talks, reads a scroll, lifts a hoof over a guard's foot, takes Balaam on at a run and peels out in a cloud of dust.
+ \end{itemize}
+ The script's \texttt{CHARACTER} lines use \texttt{build=medium} for humans and \texttt{type=quadruped build=stocky} for the donkey. \pam{} has neither build yet; Phase C1 maps them (or adds them) so the script compiles.
 
-\item \textbf{The Ocean City Hilton lobby} (Phase C6). A scene in the lobby of the Ocean City Hilton with Mrs.~Bosch, Brad, Zane, Yannos and Freydoon. The latest version is being located; once found, it is copied to \file{writing-guides/shorts/}. It tests the opposite of the first two films: five characters in contemporary costume at once, hotel-lobby furniture and props, ensemble blocking and timing, and comic reactions.
+\item \textbf{\emph{Quarantine Dogs}} (Phases C5--C6). Script: \nolinkurl{writing-guides/shorts/quarantine-dogs/quarantine-dogs.fountain}. Three executives meet by video call before their new CEO arrives: Polly (a poodle, Payroll) in her living room, Randy (a retriever, Receiving) in front of a window with a squirrel in the tree, and Douglas (a dog shark, Security) floating underwater beside a clam and a school of small fish, a chunk of a deliveryman's wetsuit in his teeth. The CEO, Mr.~Mio, turns out to be a Siamese cat in a bow tie. Its needs:
+ \begin{itemize}
+ \item \emph{Staging:} a video-meeting grid of separate windows, each its own set, joined one by one, with labels, a gray camera-off window, an on-screen banner and muted barking.
+ \item \emph{Animals:} a poodle, a retriever and a Siamese cat as quadruped builds acting at laptops; Douglas on the swimmer rig; a clam that snaps shut at every growl and grabs the wetsuit; fish that drift and scatter.
+ \item \emph{Behaviors:} lapping, scratching an ear with a back paw, floppy ears, barking, growling, breath bubbles that hide Douglas, a bubble on the lens magnifying a tooth, a fin brushing it away.
+ \end{itemize}
+ The script has no \texttt{CHARACTER} or \texttt{CAMERA} lines yet. They are added in a writing-guides pull request before work on Phase C5 starts.
 \end{enumerate}
 
-None of the three films has a bird, a sea creature or a classroom. \file{BirdGraph} and the educational props are built only when a script needs them. The sea creatures are planned work in Phase C5 regardless (David asked for them); until a script uses them, each is tested by gallery clips.
+None of the three films has a bird, a dolphin, an octopus or a classroom. \file{BirdGraph} and the educational props are built only when a script needs them. The dolphin and the octopus are planned work in Phase C5 regardless (David asked for them), tested by gallery clips until a script uses them.
 
 %======================================================================
 \section{What to avoid}
@@ -731,14 +756,15 @@ David's answers (November 30, 2026) to the decisions listed in Revision~1:
 \item New folders \file{library/} and \file{galleries/}, with no existing files moved: \textbf{approved}.
 \item \file{socket} and \file{grip} as new attachment keys, extending the current attachment dictionary: \textbf{approved}.
 \item The old clothing actions: \textbf{deprecated with a warning} (Section~\ref{sec:wardrobe}).
-\item The test films: \textbf{David's own shorts}: \emph{Abraham and Isaac, Revisited}; \emph{Balak and Balaam}; the Ocean City Hilton lobby scene (Section~\ref{sec:films}).
+\item The test films: \textbf{David's own shorts}: \emph{Abraham and Isaac, Revisited}; \emph{Balak and Balaam}; \emph{Quarantine Dogs}, which replaces the Ocean City Hilton lobby scene in Revision~4 (Section~\ref{sec:films}).
+\item Sea creatures (fish, shark, dolphin, octopus, clam): \textbf{added} in Revision~3.
 \end{enumerate}
 
 \noindent Still open:
 \begin{itemize}
-\item Before Phase C4: the latest versions of the \emph{Balak and Balaam} script and the Hilton lobby scene, copied to \file{writing-guides/shorts/}.
+\item Before Phase C5: \texttt{CHARACTER} and \texttt{CAMERA} lines for \emph{Quarantine Dogs} (a writing-guides pull request).
 \item Before Phase C7: where follow-through is computed (Section~\ref{sec:phases}).
-\item Revision 3 added sea creatures (fish, shark, dolphin, octopus, clam) at David's request; whether a script will feature them, and so serve as their test film, is open.
+\item The look of a dog shark (how much dog to add to the shark: ears, a dog's nose, a tail fin that wags) is for David to choose when Douglas is built.
 \end{itemize}
 
 %======================================================================
