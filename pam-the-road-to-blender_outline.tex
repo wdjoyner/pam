@@ -195,7 +195,7 @@ Before changing functionality, protect existing PAM behavior. The current code a
   \end{itemize}
 \item \textbf{Golden-trace tests.} Run \file{pam_trace.py} on each fixture, store the resulting trace JSON, and have the test compare a fresh trace against the stored one within a numerical tolerance. Because the tracer runs without writing video, these tests are fast, and a single comparison covers scaling, locomotion, poses, prop attachment and handoff, camera moves, and speech bubbles.
 \item Add a JSON validator that rejects unknown actions, invalid joint names, negative durations, and references to missing characters or props.
-\item Capture and report warnings from \file{fountain2pam.py} rather than silently ignoring unresolved \file{# REVIEW} comments.
+\item Capture and report warnings from \file{fountain2pam.py} rather than silently ignoring unresolved \texttt{\#~REVIEW} comments.
 \item Provide a command for validating an animation without rendering a video.
 \item \textbf{Check one assumption for Milestone 3.} Confirm whether Manim, in the dry-run mode the tracer uses, still advances updaters on every frame. If it does not, the tracer must step constraints itself. Knowing this now avoids a surprise later.
 \end{enumerate}
