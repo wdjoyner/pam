@@ -1,0 +1,354 @@
+[
+  {
+    "action": "cast",
+    "characters": {
+      "bob": {
+        "figure_type": "human",
+        "build": "broad",
+        "gender": "male",
+        "pose": "standing_side",
+        "scale": {
+          "sy": 0.7,
+          "sx": 0.7,
+          "anchor": "lankle"
+        },
+        "offset": [
+          -3.0,
+          0,
+          0
+        ],
+        "style": {
+          "head_label": "Bob"
+        },
+        "outfit": "bowler"
+      },
+      "alice": {
+        "figure_type": "human",
+        "build": "narrow",
+        "gender": "female",
+        "pose": "standing_side",
+        "facing": "left",
+        "scale": {
+          "sy": 0.6,
+          "sx": 0.6,
+          "anchor": "lankle"
+        },
+        "offset": [
+          0.2,
+          0,
+          0
+        ],
+        "style": {
+          "head_label": "Alice"
+        },
+        "outfit": [
+          {
+            "type": "glasses",
+            "color": "#222222"
+          }
+        ]
+      },
+      "rex": {
+        "figure_type": "dog",
+        "offset": [
+          3.2,
+          -1.95,
+          0
+        ],
+        "facing": "left",
+        "outfit": [
+          {
+            "type": "collar",
+            "color": "#c0392b"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "action": "outfits",
+    "outfits": {
+      "bowler": [
+        {
+          "type": "hat",
+          "color": "#e8c547"
+        },
+        {
+          "type": "bow_tie",
+          "color": "#b3261e"
+        },
+        {
+          "type": "shoes",
+          "color": "#5a3b22"
+        }
+      ]
+    }
+  },
+  {
+    "action": "continuity",
+    "scenes": [
+      "scene1",
+      "scene2",
+      "scene3"
+    ],
+    "props": {},
+    "ledger": {
+      "scene1": {
+        "opens_from": "initial",
+        "props": {
+          "bob_hat": {
+            "type": "hat",
+            "state": "held",
+            "attached": {
+              "to": "alice",
+              "kind": "character",
+              "socket": "hand_l",
+              "joint": "lwrist",
+              "mode": "held"
+            },
+            "size": 0.54
+          },
+          "bob_bow_tie": {
+            "type": "bow_tie",
+            "state": "worn",
+            "attached": {
+              "to": "bob",
+              "kind": "character",
+              "socket": "collar",
+              "joint": "neck",
+              "mode": "worn"
+            },
+            "size": 0.33
+          },
+          "bob_shoes": {
+            "type": "shoes",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "bob",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "bob",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.224
+          },
+          "alice_glasses": {
+            "type": "glasses",
+            "state": "worn",
+            "attached": {
+              "to": "alice",
+              "kind": "character",
+              "socket": "head",
+              "joint": "head",
+              "mode": "worn"
+            },
+            "size": 0.39
+          },
+          "rex_collar": {
+            "type": "collar",
+            "state": "worn",
+            "attached": {
+              "to": "rex",
+              "kind": "character",
+              "socket": "collar",
+              "joint": "neck",
+              "mode": "worn"
+            },
+            "size": 0.264
+          }
+        }
+      },
+      "scene2": {
+        "opens_from": "scene1",
+        "props": {
+          "bob_hat": {
+            "type": "hat",
+            "state": "worn",
+            "attached": {
+              "to": "alice",
+              "kind": "character",
+              "socket": "head_top",
+              "joint": "head",
+              "mode": "worn",
+              "grip": "bottom",
+              "by": "bottom"
+            },
+            "size": 0.54
+          },
+          "bob_bow_tie": {
+            "type": "bow_tie",
+            "state": "worn",
+            "attached": {
+              "to": "bob",
+              "kind": "character",
+              "socket": "collar",
+              "joint": "neck",
+              "mode": "worn"
+            },
+            "size": 0.33
+          },
+          "bob_shoes": {
+            "type": "shoes",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "bob",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "bob",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.224
+          },
+          "alice_glasses": {
+            "type": "glasses",
+            "state": "worn",
+            "attached": {
+              "to": "alice",
+              "kind": "character",
+              "socket": "head",
+              "joint": "head",
+              "mode": "worn"
+            },
+            "size": 0.39
+          },
+          "rex_collar": {
+            "type": "collar",
+            "state": "worn",
+            "attached": {
+              "to": "rex",
+              "kind": "character",
+              "socket": "collar",
+              "joint": "neck",
+              "mode": "worn"
+            },
+            "size": 0.264
+          }
+        }
+      },
+      "scene3": {
+        "opens_from": "scene2",
+        "props": {
+          "bob_hat": {
+            "type": "hat",
+            "state": "worn",
+            "attached": {
+              "to": "rex",
+              "kind": "character",
+              "socket": "head_top",
+              "joint": "head",
+              "mode": "worn",
+              "grip": "bottom",
+              "by": "bottom"
+            },
+            "size": 0.54
+          },
+          "bob_bow_tie": {
+            "type": "bow_tie",
+            "state": "worn",
+            "attached": {
+              "to": "bob",
+              "kind": "character",
+              "socket": "collar",
+              "joint": "neck",
+              "mode": "worn"
+            },
+            "size": 0.33
+          },
+          "bob_shoes": {
+            "type": "shoes",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "bob",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "bob",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.224
+          },
+          "alice_glasses": {
+            "type": "glasses",
+            "state": "worn",
+            "attached": {
+              "to": "alice",
+              "kind": "character",
+              "socket": "head",
+              "joint": "head",
+              "mode": "worn"
+            },
+            "size": 0.39
+          },
+          "rex_collar": {
+            "type": "collar",
+            "state": "worn",
+            "attached": {
+              "to": "rex",
+              "kind": "character",
+              "socket": "collar",
+              "joint": "neck",
+              "mode": "worn"
+            },
+            "size": 0.264
+          }
+        }
+      }
+    }
+  }
+]

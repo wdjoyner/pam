@@ -6439,6 +6439,133 @@ socket rides on, and a contact constraint the three joints of its limb.
 and solves a paw held on a prop as it solves a hand. Every golden
 trace is unchanged.
 
+\subsection{14.20 Garments and outfits (Phase C2a)}\label{garments-and-outfits}\index{garments}\index{wardrobe}\index{outfits}\index{outfit@\texttt{outfit}}\index{worn@\texttt{worn} (attachment mode)}\index{mirrors@\texttt{mirrors}}
+
+Phase C2 of \texttt{pam-characters-wardrobe-props\_plan.tex} adds a
+wardrobe (\texttt{pam/wardrobe.py}). \emph{A garment is a prop whose
+attachment is a body region.} It keeps its identity and its look while
+it is \emph{worn} (on a socket of its wearer's rig), \emph{held} (in a
+hand, or a dog's mouth) or \emph{placed} (on a prop, in one, or at rest
+on the stage). Taking off a hat, handing it over and putting it on a
+dog are \texttt{prop\_transition} steps; the trace records them and the
+continuity ledger carries them from scene to scene.
+
+\paragraph{Garment types.} The rigid accessories of Phase C2a:
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Type & Worn on & Notes \\
+\midrule
+\texttt{hat} & \texttt{head\_top} & the hat PAM always had; turns with the head \\
+\texttt{cap}, \texttt{delivery\_cap} & \texttt{head\_top} & mirrored with the wearer's facing \\
+\texttt{crown} & \texttt{head\_top} & turns with the head \\
+\texttt{glasses} & \texttt{head} & mirrored \\
+\texttt{collar}, \texttt{bow\_tie} & \texttt{collar} & also on dogs and cats \\
+\texttt{name\_tag} & \texttt{chest} & \texttt{text} \\
+\texttt{gloves} & \texttt{hand\_l}, \texttt{hand\_r} & a pair \\
+\texttt{shoes}, \texttt{sandals} & \texttt{foot\_l}, \texttt{foot\_r} & a pair; mirrored \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A garment item may give \texttt{size} (its width), \texttt{color},
+\texttt{stroke}, \texttt{style} and \texttt{text}. Without
+\texttt{size} it is fitted to the first character it is attached to:
+to the wearer's head (which has the size of the wearer's build) or body
+scale (\texttt{scale.sy}), computed from the cast entry, so that
+validating and playing agree. Its size is kept from then on, whoever
+has it, and the ledger carries it.
+
+\paragraph{Wearing, holding, placing.}
+
+\begin{verbatim}
+{"action": "props", "items": {
+  "bob_hat": {"type": "hat", "attached": {"to": "bob", "mode": "worn"}}}}
+{"action": "prop_transition", "prop": "bob_hat",
+ "attached": {"to": "bob", "socket": "hand_r"}, "frames": 9}
+{"action": "prop_transition", "prop": "bob_hat",
+ "attached": {"to": "rex", "mode": "worn"}, "frames": 12}
+\end{verbatim}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{"mode": "worn"} (a new attachment mode) puts a garment on
+  its wearer, on the garment's own socket and by its own grip unless
+  the attachment names a \texttt{socket} or \texttt{joint}.
+\item
+  A garment's state follows its attachment: \texttt{worn},
+  \texttt{held}, \texttt{placed} (modes \texttt{on}, \texttt{in},
+  \texttt{free}). A move with no \texttt{to} puts it in the state its
+  new attachment means; a \texttt{to} that disagrees is an error.
+\item
+  A pair given one attachment is worn one part per socket; its parts
+  move one by one as \texttt{"abe\_sandals.r"}. It is \texttt{mixed}
+  when its parts are in different states.
+\item
+  While worn, a garment is drawn in its \emph{layering slot} above its
+  wearer, turns with a biped's head, and (if asymmetric) is mirrored
+  with the wearer's facing. A garment whose wearer is off stage is off
+  stage too.
+\item
+  New garment types are stateful props whatever their item says;
+  \texttt{hat}, \texttt{delivery\_cap} and \texttt{name\_tag} are
+  garments only when their item has a state key, so a hat spawned the
+  old way is played and traced as before.
+\end{itemize}
+
+\paragraph{Layering slots.} From back to front: \texttt{far\_limb},
+\texttt{far\_sleeve}, \texttt{cape\_tail}, \texttt{torso},
+\texttt{torso\_garment}, \texttt{collar\_tie}, \texttt{head\_face},
+\texttt{hat\_glasses}, \texttt{held\_prop}, \texttt{near\_limb},
+\texttt{near\_sleeve}. Each is a small fractional $z$ above the
+wearer's depth (\texttt{wardrobe.SLOT\_Z}); the existing attachments
+keep the offsets they always had, below every slot in front of the body.
+
+\paragraph{Outfits.} A cast entry may name an \texttt{outfit}: a list
+of garment items, or the name of one, looked up in \texttt{outfits}
+blocks (a new action, in a scene or its sidecar) and then in
+\texttt{library/outfits/}.
+
+\begin{verbatim}
+{"action": "cast", "characters": {
+  "bob": {"figure_type": "human", "outfit": "bowler"},
+  "rex": {"figure_type": "dog", "outfit": [{"type": "collar"}]}}}
+{"action": "outfits", "outfits": {
+  "bowler": [{"type": "hat"}, {"type": "bow_tie"}, {"type": "shoes"}]}}
+\end{verbatim}
+
+Each garment becomes a prop named \texttt{<character>\_<type>}, worn
+when the scene opens. The outfits of a sidecar's cast are props of its
+continuity ledger, which records each garment's state, attachment and
+size at the end of every scene (the example is
+\texttt{projects/hat-handoff}).
+
+\paragraph{The old clothing actions.} \texttt{attach\_gloves},
+\texttt{attach\_shoes}, \texttt{attach\_torso\_icon},
+\texttt{attach\_name\_tag}, their \texttt{detach\_*} actions and
+\texttt{detach\_harness} still draw exactly what they drew; their
+shapes come from the wardrobe now (as do the dog harness, the face
+builder's hats and the socket of \texttt{on\_head\_of}). Each is
+deprecated: the player prints a warning and the validator reports
+\texttt{deprecated}, naming the garment that replaces it.
+
+\paragraph{The validator.} New findings: \texttt{not-garment} (only a
+garment is worn), \texttt{not-capable} (a wearer whose rig lacks the
+\texttt{wear} capability), \texttt{unknown-outfit},
+\texttt{unknown-garment}, \texttt{bad-outfit}, \texttt{deprecated}.
+
+\paragraph{The trace and Blender.} A garment's prop object has
+\texttt{"model": \{"kind": "garment", ...\}} with its type and size, its
+turns in \texttt{"angles"}, and a new list \texttt{"mirrors"}
+(\texttt{[[t, 1 | -1]]}). \texttt{trace2blender.py} builds hats, caps,
+shoes, sandals and gloves as simple solids and the others from their
+outlines, keeps them on their sockets, turns and mirrors them, and
+shows and hides them with their wearer. Every golden trace is
+unchanged.
+
 \chapter{Character Properties
 Reference}\label{character-properties-reference}
 

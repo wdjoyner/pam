@@ -29,6 +29,10 @@ Who reads them (`pam/rigs.py` loads them):
   `head_top`, `head` and `chest`);
 * the validator (`pam/validate.py`): an action the rig cannot perform,
   a joint or socket the figure does not have;
+* the wardrobe (`pam/wardrobe.py`, Phase C2): a garment is worn on a
+  socket (a hat on `head_top`, a collar on `collar`, shoes on `foot_l`
+  and `foot_r`), and only by a figure whose rig has the `wear`
+  capability;
 * the tracer and `trace2blender.py`: attachments record their socket,
   and a contact constraint records the limb it moves, so the Blender
   build solves a paw as it solves a hand.

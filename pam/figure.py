@@ -33,6 +33,7 @@ from .poses import (
 )
 from .builds import BUILDS, get_build
 from . import hooks as _hooks
+from . import wardrobe as _wardrobe
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  DEFAULT COLOUR PALETTE  (override via HumanGraph constructor)
@@ -2047,15 +2048,14 @@ class HumanGraph:
         if size is None:
             size = 0.22 * self._scale_sy
         w = size
-        h = 0.85 * size
 
         gloves: dict[str, Ellipse] = {}
         updaters: dict[str, callable] = {}
 
         for side, joint in (("l", "lwrist"), ("r", "rwrist")):
-            glove = Ellipse(width=w, height=h)
-            glove.set_fill(color=color, opacity=1.0)
-            glove.set_stroke(color=stroke_color, width=stroke_width)
+            # (drawn by the wardrobe: pam/wardrobe.py, Phase C2)
+            glove = _wardrobe.legacy_glove(color, w, stroke_color,
+                                           stroke_width)
             glove.move_to(self.dots[joint].get_center())
 
             def _follow_wrist(m, fig=self, j=joint):
@@ -2133,16 +2133,16 @@ class HumanGraph:
         if size is None:
             size = 0.32 * self._scale_sy
         length = size
-        height = 0.40 * size
-        y_drop = 0.30 * height   # ankle sits ~60% up the shoe's short axis
 
         shoes: dict[str, Ellipse] = {}
         updaters: dict[str, callable] = {}
 
         for side, joint in (("l", "lankle"), ("r", "rankle")):
-            shoe = Ellipse(width=length, height=height)
-            shoe.set_fill(color=color, opacity=1.0)
-            shoe.set_stroke(color=stroke_color, width=stroke_width)
+            # (drawn by the wardrobe: pam/wardrobe.py, Phase C2; the
+            # ankle sits ~60% up the shoe's short axis, y_drop above
+            # its center)
+            shoe, y_drop = _wardrobe.legacy_shoe(color, length,
+                                                 stroke_color, stroke_width)
             shoe.move_to(self.dots[joint].get_center()
                          + np.array([0, -y_drop, 0]))
             # Track applied facing on the mobject so the updater
@@ -2464,17 +2464,10 @@ class DogGraph:
         # spine_mid (the Polygon will be translated each frame by the
         # updater so motion through morph_to / trot_to is handled).
         sm = self.pose["spine_mid"] + self.offset
-        A = sm + np.array([sign * HARNESS_X_TAIL_OFFSET, 0,                0])
-        B = sm + np.array([sign * HARNESS_X_HEAD_OFFSET, 0,                0])
-        C = sm + np.array([sign * HARNESS_X_HEAD_OFFSET, HARNESS_Y_DROP,   0])
-
-        panel = Polygon(
-            A, B, C,
-            color=color,
-            fill_color=color,
-            fill_opacity=1.0,
-            stroke_width=self.style.get("edge_width", 2.5),
-        )
+        # (drawn by the wardrobe: pam/wardrobe.py, Phase C2)
+        panel, _ = _wardrobe.harness_polygon(
+            sm, sign, color, self.style.get("edge_width", 2.5),
+            HARNESS_X_TAIL_OFFSET, HARNESS_X_HEAD_OFFSET, HARNESS_Y_DROP)
 
         # Bounding-box-center offset from spine_mid is constant for a rigid
         # polygon — derive it once so the updater can use a simple move_to.

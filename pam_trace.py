@@ -220,12 +220,19 @@ keys:
   "part_of", "part"     the composite prop a part belongs to
   "model"               what to build ({"kind": "knife_blade", ...};
                         a scroll's sizes and text layout, {"kind":
-                        "scroll", ...})
+                        "scroll", ...}; a garment, Phase C2: {"kind":
+                        "garment", "garment": "hat", "size": [w, h],
+                        "colors"}, a pair's part {"garment":
+                        "garment_piece", "of": "sandals", "side"})
   "attachments"         [[t, attachment], ...]: from t the prop is on
                         this attachment (as in pam/prop_states.py: to,
                         kind, joint or point, mode, hidden, ...)
   "angles"              [{"t0", "t1", "rate", "from", "to"}]: turns, in
                         degrees
+  "mirrors"             [[t, 1 | -1], ...] (Phase C2, garments): from t
+                        the prop is drawn as built (1) or mirrored
+                        about the vertical through its grip (-1); a
+                        worn garment faces the way its wearer faces
   "shape"               a deformable prop (a rope's piece, model
                         {"kind": "rope_piece", "width", "points",
                         "colors"}): its control points frame by frame,
@@ -809,6 +816,13 @@ class PropTracker:
                      "rate": rate if t1 > t0 else "linear",
                      "from": _r4(rec["_angle"]), "to": _r4(ang)})
                 rec["_angle"] = ang
+            # mirrored (Phase C2: a worn garment faces the way its
+            # wearer faces: a cap's bill, a sandal's strap)
+            mir = getattr(mob, "pam_mirror", None)
+            if mir is not None and float(mir) != rec.get("_mirror", 1.0):
+                rec.setdefault("mirrors", []).append([_r4(t0),
+                                                      int(float(mir))])
+                rec["_mirror"] = float(mir)
             # pam_follows (hats, tags, backpacks ride on a figure)
             fol = getattr(mob, "pam_follows", None)
             if fol != rec["_follows"]:
@@ -985,6 +999,11 @@ class PropTracker:
         self.resolve_holds()
         out = []
         for rec in self.recs:
+            model = getattr(rec.get("_mob"), "pam_model", None)
+            if isinstance(model, dict) and model.get("kind") == "garment":
+                # a garment is sized once, to its first wearer, which
+                # may be after its record was opened (Phase C2)
+                rec["model"] = _json_safe(model)
             if rec.get("_shape"):
                 rec["shape"] = self._shape_runs(rec["_shape"])
             r = {k: v for k, v in rec.items() if not k.startswith("_")}

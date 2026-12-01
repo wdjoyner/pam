@@ -633,6 +633,8 @@ Documentation and release readiness for the work already merged. Phase C1 may ru
 \completion{All golden traces match. A test scene: a hat goes from one head to a hand, to another head, and onto a dog; the ledger shows who wears it at the end of each scene. First costume pass on test film 1 (\emph{Abraham and Isaac}): sandals, belts, collars, and Abraham's satchel strap.}
 \blender{Meshes for the rigid accessories and bands, following their sockets; garment state changes in the trace drive visibility and parenting.}
 
+\noindent\textbf{Split into two pull requests (proposed December 2026).} \emph{C2a}: \file{pam/wardrobe.py} (registry, layering slots, outfits in the sidecar, garment states on the prop-state machinery, garments in the ledger), the rigid accessories, the existing mechanisms moved underneath, their Blender meshes, and the hat test (\file{projects/hat-handoff}). \emph{C2b}: bone bands (sleeves and trouser legs), the \file{put_on}, \file{take_off} and \file{hand_over} macros, the hat states \emph{crooked} and \emph{over the eyes}, the cat's bow tie in a scene, the first costume gallery, and the costume pass on \emph{Abraham and Isaac}.
+
 \subsection{Phase C3: Region garments}
 
 \begin{itemize}

@@ -1,0 +1,14 @@
+[
+  {"_comment": "Scene 1. Bob takes off his hat and hands it to Alice."},
+  {"action": "set_background", "color": "#9fc7e8"},
+  {"action": "fade_in", "who": "bob", "rt": 0.2},
+  {"action": "fade_in", "who": "alice", "rt": 0.2},
+  {"action": "wait", "frames": 6},
+  {"action": "prop_transition", "prop": "bob_hat",
+   "attached": {"to": "bob", "socket": "hand_r"}, "frames": 9},
+  {"action": "walk_to", "who": "bob", "x": -1.0},
+  {"action": "prop_transition", "prop": "bob_hat",
+   "attached": {"to": "alice", "socket": "hand_l"}, "frames": 9},
+  {"action": "say", "who": "alice", "text": "For me?", "frames": 18},
+  {"action": "wait", "frames": 6}
+]

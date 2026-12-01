@@ -2468,7 +2468,43 @@ BACK_TYPES = {"door": WALL_Y - 0.06, "pocket_door": WALL_Y - 0.06,
 
 # Parts of stateful props that have a 3D model (the trace says which
 # in a prop object's "model").
-MODEL_KINDS = ("knife_handle", "knife_blade", "scroll", "rope_piece")
+MODEL_KINDS = ("knife_handle", "knife_blade", "scroll", "rope_piece",
+               "garment")
+# Garments (Phase C2, pam/wardrobe.py) built as solids; the others
+# (crown, glasses, collar, bow tie, name tag) are their Manim outlines
+# extruded, as any cutout.
+GARMENT_SOLIDS = ("hat", "cap", "shoe", "sandal", "glove")
+
+
+def garment_model(rec):
+    """What to build for a garment's prop object: its registry model
+    (hat, cap, shoe, ...) and its size [w, h], or (None, None)."""
+    m = rec.get("model") or {}
+    if m.get("kind") != "garment":
+        return None, None
+    g = m.get("garment")
+    if g == "garment_piece":
+        g = {"shoes": "shoe", "sandals": "sandal",
+             "gloves": "glove"}.get(m.get("of"), m.get("of"))
+    else:
+        try:
+            from pam import wardrobe as _w
+            g = (_w.spec_of(g) or {}).get("model", g)
+        except Exception:
+            pass
+    return g, m.get("size")
+
+
+def mirror_at(rec, t):
+    """+1 or -1: whether a prop object is drawn mirrored at time t (its
+    "mirrors" rows; Phase C2)."""
+    v = 1
+    for tm, sgn in rec.get("mirrors") or ():
+        if tm <= t + 1e-6:
+            v = int(sgn)
+        else:
+            break
+    return v
 ATTACH_FRONT = 0.05          # a prop on another sits this far in front
 BLADE_THICK, HANDLE_THICK = 0.012, 0.035
 ROPE_Y = -0.15               # a rope sits just in front of the figures
@@ -3816,6 +3852,98 @@ class PropBuilder:
         wm.use_replace = True
         return [body, wire], spin, pulse, face_m
 
+    def build_garment(self, plan, root, tag):
+        """A garment (Phase C2): a hat or cap, a shoe, a sandal or a
+        glove as a simple solid about the center of its bounding box
+        (as Manim draws it before it is mirrored; the toe or bill toward
+        +x); anything else as its extruded outline.  Rigid: it follows
+        its socket through the holds, turns with the wearer's head
+        (its "angles") and is mirrored with the wearer's facing (its
+        "mirrors")."""
+        import bmesh
+        bpy = self.bpy
+        rec = plan.rec
+        kind, size = garment_model(rec)
+        if kind not in GARMENT_SOLIDS:
+            return self.build_cutout(plan, root, tag)
+        w, h = (size or [plan.w, plan.h])[:2]
+        cols = (rec.get("model") or {}).get("colors") or {}
+        fill = cols.get("fill") or rec["colors"].get("fill") or "#5a3b22"
+        mat = self.mat("garment " + fill, hex_rgba(fill), roughness=0.6)
+
+        def ellipsoid(name, rx, ry, rz, loc, m):
+            bm = bmesh.new()
+            bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10,
+                                      radius=1.0)
+            for v in bm.verts:
+                v.co.x = v.co.x * rx + loc[0]
+                v.co.y = v.co.y * ry + loc[1]
+                v.co.z = v.co.z * rz + loc[2]
+            me = bpy.data.meshes.new(name)
+            bm.to_mesh(me)
+            bm.free()
+            for p in me.polygons:
+                p.use_smooth = True
+            return self.obj(name, me, root, m)
+
+        out = []
+        if kind == "hat":
+            out.append(self.obj(tag + ".brim", _cyl_mesh(
+                bpy, tag + ".brim", w / 2, -h / 2, -h / 2 + 0.02, 0, 0, 20),
+                root, mat))
+            out.append(self.obj(tag + ".crown", _cyl_mesh(
+                bpy, tag + ".crown", w * 0.28, -h / 2, h / 2, 0, 0, 20),
+                root, mat))
+        elif kind == "cap":
+            d = w / 1.35                    # the dome (the bill sticks out)
+            cx = -0.175 * d
+            out.append(ellipsoid(tag + ".dome", d / 2, d / 2, h,
+                                 (cx, 0, -h / 2), mat))
+            out.append(self.obj(tag + ".bill", _box_mesh(
+                bpy, tag + ".bill", 0.55 * d, d * 0.6, 0.02,
+                (cx + 0.58 * d, 0, -h / 2 + 0.02)), root, mat))
+        elif kind == "shoe":
+            out.append(ellipsoid(tag + ".shoe", w / 2, w * 0.2, h / 2,
+                                 (0, 0, 0), mat))
+        elif kind == "sandal":
+            out.append(self.obj(tag + ".sole", _box_mesh(
+                bpy, tag + ".sole", w, w * 0.32, max(h * 0.35, 0.012),
+                (0, 0, -h / 2 + h * 0.175)), root, mat))
+            out.append(self.obj(tag + ".strap", _box_mesh(
+                bpy, tag + ".strap", w * 0.12, w * 0.36, h * 0.6,
+                (-0.05 * w, 0, 0)), root, mat))
+        elif kind == "glove":
+            out.append(ellipsoid(tag + ".glove", w / 2, w / 2, h / 2,
+                                 (0, 0, 0), mat))
+        for o in out:
+            if hasattr(o, "visible_shadow"):
+                o.visible_shadow = True
+        return out
+
+    def mirror_keys(self, plan, body, tag):
+        """A garment mirrored with its wearer's facing (Phase C2): an
+        empty between the model and its parent whose x scale is +1 or
+        -1, keyed with constant steps.  A model built from the Manim
+        outline is mirrored relative to how it was when the outline was
+        captured."""
+        rec = plan.rec
+        rows = rec.get("mirrors") or []
+        if not rows:
+            return body
+        ref = 1
+        if garment_model(rec)[0] not in GARMENT_SOLIDS:
+            ref = mirror_at(rec, _visible_from(rec) or 0.0)
+        mir = self.bpy.data.objects.new(tag + ".mirror", None)
+        mir.empty_display_size = 0.04
+        self.col.objects.link(mir)
+        mir.parent = body
+        keys = KeyList(self.opt.fps)
+        keys.add(0.0, [mirror_at(rec, 0.0) * ref], ("CONSTANT", "AUTO"))
+        for t, sgn in rows:
+            keys.add(t, [int(sgn) * ref], ("CONSTANT", "AUTO"))
+        apply_keys(self.bpy, mir, "scale", [(0, 0, lambda v: v)], keys)
+        return mir
+
     def build_cutout(self, plan, root, tag):
         """Extrude the Manim outline: filled shapes become thin solids,
         strokes become round tubes; later parts sit closer to the camera
@@ -4066,7 +4194,10 @@ class PropBuilder:
                 stats[tag] = {"kind": k, "keys": len(rope_keys(rec)),
                               "holds": 0, "dz": 0.0, "stateful": True}
                 continue
-            if k == "knife_handle":
+            if k == "garment":
+                parts = self.build_garment(
+                    plan, self.mirror_keys(plan, body, tag), tag)
+            elif k == "knife_handle":
                 parts = self.build_knife_handle(plan, body, tag)
             elif k == "knife_blade":
                 parts = self.build_knife_blade(plan, body, tag)

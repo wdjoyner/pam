@@ -568,6 +568,7 @@ from pam.props import build_prop, resolve_position
 from pam.actions import ACTION_REGISTRY, _resolve_speaker
 from pam.actions import _figure_type_of
 from pam import rigs as _pam_rigs
+from pam import wardrobe as _pam_wardrobe
 from pam.tics import fragment_applies as _fragment_applies
 from pam.tics import get_fragment as _get_fragment
 from pam import hooks as _pam_hooks
@@ -2062,7 +2063,7 @@ class _SoundCues:
 # what state each prop is in at the end of every scene.  It is read and
 # written by pam/prop_states.py, not merged here.
 
-_SIDECAR_ACTIONS = ("cast", "faces", "scene_props", "props")
+_SIDECAR_ACTIONS = ("cast", "faces", "scene_props", "props", "outfits")
 
 
 def _bubble_scale_kw(step):
@@ -2110,6 +2111,7 @@ def _merge_sidecar(actions: list, script_path: str) -> list:
 
     # ── names the scene defines itself (these win on collision) ─────
     scene_cast, scene_faces, scene_props = set(), set(), set()
+    scene_outfits = set()
     for step in actions:
         a = step.get("action")
         if a == "cast":
@@ -2118,6 +2120,8 @@ def _merge_sidecar(actions: list, script_path: str) -> list:
             scene_faces.update(step.get("characters", {}))
         elif a in ("props", "scene_props"):
             scene_props.update(step.get("items", {}))
+        elif a == "outfits":
+            scene_outfits.update(step.get("outfits", {}))
 
     merged: list = []
     n_chars = n_faces = n_props = n_overridden = 0
@@ -2132,8 +2136,10 @@ def _merge_sidecar(actions: list, script_path: str) -> list:
                 ignored_types.add(a)
             continue
         block = dict(block)                    # never mutate loaded JSON
-        key   = "items" if a in ("props", "scene_props") else "characters"
-        wins  = {"cast": scene_cast, "faces": scene_faces}.get(a, scene_props)
+        key   = "items" if a in ("props", "scene_props") else \
+            "outfits" if a == "outfits" else "characters"
+        wins  = {"cast": scene_cast, "faces": scene_faces,
+                 "outfits": scene_outfits}.get(a, scene_props)
         entries = {k: v for k, v in block.get(key, {}).items()
                    if k not in wins}
         dropped = len(block.get(key, {})) - len(entries)
@@ -2395,6 +2401,14 @@ class PAMPlayer(MovingCameraScene):
         actions = _pam_prop_states.rewrite_reparents(actions)
         actions, _n_continuity, _continuity = \
             _pam_prop_states.with_continuity(actions, script_path)
+        # Phase C2 (pam/wardrobe.py): the garments of every cast
+        # outfit, worn when the scene opens (those the ledger carries
+        # are declared above, where the scene before left them).
+        _outfit_problems = []
+        actions = _pam_wardrobe.expand_outfits(actions, _outfit_problems)
+        for _lv, _, _msg in _outfit_problems:
+            print(f"PAMPlayer: outfits — {_msg}"
+                  + ("" if _lv == "error" else " (warning)") + ".")
         _states_on = (_continuity is not None
                       or _pam_prop_states.uses_states(actions))
         if _continuity is not None:
@@ -2997,6 +3011,7 @@ class PAMPlayer(MovingCameraScene):
                 _cspec = cast[name]
                 if _cspec.get("glove_color"):
                     _gstep = {"action": "attach_gloves", "who": name,
+                              "_auto": True,
                               "color": _cspec["glove_color"]}
                     if _cspec.get("glove_size") is not None:
                         _gstep["size"] = _cspec["glove_size"]
@@ -3007,6 +3022,7 @@ class PAMPlayer(MovingCameraScene):
                         _h(fig, _gstep, self, name, props=props, cast=cast)
                 if _cspec.get("shoe_color"):
                     _sstep = {"action": "attach_shoes", "who": name,
+                              "_auto": True,
                               "color": _cspec["shoe_color"]}
                     if _cspec.get("shoe_size") is not None:
                         _sstep["size"] = _cspec["shoe_size"]
@@ -4454,6 +4470,12 @@ class PAMPlayer(MovingCameraScene):
             # schema.  Expression variants are still registered lazily by
             # act_attach_face via register_variants(); the faces block only
             # carries base character definitions.
+            # ── outfits (Phase C2, pam/wardrobe.py) ──────────────────
+            # Named outfits for the cast's "outfit" keys; read when the
+            # screenplay is loaded (expand_outfits).  Nothing to play.
+            if act == "outfits":
+                continue
+
             if act == "faces":
                 try:
                     from pam.face_builder import load_faces
@@ -4982,9 +5004,9 @@ class PAMPlayer(MovingCameraScene):
                 _sock_owner, _sock = None, None
                 if owner:
                     _sock_owner = owner
-                    _sock = ("head_top" if ptype in
-                             ("hat", "delivery_cap", "silver_hair")
-                             else "head")
+                    # (the wardrobe knows which garments sit on
+                    # head_top: a hat, a cap)
+                    _sock = _pam_wardrobe.spawn_socket(ptype, True)
                 elif owner_torso:
                     _sock_owner, _sock = owner_torso, "chest"
                 fig = _get_fig(_sock_owner) if _sock_owner else None

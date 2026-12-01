@@ -305,6 +305,14 @@ def build_composite_prop(name: str, x=0.0, y=0.0, parts=None,
 
 PROP_TYPES["composite_prop"] = build_composite_prop
 
+# ── garments (Phase C2, pam/wardrobe.py) ─────────────────────────────────
+# New garment types (cap, crown, glasses, collar, bow_tie; the pairs
+# shoes, sandals, gloves), and the hat, delivery cap and name tag made
+# able to take a "size" (the same drawing otherwise).
+from pam import wardrobe as _wardrobe
+PROP_TYPES.update(_wardrobe.prop_builders())
+_wardrobe.wrap_existing(PROP_TYPES)
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  FACTORY ENTRY POINT

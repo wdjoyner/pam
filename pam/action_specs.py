@@ -43,6 +43,8 @@ PLAYER_ACTIONS = frozenset({
     # declarations
     "audio", "cast", "depth_config", "faces", "props", "scene_objects",
     "scene_props", "zones",
+    # garments (Phase C2, pam/wardrobe.py): named outfits
+    "outfits",
     # characters
     "change_uniform", "fade_in", "say", "trot_to", "wave",
     # props and scene objects
