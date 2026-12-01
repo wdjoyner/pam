@@ -1821,9 +1821,51 @@ A region hull covers a region of the body: a closed outline whose corners are wo
 - **Inner and outer.** Hulls are layered in the order they were put on: an outfit's garments in the outfit's order, and a hull put on later goes over the ones the wearer already has on. The record's `layer` (0 for the innermost) says where it is, and the continuity ledger carries it to the next scene.
 - **Near and far.** A figure that wears a hull or sleeves is drawn in layers. Its far arm, the far sleeve and a prop in the far hand go behind its body. Under a hull that covers the torso go the torso lines, and under any hull go the legs and trousers. A satchel strap goes over the hulls. The head, the neck and the near arm stay in front, and the near sleeve and the rigid garments (collar, belt, sandals) on top. The near arm is the left arm of a figure facing right and the right arm of one facing left; in a front view both arms are near. As a figure turns, they change places. The torso garments go under the body plane, so another figure's arms (a hug) still draw over them. A figure that wears none of these is drawn exactly as before.
 
+### Garments that hold things, bodies that change (Phase C3b)
+
+**Places.** A garment can hold props and be taken hold of. Its places:
+
+| Garment | Places |
+|---|---|
+| `belt` | `tuck` (the front of the belt), `back` |
+| `sash` | `tuck`, `side`, `back` |
+| `collar` | `grab` |
+| any region hull | `collar` (the middle of its neck) |
+| `tunic` | `seam` (where it splits) |
+
+A prop goes in a place with an ordinary attachment to the garment, and a hand takes hold of one with `joint_to_prop`:
+
+```json
+{"action": "prop_transition", "prop": "scroll",
+ "attached": {"to": "abraham_belt", "point": "tuck", "mode": "in", "angle": 25}}
+{"action": "constrain", "id": "c", "type": "joint_to_prop", "who": "isaac",
+ "joint": "rwrist", "prop": "abraham_collar", "point": "grab"}
+```
+
+While the garment is worn, the place is worked out from its wearer's joints on every frame (a belt's and a sash's from the hips, forward the way the wearer faces), and in the trace a prop in it is held on those joints; when the wearer turns, it is held again with its new offset. A prop in a garment whose wearer is not on stage is not on stage either. `catch_by_collar` takes hold of the target's collar this way when the target wears one on the neck (a `collar`, plain or `robe`); otherwise it holds the neck as before. In `projects/abe-isaac` the scroll is in the `tuck` place of Abraham's belt from Scene 1 to Scene 6, and Isaac catches Abraham by his robe collar in Scene 3.
+
+**New garments and props.** A `sash` (worn on `belt`, with a knot and a hanging end) and a `napkin` (worn on `collar`, tied round the neck as a bib; untied, it can be held, tucked into a sash, or laid over a split seam). Two new props: a `wax_tablet` and a `stylus`.
+
+**Bodies that change.** How round a figure is, its **girth** (1: as built; up to 2.0, rounder; down to 0.6, gaunt), is a cast key, so it can be set per scene in a scene's own cast block, and the new action `reshape` changes it, at once or over its frames:
+
+```json
+{"action": "cast", "characters": {"zophar": {"girth": 1.2}}}
+{"action": "reshape", "who": "kemuel", "girth": 1.7, "frames": 15}
+```
+
+The region hulls refit to it on every frame: rounder, a garment fills out (in a side view the belly goes forward, the back a little); gaunter, it hangs narrower. The stick figure itself does not change shape: the garments show the change. `reshape` is a top-level step (or a step of a `sequence`), not a step of a parallel block.
+
+**A seam that splits.** A `tunic` (machine `seamed`) is worn `worn` or `split`: `{"action": "prop_transition", "prop": "kemuel_tunic", "to": "split", "frames": 2}`. The seam on the side the wearer faces (in a front view, the right) pulls in, so a gap opens in the outline; moved on the same wearer, it stays split. A napkin laid on the tunic's `seam` place holds it together: `{"action": "prop_transition", "prop": "kemuel_napkin", "attached": {"to": "kemuel_tunic", "point": "seam"}}`.
+
+**A belt one notch tighter.** A `belt` or `sash` (machine `buckled`) has a display field `notch` (0 to start): `{"action": "prop_transition", "prop": "guard1_belt", "display": {"notch": 1}}`. Each notch narrows the belt a little and cinches the waist of the hulls its wearer has on. The ledger carries the notch to the next scene.
+
+**Stock outfits.** `library/outfits/` has historical outfits (`shepherd`, `king`, `seer`, `associate`, `palace_guard`, `peasant`) and occupational ones (`scientist`, `business_suit`, `waiter`, `schoolteacher`), and `dog_in_winter`; its README lists their garments.
+
+**Facing.** Garments follow a human figure's facing as walking and running set it (as the Phase C2 sandals do): the near arm, a jacket's opening, a belly and a seam are on the side the figure last walked toward. A human posed to face left (`standing_side_left`) without walking keeps facing right for its garments.
+
 ### The costume gallery
 
-`galleries/costume/costume_gallery.json` shows every garment type of Phase C2 on four human builds, a dog and a cat, through a wave, a turn, a walk, the hat states and the three macros. `galleries/costume/region_gallery.json` (Phase C3a) shows every region hull on the default, narrow and broad builds and a dog, through a turn, walks both ways (the arms change places) and a jacket taken off, handed over, put on over a robe and buttoned. `galleries/render_gallery.sh galleries/costume/costume_gallery.json` renders a gallery and makes a contact sheet; with `BLENDER=1` it also builds it in Blender.
+`galleries/costume/costume_gallery.json` shows every garment type of Phase C2 on four human builds, a dog and a cat, through a wave, a turn, a walk, the hat states and the three macros. `galleries/costume/places_gallery.json` (Phase C3b) shows the stock outfits `seer`, `associate`, `palace_guard` and `shepherd` on three builds, a tablet, a stylus and a scroll taken from a sash and a belt, a napkin worn, untied, tucked into a sash and laid over a split seam, one body growing rounder and another gaunter, and a belt pulled one notch tighter. `galleries/costume/region_gallery.json` (Phase C3a) shows every region hull on the default, narrow and broad builds and a dog, through a turn, walks both ways (the arms change places) and a jacket taken off, handed over, put on over a robe and buttoned. `galleries/render_gallery.sh galleries/costume/costume_gallery.json` renders a gallery and makes a contact sheet; with `BLENDER=1` it also builds it in Blender.
 
 Keys of a garment item, besides those of any prop item: `size` (its width in stage units), `color`, `stroke`, `style`, `text` (a name tag), and for bands `span` and `end`. Without `size`, a garment is fitted to the first character it is attached to: hats, caps, crowns, glasses, collars and bow ties to the wearer's head (which has the size of the wearer's build), name tags, gloves, shoes and sandals to the wearer's body scale (`scale.sy`). Its size is then kept, whoever has it (Balak's crown will be too big because it was made for someone else), and the ledger carries it to the next scene.
 
@@ -1876,6 +1918,7 @@ A named outfit is looked up in `outfits` blocks (new action, in the scene or the
 - Only a garment can be worn (`not-garment`), by a character whose rig has the `wear` capability (the Governor cannot); a garment worn on a socket the wearer lacks is an error (shoes on a dog: no `foot_l`).
 - An outfit that names no known outfit (`unknown-outfit`), a garment type that does not exist (`unknown-garment`), an item key a garment does not use.
 - A jacket buttoned or unbuttoned while it is not worn, or a robe asked to be `open` or `closed` (`state-requires`, `bad-state`); `"point": "collar"` on a prop that is not a region hull (`bad-constraint`).
+- A place a garment does not have (`bad-attach`, naming the places it has; `bad-constraint` for `joint_to_prop`); a `girth` outside 0.6 to 2.0 (`bad-girth`); a `reshape` in a parallel block (`timeline-unsupported`).
 
 ### In the trace and in Blender
 

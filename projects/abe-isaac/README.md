@@ -272,3 +272,9 @@ near hand (the scroll, the phone) in front, and the strap over the robe
 but under what he holds. Isaac wears no hull and is drawn as before;
 his arms draw over Abraham's robe in the hugs.
 
+Since Phase C3b the scroll is in the `tuck` place of Abraham's belt
+(the cue `s01_into_belt` attaches it to `abraham_belt`, and the ledger
+keeps it there until he takes it out in Scene 6), and in Scene 3 Isaac
+catches him by the robe collar he wears (`catch_by_collar` holds
+`abraham_collar` by its `grab` place).
+

@@ -1,0 +1,28 @@
+{
+  "outfit": "shepherd",
+  "_comment": "A shepherd or a patriarch (Abraham): a belted robe with long sleeves, a robe's collar, sandals.",
+  "garments": [
+    {
+      "type": "robe",
+      "color": "#8a6d3b"
+    },
+    {
+      "type": "sleeves",
+      "style": "long",
+      "color": "#8a6d3b"
+    },
+    {
+      "type": "collar",
+      "style": "robe",
+      "color": "#e8dcc0"
+    },
+    {
+      "type": "belt",
+      "color": "#5a3b22"
+    },
+    {
+      "type": "sandals",
+      "color": "#7a5230"
+    }
+  ]
+}

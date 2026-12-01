@@ -1166,6 +1166,31 @@ class CatchByCollar(_Routine):
                   f"'{self.target}' clear of the ground (he is too tall "
                   f"for the arm); his feet trail.")
 
+    def collar_garment(self, tj):
+        """(name, mobject) of a garment the target wears on joint *tj*
+        that can be grabbed (a collar with a ``grab`` place), or None."""
+        from pam import wardrobe as _wardrobe
+        from pam import rigs as _rigs
+        mgr = getattr(self.scene, "_pam_prop_states", None)
+        if mgr is None:
+            return None
+        for target, link in list(mgr.links.items()):
+            att = link.attach or {}
+            info = getattr(link.mob, "pam_garment", None) or {}
+            if att.get("to") != self.target or att.get("mode") != "worn" \
+                    or "grab" not in _wardrobe.places(info.get("type")):
+                continue
+            g = _wardrobe.spec_of(info.get("type")) or {}
+            try:
+                js = _rigs.socket_joints(_rigs.rig_for(self.b),
+                                         g.get("socket"))
+            except (KeyError, IndexError):
+                continue
+            if list(js) == [tj]:
+                self.measured["collar_garment"] = target
+                return target, link.mob
+        return None
+
     def phases(self):
         Phase = _tl.Phase
         a, b, n, step = self.a, self.b, self.n, self.step
@@ -1176,8 +1201,18 @@ class CatchByCollar(_Routine):
         def held():
             return any(c.id == cid for c in self.mgr.active)
 
+        collar = self.collar_garment(tj)
+
         def grab(blend):
-            if not held():
+            if held():
+                return
+            if collar is not None:
+                # he takes hold of the collar he wears (Phase C3b: a
+                # garment place that can be grabbed)
+                self.hold(_cn.JointToProp(cid, self.who, a, self.joint,
+                                          collar[0], collar[1], "grab",
+                                          blend=blend))
+            else:
                 self.hold(_cn.JointToJoint(cid, self.who, a, self.joint,
                                            self.target, b, tj,
                                            blend=blend))

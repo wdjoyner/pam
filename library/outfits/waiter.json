@@ -1,0 +1,31 @@
+{
+  "outfit": "waiter",
+  "_comment": "A waiter: a shirt with long sleeves, a black vest and trousers, a bow tie, shoes.",
+  "garments": [
+    {
+      "type": "shirt",
+      "color": "#ffffff"
+    },
+    {
+      "type": "sleeves",
+      "style": "long",
+      "color": "#ffffff"
+    },
+    {
+      "type": "vest",
+      "color": "#1c1c1c"
+    },
+    {
+      "type": "trousers",
+      "color": "#1c1c1c"
+    },
+    {
+      "type": "bow_tie",
+      "color": "#1c1c1c"
+    },
+    {
+      "type": "shoes",
+      "color": "#1a1a1a"
+    }
+  ]
+}

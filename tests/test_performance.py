@@ -746,8 +746,13 @@ def test_scenes_1_and_2_end_where_the_ledger_says(scenes):
         led = ledger[f"scene{n}"]["props"]
         scroll = tt.prop_object(trace, "scroll")
         x, y, w, h = tt.prop_box(trace, scroll, end)
-        assert led["scroll"]["attached"]["joint"] == "rhip"
-        assert dist((x, y), abe[end]["rhip"]) < 2e-3
+        # in his belt (Phase C3b: the belt's "tuck" place, the middle
+        # of his hips)
+        assert led["scroll"]["attached"]["to"] == "abraham_belt"
+        assert led["scroll"]["attached"]["point"] == "tuck"
+        hips = [(a + b) / 2 for a, b in zip(abe[end]["lhip"],
+                                             abe[end]["rhip"])]
+        assert dist((x, y), hips) < 2e-3
         assert [s for _, s in tt.prop_state(trace, "knife")["states"]][-1] \
             == led["knife"]["state"]
 

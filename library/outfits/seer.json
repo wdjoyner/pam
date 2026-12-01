@@ -1,0 +1,23 @@
+{
+  "outfit": "seer",
+  "_comment": "A traveling seer (Balaam): a tunic with long sleeves, a sash to keep a tablet and stylus in, sandals.",
+  "garments": [
+    {
+      "type": "tunic",
+      "color": "#6c3483"
+    },
+    {
+      "type": "sleeves",
+      "style": "long",
+      "color": "#6c3483"
+    },
+    {
+      "type": "sash",
+      "color": "#d4ac0d"
+    },
+    {
+      "type": "sandals",
+      "color": "#7a5230"
+    }
+  ]
+}

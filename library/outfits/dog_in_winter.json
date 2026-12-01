@@ -1,0 +1,14 @@
+{
+  "outfit": "dog_in_winter",
+  "_comment": "A dog dressed for the cold: a sweater and a collar.",
+  "garments": [
+    {
+      "type": "dog_sweater",
+      "color": "#c0392b"
+    },
+    {
+      "type": "collar",
+      "color": "#1c1c1c"
+    }
+  ]
+}

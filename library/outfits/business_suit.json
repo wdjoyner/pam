@@ -1,0 +1,32 @@
+{
+  "outfit": "business_suit",
+  "_comment": "A business suit: a shirt, a buttoned jacket with long sleeves, trousers, a bow tie, shoes.",
+  "garments": [
+    {
+      "type": "shirt",
+      "color": "#ffffff"
+    },
+    {
+      "type": "trousers",
+      "color": "#2c3e50"
+    },
+    {
+      "type": "jacket",
+      "color": "#2c3e50",
+      "state": "closed"
+    },
+    {
+      "type": "sleeves",
+      "style": "long",
+      "color": "#2c3e50"
+    },
+    {
+      "type": "bow_tie",
+      "color": "#b3261e"
+    },
+    {
+      "type": "shoes",
+      "color": "#1a1a1a"
+    }
+  ]
+}

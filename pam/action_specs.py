@@ -46,6 +46,8 @@ PLAYER_ACTIONS = frozenset({
     # garments (Phase C2, pam/wardrobe.py): named outfits, and the
     # macros that become timed blocks of primitives (Phase C2b)
     "outfits", "put_on", "take_off", "hand_over",
+    # a body that changes (Phase C3b)
+    "reshape",
     # characters
     "change_uniform", "fade_in", "say", "trot_to", "wave",
     # props and scene objects

@@ -133,7 +133,10 @@ Holds come from the prop_attach / prop_release hook events.  (Phase
 C2b: a garment worn on a socket between two joints, a belt on both
 hips, is held on both joints, with its offset from their middle; a
 worn garment that is mirrored, or that changes how it sits on the head,
-is released and held again on that frame with its new offset.)  A
+is released and held again on that frame with its new offset.  Phase
+C3b: a prop in a worn garment's place, the scroll in a belt, is held on
+the joints the garment rides on, and held again when the place moves
+against them.)  A
 "carry_end" release (the end of a carry) is soft: when the next event
 for that prop is a release by the same figure with no walking in
 between (carry, then place_on), the hold runs through to that release.

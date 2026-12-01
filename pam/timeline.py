@@ -200,7 +200,8 @@ DEFAULT_SECONDS_KEY = "rt"
 # sequence.  ``say`` and ``parallel`` are played by the block runner
 # below; ``constrain`` reads its own ``frames``.
 FRAME_ACTIONS = (frozenset(SECONDS_KEY) | {"constrain", "parallel",
-                                           "prop_transition", "screen_fade"}
+                                           "prop_transition", "screen_fade",
+                                           "reshape"}
                  | _specs.TIMELINE_ROUTINES)
 
 # Keys that only the timeline understands.  A step that carries one is

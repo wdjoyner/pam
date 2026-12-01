@@ -172,6 +172,17 @@ record's ``layer`` says where (``assign_layer``), and the ledger keeps
 it.  ``put_on`` and ``take_off`` take a hull by its collar
 (``"point": "collar"`` on their ``joint_to_prop``).
 
+Places, bodies, seams and notches (Phase C3b)
+---------------------------------------------
+A garment can hold props and be taken hold of (``places``, see
+"garment places" below: a belt's ``tuck``, a sash's ``side``, a
+collar's ``grab``, a tunic's ``seam``).  How round a figure is, its
+``girth``, is a cast key and the action ``reshape`` changes it; the
+hulls refit to it (``girth_of``).  A tunic (machine ``seamed``) can be
+``split``; a belt or a sash (machine ``buckled``) has a display field
+``notch`` that narrows it and cinches the hulls under it
+(``cinch_of``).  The stock outfits are in ``library/outfits/``.
+
 Outfits
 -------
 A cast entry may name an outfit (new key, Phase C2)::
@@ -216,9 +227,21 @@ BAND_POINTS = 6         # control points of a band (its center line)
 # (``side``: -1, 0, +1), and how it is pushed off that point (in the
 # units of a default figure at scale 1; see "Region hulls" below).
 
-def _c(at, side, w=0.0, pad=0.0, below=0.0, drop=0.0, opening=0):
-    return {"at": at, "side": side, "w": w, "pad": pad, "below": below,
-            "drop": drop, "open": opening}
+def _c(at, side, w=0.0, pad=0.0, below=0.0, drop=0.0, opening=0,
+       belly=0.0, seam=False, cinch=False):
+    """A corner (see "region hulls" below).  Phase C3b adds: *belly*,
+    how much the corner moves out as its wearer grows rounder (girth);
+    *seam*, the corner that pulls in when the garment splits at a seam;
+    *cinch*, a corner at the waist that a belt pulls in."""
+    c = {"at": at, "side": side, "w": w, "pad": pad, "below": below,
+         "drop": drop, "open": opening}
+    if belly:
+        c["belly"] = belly
+    if seam:
+        c["seam"] = True
+    if cinch:
+        c["cinch"] = True
+    return c
 
 
 def _lr(*parts):
@@ -237,12 +260,32 @@ def _mid(neck, hips=None):
     return [{"neck": neck, "lhip": (1 - neck) / 2, "rhip": (1 - neck) / 2}]
 
 
-def _upper(w_sh=0.30, pad_sh=0.12, w_arm=0.33, pad_arm=0.04, w_nk=0.16):
-    """The right half of a top's upper body, from the armpit to the
-    neck (its left half is the mirror)."""
-    return [_c(_lr(("shoulder", 0.78), ("hip", 0.22)), +1, w_arm, pad_arm),
-            _c(_lr("shoulder"), +1, w_sh, pad_sh, below=-0.06),
-            _c(["neck"], +1, w_nk, below=0.04)]
+def _upper(w_sh=0.30, pad_sh=0.12, w_arm=0.33, pad_arm=0.04, w_nk=0.16,
+           seam=False):
+    """The right half of a top's upper body, from the belly to the
+    neck (its left half is the mirror).  With *seam*, three corners at
+    the belly, the middle one of which pulls in when the seam splits
+    (Phase C3b)."""
+    w_b = max(w_arm - 0.01, 0.30)
+    if seam:
+        belly = [_c(_lr(("shoulder", 0.30), ("hip", 0.70)), +1, w_b, 0.02,
+                    belly=0.85),
+                 _c(_lr(("shoulder", 0.40), ("hip", 0.60)), +1, w_b, 0.02,
+                    belly=0.97),
+                 _c(_lr(("shoulder", 0.45), ("hip", 0.55)), +1, w_b, 0.02,
+                    belly=1.0, seam=True),
+                 _c(_lr(("shoulder", 0.50), ("hip", 0.50)), +1, w_b, 0.02,
+                    belly=0.97),
+                 _c(_lr(("shoulder", 0.60), ("hip", 0.40)), +1, w_b, 0.02,
+                    belly=0.85)]
+    else:
+        belly = [_c(_lr(("shoulder", 0.45), ("hip", 0.55)), +1, w_b, 0.02,
+                    belly=1.0)]
+    return belly + [
+        _c(_lr(("shoulder", 0.78), ("hip", 0.22)), +1, w_arm, pad_arm,
+           belly=0.5),
+        _c(_lr("shoulder"), +1, w_sh, pad_sh, below=-0.06, belly=0.15),
+        _c(["neck"], +1, w_nk, below=0.04)]
 
 
 def _mirror(corners):
@@ -265,12 +308,15 @@ def _top(hem, upper, neckline=()):
     return right + list(neckline) + _mirror(right)
 
 
-_SHIRT = _top([_c(_lr("hip"), +1, 0.30, 0.06, below=0.12)], _upper())
+_SHIRT = _top([_c(_lr("hip"), +1, 0.30, 0.06, below=0.12, belly=0.6,
+                  cinch=True)], _upper())
 _TUNIC = _top([_c(_lr(("hip", 0.25), ("knee", 0.75)), +1, 0.34, 0.12,
-                  drop=0.03)], _upper(pad_arm=0.04))
+                  drop=0.03, belly=0.4),
+               _c(_lr("hip"), +1, 0.32, 0.08, belly=0.7, cinch=True)],
+              _upper(pad_arm=0.04, seam=True))
 _ROBE = _top([_c(_lr(("knee", 0.45), ("ankle", 0.55)), +1, 0.40, 0.18,
-                 drop=0.05),
-              _c(_lr("hip"), +1, 0.34, 0.10)],
+                 drop=0.05, belly=0.3),
+              _c(_lr("hip"), +1, 0.34, 0.10, belly=0.7, cinch=True)],
              _upper(w_sh=0.32, w_arm=0.36, pad_arm=0.06, w_nk=0.15))
 _DRESS = _top([_c(_lr(("hip", 0.15), ("knee", 0.85)), +1, 0.38, 0.24,
                   below=0.06, drop=0.04),
@@ -356,6 +402,7 @@ GARMENTS = {
         "class": "rigid", "socket": "collar", "grip": "center",
         "slot": "collar_tie", "measure": "head", "fit": 0.6,
         "model": "collar",
+        "places": {"grab": [0.0, 0.0]},
     },
     "bow_tie": {
         "class": "rigid", "socket": "collar", "grip": "center",
@@ -390,8 +437,25 @@ GARMENTS = {
     },
     "belt": {
         "class": "rigid", "socket": "belt", "grip": "center",
+        "machine": "buckled",
         "slot": "collar_tie", "measure": "body", "fit": 0.42,
         "model": "belt",
+        "places": {"tuck": [0.0, 0.0], "back": [-0.16, 0.0]},
+    },
+    # ── Phase C3b: a sash holds things tucked into it; a napkin is worn
+    #    tied round the neck, tucked away, or laid over a split seam
+    "sash": {
+        "class": "rigid", "socket": "belt", "grip": "center",
+        "machine": "buckled",
+        "slot": "collar_tie", "measure": "body", "fit": 0.46,
+        "model": "sash",
+        "places": {"tuck": [0.06, 0.0], "side": [0.16, 0.02],
+                   "back": [-0.16, 0.0]},
+    },
+    "napkin": {
+        "class": "rigid", "socket": "collar", "grip": "top",
+        "slot": "collar_tie", "measure": "head", "fit": 0.75,
+        "model": "napkin",
     },
     # ── bone bands (Phase C2b): a tapered strip along a limb, or a
     #    strap between two places, its shape worked out on every frame
@@ -450,6 +514,7 @@ GARMENTS = {
     },
     "tunic": {
         "class": "hull", "socket": "chest", "outline": _TUNIC,
+        "machine": "seamed",
         "covers": ("torso", "legs"), "slot": "torso_garment",
         "measure": "body", "fit": 1.0, "model": "hull",
         "colors": ("#a0522d",),
@@ -613,10 +678,41 @@ MACHINES["fastened"] = {
     },
     "garment": True,
 }
+# A tunic (Phase C3b) can split at a seam: a way of being worn, kept
+# while it stays on the same wearer:
+# {"action": "prop_transition", "prop": "kemuel_tunic", "to": "split",
+# "frames": 2}.  A napkin over the seam holds it together (attached to
+# the tunic's "seam" place).
+SPLIT = "split"
+MACHINES["seamed"] = {
+    "initial": PLACED,
+    "states": {
+        WORN:   {"mode": ["worn"]},
+        SPLIT:  {"mode": ["worn"]},
+        HELD:   {"mode": ["held"]},
+        PLACED: {"mode": list(PLACED_MODES)},
+    },
+    "garment": True,
+}
+# A belt or a sash (Phase C3b) has notches: a display field, so pulling
+# it one notch tighter is {"action": "prop_transition", "prop":
+# "guard1_belt", "display": {"notch": 1}}.  Each notch cinches the waist
+# of the hulls its wearer has on and narrows the belt.
+MACHINES["buckled"] = {
+    "initial": PLACED,
+    "states": {
+        WORN:   {"mode": ["worn"]},
+        HELD:   {"mode": ["held"]},
+        PLACED: {"mode": list(PLACED_MODES)},
+    },
+    "display": {"notch": 0},
+    "garment": True,
+}
 # the states that are ways of being worn, by machine (the first is the
 # one a garment is in when it is put on)
 MACHINE_WORN = {"garment": (WORN,), "headwear": WORN_STATES,
-                "fastened": (OPEN, CLOSED)}
+                "fastened": (OPEN, CLOSED), "seamed": (WORN, SPLIT),
+                "buckled": (WORN,)}
 
 
 def worn_states(machine):
@@ -980,7 +1076,9 @@ def size_mob(mob, width):
     *width*, about its grip, once."""
     if getattr(mob, "pam_sized", False):
         return
-    w = float(mob.width) or 1.0
+    # (a belt pulled tighter is narrower than its size)
+    w = float(mob.width) / float(getattr(mob, "pam_notch_scale", 1.0)) \
+        or 1.0
     k = float(width) / w
     if abs(k - 1.0) > 1e-9:
         mob.scale(k)
@@ -1028,6 +1126,7 @@ def fit(mgr, link):
         rec = mgr.world.props.get(base)
         if rec is not None and "size" not in rec:
             rec["size"] = round(float(mob.width), 4)
+    mob.pam_worn_by = fig if att.get("mode") == "worn" else None
     if fig is None:
         return None, None, False
     g = spec_of(gtype) or {}
@@ -1240,8 +1339,32 @@ def _build(name, gtype, x=0.0, y=0.0, color=None, size=None, style=None,
         knot.set_fill(c, 1.0).set_stroke(sk, 1.4)
         g = VGroup(left, right, knot)
         grip = P(0.0, 0.0)
+    elif gtype == "sash":
+        c = color or "#b03a2e"
+        band = RoundedRectangle(width=w, height=0.26 * w,
+                                corner_radius=0.1 * w).move_to(P(0, 0))
+        band.set_fill(c, 1.0).set_stroke(sk, 1.4)
+        knot = Circle(radius=0.08 * w).move_to(P(0.22, 0.0))
+        knot.set_fill(c, 1.0).set_stroke(sk, 1.2)
+        tail = Polygon(P(0.2, -0.04), P(0.3, -0.04), P(0.34, -0.36),
+                       P(0.24, -0.33))
+        tail.set_fill(c, 1.0).set_stroke(sk, 1.2)
+        g = VGroup(band, tail, knot)
+        grip = P(0.0, 0.0)
+    elif gtype == "napkin":
+        c = color or "#f4f1e8"
+        cloth = Polygon(P(-0.5, 0.0), P(0.5, 0.0), P(0.42, -0.9),
+                        P(-0.42, -0.9))
+        cloth.set_fill(c, 1.0).set_stroke(sk, 1.2)
+        knot = Polygon(P(-0.12, 0.0), P(0.12, 0.0), P(0.06, -0.12),
+                       P(-0.06, -0.12))
+        knot.set_fill(c, 1.0).set_stroke(sk, 1.0)
+        g = VGroup(cloth, knot)
+        grip = P(0.0, 0.0)
     else:
         raise ValueError(f"no builder for garment '{gtype}'")
+    if gtype in ("belt", "sash"):
+        _notched(g)
     g.pam_sized = bool(size)       # else fitted to its first wearer
     return _stamp(g, name, gtype, x, y, grip_xy=grip,
                   colors={"fill": color or None, "stroke": sk},
@@ -1541,6 +1664,123 @@ def build_band(name, type="sleeves", x=0.0, y=0.0, color=None, size=None,
     return grp
 
 
+# ── garment places (Phase C3b) ───────────────────────────────────────────
+#
+# A garment can hold things and be taken hold of.  Its registry entry
+# names its places, as [forward, up] from its socket in the units of a
+# default figure (forward: the way its wearer faces):
+#
+#   belt     tuck (the scroll in Abraham's belt), back
+#   sash     tuck, side, back (Balaam's tablet and stylus; a napkin)
+#   collar   grab (Isaac catches Abraham by it)
+#
+# and a region hull has two of its own: ``collar`` (the middle of its
+# neck) and, on a tunic, ``seam`` (where it splits; a napkin laid over
+# it holds it together).  A prop is put in a place with an ordinary
+# attachment to the garment:
+#
+#   {"action": "prop_transition", "prop": "scroll",
+#    "attached": {"to": "abraham_belt", "point": "tuck", "mode": "in"}}
+#
+# and a hand takes hold of one with ``joint_to_prop``
+# (``"prop": "abraham_collar", "point": "grab"``).  While the garment is
+# worn, the place is worked out from its wearer's joints on every frame
+# (it is where the garment is, without waiting for the garment to be
+# drawn), and a prop in it is held on those joints in the trace; a
+# garment that is not worn has its places at its middle.
+
+def places(gtype):
+    """The names of the places of garment *gtype*."""
+    g = spec_of(gtype) or {}
+    out = list((g.get("places") or {}))
+    if g.get("class") == "hull":
+        out.append("collar")
+        if any(c.get("seam") for c in g.get("outline") or ()):
+            out.append("seam")
+    return out
+
+
+def place_xy(mob, name):
+    """``(xy, fig, joints)``: where place *name* of garment *mob* is now,
+    the figure that wears it and the joints a prop in it rides on; None
+    when *mob* is not a worn garment or has no such place."""
+    import numpy as np
+    info = getattr(mob, "pam_garment", None) or {}
+    gtype = info.get("type")
+    fig = getattr(mob, "pam_worn_by", None)
+    g = spec_of(gtype) or {}
+    if fig is None or getattr(fig, "dots", None) is None \
+            or name not in places(gtype):
+        return None
+    from pam import rigs as _rigs
+    if g.get("class") == "hull":
+        joints = ["lhip", "rhip"]
+        if name == "collar":
+            a = mob.pam_anchor()
+            return (float(a[0]), float(a[1])), fig, joints
+        rec = getattr(mob, "pam_state_record", None) or {}
+        pts = hull_points(fig, gtype, rec.get("state"),
+                          cinch=getattr(mob, "pam_cinch", 0.0),
+                          intact=True)
+        if pts is None:
+            return None
+        fr = body_frame(fig, g.get("frame", "body"))
+        face = facing_sign(fig)
+        ks = [i for i, c in enumerate(g["outline"]) if c.get("seam")]
+        # the seam on the front: the side the wearer faces (in a front
+        # view, the right)
+        k = next((i for i in ks
+                  if g["outline"][i]["side"] == face), ks[0])
+        if fr is not None and fr[5] > FRONT_VIEW:
+            k = next((i for i in ks if g["outline"][i]["side"] > 0), k)
+        return (float(pts[k][0]), float(pts[k][1])), fig, joints
+    dx, dy = g["places"][name]
+    rig = _rigs.rig_for(fig)
+    sock = g.get("socket")
+    try:
+        x, y = _rigs.socket_xy(fig, sock, rig)
+        Ux, Uy = _rigs._scale_of(fig, rig)
+        joints = list(_rigs.socket_joints(rig, sock))
+    except (KeyError, IndexError):
+        return None
+    x += facing_sign(fig) * float(dx) * float(Ux)
+    y += float(dy) * float(Uy)
+    return (float(x), float(y)), fig, joints
+
+
+def _notched(g):
+    """A belt or a sash narrows a little with each notch it is pulled
+    tighter (its display field ``notch``)."""
+    def draw(screen, display, _g=g):
+        n = int((display or {}).get("notch", 0) or 0)
+        want = max(1.0 - 0.06 * n, 0.5)
+        have = float(getattr(_g, "pam_notch_scale", 1.0))
+        if abs(want - have) > 1e-9:
+            c = _g.get_center()
+            _g.stretch(want / have, 0, about_point=c)
+            _g.pam_notch_scale = want
+    g.pam_draw_display = draw
+
+
+GIRTH_DEFAULT = 1.0
+GIRTH_MIN, GIRTH_MAX = 0.6, 2.0     # gaunt ... spherical as a boulder
+
+
+def girth_of(fig):
+    """How round live figure *fig* is now (Phase C3b): its cast
+    ``girth``, or where a ``reshape`` step has it on this frame."""
+    ramp = getattr(fig, "pam_girth_ramp", None)
+    g = float(getattr(fig, "pam_girth", GIRTH_DEFAULT) or GIRTH_DEFAULT)
+    if ramp is None:
+        return g
+    f0, n, a, b = ramp
+    clock = getattr(fig, "pam_frame_clock", None)
+    f = clock() if callable(clock) else f0 + n
+    k = min(max((f - f0) / max(n, 1), 0.0), 1.0)
+    k = k * k * (3 - 2 * k)
+    return a + k * (b - a)
+
+
 # ── region hulls (Phase C3a) ─────────────────────────────────────────────
 #
 # A region hull is a closed outline over a region of the body (a shirt,
@@ -1631,17 +1871,29 @@ def _frame_of(J, kind, Ux, Uy, face, front=None):
     return O, s, n, Ux, Uy, f, face
 
 
-def outline_points(gtype, J, frame, state=None):
+GIRTH_FRONT, GIRTH_BACK = 1.4, 0.5   # a belly grows forward (side view)
+SEAM_GAP = 0.16         # how far a split seam pulls in (body units)
+NOTCH = 0.035           # how far one notch of a belt cinches the waist
+
+
+def outline_points(gtype, J, frame, state=None, girth=1.0, cinch=0.0,
+                   intact=False):
     """The corners of hull *gtype* on joints *J* in body frame *frame*
     (``_frame_of``), in state *state* (a jacket's ``open`` parts its
-    fronts), as a list of [x, y]; None when a joint is missing."""
+    fronts; a tunic's ``split`` opens its seam), as a list of [x, y];
+    None when a joint is missing.  *girth* (Phase C3b) is how round the
+    wearer is (1: as built; more: rounder, the belly forward; less:
+    gaunt), *cinch* how far a belt pulls the waist in (body units);
+    *intact*: the seam as if it had not split."""
     import numpy as np
     g = spec_of(gtype) or {}
     if frame is None:
         return None
     O, s, n, Ux, Uy, f, face = frame
     gap = float(g.get("gap", 0.0)) if state == OPEN else 0.0
+    split = state == SPLIT and not intact
     down = np.array([0.0, -1.0])
+    girth = float(girth if girth is not None else 1.0)
     out = []
     for c in g.get("outline") or ():
         P = [_blend_point(J, at) for at in c["at"]]
@@ -1656,7 +1908,20 @@ def outline_points(gtype, J, frame, state=None):
             wts = np.exp((v - v.max()) / (HULL_SOFT * Ux))
             wts = wts / wts.sum()
             a0, v0 = float(wts @ a), float(wts @ v)
-            dd = sd * max(v0 + c["pad"] * Ux, c["w"] * Ux)
+            out_d = max(v0 + c["pad"] * Ux, c["w"] * Ux)
+            front = (sd == face)
+            b = float(c.get("belly", 0.0))
+            if b and girth != 1.0:
+                # rounder (or gaunter): the belly forward in a side view,
+                # both sides alike in a front view
+                kf = f + (1.0 - f) * (GIRTH_FRONT if front
+                                      else GIRTH_BACK)
+                out_d *= max(1.0 + (girth - 1.0) * b * kf, 0.55)
+            if c.get("cinch") and cinch:
+                out_d = max(out_d - cinch * Ux, 0.12 * Ux)
+            if c.get("seam") and split and (front or f > FRONT_VIEW):
+                out_d = max(out_d - SEAM_GAP * Ux, 0.08 * Ux)
+            dd = sd * out_d
         else:
             a0, d0 = float(a.mean()), float(d.mean())
             d_front = d0 + k * gap * Ux
@@ -1700,11 +1965,13 @@ def body_frame(fig, kind="body"):
                      None if kind == "spine" else _front_seps(fig))
 
 
-def hull_points(fig, gtype, state=None):
-    """Hull *gtype* as worn by live figure *fig* on this frame."""
+def hull_points(fig, gtype, state=None, cinch=0.0, intact=False):
+    """Hull *gtype* as worn by live figure *fig* on this frame (at the
+    figure's girth now, cinched by its belt by *cinch*)."""
     g = spec_of(gtype) or {}
     return outline_points(gtype, _fig_joints(fig),
-                          body_frame(fig, g.get("frame", "body")), state)
+                          body_frame(fig, g.get("frame", "body")), state,
+                          girth=girth_of(fig), cinch=cinch, intact=intact)
 
 
 _TEMPLATES = {}
@@ -1820,6 +2087,19 @@ def build_hull(name, type="shirt", x=0.0, y=0.0, color=None, size=None,
     return hull_mob(name, str(type).lower(), x, y, color, size, stroke)
 
 
+def cinch_of(mgr, who):
+    """How far the belts and sashes *who* wears pull a waist in (body
+    units): NOTCH for each notch they have been pulled tighter."""
+    n = 0
+    for rec in mgr.world.props.values():
+        if rec.get("type") in ("belt", "sash") \
+                and (rec.get("attached") or {}).get("mode") == "worn" \
+                and (rec.get("attached") or {}).get("to") == who:
+            n = max(n, int((rec.get("display") or {}).get("notch", 0)
+                           or 0))
+    return NOTCH * n
+
+
 def hull_shape(mgr, link):
     """The corners of a hull on this frame, or None when what it is on
     is not on stage.  Worn: over its wearer's body, in its state (a
@@ -1834,12 +2114,18 @@ def hull_shape(mgr, link):
     if kind == "character" and (fig is None
                                 or getattr(fig, "dots", None) is None):
         return None
+    mob.pam_worn_by = fig if (kind == "character"
+                              and att.get("mode") == "worn") else None
     if kind == "character" and att.get("mode") == "worn":
         rec = getattr(mob, "pam_state_record", None) or {}
         g = spec_of(gtype) or {}
         if g.get("frame") == "spine":
             set_slot(mob, fig, g.get("slot"))   # (bipeds: layer_figure)
-        return hull_points(fig, gtype, rec.get("state"))
+        # its waist is cinched by the notches of the belt (or sash) its
+        # wearer has on (Phase C3b)
+        mob.pam_cinch = cinch_of(mgr, att.get("to"))
+        return hull_points(fig, gtype, rec.get("state"),
+                           cinch=mob.pam_cinch)
     if kind == "character":
         tgt = mgr._joints_xy(att)
         if tgt is None:
@@ -2180,6 +2466,7 @@ def prop_builders():
     that had no prop builder before Phase C2."""
     out = {t: (lambda t: lambda name, **kw: _build(name, t, **kw))(t)
            for t in ("cap", "crown", "glasses", "collar", "bow_tie",
+                     "sash", "napkin",
                      "belt")}
     for t in ("sleeves", "trousers", "strap"):
         out[t] = (lambda t: lambda name, **kw: build_band(

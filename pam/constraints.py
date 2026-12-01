@@ -421,12 +421,24 @@ class JointToPoint(_Limb):
         return d
 
 
+def _garment_places(mob):
+    from pam import wardrobe as _wardrobe
+    info = getattr(mob, "pam_garment", None) or {}
+    return _wardrobe.places(info.get("type"))
+
+
 def prop_point(mob, point="center"):
     """World (x, y) of a place on a prop as it is drawn now: a name
     from ``PROP_POINTS`` or ``[dx, dy]`` from the prop's center."""
     c = mob.get_center()
     if isinstance(point, str) and point not in PROP_POINTS:
-        # a named place of the prop itself (a garment's collar, Phase C3a)
+        # a worn garment's place, worked out from its wearer (Phase C3b:
+        # a collar's "grab"), or a named place of the prop itself (a
+        # region hull's collar, Phase C3a)
+        from pam import wardrobe as _wardrobe
+        place = _wardrobe.place_xy(mob, point)
+        if place is not None:
+            return np.array(place[0], float)
         named = getattr(mob, "pam_point", None)
         xy = named(point) if callable(named) else None
         if xy is not None:
@@ -678,7 +690,8 @@ def build(step: dict, get_fig, get_prop=None) -> Constraint | None:
             if not (_is_xy(point) or (isinstance(point, str)
                                       and point in PROP_POINTS)
                     or (point == "collar" and callable(named)
-                        and named(point) is not None)):
+                        and named(point) is not None)
+                    or point in _garment_places(mob)):
                 print(f"PAMPlayer: constrain '{cid}' — 'point' must be "
                       f"one of {sorted(PROP_POINTS)} "
                       f"or [dx, dy], got {point!r}; skipping.")

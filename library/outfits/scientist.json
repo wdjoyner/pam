@@ -1,0 +1,30 @@
+{
+  "outfit": "scientist",
+  "_comment": "A scientist: a shirt and trousers under a lab coat, shoes, glasses.",
+  "garments": [
+    {
+      "type": "shirt",
+      "color": "#9fc7e8"
+    },
+    {
+      "type": "trousers",
+      "color": "#3b3b4a"
+    },
+    {
+      "type": "lab_coat",
+      "color": "#f4f4f0"
+    },
+    {
+      "type": "sleeves",
+      "style": "long",
+      "color": "#f4f4f0"
+    },
+    {
+      "type": "shoes",
+      "color": "#1a1a1a"
+    },
+    {
+      "type": "glasses"
+    }
+  ]
+}

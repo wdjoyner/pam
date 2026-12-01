@@ -1,0 +1,22 @@
+{
+  "outfit": "palace_guard",
+  "_comment": "A palace guard: a tunic, a belt to pull tighter, a cap, sandals.",
+  "garments": [
+    {
+      "type": "tunic",
+      "color": "#7b241c"
+    },
+    {
+      "type": "belt",
+      "color": "#3b2a1a"
+    },
+    {
+      "type": "cap",
+      "color": "#922b21"
+    },
+    {
+      "type": "sandals",
+      "color": "#5a3b22"
+    }
+  ]
+}

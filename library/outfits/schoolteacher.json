@@ -1,0 +1,22 @@
+{
+  "outfit": "schoolteacher",
+  "_comment": "A schoolteacher: a dress with short sleeves, glasses, shoes.",
+  "garments": [
+    {
+      "type": "dress",
+      "color": "#2e86c1"
+    },
+    {
+      "type": "sleeves",
+      "style": "short",
+      "color": "#2e86c1"
+    },
+    {
+      "type": "glasses"
+    },
+    {
+      "type": "shoes",
+      "color": "#5a3b22"
+    }
+  ]
+}
