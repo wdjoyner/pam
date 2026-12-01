@@ -634,10 +634,11 @@ def uses_timeline(actions) -> bool:
     def _step(s):
         if not isinstance(s, dict):
             return False
-        if s.get("action") in ("sequence", "constrain", "release") \
+        if s.get("action") in ("sequence", "constrain", "release",
+                               "put_on", "take_off", "hand_over") \
                 or any(k in s for k in TIMED_KEYS) or is_routine(s) \
                 or is_perform(s) or is_timed_tic(s):
-            return True
+            return True     # (put_on ...: the wardrobe's macros)
         subs = s.get("do")
         if not isinstance(subs, list):
             return False

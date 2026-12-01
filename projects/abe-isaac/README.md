@@ -14,7 +14,7 @@ everything Draft 3 of the script has them do.
 | `project.json` | where everything is: the screenplay, the cue file, the sidecar, and the scene files in order |
 | `source/script.fountain` | a copy of the screenplay; the authoritative literary version is `shorts/abe-and-isaac/script.fountain` in `writing-guides`, and `project.json` records the commit it was copied from and its sha256 |
 | `cues/animation_cues.json` | the hand-authored choreography, keyed by the beat notes in the screenplay (`[[beat: s02_slings_rope]]`), and what each scene starts and ends with |
-| `pam_sidecar.json` | the cast, and the `continuity` block: the scenes in order, the props that carry over (`satchel`, `knife`, `phone`, `scroll`, `quill`, `rope`), and the ledger PAM writes |
+| `pam_sidecar.json` | the cast (with their costumes, `outfit`), and the `continuity` block: the scenes in order, the props that carry over (`satchel`, `knife`, `phone`, `scroll`, `quill`, `rope`, and the garments of the outfits), and the ledger PAM writes |
 | `scene1.json` ... `scene6.json` | the scenes, **compiled**: edit the screenplay or the cues, not these |
 
 ```bash
@@ -245,3 +245,22 @@ and yanks the knot tight; it stays tight on Isaac's wrists through Scene
 wrists and land on either side of the altar, where they lie to the end.
 Isaac holds his wrists out (pose `reach_forward`) from the tie to the
 snap, so Scenes 5 and 6 open with him in that pose (a blocking choice).
+
+## Costume (Phase C2b)
+
+The first costume pass of the wardrobe (`pam/wardrobe.py`), from the
+cast's `outfit` keys in `pam_sidecar.json`:
+
+| Character | Wears |
+|---|---|
+| Abraham | a robe's collar (Isaac catches him by it in Scene 3), a belt (the scroll is tucked into it), sandals (one slips in Scene 3), and the strap of his satchel, from his right shoulder across his body |
+| Isaac | sandals and a championship belt |
+
+The garments are props of the continuity ledger. When the satchel slips
+off Abraham's shoulder in Scene 5 (`s05_blade`), its strap goes with it
+(a cue step moves `abraham_strap` onto the satchel), and it stays there
+in Scene 6. The cast keys `shoe_color` are gone: the sandals replace
+the shoes they drew. Isaac's costume, and Abraham's "belted robe", are
+proposed for the script in writing-guides pull request #21; the copy in
+`source/` is updated when it is merged.
+

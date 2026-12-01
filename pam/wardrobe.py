@@ -85,6 +85,41 @@ its parts can also be moved one by one (``"prop": "abe_sandals.l"``).
 Only a garment can be worn, and only by a character whose rig has the
 ``wear`` capability.
 
+Bone bands (Phase C2b)
+----------------------
+A band is a tapered strip whose center line is worked out on every
+frame, like a rope's shape (it is a deformable prop: the trace records
+its control points, and Blender draws it as a tube):
+
+    sleeves    a pair, along shoulder-elbow-wrist; "span" [t0, t1] of
+               the limb's length (default [0, 0.85]); style "short"
+               [0, 0.42] or "long" [0, 0.95]
+    trousers   a pair, along hip-knee-ankle (default [0, 0.9]); style
+               "shorts" [0, 0.45]
+    strap      from its socket (default shoulder_r) to its "end": a
+               place of a prop ({"prop": "satchel", "point": "top"}) or
+               another socket ({"socket": "hip_l"}, the default)
+
+A band that is held hangs from the hand; placed, it lies flat (a strap
+moved onto its satchel lies on it).  Its ``size`` is its width.
+
+Hats (Phase C2b)
+----------------
+A hat, cap, delivery cap or crown (machine ``headwear``) has two more
+ways of being worn: ``crooked`` (tipped forward and slid down one side)
+and ``over_eyes`` (dropped over the eyes: Balak's oversized crown).
+``{"action": "prop_transition", "prop": "crown", "to": "over_eyes",
+"frames": 8}`` moves it there over the step's frames; it stays that way
+when it is only nudged on the same head, and is simply ``worn`` when it
+goes on another.
+
+Macros (Phase C2b)
+------------------
+``put_on``, ``take_off`` and ``hand_over`` (see "macros" below) are
+worked out from where the actors are when they start and become a timed
+parallel block of ``constrain``, ``prop_transition`` and ``release``
+steps, so the trace records only primitives.
+
 Garment states
 --------------
 A garment is a stateful prop.  Its state follows its attachment::
@@ -149,30 +184,35 @@ import os
 # ── the registry ─────────────────────────────────────────────────────────
 
 CLASSES = ("rigid", "band", "hull", "loose")
+BAND_POINTS = 6         # control points of a band (its center line)
 
 GARMENTS = {
     # ── head ──
     "hat": {
-        "class": "rigid", "socket": "head_top", "grip": "bottom",
+        "class": "rigid", "socket": "head_top", "machine": "headwear",
+        "grip": "bottom",
         "slot": "hat_glasses", "measure": "head", "fit": 0.9,
         "tilt": "head", "model": "hat",
         "builder": "pam.props_carried:build_hat",
         "legacy": ["spawn_prop with on_head_of"],
     },
     "delivery_cap": {
-        "class": "rigid", "socket": "head_top", "grip": "bottom",
+        "class": "rigid", "socket": "head_top", "machine": "headwear",
+        "grip": "bottom",
         "slot": "hat_glasses", "measure": "head", "fit": 0.95,
         "tilt": "head", "mirror": True, "model": "cap",
         "builder": "pam.props_accessories:build_delivery_cap",
         "legacy": ["spawn_prop with on_head_of"],
     },
     "cap": {
-        "class": "rigid", "socket": "head_top", "grip": "bottom",
+        "class": "rigid", "socket": "head_top", "machine": "headwear",
+        "grip": "bottom",
         "slot": "hat_glasses", "measure": "head", "fit": 0.95,
         "tilt": "head", "mirror": True, "model": "cap",
     },
     "crown": {
-        "class": "rigid", "socket": "head_top", "grip": "bottom",
+        "class": "rigid", "socket": "head_top", "machine": "headwear",
+        "grip": "bottom",
         "slot": "hat_glasses", "measure": "head", "fit": 0.8,
         "tilt": "head", "model": "crown",
     },
@@ -218,6 +258,35 @@ GARMENTS = {
         "class": "rigid", "pair": {"l": "foot_l", "r": "foot_r"},
         "grip": "ankle", "slot": "near_limb", "measure": "body",
         "fit": 0.30, "mirror": True, "model": "sandal",
+    },
+    "belt": {
+        "class": "rigid", "socket": "belt", "grip": "center",
+        "slot": "collar_tie", "measure": "body", "fit": 0.42,
+        "model": "belt",
+    },
+    # ── bone bands (Phase C2b): a tapered strip along a limb, or a
+    #    strap between two places, its shape worked out on every frame
+    "sleeves": {
+        "class": "band", "pair": {"l": "shoulder_l", "r": "shoulder_r"},
+        "chain": {"l": ["lshoulder", "lelbow", "lwrist"],
+                  "r": ["rshoulder", "relbow", "rwrist"]},
+        "span": [0.0, 0.85], "styles": {"short": [0.0, 0.42],
+                                         "long": [0.0, 0.95]},
+        "slot": "near_sleeve", "measure": "body", "fit": 0.13,
+        "taper": 0.85, "model": "band",
+    },
+    "trousers": {
+        "class": "band", "pair": {"l": "hip_l", "r": "hip_r"},
+        "chain": {"l": ["lhip", "lknee", "lankle"],
+                  "r": ["rhip", "rknee", "rankle"]},
+        "span": [0.0, 0.9], "styles": {"shorts": [0.0, 0.45]},
+        "slot": "torso_garment", "measure": "body", "fit": 0.16,
+        "taper": 0.8, "model": "band",
+    },
+    "strap": {
+        "class": "band", "socket": "shoulder_r", "end": {"socket": "hip_l"},
+        "slot": "collar_tie", "measure": "body", "fit": 0.05,
+        "taper": 1.0, "model": "band",
     },
 }
 
@@ -322,6 +391,30 @@ MACHINES = {
 }
 
 
+# Hats (Phase C2b): besides worn, held and placed, a hat (a cap, a
+# crown) can sit crooked, or drop over its wearer's eyes (Balak's
+# oversized crown).  Each is a way of being worn: where it sits on the
+# head, as (dx forward, dy up) in head radii and a turn in degrees
+# (tipped toward the face for a positive turn).
+HAT_POSES = {
+    WORN:        (0.0, 0.0, 0.0),
+    "crooked":   (0.35, -0.18, -18.0),
+    "over_eyes": (0.0, -1.05, 0.0),
+}
+WORN_STATES = (WORN, "crooked", "over_eyes")
+MACHINES["headwear"] = {
+    "initial": PLACED,
+    "states": {
+        WORN:        {"mode": ["worn"]},
+        "crooked":   {"mode": ["worn"]},
+        "over_eyes": {"mode": ["worn"]},
+        HELD:        {"mode": ["held"]},
+        PLACED:      {"mode": list(PLACED_MODES)},
+    },
+    "garment": True,
+}
+
+
 def spec_of(gtype):
     """The registry entry of garment type *gtype*, or None."""
     return GARMENTS.get(str(gtype or "").lower())
@@ -338,7 +431,9 @@ def is_pair(gtype):
 def machine_name(gtype):
     if not is_garment(gtype):
         return None
-    return "garment_pair" if is_pair(gtype) else "garment"
+    if is_pair(gtype):
+        return "garment_pair"
+    return (spec_of(gtype) or {}).get("machine", "garment")
 
 
 def type_machines():
@@ -354,8 +449,15 @@ def state_of_mode(mode):
     return PLACED
 
 
-def derive_state(rec):
-    """The state a garment's record means, from its attachments."""
+def derive_state(rec, old=None):
+    """The state a garment's record means, from its attachments.  A hat
+    still worn by the same wearer keeps its way of being worn (crooked
+    stays crooked when it is only nudged)."""
+    if old is not None and "parts" not in rec \
+            and old.get("state") in WORN_STATES[1:]:
+        a, b = rec.get("attached") or {}, old.get("attached") or {}
+        if a.get("mode") == "worn" and a.get("to") == b.get("to"):
+            return old["state"]
     if "parts" in rec:
         states = {state_of_mode(((p.get("attached") or {}).get("mode")))
                   for p in (rec.get("parts") or {}).values()}
@@ -411,7 +513,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTFIT_DIR = os.path.join(ROOT, "library", "outfits")
 OUTFITS = "outfits"
 GARMENT_KEYS = ("type", "name", "color", "stroke", "size", "style", "text",
-                "label", "state", "attached")
+                "label", "state", "attached", "end", "span")
 
 
 def library_outfit(name, outfit_dir=None):
@@ -734,7 +836,54 @@ def fit(mgr, link):
             c = mob.get_center()
             about = (float(c[0]), float(c[1]))
         flipped = mirror_mob(mob, facing_sign(fig), about)
-    return tilt_of(fig, gtype), offset_of(gtype, fig), flipped
+    tilt, off = tilt_of(fig, gtype), offset_of(gtype, fig)
+    # a hat's state (crooked, over the eyes) moves it on the head
+    pose, ramp_over = hat_pose(mgr, mob, fig)
+    if pose is not None:
+        sx = facing_sign(fig)
+        r = _head_diameter(fig) / 2.0
+        off = [(off or [0.0, 0.0])[0] + sx * pose[0] * r,
+               (off or [0.0, 0.0])[1] + pose[1] * r]
+        tilt = (tilt or 0.0) + sx * pose[2]
+    return tilt, off, flipped or ramp_over
+
+
+def hat_pose(mgr, mob, fig):
+    """``(pose, ended)``: where a hat's state puts it on the head on this
+    frame, as ``(dx, dy, angle)`` (head radii, degrees; None when it
+    sits as worn and is not moving), eased over the frames of the step
+    that changed the state; *ended* is true on the frame such a move
+    finishes (the hat is held on the head again, with its new offset)."""
+    ramp = getattr(mob, "pam_pose_ramp", None)
+    rec = getattr(mob, "pam_state_record", None) or {}
+    target = HAT_POSES.get(rec.get("state"))
+    if ramp is None:
+        if target is None or target == HAT_POSES["worn"]:
+            return None, False
+        return target, False
+    n = max(int(ramp["frames"]), 1)
+    k = (mgr.frame() - ramp["f0"]) / n
+    if k >= 1.0:
+        mob.pam_pose_ramp = None
+        return ramp["to"], True
+    a = k * k * (3 - 2 * k)                 # smooth
+    p = [ramp["from"][i] + a * (ramp["to"][i] - ramp["from"][i])
+         for i in range(3)]
+    return p, False
+
+
+def start_pose_ramp(mob, from_state, to_state, f0, frames):
+    """A hat's state changed on frame *f0*: move it on the head from the
+    first state's place to the second's over *frames* (0: at once)."""
+    a, b = HAT_POSES.get(from_state), HAT_POSES.get(to_state)
+    if a is None or b is None or a == b:
+        mob.pam_pose_ramp = None
+        return False
+    if not frames:
+        mob.pam_pose_ramp = {"from": b, "to": b, "f0": f0, "frames": 1}
+        return True
+    mob.pam_pose_ramp = {"from": a, "to": b, "f0": f0, "frames": frames}
+    return True
 
 
 def garments_of(scene, who):
@@ -851,9 +1000,25 @@ def _build(name, gtype, x=0.0, y=0.0, color=None, size=None, style=None,
         band = RoundedRectangle(width=w, height=0.24 * w,
                                 corner_radius=0.1 * w).move_to(P(0, 0))
         band.set_fill(c, 1.0).set_stroke(sk, 1.6)
-        tag = Circle(radius=0.08 * w).move_to(P(0.0, -0.2))
-        tag.set_fill("#e0b030", 1.0).set_stroke(sk, 1.0)
-        g = VGroup(band, tag)
+        if style == "robe":
+            # a robe's collar: the band alone (something to be caught by)
+            g = VGroup(band)
+        else:
+            tag = Circle(radius=0.08 * w).move_to(P(0.0, -0.2))
+            tag.set_fill("#e0b030", 1.0).set_stroke(sk, 1.0)
+            g = VGroup(band, tag)
+        grip = P(0.0, 0.0)
+    elif gtype == "belt":
+        c = color or "#5a3b22"
+        band = RoundedRectangle(width=w, height=0.22 * w,
+                                corner_radius=0.08 * w).move_to(P(0, 0))
+        band.set_fill(c, 1.0).set_stroke(sk, 1.4)
+        bw = 0.45 if style == "championship" else 0.2   # (Isaac's)
+        buckle = RoundedRectangle(width=bw * w, height=1.6 * bw * 0.18 * w
+                                  if style == "championship" else 0.18 * w,
+                                  corner_radius=0.03 * w).move_to(P(0, 0))
+        buckle.set_fill("#c9a227", 1.0).set_stroke(sk, 1.0)
+        g = VGroup(band, buckle)
         grip = P(0.0, 0.0)
     elif gtype == "bow_tie":
         c = color or "#b3261e"
@@ -978,6 +1143,193 @@ def build_pair(name, type="shoes", x=0.0, y=0.0, color=None, size=None,
     return g
 
 
+def is_band(gtype):
+    return (spec_of(gtype) or {}).get("class") == "band"
+
+
+def band_mob(name, gtype, part=None, color=None, width=None, span=None,
+             style=None, end=None, stroke=None, x=0.0, y=0.0):
+    """A bone band (a sleeve, a trouser leg, a strap): a strip drawn
+    along its center line, a few control points that are worked out on
+    every frame (``band_shape``).  Like a rope, it is a deformable prop:
+    ``pam_set_shape(points)``, ``pam_shape()``."""
+    import numpy as np
+    from manim import VMobject
+    g = spec_of(gtype) or {}
+    w = float(width) if width else fitted_width(gtype)
+    if span is None:
+        span = (g.get("styles") or {}).get(style, g.get("span", [0, 1]))
+    col = color or "#6a4c93"
+    sk = stroke or DEFAULT_STROKE
+    m = VMobject()
+    m.set_fill(col, 1.0).set_stroke(sk, 1.4)
+    m.pam_band = {"type": gtype, "part": part, "width": w,
+                  "span": [float(span[0]), float(span[1])],
+                  "taper": float(g.get("taper", 1.0)),
+                  "end": end if end is not None else g.get("end")}
+    pts0 = [[x + 0.1 * k, y] for k in range(BAND_POINTS)]
+    m.pam_points_now = [list(p) for p in pts0]
+
+    def set_shape(pts, _m=m):
+        pts = [[float(p[0]), float(p[1])] for p in pts]
+        _m.pam_points_now = pts
+        outline = band_outline(pts, _m.pam_band["width"],
+                               _m.pam_band["taper"])
+        _m.set_points_as_corners([np.array([px, py, 0.0])
+                                  for px, py in outline + outline[:1]])
+
+    def shape(_m=m):
+        return [list(p) for p in _m.pam_points_now]
+
+    def anchor(_m=m):
+        return np.array(_m.pam_points_now[0] + [0.0])
+    set_shape(pts0)
+    m.pam_set_shape, m.pam_shape, m.pam_anchor = set_shape, shape, anchor
+    m.pam_deformable = True
+    m.pam_no_outline = True
+    m.pam_sized = True
+    from pam.props_core import _attach_pam_attrs
+    _attach_pam_attrs(m, name, "garment_piece" if part else gtype, x, y,
+                      surface_y=y)
+    m.pam_garment = {"type": gtype, "part": part}
+    m.pam_model = {"kind": "garment_band", "garment": gtype, "side": part,
+                   "width": round(w, 4), "taper": m.pam_band["taper"],
+                   "colors": {"rope": col, "fill": col, "stroke": sk}}
+    return m
+
+
+def band_outline(pts, width, taper=1.0):
+    """The outline of a strip along *pts*, *width* wide at its start and
+    *taper* times that at its end."""
+    import numpy as np
+    P = np.asarray(pts, float)
+    n = len(P)
+    left, right = [], []
+    for i in range(n):
+        a, b = P[max(i - 1, 0)], P[min(i + 1, n - 1)]
+        d = b - a
+        L = float(np.hypot(*d)) or 1.0
+        nx, ny = -d[1] / L, d[0] / L
+        h = 0.5 * width * (1.0 + (taper - 1.0) * i / max(n - 1, 1))
+        left.append([P[i][0] + nx * h, P[i][1] + ny * h])
+        right.append([P[i][0] - nx * h, P[i][1] - ny * h])
+    return left + right[::-1]
+
+
+def _resample(poly, t0, t1, n=BAND_POINTS):
+    """*n* points along polyline *poly* from fraction *t0* to *t1* of
+    its length."""
+    import numpy as np
+    P = np.asarray(poly, float)
+    seg = np.hypot(*(P[1:] - P[:-1]).T)
+    total = float(seg.sum()) or 1e-9
+    cum = np.concatenate([[0.0], np.cumsum(seg)])
+    out = []
+    for t in np.linspace(t0, t1, n):
+        d = t * total
+        i = min(int(np.searchsorted(cum, d, side="right")) - 1,
+                len(seg) - 1)
+        i = max(i, 0)
+        u = (d - cum[i]) / (seg[i] or 1e-9)
+        q = P[i] + min(max(u, 0.0), 1.0) * (P[i + 1] - P[i])
+        out.append([float(q[0]), float(q[1])])
+    return out
+
+
+def band_shape(mgr, link):
+    """The center line of a band on this frame, or None when what it is
+    on is not on stage.  Worn: along its limb (from fraction t0 to t1 of
+    the chain), or from its socket to its end (a strap: a place of a
+    prop, or another socket).  Held: hanging from the hand.  Placed:
+    lying flat."""
+    import numpy as np
+    from pam import rigs as _rigs
+    mob, att = link.mob, link.attach or {}
+    band = mob.pam_band
+    g = spec_of(band["type"]) or {}
+    n = BAND_POINTS
+    length = 4.0 * band["width"]
+    kind = att.get("kind")
+    fig = mgr.get_fig(att.get("to")) if kind == "character" else None
+    if kind == "character" and (fig is None
+                                or getattr(fig, "dots", None) is None):
+        return None
+    if kind == "character" and att.get("mode") == "worn":
+        set_slot(mob, fig, g.get("slot"))
+        chain = (g.get("chain") or {}).get(band["part"])
+        if chain:
+            if any(j not in fig.dots for j in chain):
+                return None
+            poly = [fig.dots[j].get_center()[:2] for j in chain]
+            return _resample(poly, *band["span"])
+        try:
+            a = _rigs.socket_xy(fig, att.get("socket") or g.get("socket"))
+        except (KeyError, IndexError):
+            return None
+        end = band.get("end") or {}
+        b = None
+        if end.get("prop"):
+            pm = mgr.mob_of(end["prop"])
+            if pm is not None:
+                # the prop it ends on is put where it belongs first (it
+                # may come on stage on this very frame, with the wearer)
+                if end["prop"] in mgr.links:
+                    mgr._settle(end["prop"])
+                from pam.prop_states import point_of
+                b = point_of(pm, end.get("point", "top"))
+        if b is None:
+            try:
+                b = _rigs.socket_xy(fig, end.get("socket", "hip_l"))
+            except (KeyError, IndexError):
+                return None
+        return _resample([a, b], 0.0, 1.0)
+    if kind == "character":
+        tgt = mgr._joints_xy(att)
+        if tgt is None:
+            return None
+        x, y = tgt.mean(axis=0)
+        set_slot(mob, fig, "held_prop")
+        return [[x, y - length * k / (n - 1)] for k in range(n)]
+    if kind == "prop":
+        pm = mgr.mob_of(att["to"])
+        if pm is None:
+            return None
+        from pam.prop_states import point_of
+        x, y = point_of(pm, att.get("point", "top"))
+    else:
+        cur = mob.pam_shape()
+        c = np.mean(np.asarray(cur, float), axis=0)
+        x, y = att.get("x", float(c[0])), att.get("y", float(c[1]))
+    return [[x - length / 2 + length * k / (n - 1), y] for k in range(n)]
+
+
+def build_band(name, type="sleeves", x=0.0, y=0.0, color=None, size=None,
+               style=None, span=None, end=None, stroke=None, **kw):
+    """The prop builder of a band garment: one band (a strap), or a pair
+    of them (sleeves, trouser legs) as the parts ``l`` and ``r``."""
+    from manim import VGroup
+    gtype = str(type).lower()
+    g = spec_of(gtype) or {}
+    if not g.get("pair"):
+        return band_mob(name, gtype, None, color, size, span, style, end,
+                        stroke, x, y)
+    parts = {side: band_mob(f"{name}.{side}", gtype, side, color, size,
+                            span, style, end, stroke, x, y)
+             for side in ("l", "r")}
+    for side, m in parts.items():
+        m.pam_part_of, m.pam_part = name, side
+    grp = VGroup(parts["l"], parts["r"])
+    from pam.props_core import _attach_pam_attrs
+    _attach_pam_attrs(grp, name, gtype, x, y, surface_y=y)
+    grp.pam_parts = parts
+    grp.pam_composite = True
+    grp.pam_garment = {"type": gtype}
+    grp.pam_deformable = True
+    grp.pam_set_shape = lambda pts: None      # (its parts are shaped)
+    grp.pam_shape = lambda: parts["l"].pam_shape()
+    return grp
+
+
 def sandal(color, length, x, y, stroke=DEFAULT_STROKE):
     """A sandal: a thin sole under the ankle and a strap over the foot,
     the toe toward +x.  Returns (mobject, grip point)."""
@@ -1098,7 +1450,11 @@ def prop_builders():
     """``{garment type: builder}`` for pam/props.py: the garment types
     that had no prop builder before Phase C2."""
     out = {t: (lambda t: lambda name, **kw: _build(name, t, **kw))(t)
-           for t in ("cap", "crown", "glasses", "collar", "bow_tie")}
+           for t in ("cap", "crown", "glasses", "collar", "bow_tie",
+                     "belt")}
+    for t in ("sleeves", "trousers", "strap"):
+        out[t] = (lambda t: lambda name, **kw: build_band(
+            name, type=t, **{k: v for k, v in kw.items() if k != "type"}))(t)
     for t in ("shoes", "sandals", "gloves"):
         out[t] = (lambda t: lambda name, **kw: build_pair(
             name, type=t, **{k: v for k, v in kw.items() if k != "type"}))(t)
@@ -1114,3 +1470,160 @@ def wrap_existing(registry):
             b.pam_wrapped = True
             registry[t] = b
     return registry
+
+
+# ── macros: put_on, take_off, hand_over (Phase C2b) ──────────────────────
+#
+# A macro is worked out from where the actors are when it starts, and
+# becomes an ordinary timed parallel block of primitives (constrain,
+# prop_transition, release), so the trace records only those.  Its
+# phases, each a number of frames:
+#
+#   reach  the hand goes to the garment (put_on, take_off) or to the
+#          meeting point between the two hands (hand_over)
+#   move   the garment goes where it is going: onto the wearer's socket
+#          with the hand on it (put_on), into the hand (take_off), or
+#          from one hand to the other (hand_over)
+#   back   the hand (both hands) goes back to where it was
+#
+#   {"action": "put_on", "who": "alice", "garment": "bob_hat"}
+#   {"action": "put_on", "who": "alice", "garment": "bob_hat",
+#    "on": "rex", "state": "crooked", "frames_move": 12}
+#   {"action": "take_off", "who": "bob", "garment": "bob_hat",
+#    "hand": "lwrist"}
+#   {"action": "hand_over", "who": "bob", "garment": "bob_hat",
+#    "to": "alice"}
+#
+# Keys: who (the actor), garment (a garment, or one part of a pair:
+# "abe_sandals.r"), hand (the actor's hand: rwrist, the default, or
+# lwrist), on (put_on: who wears it; default the actor), state (put_on:
+# a way of being worn, such as crooked), to (hand_over: who takes it),
+# to_hand (hand_over: which hand takes it; default the one nearer the
+# actor), frames_reach, frames_move, frames_back (defaults 8, 10, 8),
+# id, at and beat (as on any step).
+
+MACROS = ("put_on", "take_off", "hand_over")
+MACRO_KEYS = ("action", "who", "garment", "hand", "on", "state", "to",
+              "to_hand", "frames_reach", "frames_move", "frames_back",
+              "id", "at", "beat", "_comment")
+MACRO_FRAMES = {"frames_reach": 8, "frames_move": 10, "frames_back": 8}
+HAND_SOCKET = {"rwrist": "hand_r", "lwrist": "hand_l"}
+
+
+def is_macro(step):
+    return isinstance(step, dict) and step.get("action") in MACROS \
+        and "_comment" not in step
+
+
+def expand_macro(step, where=None):
+    """The timed parallel block a macro step stands for, and its
+    problems (a list of strings).  *where(name, joint)* gives a joint's
+    position on stage now ((x, y), or None); without it (the validator)
+    the positions are left at (0, 0), which changes nothing it checks."""
+    problems = []
+    act = step.get("action")
+    who, garment = step.get("who"), step.get("garment")
+    for k in step:
+        if k not in MACRO_KEYS and not str(k).startswith("_"):
+            problems.append(f"'{act}' does not use '{k}'")
+    if not isinstance(who, str) or not isinstance(garment, str):
+        problems.append(f"'{act}' needs 'who' and 'garment'")
+    hand = step.get("hand", "rwrist")
+    if hand not in HAND_SOCKET:
+        problems.append(f"'hand' must be rwrist or lwrist, got {hand!r}")
+        hand = "rwrist"
+    f = {}
+    for k, d in MACRO_FRAMES.items():
+        v = step.get(k, d)
+        if isinstance(v, bool) or not isinstance(v, int) or v < 1:
+            problems.append(f"'{k}' must be a whole number of frames, 1 "
+                            f"or more, got {v!r}")
+            v = d
+        f[k] = v
+    r, m, b = f["frames_reach"], f["frames_move"], f["frames_back"]
+    bid = step.get("id") or f"{act}_{who}_{garment}".replace(".", "_")
+
+    def pos(name, joint):
+        p = where(name, joint) if where is not None else None
+        return [round(float(p[0]), 4), round(float(p[1]), 4)] \
+            if p is not None else [0.0, 0.0]
+
+    rest = pos(who, hand)
+    do = []
+    if act == "put_on":
+        wearer = step.get("on", who)
+        att = {"to": wearer, "mode": "worn"}
+        move = {"action": "prop_transition", "prop": garment,
+                "attached": att, "at": r, "frames": m}
+        if "state" in step:
+            move["to"] = step["state"]
+        do = [{"action": "constrain", "id": f"{bid}.grip",
+               "type": "joint_to_prop", "who": who, "joint": hand,
+               "prop": garment, "blend": r},
+              move,
+              {"action": "release", "id": f"{bid}.grip", "at": r + m},
+              {"action": "constrain", "id": f"{bid}.back",
+               "type": "joint_to_point", "who": who, "joint": hand,
+               "point": rest, "blend": b, "at": r + m},
+              {"action": "release", "id": f"{bid}.back", "at": r + m + b}]
+    elif act == "take_off":
+        do = [{"action": "constrain", "id": f"{bid}.grip",
+               "type": "joint_to_prop", "who": who, "joint": hand,
+               "prop": garment, "blend": r},
+              {"action": "prop_transition", "prop": garment,
+               "attached": {"to": who, "socket": HAND_SOCKET[hand]},
+               "at": r, "frames": m},
+              {"action": "release", "id": f"{bid}.grip", "at": r + m},
+              {"action": "constrain", "id": f"{bid}.back",
+               "type": "joint_to_point", "who": who, "joint": hand,
+               "point": rest, "blend": b, "at": r + m},
+              {"action": "release", "id": f"{bid}.back", "at": r + m + b}]
+    elif act == "hand_over":
+        taker = step.get("to")
+        if not isinstance(taker, str):
+            problems.append("'hand_over' needs 'to': who takes it")
+            taker = who
+        th = step.get("to_hand")
+        if th is None:
+            # the taker's hand nearer the actor's
+            th = "lwrist"
+            if where is not None:
+                a = where(who, hand)
+                cand = [(j, where(taker, j)) for j in HAND_SOCKET]
+                cand = [(j, p) for j, p in cand if p is not None]
+                if a is not None and cand:
+                    th = min(cand, key=lambda c: math.hypot(
+                        c[1][0] - a[0], c[1][1] - a[1]))[0]
+        elif th not in HAND_SOCKET:
+            problems.append(f"'to_hand' must be rwrist or lwrist, got "
+                            f"{th!r}")
+            th = "lwrist"
+        rest2 = pos(taker, th)
+        meet = [round((rest[0] + rest2[0]) / 2, 4),
+                round((rest[1] + rest2[1]) / 2, 4)]
+        do = [{"action": "constrain", "id": f"{bid}.give",
+               "type": "joint_to_point", "who": who, "joint": hand,
+               "point": [meet[0] - 0.04, meet[1]], "blend": r},
+              {"action": "constrain", "id": f"{bid}.take",
+               "type": "joint_to_point", "who": taker, "joint": th,
+               "point": [meet[0] + 0.04, meet[1]], "blend": r},
+              {"action": "prop_transition", "prop": garment,
+               "attached": {"to": taker, "socket": HAND_SOCKET[th]},
+               "at": r, "frames": m},
+              {"action": "release", "id": f"{bid}.give", "at": r + m},
+              {"action": "release", "id": f"{bid}.take", "at": r + m},
+              {"action": "constrain", "id": f"{bid}.back",
+               "type": "joint_to_point", "who": who, "joint": hand,
+               "point": rest, "blend": b, "at": r + m},
+              {"action": "constrain", "id": f"{bid}.back2",
+               "type": "joint_to_point", "who": taker, "joint": th,
+               "point": rest2, "blend": b, "at": r + m},
+              {"action": "release", "id": f"{bid}.back", "at": r + m + b},
+              {"action": "release", "id": f"{bid}.back2",
+               "at": r + m + b}]
+    block = {"action": "parallel", "id": bid, "do": do,
+             "_macro": act}
+    for k in ("beat",):
+        if k in step:
+            block[k] = step[k]
+    return block, problems

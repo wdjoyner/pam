@@ -129,7 +129,11 @@ relative to the box center, four per segment), captured when the prop
 is first fully visible; the Blender builder extrudes it for prop types
 it has no 3D model for.
 
-Holds come from the prop_attach / prop_release hook events.  A
+Holds come from the prop_attach / prop_release hook events.  (Phase
+C2b: a garment worn on a socket between two joints, a belt on both
+hips, is held on both joints, with its offset from their middle; a
+worn garment that is mirrored, or that changes how it sits on the head,
+is released and held again on that frame with its new offset.)  A
 "carry_end" release (the end of a carry) is soft: when the next event
 for that prop is a release by the same figure with no walking in
 between (carry, then place_on), the hold runs through to that release.
@@ -223,7 +227,11 @@ keys:
                         "scroll", ...}; a garment, Phase C2: {"kind":
                         "garment", "garment": "hat", "size": [w, h],
                         "colors"}, a pair's part {"garment":
-                        "garment_piece", "of": "sandals", "side"})
+                        "garment_piece", "of": "sandals", "side"}; a
+                        band, Phase C2b: {"kind": "garment_band",
+                        "garment": "sleeves", "side", "width", "taper",
+                        "colors"}, traced point by point as a rope's
+                        piece is ("shape", below))
   "attachments"         [[t, attachment], ...]: from t the prop is on
                         this attachment (as in pam/prop_states.py: to,
                         kind, joint or point, mode, hidden, ...)

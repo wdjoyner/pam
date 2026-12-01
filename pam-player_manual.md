@@ -1721,7 +1721,7 @@ A `CHARACTER` line with `type=quadruped` (or `dog`, `cat`) makes a four-legged f
 
 An attachment in the trace (`prop_attached`, `prop_state_changed`) records its `socket` and `grip`, with the `joint` the socket rides on; a contact constraint records the three joints of the limb it moves. `trace2blender.py` puts a prop on its socket where Manim does and solves a paw held on a prop as it solves a hand. Nothing new is drawn.
 
-## Garments and outfits (Phase C2a)
+## Garments and outfits (Phase C2)
 
 Phase C2 of `pam-characters-wardrobe-props_plan.tex` adds a wardrobe (`pam/wardrobe.py`). A garment is a prop whose attachment is a body region: it keeps its identity and its look while it is **worn** (on a socket of its wearer's rig), **held** (in a hand, or a dog's mouth) or **placed** (on a prop, in one, or at rest on the stage). Taking off a hat, handing it over and putting it on a dog are attachment changes: `prop_transition` steps, recorded in the trace and carried from scene to scene by the continuity ledger.
 
@@ -1737,8 +1737,62 @@ Phase C2 of `pam-characters-wardrobe-props_plan.tex` adds a wardrobe (`pam/wardr
 | `name_tag` | `chest` | center | `text` |
 | `gloves` | `hand_l`, `hand_r` | center | a pair |
 | `shoes`, `sandals` | `foot_l`, `foot_r` | the ankle | a pair; mirrored with the wearer's facing |
+| `belt` *(C2b)* | `belt` | center | style `championship`: a big buckle |
+| `collar` style `robe` *(C2b)* | `collar` | center | a robe's collar, without a tag |
 
-Keys of a garment item, besides those of any prop item: `size` (its width in stage units), `color`, `stroke`, `style`, `text` (a name tag). Without `size`, a garment is fitted to the first character it is attached to: hats, caps, crowns, glasses, collars and bow ties to the wearer's head (which has the size of the wearer's build), name tags, gloves, shoes and sandals to the wearer's body scale (`scale.sy`). Its size is then kept, whoever has it (Balak's crown will be too big because it was made for someone else), and the ledger carries it to the next scene.
+### Bone bands (Phase C2b)
+
+A band is a tapered strip whose center line is worked out on every frame from its wearer's joints (in the trace, its control points frame by frame, like a rope's; in Blender, a tube a little thicker than the limb).
+
+| Type | Worn | Keys |
+|---|---|---|
+| `sleeves` | a pair, along shoulder, elbow, wrist | `span` `[t0, t1]` of the limb's length (default `[0, 0.85]`); `style` `short` or `long` |
+| `trousers` | a pair, along hip, knee, ankle | `span` (default `[0, 0.9]`); `style` `shorts` |
+| `strap` | from its socket (default `shoulder_r`) to its `end` | `end`: `{"prop": "satchel", "point": "top"}` or `{"socket": "hip_l"}` (the default) |
+
+A band's `size` is its width. Held, it hangs from the hand; placed, it lies flat (a strap moved onto its satchel lies on top of it).
+
+### Hat states (Phase C2b)
+
+A `hat`, `cap`, `delivery_cap` or `crown` has two more ways of being worn: `crooked` (tipped and slid to one side) and `over_eyes` (dropped over the eyes, Balak's oversized crown). With `frames`, it moves there over the step's frames:
+
+```json
+{"action": "prop_transition", "prop": "balak_crown", "to": "over_eyes", "frames": 8}
+{"action": "prop_transition", "prop": "balak_crown", "to": "worn", "frames": 6}
+```
+
+Nudged on the same head it keeps its state; put on another head it is simply `worn`. Only a worn hat can be `crooked` or `over_eyes`.
+
+### Putting on, taking off, handing over (Phase C2b)
+
+Three macros. Each is worked out from where the actors are when it starts, and plays as an ordinary timed parallel block of `constrain`, `prop_transition` and `release` steps, so the trace records only those:
+
+```json
+{"action": "take_off", "who": "bob", "garment": "bob_hat"}
+{"action": "hand_over", "who": "bob", "garment": "bob_hat", "to": "alice"}
+{"action": "put_on", "who": "alice", "garment": "bob_hat", "state": "crooked"}
+{"action": "put_on", "who": "alice", "garment": "bob_hat", "on": "rex"}
+```
+
+- `put_on`: the hand goes to the garment (`reach`), the garment goes onto the wearer (`on`, default the actor) with the hand on it (`move`), and the hand goes back (`back`). `state` puts a hat on `crooked` or `over_eyes`.
+- `take_off`: the hand goes to the garment, the garment goes into the hand, and the hand comes back with it.
+- `hand_over`: both hands meet halfway, the garment goes from one to the other (`to`: who takes it; `to_hand`: which hand, default the one nearer the actor), and both hands go back.
+- Keys: `who`, `garment` (a garment, or one part of a pair: `"alice_sandals.r"`), `hand` (`rwrist`, the default, or `lwrist`), `frames_reach`, `frames_move`, `frames_back` (defaults 8, 10, 8), `id`, `beat`.
+- A macro is a top-level step (or a step of a `sequence`), not a step of a parallel block. It needs a figure with hands (`not-capable` for a dog). A hand that cannot reach (a hat on a tall head, a dog's head on the floor) stops short, as any constraint does; walk the actor closer first.
+
+A worn garment pulled off and thrown (Balak's sandal) is a `take_off` of one part of a pair, then a `prop_transition` of that part to the stage, with `frames`, a `rate` and an `angle` to spin it: the pair is then `mixed`. The flight is a straight line for now; Phase C4's `throw` will give it an arc.
+
+```json
+{"action": "take_off", "who": "balak", "garment": "balak_sandals.r"}
+{"action": "prop_transition", "prop": "balak_sandals.r",
+ "attached": {"to": null, "x": 4.5, "y": -2.6, "angle": 340}, "frames": 9, "rate": "rush_from"}
+```
+
+### The costume gallery
+
+`galleries/costume/costume_gallery.json` shows every garment type on four human builds, a dog and a cat, through a wave, a turn, a walk, the hat states and the three macros. `galleries/render_gallery.sh galleries/costume/costume_gallery.json` renders it and makes a contact sheet; with `BLENDER=1` it also builds it in Blender.
+
+Keys of a garment item, besides those of any prop item: `size` (its width in stage units), `color`, `stroke`, `style`, `text` (a name tag), and for bands `span` and `end`. Without `size`, a garment is fitted to the first character it is attached to: hats, caps, crowns, glasses, collars and bow ties to the wearer's head (which has the size of the wearer's build), name tags, gloves, shoes and sandals to the wearer's body scale (`scale.sy`). Its size is then kept, whoever has it (Balak's crown will be too big because it was made for someone else), and the ledger carries it to the next scene.
 
 ### Wearing, holding, placing
 
@@ -1778,7 +1832,7 @@ A cast entry may name an outfit (new key `outfit`): a list of garment items, or 
              {"type": "shoes", "color": "#5a3b22"}]}}
 ```
 
-A named outfit is looked up in `outfits` blocks (new action, in the scene or the sidecar) and then in `library/outfits/<name>.json`. Each garment becomes a prop named `<character>_<type>` (or the item's `name`), worn by the character when the scene opens. In a project with a continuity ledger, the outfits of the sidecar's cast are props of the ledger: a hat taken off in Scene 1 is still off when Scene 2 opens, and the ledger records each garment's state, attachment and size at the end of every scene. `projects/hat-handoff` is the example: a hat goes from Bob's head to his hand, to Alice's hand and head, and onto Rex.
+A named outfit is looked up in `outfits` blocks (new action, in the scene or the sidecar) and then in `library/outfits/<name>.json`. Each garment becomes a prop named `<character>_<type>` (or the item's `name`), worn by the character when the scene opens. In a project with a continuity ledger, the outfits of the sidecar's cast are props of the ledger: a hat taken off in Scene 1 is still off when Scene 2 opens, and the ledger records each garment's state, attachment and size at the end of every scene. `projects/hat-handoff` is the example: a hat goes from Bob's head to his hand, to Alice's hand and head, and onto Rex. In `projects/abe-isaac`, Abraham wears a robe collar, a belt, sandals and the strap of his satchel (which goes with the satchel when it slips off in Scene 5), and Isaac sandals and a championship belt.
 
 ### The old clothing actions
 
@@ -1791,7 +1845,7 @@ A named outfit is looked up in `outfits` blocks (new action, in the scene or the
 
 ### In the trace and in Blender
 
-A garment is a prop object like any other, with `"model": {"kind": "garment", "garment": ..., "size": [w, h], "colors"}` (a pair's parts: `"garment": "garment_piece"`, `"of": "sandals"`, `"side"`). Its holds put it on the wearer's joint; its turns with the head are in `"angles"`; a new list `"mirrors"` (`[[t, 1 | -1]]`) says when it is mirrored. `trace2blender.py` builds hats, caps, shoes, sandals and gloves as simple solids and the others from their outlines, keeps them on their sockets through the holds, turns and mirrors them, and shows and hides them with their state (a garment worn by someone off stage is hidden).
+A garment is a prop object like any other, with `"model": {"kind": "garment", "garment": ..., "size": [w, h], "colors"}` (a pair's parts: `"garment": "garment_piece"`, `"of": "sandals"`, `"side"`). Its holds put it on the wearer's joint; its turns with the head are in `"angles"`; a new list `"mirrors"` (`[[t, 1 | -1]]`) says when it is mirrored. `trace2blender.py` builds hats, caps, shoes, sandals and gloves as simple solids and the others from their outlines, keeps them on their sockets through the holds, turns and mirrors them, and shows and hides them with their state (a garment worn by someone off stage is hidden). A band (Phase C2b) is traced point by point, as a rope's piece is, and built in Blender as a tube a little thicker than the limb. A garment on a socket between two joints (a belt) is held on both, and a garment that is mirrored or settles into a new hat state is held again with its new offset on that frame.
 
 ## Checking a screenplay first
 
