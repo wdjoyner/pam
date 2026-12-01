@@ -64,7 +64,7 @@
   }
  },
  {
-  "_comment": "# CUE s02_checks_clips (5 steps): ISAAC (18), an enormous, cheerful wrestler, lifts a barbell made of two "
+  "_comment": "# CUE s02_checks_clips (5 steps): ISAAC (18), an enormous, cheerful wrestler in sandals and a gaudy champi"
  },
  {
   "action": "perform",
@@ -213,7 +213,7 @@
   "frames": 9
  },
  {
-  "_comment": "# CUE s02_rope_by_entrance (1 step): ISAAC (18), an enormous, cheerful wrestler, lifts a barbell made of two "
+  "_comment": "# CUE s02_rope_by_entrance (1 step): ISAAC (18), an enormous, cheerful wrestler in sandals and a gaudy champi"
  },
  {
   "action": "prop_transition",
