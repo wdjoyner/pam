@@ -1,0 +1,66 @@
+{
+  "_comment": "A box with a lid hinged on its left edge; machine 'openable'.  Its sockets move when the lid stands up.",
+  "prop": "box",
+  "format": 1,
+  "types": [
+    "box"
+  ],
+  "categories": [
+    "rigid",
+    "articulated",
+    "container"
+  ],
+  "sockets": {
+    "lid_edge": {
+      "x": 0.44,
+      "y": 0.417,
+      "states": {
+        "open": {
+          "x": -0.46,
+          "y": 0.5
+        }
+      }
+    },
+    "opening": {
+      "x": 0.0,
+      "y": 0.361,
+      "states": {
+        "open": {
+          "x": 0.0,
+          "y": -0.125
+        }
+      }
+    },
+    "inside": {
+      "x": 0.0,
+      "y": -0.167,
+      "states": {
+        "open": {
+          "x": 0.0,
+          "y": -0.35
+        }
+      }
+    }
+  },
+  "roles": {
+    "handle": "lid_edge",
+    "opening": "opening",
+    "inside": "inside"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "open",
+    "close",
+    "put_in",
+    "take_out"
+  ],
+  "container": {
+    "hides_contents": true
+  },
+  "open": {
+    "open": "open",
+    "closed": "closed"
+  }
+}

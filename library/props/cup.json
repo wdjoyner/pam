@@ -1,0 +1,54 @@
+{
+  "_comment": "A cup (a mug), its handle on the right: held by the handle, drunk from the rim on the far side; machine 'vessel' (a level from 0 to 100).",
+  "prop": "cup",
+  "format": 1,
+  "types": [
+    "cup",
+    "mug"
+  ],
+  "categories": [
+    "rigid",
+    "container"
+  ],
+  "sockets": {
+    "handle": {
+      "x": 0.455,
+      "y": 0.029
+    },
+    "rim": {
+      "x": -0.5,
+      "y": 0.5
+    },
+    "opening": {
+      "x": -0.118,
+      "y": 0.5
+    },
+    "inside": {
+      "x": -0.118,
+      "y": -0.147
+    }
+  },
+  "roles": {
+    "grip": "handle",
+    "lip": "rim",
+    "spout": "rim",
+    "opening": "opening",
+    "inside": "inside"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "throw",
+    "drink",
+    "fill",
+    "empty",
+    "put_in",
+    "take_out"
+  ],
+  "container": {
+    "liquid": true,
+    "capacity": 1,
+    "hides_contents": false
+  }
+}

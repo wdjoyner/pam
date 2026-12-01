@@ -1,0 +1,23 @@
+{
+  "_comment": "A stone altar: things are put on its slab.",
+  "prop": "altar",
+  "format": 1,
+  "types": [
+    "altar"
+  ],
+  "categories": [
+    "support"
+  ],
+  "sockets": {
+    "slab": {
+      "x": 0.0,
+      "y": 0.5
+    }
+  },
+  "roles": {
+    "surface": "slab"
+  },
+  "affordances": [
+    "place_on"
+  ]
+}

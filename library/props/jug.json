@@ -1,0 +1,50 @@
+{
+  "_comment": "A jug (a pitcher), its handle on the left and its spout on the right; machine 'vessel'.  It holds three cups.",
+  "prop": "jug",
+  "format": 1,
+  "types": [
+    "jug",
+    "pitcher"
+  ],
+  "categories": [
+    "rigid",
+    "container"
+  ],
+  "sockets": {
+    "handle": {
+      "x": -0.404,
+      "y": -0.004
+    },
+    "spout": {
+      "x": 0.5,
+      "y": 0.498
+    },
+    "opening": {
+      "x": 0.04,
+      "y": 0.43
+    },
+    "inside": {
+      "x": 0.04,
+      "y": -0.19
+    }
+  },
+  "roles": {
+    "grip": "handle",
+    "spout": "spout",
+    "opening": "opening",
+    "inside": "inside"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "pour",
+    "fill",
+    "empty"
+  ],
+  "container": {
+    "liquid": true,
+    "capacity": 3,
+    "hides_contents": false
+  }
+}

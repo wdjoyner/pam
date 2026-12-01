@@ -1,0 +1,40 @@
+{
+  "_comment": "Desks, tables and consoles (pam/props_furniture.py): three places along the top.",
+  "prop": "desk",
+  "format": 1,
+  "types": [
+    "desk",
+    "table",
+    "console",
+    "computer",
+    "workstation",
+    "terminal"
+  ],
+  "categories": [
+    "support"
+  ],
+  "sockets": {
+    "surface_left": {
+      "x": -0.35,
+      "y": 0.5
+    },
+    "surface_center": {
+      "x": 0.0,
+      "y": 0.5
+    },
+    "surface_right": {
+      "x": 0.35,
+      "y": 0.5
+    }
+  },
+  "roles": {
+    "surface": [
+      "surface_center",
+      "surface_left",
+      "surface_right"
+    ]
+  },
+  "affordances": [
+    "place_on"
+  ]
+}

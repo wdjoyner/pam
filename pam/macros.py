@@ -1,0 +1,1159 @@
+"""
+pam.macros — generic routines for using props (Phase C4a of
+pam-characters-wardrobe-props_plan.tex).
+
+A *macro* is a routine whose phases are worked out from where the
+actors are, how big they are and how long their limbs are, and from
+the sockets of the prop they use (``library/props/``,
+``pam/props_library.py``).  It is played as the ordinary timed
+``parallel`` block of primitives it stands for (``walk_to``, ``morph``,
+``constrain``, ``release``, ``prop_transition``), so hand-written JSON
+and ``fountain2pam.py`` cues can both use it, and the trace records only
+primitives.  The wardrobe macros of Phase C2b (``put_on``,
+``take_off``, ``hand_over``, in ``pam/wardrobe.py``) are the model.
+
+The macros
+----------
+::
+
+    {"action": "pick_up",  "who": "bob", "prop": "mug", "hand": "rwrist"}
+    {"action": "place",    "who": "bob", "prop": "mug", "on": "desk"}
+    {"action": "place",    "who": "bob", "prop": "mug", "x": 1.5}
+    {"action": "give",     "who": "bob", "prop": "mug", "to": "alice"}
+    {"action": "throw",    "who": "balak", "prop": "sandal",
+     "to": "balaam", "socket": "head", "arc": 0.6, "spin": 720}
+    {"action": "sit_on",   "who": "bob", "prop": "chair"}
+    {"action": "stand_up", "who": "bob"}            (after a sit_on)
+    {"action": "open",     "who": "bob", "prop": "box"}
+    {"action": "close",    "who": "bob", "prop": "box"}
+    {"action": "read",     "who": "bob", "prop": "book", "frames_read": 30}
+    {"action": "drink",    "who": "bob", "prop": "mug", "amount": 30}
+    {"action": "put_in",   "who": "bob", "prop": "apple", "into": "box"}
+    {"action": "take_out", "who": "bob", "prop": "apple", "from": "box"}
+    {"action": "fill",     "who": "bob", "prop": "mug", "from": "jug"}
+    {"action": "empty",    "who": "bob", "prop": "mug", "into": "jug"}
+
+Two of these names were already actions: ``pick_up`` (both hands to the
+prop's surface, then ``carry_hold``) and ``stand_up`` (after
+``sit_down``).  They keep their meaning.  A ``pick_up`` is this macro
+only when the step uses one of its own keys (``hand``, ``grip``,
+``from``, ``walk``, ``frames_walk``, ``frames_reach``, ``frames_move``,
+``frames_back``); a ``stand_up`` is this macro only for a figure that
+sat down with ``sit_on``.
+
+Keys
+----
+``who``          the actor (a figure with hands: rig capability
+                 ``hands``)
+``prop``         the prop the macro uses
+``hand``         the actor's hand: ``rwrist`` (default) or ``lwrist``
+``grip``         (pick_up) the prop's socket taken in hand; default the
+                 prop's ``grip`` role, else its center
+``on``, ``socket``  (place) the prop it goes on and that prop's socket
+                 (default its first ``surface``, else ``top``); without
+                 ``on``, the floor at ``x`` (default: in front of the
+                 actor)
+``to``           (give) who takes it; ``to_hand`` which hand.
+                 (throw) a character or a prop the thrown prop sticks
+                 to, at ``socket`` (a character's default ``head``; a
+                 prop's its first ``surface``); without ``to``, it
+                 lands on the floor at ``x`` (and ``y``)
+``arc``, ``spin``  (throw) how high the flight arcs above the straight
+                 line (default from the distance) and how many degrees
+                 the prop turns on the way (default 0)
+``into``, ``from``  (put_in, take_out, fill, empty) the container
+``amount``       (drink, fill) how much of the level, 0 to 100, is
+                 drunk (default 30) or poured in (default: to the top)
+``walk``         false: never walk to the prop (default: walk when it
+                 is out of reach)
+``frames_walk``, ``frames_reach``, ``frames_move``, ``frames_back``,
+``frames_fly``, ``frames_read``, ``frames_drink``, ``frames_pour``
+                 the lengths of the phases, in frames
+``id``, ``beat`` as on any step
+
+What every macro does
+---------------------
+1. *Approach*: when the place it reaches for is out of reach, the actor
+   walks to where the hand that reaches has it in front of it
+   (``walk_to``), facing it.
+2. *Reach*: the actor takes the pose that brings the hand near the
+   place's height: ``offer_r`` at the waist and above, then
+   ``bend_reach_r`` (bent at the waist), ``bend_low_r`` (bent further,
+   knees bent) and ``crouch_reach_r``, the first whose shoulder has the
+   place within the arm's length (``_l`` for the left hand; each with
+   ``_left`` when the actor faces left).  When even the crouch is not
+   low enough, its hips go lower still and its feet stay on the floor
+   (``constrain`` with ``"blend_in": "world"``), and a contact
+   constraint (``joint_to_prop`` or ``joint_to_point``) puts the hand
+   on the place.
+3. *Move*: the prop changes attachment, state or display
+   (``prop_transition``) while the hand is on it.
+4. *Back*: the constraint is released and the actor returns to
+   ``standing_side`` (``standing_side_left``), the prop in hand if it
+   kept it.  A seated actor (after ``sit_on``) stays seated: it neither
+   walks nor changes pose, and only its arm moves.
+
+The positions are measured when the macro starts.  Without them (the
+validator) they are left at 0, which changes nothing it checks.
+"""
+from __future__ import annotations
+
+import math
+
+from pam import props_library as _plib
+
+MACROS = ("pick_up", "place", "give", "throw", "sit_on", "stand_up",
+          "open", "close", "read", "drink", "put_in", "take_out", "fill",
+          "empty")
+# keys only the pick_up macro uses: a pick_up with none of them is the
+# old two-handed action
+PICK_UP_KEYS = ("hand", "grip", "from", "walk", "frames_walk",
+                "frames_reach", "frames_move", "frames_back")
+FRAME_KEYS = {"frames_reach": 8, "frames_move": 10, "frames_back": 8,
+              "frames_fly": None, "frames_read": 30, "frames_drink": 12,
+              "frames_pour": 15, "frames_walk": None}
+COMMON_KEYS = ("action", "who", "prop", "hand", "walk", "id", "beat",
+               "_comment")
+KEYS = {
+    "pick_up":  ("grip", "from"),
+    "place":    ("on", "socket", "x"),
+    "give":     ("to", "to_hand"),
+    "throw":    ("to", "socket", "x", "y", "arc", "spin"),
+    "sit_on":   (),
+    "stand_up": (),
+    "open":     (),
+    "close":    (),
+    "read":     (),
+    "drink":    ("amount",),
+    "put_in":   ("into",),
+    "take_out": ("from",),
+    "fill":     ("from", "amount"),
+    "empty":    ("into",),
+}
+# the affordance each macro asks of its prop (and of its target)
+AFFORDANCE = {"pick_up": "pick_up", "place": "place", "give": "give",
+              "throw": "throw", "sit_on": "sit_on", "open": "open",
+              "close": "close", "read": "read", "drink": "drink",
+              "put_in": "place", "take_out": "pick_up", "fill": "fill",
+              "empty": "empty"}
+TARGET_AFFORDANCE = {"place": ("on", "place_on"),
+                     "put_in": ("into", "put_in"),
+                     "take_out": ("from", "take_out"),
+                     "fill": ("from", "pour"),
+                     "empty": ("into", "fill")}
+# keys that name a character or a prop, and which (for the validator)
+REFERENCES = {
+    "give": {"to": "character"},
+    "throw": {"to": "any"},
+    "place": {"on": "prop"},
+    "put_in": {"into": "prop"},
+    "take_out": {"from": "prop"},
+    "fill": {"from": "prop"},
+    "empty": {"into": "prop"},
+}
+HAND_SOCKET = {"rwrist": "hand_r", "lwrist": "hand_l"}
+WALK_SPEED = 2.2        # stage units a second, at scale 1
+DRINK_TILT = 55.0       # degrees a cup tips to the lips
+POUR_TILT = 70.0        # ... and a jug over a cup
+SIP = 30                # level drunk by default
+import os as _os
+_DEBUG = bool(_os.environ.get("PAM_MACRO_DEBUG"))
+
+
+def is_macro(step, seated=()):
+    """True when *step* is one of these macros (see the module
+    docstring for ``pick_up`` and ``stand_up``)."""
+    if not isinstance(step, dict) or "_comment" in step \
+            or "_hint" in step:
+        return False
+    act = step.get("action")
+    if act not in MACROS:
+        return False
+    if act == "pick_up":
+        return any(k in step for k in PICK_UP_KEYS)
+    if act == "stand_up":
+        return step.get("who") in seated
+    return True
+
+
+def _r(v):
+    return round(float(v), 4)
+
+
+def _xy(p):
+    return [_r(p[0]), _r(p[1])]
+
+
+def _side(name, f):
+    """A side pose for an actor facing *f* (+1 right, -1 left)."""
+    return name if f > 0 else f"{name}_left"
+
+
+def _rot(v, deg):
+    a = math.radians(deg)
+    c, s = math.cos(a), math.sin(a)
+    return (c * v[0] - s * v[1], s * v[0] + c * v[1])
+
+
+class _Plan:
+    """The block a macro builds, step by step on a frame cursor."""
+
+    def __init__(self, bid):
+        self.bid = bid
+        self.do = []
+        self.f = 0              # the frame the next phase starts on
+        self.n = 0
+
+    def add(self, step, at=None):
+        s = dict(step)
+        a = self.f if at is None else at
+        if a:
+            s["at"] = int(a)
+        self.do.append(s)
+        return s
+
+    def cid(self, what):
+        self.n += 1
+        return f"{self.bid}.{what}"
+
+
+class Stage:
+    """Where things are on stage, for a macro that is about to play.
+    The player makes one from its live figures and props; the validator
+    has none (``None``).  ``world`` is the ``pam.prop_states.World``
+    (who holds what, what state each prop is in)."""
+
+    def __init__(self, get_fig=None, get_prop=None, world=None,
+                 seated=None):
+        self.get_fig = get_fig
+        self.get_prop = get_prop
+        self.world = world
+        self.seated = seated if seated is not None else {}
+
+    # ── figures ───────────────────────────────────────────────────────
+    def fig(self, who):
+        """A summary of figure *who* now, or None."""
+        f = self.get_fig(who) if self.get_fig else None
+        if f is None or not getattr(f, "dots", None):
+            return None
+        from pam import choreography as ch
+        w = {j: (float(d.get_center()[0]), float(d.get_center()[1]))
+             for j, d in f.dots.items()}
+        import numpy as np
+        wn = {j: np.array([p[0], p[1], 0.0]) for j, p in w.items()}
+        arm = ch._length(wn, ch.ARMS["r"]) if "rwrist" in w else 0.5
+        leg = ch._leg_length(wn) if "lankle" in w else 1.0
+        sy = float(getattr(f, "_scale_sy", 1.0) or 1.0)
+        head_r = float((getattr(f, "style", None) or {}).get(
+            "head_radius", 0.28)) * sy
+        if "head" in f.dots:
+            head_r = float(f.dots["head"].width) / 2.0
+        return {"joints": w, "facing": -1 if getattr(
+                    f, "facing", "right") == "left" else 1,
+                "x": float(f.offset[0]), "y": float(f.offset[1]),
+                "ground": min(p[1] for p in w.values()),
+                "arm": arm, "leg": leg, "scale": sy, "head_r": head_r,
+                "fig": f}
+
+    def posed(self, who, pose, x=None, dy=0.0):
+        """World joints figure *who* would have in pose *pose* with its
+        root at *x* (default: where it is), *dy* higher."""
+        f = self.get_fig(who) if self.get_fig else None
+        if f is None:
+            return None
+        from pam import choreography as ch
+        from pam.actions import _lookup_pose
+        import numpy as np
+        off = np.array(f.offset, dtype=float)
+        if x is not None:
+            off[0] = float(x)
+        off[1] += float(dy)
+        w = ch._posed(f, _lookup_pose(pose, fig=f), off)
+        return {j: (float(p[0]), float(p[1])) for j, p in w.items()}
+
+    # ── props ─────────────────────────────────────────────────────────
+    def mob(self, prop):
+        return self.get_prop(prop) if self.get_prop else None
+
+    def socket(self, prop, name):
+        """World (x, y) of a socket of a prop now, or None (a named
+        point the prop draws, a scroll's grip, comes first; then its
+        description's sockets; see ``constraints.prop_point``)."""
+        m = self.mob(prop)
+        if m is None or not hasattr(m, "get_center"):
+            return None
+        from pam.constraints import prop_point
+        p = prop_point(m, name or "center")
+        return (float(p[0]), float(p[1]))
+
+    def angle(self, prop):
+        m = self.mob(prop)
+        return float(getattr(m, "pam_angle", 0.0) or 0.0) if m else 0.0
+
+
+# ── the world's books ────────────────────────────────────────────────
+
+def _ptype(world, prop):
+    if world is None or not isinstance(prop, str):
+        return None
+    return world.types.get(world.split(prop)[0])
+
+
+def _attach(world, prop):
+    """The prop's attachment in the books, or None when unknown."""
+    if world is None or not isinstance(prop, str):
+        return None
+    base, part = world.split(prop)
+    rec = world.props.get(base)
+    if rec is None:
+        return None
+    if part is not None:
+        return (rec.get("parts") or {}).get(part, {}).get("attached")
+    return rec.get("attached")
+
+
+def _holder(world, prop):
+    """``(who, joint, socket)`` holding *prop*, or None."""
+    att = _attach(world, prop)
+    if att and att.get("kind") == "character" and att.get("mode") in (
+            "held", None):
+        return att.get("to"), att.get("joint"), att.get("socket")
+    return None
+
+
+def _hands_full(world, who):
+    """The joints of *who* that hold a prop, by the books."""
+    out = set()
+    if world is None:
+        return out
+    for name, rec in world.props.items():
+        atts = [rec.get("attached")] + [p.get("attached") for p in
+                                        (rec.get("parts") or {}).values()]
+        for a in atts:
+            if a and a.get("kind") == "character" and a.get("to") == who \
+                    and a.get("mode") in ("held", None) \
+                    and not a.get("hidden"):
+                if a.get("joint"):
+                    out.add(a["joint"])
+    return out
+
+
+def _record(world, prop):
+    if world is None or not isinstance(prop, str):
+        return None
+    return world.props.get(world.split(prop)[0])
+
+
+def _level(world, prop):
+    rec = _record(world, prop)
+    d = (rec or {}).get("display") or {}
+    v = d.get("level")
+    return int(v) if isinstance(v, int) else None
+
+
+def _state(world, prop):
+    return (_record(world, prop) or {}).get("state")
+
+
+# ── expansion ────────────────────────────────────────────────────────
+
+def expand(step, stage=None):
+    """``(block, problems, after)`` for a macro step: the timed parallel
+    block it stands for, a list of problems (strings; errors), and what
+    the books should note once it has played (``{"seated": (who, seat
+    or None, dy)}``, or ``{}``)."""
+    st = stage or Stage()
+    world = st.world
+    problems = []
+    act = step.get("action")
+    who, prop = step.get("who"), step.get("prop")
+    allowed = set(COMMON_KEYS) | set(FRAME_KEYS) | set(KEYS.get(act, ()))
+    for k in step:
+        if k not in allowed and not str(k).startswith("_"):
+            problems.append(f"'{act}' does not use '{k}'")
+    if not isinstance(who, str):
+        problems.append(f"'{act}' needs 'who'")
+    if act != "stand_up" and not isinstance(prop, str):
+        problems.append(f"'{act}' needs 'prop'")
+    hand = step.get("hand", "rwrist")
+    if hand not in HAND_SOCKET:
+        problems.append(f"'hand' must be rwrist or lwrist, got {hand!r}")
+        hand = "rwrist"
+    if "hand" not in step and act in ("pick_up", "take_out", "open",
+                                      "close") and isinstance(who, str):
+        # a hand that holds something already leaves the reaching to
+        # the other one, when that one is free
+        busy = _hands_full(world, who)
+        if hand in busy:
+            other = "lwrist" if hand == "rwrist" else "rwrist"
+            if other not in busy:
+                hand = other
+    fr = {}
+    for k, d in FRAME_KEYS.items():
+        v = step.get(k, d)
+        if v is None:
+            fr[k] = None
+            continue
+        if isinstance(v, bool) or not isinstance(v, int) or v < 1:
+            problems.append(f"'{k}' must be a whole number of frames, 1 "
+                            f"or more, got {v!r}")
+            v = d
+        fr[k] = v
+    walk_ok = step.get("walk", True)
+    if not isinstance(walk_ok, bool):
+        problems.append(f"'walk' must be true or false, got {walk_ok!r}")
+        walk_ok = True
+    bid = step.get("id") or f"{act}_{who}" + (f"_{prop}" if prop else "")
+    bid = str(bid).replace(".", "_")
+    P = _Plan(bid)
+    ptype = _ptype(world, prop)
+
+    # the affordances
+    aff = AFFORDANCE.get(act)
+    if aff and isinstance(prop, str) and (world is None
+                                          or prop in world.types
+                                          or world.split(prop)[0]
+                                          in world.types):
+        if ptype is not None and not _plib.affords(ptype, aff):
+            what = _plib.AFFORDANCES[aff][1]
+            problems.append(
+                f"'{prop}' (a {ptype}) cannot be {what}: its description "
+                f"does not list '{aff}' (it affords: "
+                f"{', '.join(_plib.affordances(ptype)) or 'nothing'})"
+                + ("" if _plib.describe(ptype) else
+                   "; a prop type with no description in library/props/ "
+                   "affords only " + ", ".join(_plib.RIGID)))
+    tkey = TARGET_AFFORDANCE.get(act)
+    if tkey:
+        key, taff = tkey
+        tgt = step.get(key)
+        ttype = _ptype(world, tgt)
+        if isinstance(tgt, str) and ttype is not None \
+                and not _plib.affords(ttype, taff):
+            what = {"place_on": "something put on it",
+                    "put_in": "something put in it",
+                    "take_out": "something taken out of it",
+                    "pour": "poured from", "fill": "filled"}[taff]
+            problems.append(
+                f"'{tgt}' (a {ttype}) cannot be {what}: its description "
+                f"does not list '{taff}'" if taff in ("pour", "fill")
+                else f"'{tgt}' (a {ttype}) cannot have {what}: its "
+                f"description does not list '{taff}'")
+
+    seated = st.seated.get(who) if isinstance(who, str) else None
+    me = st.fig(who) if isinstance(who, str) else None
+    after = {}
+
+    # ── shared phases ──────────────────────────────────────────────────
+    def face_toward(x):
+        if me is None:
+            return 1
+        cx = sum(me["joints"][j][0] for j in ("lhip", "rhip")) / 2 \
+            if "lhip" in me["joints"] else me["x"]
+        if abs(x - cx) < 1e-3:
+            return me["facing"]
+        return 1 if x > cx else -1
+
+    REACH = ("offer_r", "bend_reach_r", "bend_low_r", "crouch_reach_r")
+    low = {"dy": 0.0}           # how far the reach lowered the hips
+
+    def reach_pose(target, f, at_x=None):
+        """The pose that brings the hand near *target*, the root x it is
+        taken at, and how far the hips go down besides: the first of
+        ``REACH``, from the one its height asks for, whose shoulder has
+        *target* within the arm's length once its hand is level with
+        it; else the deepest, lowered until it does (its feet are kept
+        on the floor, and the knees fold)."""
+        if me is None:
+            return _side("offer_r", f), None, 0.0
+        j = me["joints"]
+        hip = (j["lhip"][1] + j["rhip"][1]) / 2
+        knee = (j["lknee"][1] + j["rknee"][1]) / 2
+        y = target[1]
+        first = 0 if y >= hip - 0.15 * me["leg"] else (
+            1 if y >= knee else 2)
+        sh = "rshoulder" if hand == "rwrist" else "lshoulder"
+        pick = None
+        reach = 0.92 * me["arm"]
+        for name in REACH[first:]:
+            if hand == "lwrist" and name != "offer_r":
+                name = name[:-2] + "_l"
+            pose = _side(name, f)
+            here = st.posed(who, pose)
+            if here is None or hand not in here:
+                return pose, None, 0.0
+            x_need = me["x"] + (target[0] - here[hand][0]) \
+                if at_x is None else at_x
+            s = here.get(sh, here[hand])
+            hx = abs(s[0] + x_need - me["x"] - target[0])
+            v = s[1] - target[1]
+            d = math.hypot(hx, v)
+            dy = 0.0
+            if d > reach and hx < reach and v > 0:
+                dy = math.sqrt(reach * reach - hx * hx) - v
+                hips = (here["lhip"][1] + here["rhip"][1]) / 2
+                dy = max(dy, -(hips - me["ground"] - 0.12 * me["leg"]))
+            pick = (pose, x_need, dy)
+            if _DEBUG:
+                print(f"macros: {who} {pose} x_need={x_need:.3f} "
+                      f"shoulder-target={d:.3f} arm={me['arm']:.3f} "
+                      f"dy={dy:.3f} target={target}")
+            if d <= 0.97 * me["arm"]:
+                return pose, x_need, 0.0
+        return pick
+
+    def approach(target, f=None):
+        """Walk (if need be) to where *hand* has *target* in front of
+        it, then take the reach pose; returns (facing, frames used)."""
+        if f is None:
+            f = face_toward(target[0]) if target else 1
+        if seated or me is None or target is None:
+            return f, 0
+        pose, x_need, dy = reach_pose(target, f)
+        if x_need is None:
+            x_need = me["x"]
+        dx = x_need - me["x"]
+        far = abs(dx) > 0.35 * me["arm"]
+        forward = dx * f > 0
+        used = 0
+        if walk_ok and (far and (forward or abs(dx) > 0.9 * me["arm"])):
+            n = fr["frames_walk"] or max(
+                6, int(math.ceil(abs(dx) / (WALK_SPEED * me["scale"])
+                                 * 15)))
+            P.add({"action": "walk_to", "who": who, "x": _r(x_need),
+                   "frames": n})
+            used = n
+        else:
+            # it reaches from where it stands
+            x_need = me["x"]
+            pose, _, dy = reach_pose(target, f, at_x=x_need)
+        mv = {"action": "morph", "who": who, "pose": pose,
+              "frames": fr["frames_reach"]}
+        if dy < -1e-3:
+            # lower than the pose goes: the hips go down and the feet
+            # stay on the floor
+            mv["dy"] = _r(dy)
+            low["dy"] = dy
+            sat = st.posed(who, pose, x=x_need, dy=dy)
+            for jn in ("lankle", "rankle"):
+                if sat and jn in sat:
+                    P.add({"action": "constrain", "id": P.cid(jn),
+                           "type": "joint_to_point", "who": who,
+                           "joint": jn, "point": [_r(sat[jn][0]),
+                                                  _r(me["ground"])],
+                           "blend": fr["frames_reach"],
+                           "blend_in": "world", "bend": "up"}, at=P.f + used)
+        P.add(mv, at=P.f + used)
+        return f, used
+
+    def back(f, at):
+        """Release the hand and stand again."""
+        if not seated:
+            mv = {"action": "morph", "who": who,
+                  "pose": _side("standing_side", f),
+                  "frames": fr["frames_back"]}
+            if low["dy"]:
+                mv["dy"] = _r(-low["dy"])
+                for jn in ("lankle", "rankle"):
+                    P.add({"action": "release", "id": f"{bid}.{jn}"},
+                          at=at)
+            P.add(mv, at=at)
+
+    def rest_point():
+        if me is None:
+            return [0.0, 0.0]
+        return _xy(me["joints"].get(hand, (0.0, 0.0)))
+
+    def hold_in_hand(gname=None):
+        att = {"to": who, "socket": HAND_SOCKET[hand]}
+        if gname and gname != "center":
+            att["grip"] = gname
+        return att
+
+    def grip_of(p, override=None):
+        g = override or _plib.first_role(_ptype(world, p), "grip")
+        return g or "center"
+
+    def needs_holding(p):
+        h = _holder(world, p)
+        if world is not None and _record(world, p) is not None \
+                and (h is None or h[0] != who):
+            problems.append(f"'{who}' is not holding '{p}'"
+                            + (f" ({h[0]} is)" if h else ""))
+            return None
+        return h
+
+    # ── the macros ─────────────────────────────────────────────────────
+    r, m, b = fr["frames_reach"], fr["frames_move"], fr["frames_back"]
+    if act == "pick_up" or act == "take_out":
+        src = step.get("from") if act == "take_out" else None
+        h = _holder(world, prop)
+        if h is not None:
+            problems.append(f"'{prop}' is already held by '{h[0]}'"
+                            + ("; use 'give'" if h[0] != who else ""))
+        att = _attach(world, prop)
+        if act == "take_out":
+            if not isinstance(src, str):
+                problems.append("'take_out' needs 'from': the container")
+            elif att is not None and not (att.get("to") == src
+                                          and att.get("mode") == "in"):
+                problems.append(f"'{prop}' is not in '{src}'")
+            if isinstance(src, str) and _plib.open_states(
+                    _ptype(world, src)) and _state(world, src) == \
+                    _plib.open_states(_ptype(world, src))[1]:
+                problems.append(f"'{src}' is closed; open it first")
+        gname = grip_of(prop, step.get("grip"))
+        if step.get("grip") is not None and not _plib.has_socket(
+                ptype, step["grip"]):
+            problems.append(f"'{prop}' has no socket "
+                            f"{step['grip']!r} to grip (its sockets: "
+                            f"{', '.join(_plib.sockets(ptype))})")
+        target = st.socket(prop, gname)
+        if act == "take_out" and isinstance(src, str):
+            o = _plib.first_role(_ptype(world, src), "opening")
+            target = st.socket(src, o) or target
+        f, used = approach(target)
+        P.f += used
+        if act == "take_out":
+            P.add({"action": "constrain", "id": P.cid("reach"),
+                   "type": "joint_to_point", "who": who, "joint": hand,
+                   "point": _xy(target) if target else [0.0, 0.0],
+                   "blend": r})
+        else:
+            P.add({"action": "constrain", "id": P.cid("reach"),
+                   "type": "joint_to_prop", "who": who, "joint": hand,
+                   "prop": prop, "point": gname, "blend": r})
+        P.add({"action": "prop_transition", "prop": prop,
+               "attached": hold_in_hand(gname), "frames": m},
+              at=P.f + r)
+        P.add({"action": "release", "id": f"{bid}.reach"}, at=P.f + r + m)
+        back(f, P.f + r + m)
+    elif act in ("place", "put_in"):
+        h = needs_holding(prop)
+        if h is not None and h[1] in HAND_SOCKET:
+            hand = h[1]
+        tgt_name = step.get("on") if act == "place" else step.get("into")
+        if act == "put_in" and not isinstance(tgt_name, str):
+            problems.append("'put_in' needs 'into': the container")
+        ttype = _ptype(world, tgt_name)
+        if act == "put_in":
+            if isinstance(tgt_name, str) and _plib.open_states(ttype) \
+                    and _state(world, tgt_name) == \
+                    _plib.open_states(ttype)[1]:
+                problems.append(f"'{tgt_name}' is closed; open it first")
+            sock = _plib.first_role(ttype, "inside", "center")
+            reach_at = st.socket(tgt_name, _plib.first_role(
+                ttype, "opening", "top"))
+            cont = _plib.container(ttype) or {}
+            att = {"to": tgt_name, "socket": sock, "mode": "in"}
+            if cont.get("hides_contents"):
+                att["hidden"] = True
+            hand_at = reach_at
+        else:
+            sock = step.get("socket")
+            if isinstance(tgt_name, str):
+                if sock is None:
+                    sock = _plib.first_role(ttype, "surface", "top")
+                elif not _plib.has_socket(ttype, sock):
+                    problems.append(
+                        f"'{tgt_name}' has no socket {sock!r} (its "
+                        f"sockets: {', '.join(_plib.sockets(ttype))})")
+                att = {"to": tgt_name, "socket": sock, "grip": "bottom",
+                       "mode": "on"}
+                spot = st.socket(tgt_name, sock)
+            else:
+                if sock is not None:
+                    problems.append("'socket' needs 'on'")
+                x = step.get("x")
+                if x is None and me is not None:
+                    x = me["x"] + me["facing"] * 0.6 * me["arm"]
+                if x is not None and not isinstance(x, (int, float)):
+                    problems.append(f"'x' must be a number, got {x!r}")
+                    x = None
+                g = me["ground"] if me is not None else -2.6
+                att = {"to": None, "x": _r(x or 0.0), "y": _r(g),
+                       "grip": "bottom"}
+                spot = (float(x or 0.0), g)
+            hand_at = None
+            if spot is not None:
+                g = st.socket(prop, grip_of(prop))
+                bot = st.socket(prop, "bottom")
+                if g is not None and bot is not None:
+                    hand_at = (spot[0] + g[0] - bot[0],
+                               spot[1] + g[1] - bot[1])
+                else:
+                    hand_at = spot
+        f, used = approach(hand_at)
+        P.f += used
+        P.add({"action": "constrain", "id": P.cid("reach"),
+               "type": "joint_to_point", "who": who, "joint": hand,
+               "point": _xy(hand_at) if hand_at else [0.0, 0.0],
+               "blend": r})
+        P.add({"action": "prop_transition", "prop": prop, "attached": att,
+               "frames": m}, at=P.f + r)
+        P.add({"action": "release", "id": f"{bid}.reach"}, at=P.f + r + m)
+        back(f, P.f + r + m)
+    elif act == "give":
+        h = needs_holding(prop)
+        if h is not None and h[1] in HAND_SOCKET:
+            hand = h[1]
+        taker = step.get("to")
+        if not isinstance(taker, str):
+            problems.append("'give' needs 'to': who takes it")
+            taker = who
+        th = step.get("to_hand")
+        them = st.fig(taker) if taker != who else None
+        if th is None:
+            th = "lwrist"
+            if me is not None and them is not None:
+                a = me["joints"].get(hand)
+                cand = [(j, them["joints"][j]) for j in HAND_SOCKET
+                        if j in them["joints"]]
+                if a is not None and cand:
+                    th = min(cand, key=lambda c: math.hypot(
+                        c[1][0] - a[0], c[1][1] - a[1]))[0]
+        elif th not in HAND_SOCKET:
+            problems.append(f"'to_hand' must be rwrist or lwrist, got "
+                            f"{th!r}")
+            th = "lwrist"
+        a = me["joints"].get(hand) if me else None
+        c = them["joints"].get(th) if them else None
+        meet = (0.0, 0.0)
+        if me is not None and them is not None:
+            # where the hands meet: below the lower shoulder, each hand
+            # coming as far as it comfortably can; the giver walks up
+            # to the taker when they stand too far apart
+            shg = me["joints"]["rshoulder" if hand == "rwrist"
+                               else "lshoulder"]
+            sht = them["joints"]["rshoulder" if th == "rwrist"
+                                 else "lshoulder"]
+            my = max(min(shg[1], sht[1]) - 0.35 * min(me["arm"],
+                                                       them["arm"]),
+                     shg[1] - 0.85 * me["arm"], sht[1] - 0.85 * them["arm"])
+
+            def across(s, arm):
+                v = s[1] - my
+                return 0.85 * math.sqrt(max(0.0, arm * arm - v * v))
+            hg, ht = across(shg, me["arm"]), across(sht, them["arm"])
+            f = 1 if sht[0] >= shg[0] else -1
+            gap = abs(sht[0] - shg[0])
+            want = hg + ht
+            x_g = me["x"]
+            if walk_ok and gap > want + 0.05:
+                step_x = f * (gap - want)
+                x_g = me["x"] + step_x
+                n = fr["frames_walk"] or max(6, int(math.ceil(
+                    abs(step_x) / (WALK_SPEED * me["scale"]) * 15)))
+                P.add({"action": "walk_to", "who": who, "x": _r(x_g),
+                       "frames": n})
+                P.f = n
+                shg = (shg[0] + step_x, shg[1])
+                gap = want
+            meet = (shg[0] + f * gap * hg / max(1e-6, hg + ht), my)
+        gname = grip_of(prop)
+        t0 = P.f
+        sg = -1 if (them and me and them["x"] < me["x"]) else 1
+        P.add({"action": "constrain", "id": P.cid("give"),
+               "type": "joint_to_point", "who": who, "joint": hand,
+               "point": [_r(meet[0] - sg * 0.04), _r(meet[1])],
+               "blend": r}, at=t0)
+        P.add({"action": "constrain", "id": P.cid("take"),
+               "type": "joint_to_point", "who": taker, "joint": th,
+               "point": [_r(meet[0] + sg * 0.04), _r(meet[1])],
+               "blend": r}, at=t0)
+        att = {"to": taker, "socket": HAND_SOCKET[th]}
+        if gname != "center":
+            att["grip"] = gname
+        P.add({"action": "prop_transition", "prop": prop, "attached": att,
+               "frames": m}, at=t0 + r)
+        P.add({"action": "release", "id": f"{bid}.give"}, at=t0 + r + m)
+        P.add({"action": "release", "id": f"{bid}.take"}, at=t0 + r + m)
+        back_at = t0 + r + m
+        if me is not None and not seated:
+            # the giver's hand goes back as the giver stands again; the
+            # taker brings what it took to its side
+            P.add({"action": "morph", "who": who,
+                   "pose": _side("standing_side", sg), "frames": b},
+                  at=back_at)
+        else:
+            P.add({"action": "constrain", "id": P.cid("back"),
+                   "type": "joint_to_point", "who": who, "joint": hand,
+                   "point": rest_point(), "blend": b}, at=back_at)
+            P.add({"action": "release", "id": f"{bid}.back"},
+                  at=back_at + b)
+        P.add({"action": "constrain", "id": P.cid("back2"),
+               "type": "joint_to_point", "who": taker, "joint": th,
+               "point": _xy(c) if c is not None else [0.0, 0.0],
+               "blend": b}, at=back_at)
+        P.add({"action": "release", "id": f"{bid}.back2"}, at=back_at + b)
+    elif act == "throw":
+        h = needs_holding(prop)
+        if h is not None and h[1] in HAND_SOCKET:
+            hand = h[1]
+        tgt = step.get("to")
+        sock = step.get("socket")
+        tkind = world.kind(tgt) if (world is not None
+                                    and isinstance(tgt, str)) else None
+        if isinstance(tgt, str) and world is not None and tkind is None:
+            problems.append(f"'to': '{tgt}' is not a known character or "
+                            f"prop at this step")
+        land = None
+        if isinstance(tgt, str):
+            if tkind == "character" or (tkind is None and world is None):
+                sock = sock or "head"
+                att = {"to": tgt, "socket": sock, "mode": "on"}
+                tf = st.fig(tgt)
+                if tf is not None:
+                    from pam import rigs as _rigs
+                    try:
+                        land = _rigs.socket_xy(tf["fig"], sock)
+                    except KeyError:
+                        land = None
+            else:
+                tt = _ptype(world, tgt)
+                sock = sock or _plib.first_role(tt, "surface", "top")
+                att = {"to": tgt, "socket": sock, "mode": "on"}
+                land = st.socket(tgt, sock)
+        else:
+            if sock is not None:
+                problems.append("'socket' needs 'to'")
+            x = step.get("x")
+            if x is None and me is not None:
+                x = me["x"] + me["facing"] * 2.5
+            g = step.get("y", me["ground"] if me is not None else -2.6)
+            att = {"to": None, "x": _r(x or 0.0), "y": _r(g),
+                   "grip": "bottom"}
+            land = (float(x or 0.0), float(g))
+        f = face_toward(land[0]) if land else (me["facing"] if me else 1)
+        dist = math.hypot(land[0] - me["joints"][hand][0],
+                          land[1] - me["joints"][hand][1]) \
+            if (land and me and hand in me["joints"]) else 2.0
+        arc = step.get("arc", round(0.15 * dist + 0.25, 3))
+        spin = step.get("spin", 0)
+        for k, v in (("arc", arc), ("spin", spin)):
+            if isinstance(v, bool) or not isinstance(v, (int, float)):
+                problems.append(f"'{k}' must be a number, got {v!r}")
+        fly = fr["frames_fly"] or max(6, int(round(dist / 4.5 * 15)))
+        sh = me["joints"].get("rshoulder" if hand == "rwrist"
+                              else "lshoulder") if me else None
+        arm = me["arm"] if me else 1.0
+        wind = (sh[0] - f * 0.35 * arm, sh[1] + 0.55 * arm) if sh \
+            else (0.0, 0.0)
+        rel = (sh[0] + f * 0.8 * arm, sh[1] + 0.35 * arm) if sh \
+            else (0.0, 0.0)
+        if not seated:
+            P.add({"action": "morph", "who": who,
+                   "pose": _side("standing_side", f), "frames": r})
+        P.add({"action": "constrain", "id": P.cid("wind"),
+               "type": "joint_to_point", "who": who, "joint": hand,
+               "point": _xy(wind), "blend": r})
+        swing = 3
+        P.add({"action": "constrain", "id": P.cid("swing"),
+               "type": "joint_to_point", "who": who, "joint": hand,
+               "point": _xy(rel), "blend": swing}, at=r)
+        P.add({"action": "release", "id": f"{bid}.wind"}, at=r)
+        move = {"action": "prop_transition", "prop": prop, "attached": att,
+                "frames": fly, "rate": "linear"}
+        if isinstance(arc, (int, float)) and not isinstance(arc, bool):
+            move["arc"] = _r(arc)
+        if spin:
+            move["spin"] = spin
+        P.add(move, at=r + swing)
+        P.add({"action": "release", "id": f"{bid}.swing"},
+              at=r + swing + 2)
+        back(f, r + swing + 2)
+    elif act == "sit_on":
+        if seated:
+            problems.append(f"'{who}' is already sitting on '{seated[0]}'")
+        seat_s = _plib.first_role(ptype, "seat")
+        seat = st.socket(prop, seat_s) if seat_s else None
+        fc = _plib.facing(ptype)
+        mob = st.mob(prop)
+        if mob is not None and getattr(mob, "pam_mirrored", False):
+            fc = -fc
+        pose = _side("sit_side", fc)
+        dy, x_sit = 0.0, (me["x"] if me else 0.0)
+        if seat is not None and me is not None:
+            sat = st.posed(who, pose)
+            hips = ((sat["lhip"][0] + sat["rhip"][0]) / 2,
+                    (sat["lhip"][1] + sat["rhip"][1]) / 2)
+            pad = 0.06 * me["scale"]
+            x_sit = me["x"] + (seat[0] - hips[0])
+            dy = seat[1] + pad - hips[1]
+        used = 0
+        if me is not None and walk_ok and abs(x_sit - me["x"]) > 0.05:
+            n = fr["frames_walk"] or max(6, int(math.ceil(
+                abs(x_sit - me["x"]) / (WALK_SPEED * me["scale"]) * 15)))
+            P.add({"action": "walk_to", "who": who, "x": _r(x_sit),
+                   "frames": n})
+            used = n
+        P.add({"action": "morph", "who": who, "pose": pose,
+               "frames": m, "dy": _r(dy)}, at=used)
+        if me is not None and dy < -0.01:
+            # a seat lower than the pose's: the feet stay on the floor
+            # and the knees come up (the solver bends them)
+            sat = st.posed(who, pose, x=x_sit, dy=dy)
+            for j in ("lankle", "rankle"):
+                if sat and j in sat:
+                    P.add({"action": "constrain", "id": P.cid(j),
+                           "type": "joint_to_point", "who": who,
+                           "joint": j, "point": [_r(sat[j][0]),
+                                                 _r(me["ground"])],
+                           "blend": m, "blend_in": "world", "bend": "up"}, at=used)
+                    P.add({"action": "release", "id": f"{bid}.{j}"},
+                          at=used + m)
+        after["seated"] = (who, prop, _r(dy), fc)
+    elif act == "stand_up":
+        if not seated:
+            problems.append(f"'{who}' is not sitting on anything "
+                            f"(sit_on)")
+            seated = (None, None, 0.0, 1)
+        _, chair, dy, fc = seated
+        P.add({"action": "morph", "who": who,
+               "pose": _side("standing_side", fc), "frames": m,
+               "dy": _r(-float(dy or 0.0))})
+        after["seated"] = (who, None, 0.0, fc)
+    elif act in ("open", "close"):
+        states = _plib.open_states(ptype)
+        to = None
+        if states is None:
+            if ptype is not None:
+                problems.append(f"'{prop}' (a {ptype}) does not open or "
+                                f"close")
+        else:
+            to = states[0] if act == "open" else states[1]
+            if _state(world, prop) == to:
+                problems.append(f"'{prop}' is already {to}")
+        held = _holder(world, prop)
+        mv = {"action": "prop_transition", "prop": prop}
+        if to:
+            mv["to"] = to
+        if held is not None and held[0] == who:
+            P.add({**mv, "frames": m})
+        else:
+            hs = _plib.first_role(ptype, "handle", "center")
+            target = st.socket(prop, hs)
+            # the hand stays on the handle as it swings: stand where the
+            # end of its way farther from the actor is in reach (the
+            # nearer end is then nearer the shoulder too)
+            mob = st.mob(prop)
+            at = getattr(mob, "pam_point_at", None)
+            if callable(at) and target is not None and to \
+                    and me is not None:
+                end = at(hs, 1.0 if to == states[0] else 0.0)
+                if end is not None and abs(end[0] - me["x"]) > abs(
+                        target[0] - me["x"]):
+                    target = end
+            f, used = approach(target)
+            P.f += used
+            P.add({"action": "constrain", "id": P.cid("reach"),
+                   "type": "joint_to_prop", "who": who, "joint": hand,
+                   "prop": prop, "point": hs, "blend": r})
+            P.add({**mv, "frames": m}, at=P.f + r)
+            P.add({"action": "release", "id": f"{bid}.reach"},
+                  at=P.f + r + m)
+            back(f, P.f + r + m)
+    elif act == "read":
+        h = needs_holding(prop)
+        if h is not None and h[1] in HAND_SOCKET:
+            hand = h[1]
+        states = _plib.open_states(ptype)
+        f = me["facing"] if me else 1
+        t = 0
+        if states and _state(world, prop) not in (None, states[0]) \
+                and not (ptype == "scroll" and _state(world, prop)
+                         in ("edited", "trailing")):
+            P.add({"action": "prop_transition", "prop": prop,
+                   "to": states[0], "frames": 6})
+        if me is not None:
+            hd = me["joints"]["head"]
+            spot = (hd[0] + f * 0.55 * me["arm"],
+                    hd[1] - 0.25 * me["arm"])
+        else:
+            spot = (0.0, 0.0)
+        P.add({"action": "constrain", "id": P.cid("raise"),
+               "type": "joint_to_point", "who": who, "joint": hand,
+               "point": _xy(spot), "blend": r}, at=t)
+        if not seated:
+            P.add({"action": "morph", "who": who,
+                   "pose": _side("look_down", f), "frames": r}, at=t)
+        hold = fr["frames_read"]
+        P.add({"action": "constrain", "id": P.cid("lower"),
+               "type": "joint_to_point", "who": who, "joint": hand,
+               "point": rest_point(), "blend": b}, at=t + r + hold)
+        P.add({"action": "release", "id": f"{bid}.raise"},
+              at=t + r + hold)
+        P.add({"action": "release", "id": f"{bid}.lower"},
+              at=t + r + hold + b)
+        back(f, t + r + hold)
+    elif act == "drink":
+        h = needs_holding(prop)
+        if h is not None and h[1] in HAND_SOCKET:
+            hand = h[1]
+        lv = _level(world, prop)
+        amount = step.get("amount", SIP)
+        if isinstance(amount, bool) or not isinstance(amount, int) \
+                or not 0 < amount <= 100:
+            problems.append(f"'amount' must be a whole number from 1 to "
+                            f"100, got {amount!r}")
+            amount = SIP
+        if lv is not None and lv <= 0:
+            problems.append(f"'{prop}' is empty")
+        f = me["facing"] if me else 1
+        tilt = f * DRINK_TILT
+        lip = _plib.first_role(ptype, "lip", "top")
+        gname = grip_of(prop)
+        if me is not None:
+            from pam import rigs as _rigs
+            try:
+                mouth = _rigs.socket_xy(me["fig"], "mouth")
+            except KeyError:
+                mouth = me["joints"]["head"]
+            # the lips: on the front of the head, a little low, so
+            # that the cup is in front of the face and not behind it
+            mouth = (mouth[0] + f * 1.05 * me["head_r"],
+                     mouth[1] - 0.45 * me["head_r"])
+            gp, lp = st.socket(prop, gname), st.socket(prop, lip)
+            if gp is not None and lp is not None:
+                v = _rot((lp[0] - gp[0], lp[1] - gp[1]),
+                         tilt - st.angle(prop))
+                spot = (mouth[0] - v[0], mouth[1] - v[1])
+            else:
+                spot = mouth
+        else:
+            spot = (0.0, 0.0)
+        hold = hold_in_hand(gname)
+        sip = fr["frames_drink"]
+        P.add({"action": "constrain", "id": P.cid("raise"),
+               "type": "joint_to_point", "who": who, "joint": hand,
+               "point": _xy(spot), "blend": r})
+        P.add({"action": "prop_transition", "prop": prop,
+               "attached": {**hold, "angle": _r(tilt)}, "frames": r})
+        left = max(0, (lv if lv is not None else 100) - amount)
+        P.add({"action": "prop_transition", "prop": prop,
+               "display": {"level": left},
+               **({"to": "empty"} if left == 0
+                  and _state(world, prop) != "empty" else {}),
+               "frames": sip}, at=r)
+        P.add({"action": "prop_transition", "prop": prop,
+               "attached": {**hold, "angle": 0.0}, "frames": b},
+              at=r + sip)
+        P.add({"action": "constrain", "id": P.cid("lower"),
+               "type": "joint_to_point", "who": who, "joint": hand,
+               "point": rest_point(), "blend": b}, at=r + sip)
+        P.add({"action": "release", "id": f"{bid}.raise"}, at=r + sip)
+        P.add({"action": "release", "id": f"{bid}.lower"},
+              at=r + sip + b)
+    elif act in ("fill", "empty"):
+        # fill: pour from the jug *from* (held) into *prop*;
+        # empty: pour *prop* (held) out, into *into* or onto the floor
+        if act == "fill":
+            src, dst = step.get("from"), prop
+            if not isinstance(src, str):
+                problems.append("'fill' needs 'from': what it is filled "
+                                "from (held by the actor)")
+        else:
+            src, dst = prop, step.get("into")
+        h = needs_holding(src) if isinstance(src, str) else None
+        stype, dtype = _ptype(world, src), _ptype(world, dst)
+        cap_s = float((_plib.container(stype) or {}).get("capacity", 1))
+        cap_d = float((_plib.container(dtype) or {}).get("capacity", 1))
+        ls = _level(world, src)
+        ld = _level(world, dst) if isinstance(dst, str) else None
+        if ls is not None and ls <= 0:
+            problems.append(f"'{src}' is empty")
+        if act == "fill":
+            room = 100 - (ld or 0)
+            amount = step.get("amount", room)
+            if isinstance(amount, bool) or not isinstance(amount, int) \
+                    or not 0 < amount <= 100:
+                problems.append(f"'amount' must be a whole number from 1 "
+                                f"to 100, got {amount!r}")
+                amount = room
+            amount = min(amount, room)
+            if ld is not None and room <= 0:
+                problems.append(f"'{dst}' is full")
+            take = int(math.ceil(amount * cap_d / cap_s))
+            if ls is not None and take > ls:
+                problems.append(f"'{src}' holds too little to fill "
+                                f"'{dst}' by {amount}")
+                take = ls
+                amount = int(ls * cap_s / cap_d)
+            new_s, new_d = max(0, (ls or 100) - take), \
+                min(100, (ld or 0) + amount)
+        else:
+            new_s = 0
+            new_d = None
+            if isinstance(dst, str):
+                new_d = min(100, (ld or 0) + int(round(
+                    (ls or 0) * cap_s / cap_d)))
+        f = me["facing"] if me else 1
+        spout = _plib.first_role(stype, "spout",
+                                 _plib.first_role(stype, "lip", "top"))
+        gname = grip_of(src) if isinstance(src, str) else "center"
+        gp, sp = st.socket(src, gname), st.socket(src, spout)
+        sgn = -1.0 if (gp and sp and sp[0] > gp[0]) else 1.0
+        if gp is None:
+            sgn = -float(f)
+        tilt = sgn * POUR_TILT
+        if isinstance(dst, str):
+            o = st.socket(dst, _plib.first_role(dtype, "opening", "top"))
+            mouth = (o[0], o[1] + 0.05) if o else None
+        elif me is not None:
+            mouth = (me["joints"][hand][0] + f * 0.15,
+                     me["joints"][hand][1])
+        else:
+            mouth = None
+        if mouth is not None and gp is not None and sp is not None:
+            v = _rot((sp[0] - gp[0], sp[1] - gp[1]),
+                     tilt - st.angle(src))
+            spot = (mouth[0] - v[0], mouth[1] - v[1])
+        else:
+            spot = mouth or (0.0, 0.0)
+        hold = hold_in_hand(gname)
+        if h is not None:
+            hold = {"to": who, "socket": h[2] or HAND_SOCKET[hand]}
+            if gname != "center":
+                hold["grip"] = gname
+        pour = fr["frames_pour"]
+        hand_j = hand
+        if h is not None and h[1] in HAND_SOCKET:
+            hand_j = h[1]
+            hold["socket"] = HAND_SOCKET[hand_j]
+        if isinstance(dst, str) and not seated and me is not None:
+            f2, used = approach(spot)
+            P.f += used
+        P.add({"action": "constrain", "id": P.cid("raise"),
+               "type": "joint_to_point", "who": who, "joint": hand_j,
+               "point": _xy(spot), "blend": r}, at=P.f)
+        P.add({"action": "prop_transition", "prop": src,
+               "attached": {**hold, "angle": _r(tilt)}, "frames": r},
+              at=P.f)
+        P.add({"action": "prop_transition", "prop": src,
+               "display": {"level": new_s},
+               **({"to": "empty"} if new_s == 0
+                  and _state(world, src) != "empty" else {}),
+               "frames": pour}, at=P.f + r)
+        if isinstance(dst, str) and new_d is not None:
+            P.add({"action": "prop_transition", "prop": dst,
+                   "display": {"level": new_d},
+                   **({"to": "filled"} if new_d > 0
+                      and _state(world, dst) != "filled" else {}),
+                   "frames": pour}, at=P.f + r)
+        P.add({"action": "prop_transition", "prop": src,
+               "attached": {**hold, "angle": 0.0}, "frames": b},
+              at=P.f + r + pour)
+        P.add({"action": "release", "id": f"{bid}.raise"},
+              at=P.f + r + pour)
+        if isinstance(dst, str) and not seated and me is not None:
+            back(f, P.f + r + pour)
+        else:
+            P.add({"action": "constrain", "id": P.cid("lower"),
+                   "type": "joint_to_point", "who": who, "joint": hand_j,
+                   "point": rest_point(), "blend": b}, at=P.f + r + pour)
+            P.add({"action": "release", "id": f"{bid}.lower"},
+                  at=P.f + r + pour + b)
+    block = {"action": "parallel", "id": bid, "do": P.do, "_macro": act}
+    if "beat" in step:
+        block["beat"] = step["beat"]
+    return block, problems, after

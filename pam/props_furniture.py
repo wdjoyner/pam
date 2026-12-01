@@ -287,6 +287,11 @@ def build_door(name: str, x=5.5, y=-2.6, color=None, label=None,
 
     group = VGroup(*parts)
     _apply_attrs(group, attrs or {})
+    # open and closed (Phase C4a): drawn only for a door whose item has
+    # a state (machine "openable", pam/prop_states.py)
+    from pam.props_household import door_drawer
+    group.pam_draw_display = door_drawer(group, frame, handle, door_w,
+                                         door_h)
     return _attach_pam_attrs(
         group, name, "door", x, y,
         surface_y=top_y,

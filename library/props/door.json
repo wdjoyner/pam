@@ -1,0 +1,38 @@
+{
+  "_comment": "A hinged door (pam/props_furniture.py), hinge on the left.  A door whose item has a state opens and closes (machine 'openable'); its handle is on the panel's free edge in either state.",
+  "prop": "door",
+  "format": 1,
+  "types": [
+    "door"
+  ],
+  "categories": [
+    "articulated"
+  ],
+  "sockets": {
+    "handle": {
+      "x": 0.35,
+      "y": -0.05,
+      "states": {
+        "open": {
+          "x": -0.262,
+          "y": -0.05
+        }
+      }
+    },
+    "hinge": {
+      "x": -0.5,
+      "y": 0.0
+    }
+  },
+  "roles": {
+    "handle": "handle"
+  },
+  "affordances": [
+    "open",
+    "close"
+  ],
+  "open": {
+    "open": "open",
+    "closed": "closed"
+  }
+}

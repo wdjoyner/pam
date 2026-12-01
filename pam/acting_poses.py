@@ -287,6 +287,28 @@ ACTING_POSES = {
     "foot_nudge": {"base": "standing_side", "bend": -6,
                    "bends": {"rankle": 1},
                    "set": {"rankle": ("rhip", 1.00, -2.05)}},
+    # ── Phase C4a: reaching down to a prop (pam/macros.py) ───────────
+    # bent at the waist, the knees a little bent, one hand down in
+    # front: a cup on a table at the hips, a book on a low shelf
+    "bend_reach_r": {"base": "standing_side", "bend": 45,
+                     "move": {"lower": (-0.10, -0.12)},
+                     "set": {"rwrist": ("rshoulder", 0.45, -1.62),
+                             "lwrist": ("lshoulder", 0.15, -1.55)}},
+    "bend_reach_l": {"base": "standing_side", "bend": 45,
+                     "move": {"lower": (-0.10, -0.12)},
+                     "set": {"lwrist": ("lshoulder", 0.45, -1.62),
+                             "rwrist": ("rshoulder", 0.15, -1.55)}},
+    # ... further down, the knees bent more: something at the knees
+    "bend_low_r": {"base": "standing_side", "bend": 65,
+                   "move": {"lower": (-0.18, -0.30)},
+                   "bends": {"lankle": 1, "rankle": 1},
+                   "set": {"rwrist": ("rshoulder", 0.40, -1.64),
+                           "lwrist": ("lshoulder", 0.10, -1.55)}},
+    "bend_low_l": {"base": "standing_side", "bend": 65,
+                   "move": {"lower": (-0.18, -0.30)},
+                   "bends": {"lankle": 1, "rankle": 1},
+                   "set": {"lwrist": ("lshoulder", 0.40, -1.64),
+                           "rwrist": ("rshoulder", 0.10, -1.55)}},
     # seated sideways on something about knee high, hands on thighs
     "sit_side": {"base": "standing_side", "move": {"lower": (0.0, -1.0)},
                  "bends": {"lankle": 1, "rankle": 1},

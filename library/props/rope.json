@@ -1,0 +1,18 @@
+{
+  "_comment": "The rope (Stage 4c).  Its shape is worked out every frame, so its ends are not sockets.",
+  "prop": "rope",
+  "format": 1,
+  "types": [
+    "rope"
+  ],
+  "categories": [
+    "deformable"
+  ],
+  "sockets": {},
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "throw"
+  ]
+}

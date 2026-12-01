@@ -1,0 +1,23 @@
+{
+  "_comment": "A magazine (Milestone 6).",
+  "prop": "magazine",
+  "format": 1,
+  "types": [
+    "magazine"
+  ],
+  "categories": [
+    "rigid",
+    "text_bearing"
+  ],
+  "sockets": {},
+  "roles": {
+    "text": "center"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "throw",
+    "read"
+  ]
+}

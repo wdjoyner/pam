@@ -24,6 +24,18 @@
     "constrain":        {"capability": "constrain_limbs", "keys": ["who"]},
     "put_on":           {"capability": "hands", "keys": ["who"]},
     "take_off":         {"capability": "hands", "keys": ["who"]},
-    "hand_over":        {"capability": "hands", "keys": ["who", "to"]}
+    "hand_over":        {"capability": "hands", "keys": ["who", "to"]},
+    "place":            {"capability": "hands", "keys": ["who"]},
+    "give":             {"capability": "hands", "keys": ["who", "to"]},
+    "throw":            {"capability": "hands", "keys": ["who"]},
+    "sit_on":           {"capability": "hands", "keys": ["who"]},
+    "open":             {"capability": "hands", "keys": ["who"]},
+    "close":            {"capability": "hands", "keys": ["who"]},
+    "read":             {"capability": "hands", "keys": ["who"]},
+    "drink":            {"capability": "hands", "keys": ["who"]},
+    "put_in":           {"capability": "hands", "keys": ["who"]},
+    "take_out":         {"capability": "hands", "keys": ["who"]},
+    "fill":             {"capability": "hands", "keys": ["who"]},
+    "empty":            {"capability": "hands", "keys": ["who"]}
   }
 }
