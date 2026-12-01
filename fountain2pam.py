@@ -1629,6 +1629,12 @@ def load_project(project_dir) -> dict:
         elif a == "continuity":
             continuity.update((block.get("props") or {}).keys())
     props |= continuity
+    # (Phase C2: the garments of the cast's outfits are props too)
+    try:
+        from pam import wardrobe as _wardrobe
+        props |= set(_wardrobe.cast_outfits(sidecar))
+    except ImportError:
+        pass
     for steps in ([c["steps"] for c in cue_file["cues"].values()]
                   + [b.get(k, []) for b in cue_file["scenes"].values()
                      for k in ("before", "after")]):

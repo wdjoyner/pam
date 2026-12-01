@@ -6069,6 +6069,27 @@ class PAMPlayer(MovingCameraScene):
                           f"opacity={dim_opacity} rt={rt}s")
                 continue
 
+            # ── wardrobe macros (Phase C2b, pam/wardrobe.py) ─────────────
+            # put_on, take_off, hand_over: worked out from where the
+            # actors are now, and played as the timed parallel block of
+            # constrain / prop_transition / release they stand for.
+            if act in ("put_on", "take_off", "hand_over") \
+                    and _pam_wardrobe.is_macro(step):
+                def _where(n, j):
+                    f = _get_fig(n)
+                    d = getattr(f, "dots", None) if f is not None else None
+                    if not d or j not in d:
+                        return None
+                    c = d[j].get_center()
+                    return (float(c[0]), float(c[1]))
+                _blk, _mprob = _pam_wardrobe.expand_macro(step, _where)
+                for _msg in _mprob:
+                    print(f"PAMPlayer: {act} — {_msg}.")
+                if step.get("beat") and not (_tl is not None and _tl.stack):
+                    _pam_timeline.get(self).note_beat(step["beat"], None)
+                _tl_run(_blk)
+                continue
+
             # ── timed parallel block, timed say (pam/timeline.py) ─────────
             # A parallel block whose steps carry "at" or "frames" runs on
             # the frame clock, and so does a say whose length is given in

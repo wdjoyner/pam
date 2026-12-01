@@ -487,7 +487,8 @@ COMPOSITE_TYPES = frozenset({"knife", "composite_prop", "rope", "barbell"})
 # garments only when their item has a state key, "attached" say, so a
 # hat spawned the old way is played and traced as before.)
 GARMENT_TYPES = frozenset({"cap", "crown", "glasses", "collar", "bow_tie",
-                           "gloves", "shoes", "sandals"})
+                           "gloves", "shoes", "sandals", "belt", "sleeves",
+                           "trousers", "strap"})
 
 # Prop types that bear text (Stage 4b); stateful whether or not the
 # item says so.
@@ -1589,7 +1590,8 @@ class World:
                     override("text", (opening or {}).get("text"), new)
                     text = new
             rec["text"] = text
-        elif "text" in spec and m:
+        elif "text" in spec and m and not m.get("garment"):
+            # (a name tag's "text" is what is printed on it)
             problems.append((ERROR, "no-text",
                              f"'{name}' ({ptype or 'no type'}) bears no "
                              f"text"))
@@ -1969,7 +1971,7 @@ class World:
             ch.changed.append("attached")
         if (m or {}).get("garment") and ch.moves and "to" not in step:
             # a garment moved: it is in the state its attachment means
-            derived = _wardrobe.derive_state(new)
+            derived = _wardrobe.derive_state(new, rec)
             if derived != new.get("state"):
                 ch.from_state = rec.get("state")
                 new["state"] = ch.to_state = derived
@@ -2646,7 +2648,10 @@ class StateManager:
             w0 = _wardrobe.sized_width(rec)
             for m in [mob] if "parts" not in rec else list(
                     (getattr(mob, "pam_parts", None) or {}).values()):
-                if w0 and getattr(m, "pam_sized", True) is False:
+                if w0 and getattr(m, "pam_band", None) is not None:
+                    m.pam_band["width"] = w0        # a band: its width
+                    m.pam_model["width"] = w0
+                elif w0 and getattr(m, "pam_sized", True) is False:
                     _wardrobe.size_mob(m, w0)
         self.mobs[name] = mob
         parts = getattr(mob, "pam_parts", None) or {}
@@ -2781,6 +2786,9 @@ class StateManager:
         import numpy as np
         from pam import props_carried as pc
         att, mob = link.attach, link.mob
+        if getattr(mob, "pam_band", None) is not None:
+            # a garment's band (a sleeve, a strap; pam/wardrobe.py)
+            return _wardrobe.band_shape(self, link)
         m = getattr(mob, "pam_rope", None) or pc.ROPE
         base, part = self.world.split(link.target)
         rec = self.world.props.get(base) or {}
@@ -3040,13 +3048,27 @@ class StateManager:
             fig = self.get_fig(att["to"])
             if fig is not None and _hooks.active():
                 joints = att.get("joints") or [att["joint"]]
+                if att.get("socket") and getattr(
+                        link.mob, "pam_garment", None) is not None:
+                    # a garment on a socket between two joints (a belt:
+                    # both hips) is held on both, so a reader of the
+                    # trace keeps it on their middle (Phase C2b)
+                    from pam import rigs as _rigs
+                    rig = self.world.rig(att["to"]) or _rigs.rig_for(fig)
+                    sj = _rigs.socket_joints(rig, att["socket"]) \
+                        if rig is not None else []
+                    if len(sj) > 1:
+                        joints = sj
                 joint = joints[0]
                 # the offset is measured from the joints themselves (a
                 # socket is a place measured from a joint), so a reader
                 # of the trace that puts the prop on the joint plus this
                 # offset puts it on the socket
-                jc = self._joints_xy({k: v for k, v in att.items()
-                                      if k != "socket"}).mean(axis=0)
+                jatt = {k: v for k, v in att.items() if k != "socket"}
+                if len(joints) > 1:
+                    jatt = {**jatt, "joints": list(joints)}
+                    jatt.pop("joint", None)
+                jc = self._joints_xy(jatt).mean(axis=0)
                 for mob, name in self._traced(link):
                     c = self._ref_xy(mob)
                     _hooks.emit(
@@ -3103,11 +3125,17 @@ class StateManager:
                 # a garment (Phase C2): sized to its wearer, in its
                 # layering slot, turned by the wearer's head and
                 # mirrored with the wearer's facing while it is worn
-                tilt, extra, flipped = _wardrobe.fit(self, link)
+                tilt, extra, rehold = _wardrobe.fit(self, link)
                 if extra is not None:
                     tgt = tgt + np.array(extra, float)
-                if flipped and link.arrived:
-                    # its offset from the joint has changed: hold it
+                if getattr(mob, "pam_pose_ramp", None) is not None \
+                        and link.held_by is not None:
+                    # a hat moving on the head (a state change that
+                    # takes frames) is not held while it moves
+                    self._release_hold(link.target)
+                elif rehold and link.arrived:
+                    # its offset from the joint has changed (mirrored,
+                    # or a new way of sitting on the head): hold it
                     # again, so the trace has the new offset
                     self._release_hold(link.target)
                     link.arrived = False
@@ -3249,6 +3277,15 @@ class StateManager:
             self._draw_text(name, self.text_ramp(ch, 0, ch.frames)
                             if writing else text_row(rec["text"],
                                                      rec.get("state")))
+        if mob is not None and "state" in ch.changed \
+                and getattr(mob, "pam_garment", None) is not None:
+            # a hat that changes how it sits on the head moves there
+            # over the step's frames (pam/wardrobe.py)
+            if _wardrobe.start_pose_ramp(
+                    mob, ch.from_state, ch.to_state, self.frame(),
+                    ch.frames if timed else 0) \
+                    and (timed and ch.frames):
+                self._mark_moving(mob)
         moving = []
         for target, mv in ch.moves.items():
             link = self._link(target, mv["attach"],

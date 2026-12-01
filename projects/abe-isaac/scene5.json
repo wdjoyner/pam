@@ -556,6 +556,18 @@
     }
    },
    {
+    "phase": "anticipation",
+    "action": "prop_transition",
+    "prop": "abraham_strap",
+    "until": "anticipation",
+    "rate": "rush_into",
+    "attached": {
+     "to": "satchel",
+     "point": "top",
+     "mode": "on"
+    }
+   },
+   {
     "phase": "action",
     "action": "prop_transition",
     "prop": "knife",

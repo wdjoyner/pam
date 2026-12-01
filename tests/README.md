@@ -44,9 +44,10 @@ python -m pytest -k blender_parity  # Milestone 8: the six scenes built in
 python -m pytest -k rigs     # Phase C1: rig descriptions, sockets, the
                              # validator's new checks, and its completion
                              # tests (a few seconds)
-python -m pytest -k wardrobe # Phase C2a: garments, outfits, the old
-                             # clothing actions, and the hat hand-off
-                             # completion test (under a minute)
+python -m pytest -k wardrobe # Phase C2: garments, outfits, the old
+                             # clothing actions, the hat hand-off
+                             # completion test, bands, hat states, the
+                             # macros, the gallery (about a minute)
 python -m pytest -k golden   # golden-trace comparison only
 python -m pytest -k validate # validator only (a few seconds)
 ```
@@ -57,7 +58,7 @@ something extra and are skipped without it:
 | Tests | Need |
 |---|---|
 | `test_fountain2pam_warnings.py`, `test_fountain_cues.py` | `screenplain` (as `fountain2pam.py` does) |
-| `test_wardrobe.py` (its last test) | Blender, as below |
+| `test_wardrobe.py`, `test_wardrobe_c2b.py` (their last tests) | Blender, as below |
 | `test_blender_build.py`, `test_blender_mouth.py`, `test_blender_parity.py` | Blender: `pip install bpy`, or a `blender` program on `PATH`, or `BLENDER=/path/to/blender` |
 
 ## What is covered
@@ -66,6 +67,7 @@ something extra and are skipped without it:
 |---|---|
 | `test_golden_traces.py` | A fresh `pam_trace.py` trace of each fixture matches the stored one within 0.002. One comparison covers scaling, locomotion, poses, prop attachment and handoff, camera moves, and speech bubbles. |
 | `test_wardrobe.py` | Phase C2a. Without a renderer: every garment type worn on a socket of the human rig, the layering slots in draw order and clear of the old attachments, the garment machines; a hat's state following its attachment (worn, held, placed), a `to` that disagrees with the attachment, only garments worn and only by what can wear (`not-garment`, the Governor), a pair worn one part per socket and taken off one part at a time (`mixed`), shoes on a dog, a bow tie on a cat; outfits expanded into one props step, the ledger carrying the outfits of the sidecar's cast, the validator on outfits and on the old clothing actions (`deprecated`), library outfits. Traced: `projects/hat-handoff` from an empty ledger, with the completion test (the ledger says who wears the hat after each scene: Alice's hand, Alice's head, Rex's head; the hat travels head, hand, hand, head, hand, dog; it keeps its size from scene to scene), the ledger written by validating equal to the one written by playing, a cap and sandals mirrored and a cap turned with the wearer, and `attach_gloves` and `attach_shoes` drawn as before with their warnings. In Blender: the hat built as a brim and a crown and sitting on Rex's head at the end. |
+| `test_wardrobe_c2b.py` | Phase C2b. Without a renderer: the hat states (`crooked`, `over_eyes`: only while worn; kept when nudged on the same head), band outlines and resampling, sleeves, trousers and a strap worn on their sockets, each macro a timed block of primitives that releases every constraint it starts, a macro's points worked out from where the actors are, the validator on macros (a dog cannot `put_on`; a briefcase is no garment; bad frames and keys), the Abraham and Isaac costume in every scene of the ledger (the strap on the satchel after it slips in Scene 5), the costume gallery validating. Traced: `take_off`, `hand_over`, `put_on` (crooked, onto a dog) recording only primitives, the hat's states and turns and its new holds, a sandal pulled off and thrown (the pair `mixed`), sleeves following the arm through a walk, a cat's bow tie at its neck, the gallery. In Blender: a sleeve built as a tube. |
 | `test_scroll.py` | Milestone 4, Stage 4b, without a renderer. The scroll's machine; writing, crossing out and replacing text, and what an op may not do; text and shape changing independently; text shown letter by letter and a line through a phrase growing from its left end; the validator on scroll steps, also in timed blocks; the ledger carrying the text and its revisions; and the six-scene project, with the completion test for the scroll (below). |
 | `test_rope.py` | Milestone 4, Stage 4c, without a renderer. The rope's machine (loose, tied, tightened, snapped; nothing follows a snap); a rope tied only while it is `around` something; attachments to several `joints`, and what an attachment may not say; its two pieces, joined until it snaps and each on its own attachment after; the validator on rope steps, also in timed blocks; the ledger carrying the rope and its pieces; and the six-scene project, with the completion test for the rope (below). |
 | `test_rope_shapes.py` | The rope's shapes, plain functions of world positions (`pam.props_carried`): a coil hanging from a shoulder or lying on the ground; a loop that goes round both wrists, stays clear of them, has its knot on top and its break under them, smaller when tight; a piece lying where it fell or hanging from a hand; the throw of a broken end; `attrs.scale`. |

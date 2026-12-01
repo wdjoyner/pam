@@ -2469,7 +2469,7 @@ BACK_TYPES = {"door": WALL_Y - 0.06, "pocket_door": WALL_Y - 0.06,
 # Parts of stateful props that have a 3D model (the trace says which
 # in a prop object's "model").
 MODEL_KINDS = ("knife_handle", "knife_blade", "scroll", "rope_piece",
-               "garment")
+               "garment", "garment_band")
 # Garments (Phase C2, pam/wardrobe.py) built as solids; the others
 # (crown, glasses, collar, bow tie, name tag) are their Manim outlines
 # extruded, as any cutout.
@@ -2508,6 +2508,7 @@ def mirror_at(rec, t):
 ATTACH_FRONT = 0.05          # a prop on another sits this far in front
 BLADE_THICK, HANDLE_THICK = 0.012, 0.035
 ROPE_Y = -0.15               # a rope sits just in front of the figures
+BAND_OVER_LIMB = 1.15        # a sleeve is this much thicker than the limb
 
 
 def smooth_handles(P):
@@ -3034,13 +3035,18 @@ def prop_keys(plan, plans, T, rates, opt, native, joints_of):
 
     # hold spans
     spans = []
+    hold_starts = {round(h["t0"], 6) for h, _ in holds}
     for h, js in holds:
         vec_h = None
         off = h.get("offset") or [0.0, 0.0]
         hy = HOLD_Y if h.get("start") != "follows" else 0.0
         t_rel = h["t1"]
         ramp = None
-        if h.get("end") not in ("exit", "handoff", "follows"):
+        # (no release ramp for a hold another one takes over from at
+        # once: a garment held again after its wearer turns)
+        if h.get("end") not in ("exit", "handoff", "follows") \
+                and not (round(t_rel, 6) in hold_starts
+                         and t_rel > h["t0"]):
             for m in rec.get("moves", []):
                 if RELEASE_WINDOW[0] <= m["t0"] - t_rel <= RELEASE_WINDOW[1] \
                         and m["t1"] > m["t0"]:
@@ -3064,17 +3070,30 @@ def prop_keys(plan, plans, T, rates, opt, native, joints_of):
         return False
 
     events = [(tk, 0, vk, sp) for tk, vk, sp in free if not in_span(tk)]
+    # a hold that takes over from another on the same time (a garment
+    # held again after its wearer turns) needs no free-path keys between
+    # the two: the offset changes on that frame
+    starts = {round(h["t0"], 6) for h, _, _ in spans}
+    ends = {round(h["t1"], 6) for h, _, ramp in spans if ramp is None}
     for h, vec_h, ramp in spans:
-        events.append((h["t0"], 1, free_at(h["t0"] - 1e-4), ("CONSTANT", "AUTO")))
+        if round(h["t0"], 6) not in ends:
+            events.append((h["t0"], 1, free_at(h["t0"] - 1e-4),
+                           ("CONSTANT", "AUTO")))
         events.append((h["t0"], 2, vec_h, ("LINEAR", "AUTO")))
+        # (a hold that ends on the time another begins, as when a
+        # garment is held again after its wearer turns, Phase C2b, ends
+        # before the next one starts: its end keys sort first)
+        e3, e4 = (3, 4) if h["t1"] <= h["t0"] + 1e-6 else (-2, -1)
         if ramp is not None:
             nat = native.get(ramp["rate"])
             spec = (nat[0], nat[1]) if nat else ("SINE", "EASE_IN_OUT")
-            events.append((ramp["t0"], 3, vec_h, spec))
-            events.append((ramp["t1"], 4, free_at(ramp["t1"]), ("LINEAR", "AUTO")))
+            events.append((ramp["t0"], e3, vec_h, spec))
+            events.append((ramp["t1"], e4, free_at(ramp["t1"]), ("LINEAR", "AUTO")))
         else:
-            events.append((h["t1"], 3, vec_h, ("CONSTANT", "AUTO")))
-            events.append((h["t1"], 4, free_at(h["t1"]), ("LINEAR", "AUTO")))
+            events.append((h["t1"], e3, vec_h, ("CONSTANT", "AUTO")))
+            if round(h["t1"], 6) not in starts or h["t1"] <= h["t0"]:
+                events.append((h["t1"], e4, free_at(h["t1"]),
+                               ("LINEAR", "AUTO")))
     events.sort(key=lambda e: (e[0], e[1]))
     keys = KeyList(opt.fps)
     for t, _, v, sp in events:
@@ -3342,7 +3361,27 @@ class PropBuilder:
                          self.mat("knife steel " + steel, hex_rgba(steel),
                                   roughness=0.25, metallic=0.9))]
 
-    def build_rope_piece(self, plan, tag):
+    def build_band(self, plan, tag):
+        """A garment's band (Phase C2b): a sleeve, a trouser leg or a
+        strap, built as a rope piece is (a curve through its traced
+        center line, keyed frame by frame), thick enough to cover the
+        limb it is worn on: a little more than the wearer's limb radius
+        (a strap: its own width)."""
+        rec = plan.rec
+        m = rec.get("model") or {}
+        width = float(m.get("width", 0.05))
+        wearer = next((a.get("to") for _, a in rec.get("attachments") or ()
+                       if a.get("mode") == "worn" and a.get("kind")
+                       == "character"), None)
+        if wearer in (self.T.get("cast") or {}) and m.get("garment") in (
+                "sleeves", "trousers"):
+            sf = figure_scale(self.T, wearer)
+            width = max(width, 2.0 * BAND_OVER_LIMB * LIMB_R * sf)
+        return self.build_rope_piece(plan, tag, width=width,
+                                     color=(m.get("colors") or {}).get(
+                                         "fill"))
+
+    def build_rope_piece(self, plan, tag, width=None, color=None):
         """One piece of a rope as a curve object: a Bezier spline
         through the piece's control points, with smooth handles
         (``smooth_handles``), given thickness by a bevel.  Its points
@@ -3356,9 +3395,11 @@ class PropBuilder:
         if not rows:
             return []
         m = rec.get("model") or {}
-        col = m.get("colors") or {}
+        col = dict(m.get("colors") or {})
+        if color:
+            col["rope"] = color
         n = len(rows[0][1])
-        width = float(m.get("width", 0.024))
+        width = float(width or m.get("width", 0.024))
         cu = bpy.data.curves.new(tag + ".rope", "CURVE")
         cu.dimensions = "3D"
         cu.bevel_depth = width / 2
@@ -4185,10 +4226,12 @@ class PropBuilder:
                 self.col.objects.link(body)
                 body.parent = root
             rows = self.display_rows(rec) if k == "phone" else []
-            if k == "rope_piece":
-                # a rope's piece: a curve keyed point by point, in world
-                # coordinates; no root keys, no holds
-                parts = self.build_rope_piece(plan, tag)
+            if k in ("rope_piece", "garment_band"):
+                # a rope's piece (or a garment's band): a curve keyed
+                # point by point, in world coordinates; no root keys, no
+                # holds
+                parts = self.build_rope_piece(plan, tag) \
+                    if k == "rope_piece" else self.build_band(plan, tag)
                 self.visibility(parts, rec)
                 self.fade(parts, rec, tag)
                 stats[tag] = {"kind": k, "keys": len(rope_keys(rec)),

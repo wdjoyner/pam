@@ -21,6 +21,9 @@
     "reach_and_tighten": {"capability": "hands", "keys": ["who", "target"]},
     "altar_tumble_hug": {"capability": "hands", "keys": ["who", "target"]},
     "hoist_overhead":   {"capability": "hands", "keys": ["who", "target"]},
-    "constrain":        {"capability": "constrain_limbs", "keys": ["who"]}
+    "constrain":        {"capability": "constrain_limbs", "keys": ["who"]},
+    "put_on":           {"capability": "hands", "keys": ["who"]},
+    "take_off":         {"capability": "hands", "keys": ["who"]},
+    "hand_over":        {"capability": "hands", "keys": ["who", "to"]}
   }
 }

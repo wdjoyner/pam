@@ -6439,7 +6439,7 @@ socket rides on, and a contact constraint the three joints of its limb.
 and solves a paw held on a prop as it solves a hand. Every golden
 trace is unchanged.
 
-\subsection{14.20 Garments and outfits (Phase C2a)}\label{garments-and-outfits}\index{garments}\index{wardrobe}\index{outfits}\index{outfit@\texttt{outfit}}\index{worn@\texttt{worn} (attachment mode)}\index{mirrors@\texttt{mirrors}}
+\subsection{14.20 Garments and outfits (Phase C2)}\label{garments-and-outfits}\index{garments}\index{wardrobe}\index{outfits}\index{outfit@\texttt{outfit}}\index{worn@\texttt{worn} (attachment mode)}\index{mirrors@\texttt{mirrors}}
 
 Phase C2 of \texttt{pam-characters-wardrobe-props\_plan.tex} adds a
 wardrobe (\texttt{pam/wardrobe.py}). \emph{A garment is a prop whose
@@ -6565,6 +6565,68 @@ shoes, sandals and gloves as simple solids and the others from their
 outlines, keeps them on their sockets, turns and mirrors them, and
 shows and hides them with their wearer. Every golden trace is
 unchanged.
+
+\subsection{14.21 Bands, hat states and costume macros (Phase C2b)}\label{bands-and-macros}\index{bone bands}\index{sleeves@\texttt{sleeves}}\index{strap@\texttt{strap}}\index{put_on@\texttt{put\_on}}\index{take_off@\texttt{take\_off}}\index{hand_over@\texttt{hand\_over}}\index{hat states}
+
+\paragraph{Bone bands.} A band is a tapered strip whose center line is
+worked out on every frame from its wearer's joints. In the trace it is
+a deformable prop, with its control points frame by frame (as a rope's
+piece); in Blender it is a tube a little thicker than the limb.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Type & Worn & Keys \\
+\midrule
+\texttt{sleeves} & a pair, shoulder--elbow--wrist & \texttt{span} (default \texttt{[0, 0.85]}); \texttt{short}, \texttt{long} \\
+\texttt{trousers} & a pair, hip--knee--ankle & \texttt{span} (default \texttt{[0, 0.9]}); \texttt{shorts} \\
+\texttt{strap} & socket to \texttt{end} & \texttt{end}: a prop's place or a socket \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Also new: a \texttt{belt} (on the socket \texttt{belt}; style
+\texttt{championship}) and a robe's collar (\texttt{collar} with style
+\texttt{robe}).
+
+\paragraph{Hat states.} A \texttt{hat}, \texttt{cap},
+\texttt{delivery\_cap} or \texttt{crown} can also be worn
+\texttt{crooked} or \texttt{over\_eyes} (Balak's oversized crown). A
+\texttt{prop\_transition} with \texttt{to} and \texttt{frames} moves it
+there over those frames; nudged on the same head it keeps its state,
+and on another head it is simply \texttt{worn}.
+
+\paragraph{Macros.} \texttt{put\_on}, \texttt{take\_off} and
+\texttt{hand\_over} are worked out from where the actors are when they
+start, and play as a timed parallel block of \texttt{constrain},
+\texttt{prop\_transition} and \texttt{release} steps (reach, move,
+back), so the trace records only primitives.
+
+\begin{verbatim}
+{"action": "take_off", "who": "bob", "garment": "bob_hat"}
+{"action": "hand_over", "who": "bob", "garment": "bob_hat", "to": "alice"}
+{"action": "put_on", "who": "alice", "garment": "bob_hat",
+ "state": "crooked"}
+\end{verbatim}
+
+Keys: \texttt{who}, \texttt{garment} (or one part of a pair),
+\texttt{hand}, \texttt{on} and \texttt{state} (\texttt{put\_on}),
+\texttt{to} and \texttt{to\_hand} (\texttt{hand\_over}),
+\texttt{frames\_reach}, \texttt{frames\_move}, \texttt{frames\_back}
+(8, 10, 8), \texttt{id}, \texttt{beat}. A garment pulled off and thrown
+(Balak's sandal) is a \texttt{take\_off} of one part of a pair and a
+\texttt{prop\_transition} of it to the stage with \texttt{frames},
+\texttt{rate} and \texttt{angle}; the arc of a real throw is Phase C4.
+
+\paragraph{The costume gallery and the costume pass.}
+\texttt{galleries/costume/costume\_gallery.json} shows every garment on
+four human builds, a dog and a cat (\texttt{galleries/render\_gallery.sh}
+renders it). In \texttt{projects/abe-isaac}, Abraham wears a robe
+collar, a belt, sandals and his satchel's strap (which goes with the
+satchel when it slips off in Scene 5), and Isaac sandals and a
+championship belt; the continuity ledger carries them through the six
+scenes.
 
 \chapter{Character Properties
 Reference}\label{character-properties-reference}

@@ -1083,6 +1083,32 @@ class _Validator:
             self._constraints.discard(cid)
             return
 
+        if act in wardrobe.MACROS:
+            # put_on, take_off, hand_over (Phase C2b): checked as the
+            # timed block of primitives they become
+            if parallel:
+                self.add(ERROR, "timeline-unsupported",
+                         f"a {act} cannot be a step of a parallel block "
+                         f"(it is a timed block itself)", index, act,
+                         path.rstrip("."))
+                return
+            self.check_references(step, act, index, path)
+            self.check_capability(step, act, index, path)
+            block, problems = wardrobe.expand_macro(step)
+            for msg in problems:
+                self.add(ERROR, "bad-macro", msg, index, act,
+                         path.rstrip("."))
+            g = step.get("garment")
+            if isinstance(g, str):
+                base = self.states.split(g)[0]
+                if base in self.states.types and not wardrobe.is_garment(
+                        self.states.types.get(base)):
+                    self.add(ERROR, "not-garment",
+                             f"'{g}' ({self.states.types.get(base)}) is "
+                             f"not a garment", index, act, f"{path}garment")
+            self.check_timed_block(block, index, path)
+            return
+
         if act == "perform":
             if parallel:
                 self.add(ERROR, "timeline-unsupported",

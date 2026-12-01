@@ -60,7 +60,8 @@ def test_garment_machines_are_registered():
         m = ps.machine_for(gtype)
         assert m is not None and m.get("garment"), gtype
     assert ps.machine_name("shoes") == "garment_pair"
-    assert ps.machine_name("hat") == "garment"
+    assert ps.machine_name("collar") == "garment"
+    assert ps.machine_name("hat") == "headwear"     # (Phase C2b)
     # new garment types are stateful by type; a hat spawned the old way
     # is not (so old screenplays are played and traced as before)
     assert ps.is_stateful_item({"type": "cap"})

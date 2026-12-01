@@ -18,7 +18,6 @@
           0
         ],
         "torso_color": "#b3261e",
-        "shoe_color": "#5a3b22",
         "style": {
           "head_label": "Isaac",
           "edge_color": "#b07d48",
@@ -28,7 +27,18 @@
           "head_color": "#c69c6d",
           "head_stroke": "#5a3b22",
           "highlight_color": "#e0bc94"
-        }
+        },
+        "outfit": [
+          {
+            "type": "belt",
+            "style": "championship",
+            "color": "#7a1f1f"
+          },
+          {
+            "type": "sandals",
+            "color": "#5a3b22"
+          }
+        ]
       },
       "abraham": {
         "figure_type": "human",
@@ -46,7 +56,6 @@
           0
         ],
         "torso_color": "#3d5a80",
-        "shoe_color": "#5a3b22",
         "style": {
           "head_label": "Abe",
           "edge_color": "#b07d48",
@@ -56,7 +65,30 @@
           "head_color": "#c69c6d",
           "head_stroke": "#5a3b22",
           "highlight_color": "#e0bc94"
-        }
+        },
+        "outfit": [
+          {
+            "type": "collar",
+            "style": "robe",
+            "color": "#e8dcc0"
+          },
+          {
+            "type": "belt",
+            "color": "#5a3b22"
+          },
+          {
+            "type": "sandals",
+            "color": "#7a5230"
+          },
+          {
+            "type": "strap",
+            "color": "#5a3b22",
+            "end": {
+              "prop": "satchel",
+              "point": "top"
+            }
+          }
+        ]
       }
     }
   },
@@ -147,6 +179,116 @@
       "scene1": {
         "opens_from": "initial",
         "props": {
+          "isaac_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "isaac",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "size": 0.336
+          },
+          "isaac_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "isaac",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "isaac",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.24
+          },
+          "abraham_collar": {
+            "type": "collar",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "collar",
+              "joint": "neck",
+              "mode": "worn"
+            },
+            "size": 0.312
+          },
+          "abraham_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "size": 0.2016
+          },
+          "abraham_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.144
+          },
+          "abraham_strap": {
+            "type": "strap",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "shoulder_r",
+              "joint": "rshoulder",
+              "mode": "worn"
+            },
+            "size": 0.024
+          },
           "satchel": {
             "type": "satchel",
             "attached": {
@@ -339,6 +481,116 @@
       "scene2": {
         "opens_from": "scene1",
         "props": {
+          "isaac_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "isaac",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "size": 0.336
+          },
+          "isaac_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "isaac",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "isaac",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.24
+          },
+          "abraham_collar": {
+            "type": "collar",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "collar",
+              "joint": "neck",
+              "mode": "worn"
+            },
+            "size": 0.312
+          },
+          "abraham_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "size": 0.2016
+          },
+          "abraham_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.144
+          },
+          "abraham_strap": {
+            "type": "strap",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "shoulder_r",
+              "joint": "rshoulder",
+              "mode": "worn"
+            },
+            "size": 0.024
+          },
           "satchel": {
             "type": "satchel",
             "attached": {
@@ -523,6 +775,116 @@
       "scene3": {
         "opens_from": "scene2",
         "props": {
+          "isaac_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "isaac",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "size": 0.336
+          },
+          "isaac_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "isaac",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "isaac",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.24
+          },
+          "abraham_collar": {
+            "type": "collar",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "collar",
+              "joint": "neck",
+              "mode": "worn"
+            },
+            "size": 0.312
+          },
+          "abraham_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "size": 0.2016
+          },
+          "abraham_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.144
+          },
+          "abraham_strap": {
+            "type": "strap",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "shoulder_r",
+              "joint": "rshoulder",
+              "mode": "worn"
+            },
+            "size": 0.024
+          },
           "satchel": {
             "type": "satchel",
             "attached": {
@@ -710,6 +1072,116 @@
       "scene4": {
         "opens_from": "scene3",
         "props": {
+          "isaac_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "isaac",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "size": 0.336
+          },
+          "isaac_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "isaac",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "isaac",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.24
+          },
+          "abraham_collar": {
+            "type": "collar",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "collar",
+              "joint": "neck",
+              "mode": "worn"
+            },
+            "size": 0.312
+          },
+          "abraham_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "size": 0.2016
+          },
+          "abraham_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.144
+          },
+          "abraham_strap": {
+            "type": "strap",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "shoulder_r",
+              "joint": "rshoulder",
+              "mode": "worn"
+            },
+            "size": 0.024
+          },
           "satchel": {
             "type": "satchel",
             "attached": {
@@ -901,6 +1373,115 @@
       "scene5": {
         "opens_from": "scene4",
         "props": {
+          "isaac_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "isaac",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "size": 0.336
+          },
+          "isaac_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "isaac",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "isaac",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.24
+          },
+          "abraham_collar": {
+            "type": "collar",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "collar",
+              "joint": "neck",
+              "mode": "worn"
+            },
+            "size": 0.312
+          },
+          "abraham_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "size": 0.2016
+          },
+          "abraham_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.144
+          },
+          "abraham_strap": {
+            "type": "strap",
+            "state": "placed",
+            "attached": {
+              "to": "satchel",
+              "kind": "prop",
+              "point": "top",
+              "mode": "on"
+            },
+            "size": 0.024
+          },
           "satchel": {
             "type": "satchel",
             "attached": {
@@ -1097,6 +1678,115 @@
       "scene6": {
         "opens_from": "scene5",
         "props": {
+          "isaac_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "isaac",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "size": 0.336
+          },
+          "isaac_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "isaac",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "isaac",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.24
+          },
+          "abraham_collar": {
+            "type": "collar",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "collar",
+              "joint": "neck",
+              "mode": "worn"
+            },
+            "size": 0.312
+          },
+          "abraham_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "size": 0.2016
+          },
+          "abraham_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.144
+          },
+          "abraham_strap": {
+            "type": "strap",
+            "state": "placed",
+            "attached": {
+              "to": "satchel",
+              "kind": "prop",
+              "point": "top",
+              "mode": "on"
+            },
+            "size": 0.024
+          },
           "satchel": {
             "type": "satchel",
             "attached": {
