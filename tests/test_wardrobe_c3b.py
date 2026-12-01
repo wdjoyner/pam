@@ -482,3 +482,67 @@ def test_a_left_or_right_pose_sets_the_way_a_figure_faces():
     assert f.facing == "left"
     # garments follow: the near arm of a figure looking left is its right
     assert wardrobe.near_sides(f) == ("r",)
+
+
+# ── the cast says which way a person faces ───────────────────────────────
+
+def test_the_cast_facing_of_a_person_chooses_the_first_pose():
+    import pam_player as pp
+    from pam.figure import HumanGraph
+    got = {}
+    for pose, facing in [("standing_side", "left"), ("chin_hand", "left"),
+                         ("standing_front", "left"),
+                         ("lying_flat_right", "left"),
+                         ("chin_hand", "right")]:
+        f = HumanGraph(build="narrow")
+        f.facing = facing
+        p = pp._cast_pose(pose, f, facing, "x")
+        f.set_pose(p)
+        f.pose = p
+        got[(pose, facing)] = f.facing
+    # a plain profile pose and a front view keep the cast's facing; an
+    # acting pose stored facing right is taken in its _left form
+    assert got[("standing_side", "left")] == "left"
+    assert got[("chin_hand", "left")] == "left"
+    assert got[("standing_front", "left")] == "left"
+    assert got[("chin_hand", "right")] == "right"
+    # a pose named the other way wins (the validator warns)
+    assert got[("lying_flat_right", "left")] == "right"
+
+
+def test_the_validator_checks_a_persons_facing(tmp_path):
+    acts = [
+        {"action": "cast", "characters": {
+            "alice": {"figure_type": "human", "pose": "standing_side",
+                      "facing": "left"},
+            "bob": {"figure_type": "human", "pose": "lying_flat_right",
+                    "facing": "left"},
+            "carl": {"figure_type": "human", "facing": "up"}}},
+        {"action": "fade_in", "who": "alice"},
+        {"action": "fade_in", "who": "bob", "facing": "right",
+         "pose": "standing_side_left"},
+        {"action": "fade_in", "who": "carl", "facing": "right"}]
+    found = [(f.code, f.index, f.path) for f in
+             validate_file(_write(tmp_path, acts), sidecar=False).findings]
+    assert ("facing-pose", 0, "characters.bob.facing") in found
+    assert ("bad-facing", 0, "characters.carl.facing") in found
+    assert ("facing-pose", 2, "facing") in found
+    assert not [c for c, i, p in found if "alice" in p or i in (1, 3)]
+
+
+def test_a_person_the_cast_turns_left_wears_its_cap_turned_left(tmp_path):
+    def cap_mirrors(facing):
+        spec = {"figure_type": "human", "pose": "standing_side",
+                "outfit": [{"type": "cap"}]}
+        if facing:
+            spec["facing"] = facing
+        work = tmp_path / (facing or "none")
+        work.mkdir()
+        T, _ = tt.trace_actions([
+            {"action": "cast", "characters": {"bob": spec}},
+            {"action": "fade_in", "who": "bob", "rt": 0.2},
+            {"action": "wait", "frames": 3}], work)
+        return tt.prop_object(T, "bob_cap").get("mirrors") or []
+    left = cap_mirrors("left")
+    assert left and all(m[1] == -1 for m in left)
+    assert all(m[1] == 1 for m in cap_mirrors(None))

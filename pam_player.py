@@ -608,6 +608,33 @@ def _resolve_pose(name, default=None, fig=None):
     return pose
 
 
+def _cast_pose(pose_name, fig, facing, who=""):
+    """The first pose of a person whose cast (or ``fade_in``) says which
+    way it faces.  A pose that looks one way only because it is stored
+    facing right (an acting pose such as ``chin_hand``) is taken in its
+    ``_left`` form when the figure faces left, so the figure is drawn
+    the way the cast says.  A pose named ``_left`` or ``_right`` that
+    disagrees with *facing* wins, with a warning; a plain profile pose
+    or a front view keeps *facing*.
+    """
+    pose = _resolve_pose(pose_name, fig=fig)
+    if facing is None:
+        return pose
+    hit = (getattr(fig, "_pam_pose_facing", None) or {}).get(id(pose))
+    looks = hit[1] if hit is not None and hit[0] is pose else None
+    if looks is None or looks == facing:
+        return pose
+    key = str(pose_name).lower().replace("-", "_").replace(" ", "_")
+    if facing == "left" and not key.endswith(("_left", "_right")):
+        try:
+            return _resolve_pose(key + "_left", fig=fig)
+        except (ValueError, KeyError):
+            pass
+    print(f"PAMPlayer: WARNING — {who}: pose '{pose_name}' looks "
+          f"{looks} but the cast says facing '{facing}'; the pose wins.")
+    return pose
+
+
 def _lookup_pose(name: str | None, default=None, fig=None):
     """Look up a pose name — first in the figure's own build poses, then
     in the global POSES registry.  For DogGraph figures, also checks the
@@ -2957,9 +2984,22 @@ class PAMPlayer(MovingCameraScene):
                 except (TypeError, ValueError):
                     fig.pam_girth = 1.0
 
+                # People: the way the figure faces, from the step or the
+                # cast ("facing": "left" or "right"); see _cast_pose below.
+                _cast_facing = None
+                if figure_type not in ("dog", "cat"):
+                    _cast_facing = step.get(
+                        "facing", cast.get(name, {}).get("facing"))
+                    _cast_facing = (str(_cast_facing).lower()
+                                    if _cast_facing is not None else None)
+                    if _cast_facing in ("left", "right"):
+                        fig.facing = _cast_facing
+                    else:
+                        _cast_facing = None
+
                 # Resolve initial pose
                 if pose_name:
-                    pose = _resolve_pose(pose_name, fig=fig)
+                    pose = _cast_pose(pose_name, fig, _cast_facing, name)
                     fig.set_pose(pose)
                     fig.pose = pose
                 elif fig.depth_scale != 1.0:
@@ -4359,6 +4399,11 @@ class PAMPlayer(MovingCameraScene):
                         # the cast always faced right)
                         **({"facing": spec.get("facing", "right")}
                            if ft in ("dog", "cat") else {}),
+                        # people: which way the figure faces, when the
+                        # cast says (before, it was dropped for them)
+                        **({"facing": spec["facing"]}
+                           if ft not in ("dog", "cat") and "facing" in spec
+                           else {}),
                         # prop-characters carry spawn coords in cast block
                         "spawn":       spec.get("spawn", {}),
                         # v0.9.14: speech-tic profile.  List of

@@ -384,7 +384,7 @@ Declares cast members before they are faded in.
 ### Character keys
 - `figure_type` — `human`, `alien`, `dog`, `cat`, or `dodecahedron`.  A `cat` is a CatGraph (`pam/cat.py`): the dog's skeleton dressed as a kitten, with cat poses (`cat_sitting`, `cat_paw_up`, `cat_paw_tap`, `cat_lean_in`, `cat_proud`, `cat_bow`, `cat_slump`, `cat_standing`), mirrored for a left-facing cat. Every step that takes a dog takes a cat
 - `size` — cats only: body size, scaled about the floor under the cat (default 1)
-- `facing` — dogs and cats: `right` (default) or `left`
+- `facing` — `right` (default) or `left`. A dog or cat takes its poses mirrored; a person starts facing that way (its garments follow, see "Facing" under Phase C3b); with `left`, a pose stored facing right (an acting pose such as `chin_hand`) is taken in its `_left` form. A `fade_in` may give `facing` too, for that figure.
 - `pose` — initial pose name
 - `offset` — `[x, y, z]`
 - `style` — style dict
@@ -1861,7 +1861,7 @@ The region hulls refit to it on every frame: rounder, a garment fills out (in a 
 
 **Stock outfits.** `library/outfits/` has historical outfits (`shepherd`, `king`, `seer`, `associate`, `palace_guard`, `peasant`) and occupational ones (`scientist`, `business_suit`, `waiter`, `schoolteacher`), and `dog_in_winter`; its README lists their garments.
 
-**Facing.** Garments follow the way a figure faces: the near arm, a jacket's opening, a belly and a seam are on the side it faces. Walking and running set it, and so does taking a pose by name that looks one way: a pose named `..._left` (`standing_side_left`, `chin_hand_left`, `lying_flat_left`) faces left; one named `..._right`, or an acting pose without `_left` (`chin_hand`), faces right. A plain profile pose (`standing_side`) looks the same either way and keeps the way the figure faced, and so does a front view. This holds for `morph`, `turn`, `fade_in` with a `pose`, steps of timed blocks and the routines. (The cast key `facing` is still for dogs and cats only.)
+**Facing.** Garments follow the way a figure faces: the near arm, a jacket's opening, a belly and a seam are on the side it faces. Walking and running set it, and so does taking a pose by name that looks one way: a pose named `..._left` (`standing_side_left`, `chin_hand_left`, `lying_flat_left`) faces left; one named `..._right`, or an acting pose without `_left` (`chin_hand`), faces right. A plain profile pose (`standing_side`) looks the same either way and keeps the way the figure faced, and so does a front view. This holds for `morph`, `turn`, `fade_in` with a `pose`, steps of timed blocks and the routines. The cast key `facing` (or `facing` on a `fade_in`) sets the way a person faces when it first appears: a plain profile pose or a front view keeps it, and an acting pose such as `chin_hand` is taken as `chin_hand_left` when the cast says `left`. A pose named the other way (`lying_flat_right` with `"facing": "left"`) wins, and the validator warns (`facing-pose`); a `facing` other than `left` or `right` is an error (`bad-facing`).
 
 ### The costume gallery
 
@@ -1918,7 +1918,7 @@ A named outfit is looked up in `outfits` blocks (new action, in the scene or the
 - Only a garment can be worn (`not-garment`), by a character whose rig has the `wear` capability (the Governor cannot); a garment worn on a socket the wearer lacks is an error (shoes on a dog: no `foot_l`).
 - An outfit that names no known outfit (`unknown-outfit`), a garment type that does not exist (`unknown-garment`), an item key a garment does not use.
 - A jacket buttoned or unbuttoned while it is not worn, or a robe asked to be `open` or `closed` (`state-requires`, `bad-state`); `"point": "collar"` on a prop that is not a region hull (`bad-constraint`).
-- A place a garment does not have (`bad-attach`, naming the places it has; `bad-constraint` for `joint_to_prop`); a `girth` outside 0.6 to 2.0 (`bad-girth`); a `reshape` in a parallel block (`timeline-unsupported`).
+- A place a garment does not have (`bad-attach`, naming the places it has; `bad-constraint` for `joint_to_prop`); a `girth` outside 0.6 to 2.0 (`bad-girth`); a `facing` other than `left` or `right` (`bad-facing`), and a person's pose named the other way from its `facing` (`facing-pose`); a `reshape` in a parallel block (`timeline-unsupported`).
 
 ### In the trace and in Blender
 
