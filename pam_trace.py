@@ -1465,7 +1465,14 @@ class Tracer:
         return {j: _xy(d.get_center()) for j, d in fig.dots.items()}
 
     def visible(self, fig, on_stage):
-        ln = fig.lines.get(("lhip", "lknee")) or next(iter(fig.lines.values()))
+        ln = fig.lines.get(("lhip", "lknee"))
+        if ln is None and getattr(fig, "decor", None) is not None:
+            # a cat (pam/cat.py) hides its spine and neck edges and draws
+            # fur over them; its near front leg is always drawn (before,
+            # the hidden head-neck edge made a cat count as off stage)
+            ln = fig.lines.get(("fl_hip", "fl_knee"))
+        if ln is None:
+            ln = next(iter(fig.lines.values()))
         if id(ln) not in on_stage:
             return [False, 0.0]
         try:

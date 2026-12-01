@@ -4890,7 +4890,9 @@ def build(trace_path, out_path, opt=None):
         col.objects.link(root)
         keys, nbake = assemble_character(name, T, rates, opt, native)
         stats[name] = {"keys": len(keys.f), "baked": nbake}
-        is_dog = info.get("class") == "DogGraph"
+        # a cat is built as a dog until it has a Blender build of its own
+        # (Phase C5)
+        is_dog = info.get("class") in ("DogGraph", "CatGraph")
         chest = has_chest(joints, opt.look) and not is_dog
         female = is_female(name, info, opt) if chest else False
         if chest and not female and abs(opt.hips - 1.0) > 1e-6:

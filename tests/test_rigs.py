@@ -545,3 +545,82 @@ def test_sockets_resolve_to_the_same_places_in_blender(c1_trace, tmp_path):
                    if root.startswith(f"prop.{name}."))
         loc = P["frames"][last]["props"][key]["loc"]
         assert dist(loc, (x, y)) < 2e-3, name
+
+
+# ── two fixes found during Phase C1 ─────────────────────────────────────
+
+FACING_SCENE = [
+    {"action": "cast", "characters": {
+        "mio": {"figure_type": "cat", "offset": [-1.5, -1.2, 0],
+                "facing": "left", "size": 0.8},
+        "rex": {"figure_type": "dog", "offset": [1.5, -1.2, 0],
+                "facing": "left"},
+        "max": {"figure_type": "dog", "offset": [4.0, -1.2, 0]}}},
+    {"action": "props", "rt": 0.2, "items": {
+        "bone": {"type": "quill", "x": 0.0, "y": -2.2}}},
+    {"action": "fade_in", "who": "mio", "rt": 0.2},
+    {"action": "fade_in", "who": "rex", "rt": 0.2},
+    {"action": "fade_in", "who": "max", "rt": 0.2},
+    {"action": "prop_transition", "prop": "bone",
+     "attached": {"to": "rex", "socket": "mouth"}},
+    {"action": "wait", "frames": 6},
+]
+
+
+@pytest.fixture(scope="module")
+def facing_trace(tmp_path_factory):
+    d = tmp_path_factory.mktemp("facing")
+    trace, _ = tt.trace_actions(FACING_SCENE, d)
+    trace["_dir"] = str(d)
+    return trace
+
+
+def _last(trace):
+    return int(round(trace["duration"] * trace["fps"])) - 1
+
+
+def test_a_dog_in_the_cast_faces_the_way_it_is_told(facing_trace):
+    """Before, the cast's default pose made every dog face right."""
+    f = _last(facing_trace)
+    rex = tt.figure_frames(facing_trace, "rex")[f]
+    mx = tt.figure_frames(facing_trace, "max")[f]
+    assert rex["head"][0] < rex["tail"][0]          # faces left
+    assert mx["head"][0] > mx["tail"][0]            # the default: right
+    x, y, w, h = tt.prop_box(facing_trace,
+                             tt.prop_object(facing_trace, "bone"), f)
+    assert x < rex["head"][0]                       # in its mouth, in front
+
+
+def test_a_cat_is_on_stage_after_it_fades_in(facing_trace):
+    """Before, the tracer read a cat's hidden neck edge and called it off
+    stage."""
+    rows = facing_trace["visibility"]["mio"]
+    assert rows[-1][1] is True and rows[-1][2] == pytest.approx(1.0)
+    mio = tt.figure_frames(facing_trace, "mio")[_last(facing_trace)]
+    assert mio["head"][0] < mio["tail"][0]          # a cat faced left too
+
+
+def test_the_cat_is_built_in_blender(facing_trace, tmp_path):
+    d = Path(facing_trace["_dir"])
+    trace = d / "scene.trace.json"
+    blend = tmp_path / "scene.blend"
+    cmd = _blender_cmd(tt.REPO / "trace2blender.py", trace, blend,
+                       "--parity")
+    if cmd is None:
+        pytest.skip("Blender is not available")
+    proc = subprocess.run(cmd, cwd=tmp_path, env=tt._env(),
+                          capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-2000:]
+    probe = tmp_path / "probe.json"
+    proc = subprocess.run(
+        _blender_cmd(tt.REPO / "tests" / "blender_parity_probe.py", blend,
+                     trace, probe),
+        cwd=tmp_path, env=tt._env(), capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-2000:]
+    P = json.loads(probe.read_text())
+    f = len(P["frames"]) - 1
+    want = tt.figure_frames(facing_trace, "mio")[f]
+    got = P["frames"][f]["figures"]["mio"]
+    assert got["vis"] is True
+    for j in ("head", "fl_paw", "tail"):
+        assert dist(got["joints"][j], want[j]) < 2e-3, j
