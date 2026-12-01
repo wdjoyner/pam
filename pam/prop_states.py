@@ -1667,6 +1667,12 @@ class World:
                 size = _wardrobe.width_for(
                     ptype, self.cast_specs.get(self._first_wearer(rec)))
             rec["size"] = round(float(size), 4)
+            # a region hull worn over others: its layer (Phase C3a), as
+            # the ledger kept it or put on now
+            layer = (opening or {}).get("layer")
+            if isinstance(layer, int) and not isinstance(layer, bool):
+                rec["layer"] = layer
+            _wardrobe.assign_layer(self.props, name, rec)
         self.props[name] = rec
         problems.extend(self.check_requirements(name))
         return rec, problems
@@ -1976,6 +1982,9 @@ class World:
                 ch.from_state = rec.get("state")
                 new["state"] = ch.to_state = derived
                 ch.changed.append("state")
+        if (m or {}).get("garment") and ch.moves:
+            # put on over what the wearer has on now (Phase C3a)
+            _wardrobe.assign_layer(self.props, base, new, rec)
 
         # ── the display ──────────────────────────────────────────────
         if "display" in step:
@@ -2204,6 +2213,8 @@ class World:
                 row["text"] = copy.deepcopy(rec["text"])
             if "size" in rec:
                 row["size"] = rec["size"]       # a garment (Phase C2)
+            if "layer" in rec:
+                row["layer"] = rec["layer"]     # a hull (Phase C3a)
             out[name] = row
         return out
 
@@ -2651,6 +2662,8 @@ class StateManager:
                 if w0 and getattr(m, "pam_band", None) is not None:
                     m.pam_band["width"] = w0        # a band: its width
                     m.pam_model["width"] = w0
+                elif w0 and getattr(m, "pam_hull", None) is not None:
+                    m.pam_hull["size"] = w0         # a hull: folded size
                 elif w0 and getattr(m, "pam_sized", True) is False:
                     _wardrobe.size_mob(m, w0)
         self.mobs[name] = mob
@@ -2789,6 +2802,9 @@ class StateManager:
         if getattr(mob, "pam_band", None) is not None:
             # a garment's band (a sleeve, a strap; pam/wardrobe.py)
             return _wardrobe.band_shape(self, link)
+        if getattr(mob, "pam_hull", None) is not None:
+            # a garment's region hull (a shirt, a robe; Phase C3a)
+            return _wardrobe.hull_shape(self, link)
         m = getattr(mob, "pam_rope", None) or pc.ROPE
         base, part = self.world.split(link.target)
         rec = self.world.props.get(base) or {}
@@ -3091,6 +3107,9 @@ class StateManager:
             # hand follows the hand
             mgr.step()
             self._place()
+        # a figure dressed in a hull or sleeves is drawn in layers (its
+        # far arm behind the body; Phase C3a)
+        _wardrobe.layer_figures(self)
 
     def _settle(self, target, seen=None):
         """Put *target*, and what it is attached to, where they belong

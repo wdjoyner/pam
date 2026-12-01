@@ -36,6 +36,7 @@ import sys
 
 import bpy
 from bpy_extras.object_utils import world_to_camera_view
+from mathutils import Vector
 
 SKIP = (".head", "label", "mouth", "shoe")
 
@@ -107,7 +108,7 @@ def main(blend, trace_path, out_path):
             "pivot": bpy.data.objects.get(tag + ".pivot"),
             "socks": fade_sockets(tag),
             "curves": [o for o in kids if o.type == "CURVE"
-                       and o.name.endswith(".rope")],
+                       and o.name.endswith((".rope", ".hull"))],
             "texts": [o for o in kids if ".text." in o.name],
             "bars": [o for o in kids if ".strike." in o.name],
             "groups": groups if any(groups.values()) else None,
@@ -174,10 +175,19 @@ def main(blend, trace_path, out_path):
                 d["turn"] = round(-math.degrees(p["pivot"].rotation_euler[1]),
                                   4)
             if p["curves"]:
-                pts = p["curves"][0].data.splines[0].bezier_points
-                d["points"] = [[round(q.co.x, 6), round(q.co.z, 6)]
-                               for q in pts]
-                d["vis"] = not p["curves"][0].hide_render
+                cv = p["curves"][0]
+                sp = cv.data.splines[0]
+                if sp.type == "POLY":
+                    # a garment's hull (Phase C3a): a flat curve turned
+                    # into the figures' plane
+                    mw = cv.matrix_world
+                    ws = [mw @ Vector(tuple(q.co)[:3]) for q in sp.points]
+                    d["points"] = [[round(w.x, 6), round(w.z, 6)]
+                                   for w in ws]
+                else:
+                    d["points"] = [[round(q.co.x, 6), round(q.co.z, 6)]
+                                   for q in sp.bezier_points]
+                d["vis"] = not cv.hide_render
             if p["groups"]:
                 on = [k for k, objs in p["groups"].items() if shown(objs)]
                 d["shape"] = on[0] if len(on) == 1 else (on or None)

@@ -2469,7 +2469,7 @@ BACK_TYPES = {"door": WALL_Y - 0.06, "pocket_door": WALL_Y - 0.06,
 # Parts of stateful props that have a 3D model (the trace says which
 # in a prop object's "model").
 MODEL_KINDS = ("knife_handle", "knife_blade", "scroll", "rope_piece",
-               "garment", "garment_band")
+               "garment", "garment_band", "garment_hull")
 # Garments (Phase C2, pam/wardrobe.py) built as solids; the others
 # (crown, glasses, collar, bow tie, name tag) are their Manim outlines
 # extruded, as any cutout.
@@ -2509,6 +2509,13 @@ ATTACH_FRONT = 0.05          # a prop on another sits this far in front
 BLADE_THICK, HANDLE_THICK = 0.012, 0.035
 ROPE_Y = -0.15               # a rope sits just in front of the figures
 BAND_OVER_LIMB = 1.15        # a sleeve is this much thicker than the limb
+# A region hull (Phase C3a: a shirt, a robe) is its traced outline given
+# a little thickness: a slab round the chest, this much deeper than the
+# chest (times the wearer's figure scale), each layer over the one
+# under it (a jacket over a shirt) a little deeper again.
+HULL_OVER_CHEST = 0.06
+HULL_LAYER = 0.03
+HULL_THIN = 0.04             # a hull that is held or put down
 
 
 def smooth_handles(P):
@@ -3381,6 +3388,69 @@ class PropBuilder:
                                      color=(m.get("colors") or {}).get(
                                          "fill"))
 
+    def build_hull(self, plan, tag):
+        """A garment's region hull (Phase C3a): a shirt, a robe, a
+        jacket.  Its traced outline, keyed corner by corner on every
+        frame of its "shape" runs (as a rope's points are), filled and
+        given a little thickness: a flat curve object in the figures'
+        plane, extruded to a slab round the wearer's chest (deeper for
+        an outer garment over an inner one).  It is not parented to the
+        prop's root: its corners already say where it is.  Nothing is
+        solved."""
+        bpy = self.bpy
+        rec = plan.rec
+        rows = rope_keys(rec, int(self.T.get("fps", 15)))
+        if not rows:
+            return []
+        m = rec.get("model") or {}
+        col = dict(m.get("colors") or {})
+        fill = col.get("fill") or "#c8b48a"
+        wearer = next((a.get("to") for _, a in rec.get("attachments") or ()
+                       if a.get("mode") == "worn" and a.get("kind")
+                       == "character"), None)
+        sf = figure_scale(self.T, wearer) \
+            if wearer in (self.T.get("cast") or {}) else 1.0
+        # inner and outer: the order of the wearer's hulls in the trace
+        layer = 0
+        for o in self.T.get("prop_objects") or ():
+            if o is rec:
+                break
+            om = o.get("model") or {}
+            if om.get("kind") == "garment_hull" and any(
+                    a.get("to") == wearer and a.get("mode") == "worn"
+                    for _, a in o.get("attachments") or ()):
+                layer += 1
+        depth = (CHEST_DEPTH / 2 + HULL_OVER_CHEST
+                 + HULL_LAYER * layer) * sf if wearer else HULL_THIN
+        n = len(rows[0][1])
+        cu = bpy.data.curves.new(tag + ".hull", "CURVE")
+        cu.dimensions = "2D"
+        cu.fill_mode = "BOTH"
+        cu.extrude = depth
+        cu.resolution_u = 1
+        sp = cu.splines.new("POLY")
+        sp.points.add(n - 1)
+        sp.use_cyclic_u = True
+        mat = self.mat("hull " + fill, hex_rgba(fill), roughness=0.9)
+        ob = self.obj(tag + ".hull", cu, None, mat)
+        # the curve's plane (x, y) is the figures' plane (x, z)
+        ob.rotation_euler = (math.pi / 2, 0.0, 0.0)
+        fps_t = float(self.T.get("fps", 15))
+        frames = np.array([frame_of(f / fps_t, self.opt.fps)
+                           for f, _ in rows], float)
+        P = np.array([[[float(p[0]), float(p[1])] for p in pts]
+                      for _, pts in rows], float)
+        for i, q in enumerate(sp.points):
+            q.co = (P[0, i, 0], P[0, i, 1], 0.0, 1.0)
+        _enum_ids(bpy)
+        spec = [("LINEAR", "AUTO")] * len(rows)
+        for i in range(n):
+            path = f"splines[0].points[{i}].co"
+            for k in range(2):
+                fc = _fcurve(cu, path, k)
+                write_fcurve(bpy, fc, frames, P[:, i, k], spec)
+        return [ob]
+
     def build_rope_piece(self, plan, tag, width=None, color=None):
         """One piece of a rope as a curve object: a Bezier spline
         through the piece's control points, with smooth handles
@@ -4226,12 +4296,13 @@ class PropBuilder:
                 self.col.objects.link(body)
                 body.parent = root
             rows = self.display_rows(rec) if k == "phone" else []
-            if k in ("rope_piece", "garment_band"):
-                # a rope's piece (or a garment's band): a curve keyed
-                # point by point, in world coordinates; no root keys, no
-                # holds
+            if k in ("rope_piece", "garment_band", "garment_hull"):
+                # a rope's piece (or a garment's band or hull): a curve
+                # keyed point by point, in world coordinates; no root
+                # keys, no holds
                 parts = self.build_rope_piece(plan, tag) \
-                    if k == "rope_piece" else self.build_band(plan, tag)
+                    if k == "rope_piece" else self.build_band(plan, tag) \
+                    if k == "garment_band" else self.build_hull(plan, tag)
                 self.visibility(parts, rec)
                 self.fade(parts, rec, tag)
                 stats[tag] = {"kind": k, "keys": len(rope_keys(rec)),

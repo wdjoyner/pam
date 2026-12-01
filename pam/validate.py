@@ -545,7 +545,12 @@ class _Validator:
             elif ctype == "joint_to_prop" and point is not None \
                     and not is_xy:
                 from pam.constraints import PROP_POINTS
-                if not (isinstance(point, str) and point in PROP_POINTS):
+                _ptype = self.states.types.get(
+                    self.states.split(step.get("prop"))[0]) \
+                    if isinstance(step.get("prop"), str) else None
+                if point == "collar" and wardrobe.is_hull(_ptype):
+                    pass        # a region hull's collar (Phase C3a)
+                elif not (isinstance(point, str) and point in PROP_POINTS):
                     names = sorted(PROP_POINTS)
                     self.add(ERROR, "bad-constraint",
                              f"'point' must be one of {', '.join(names)} "
@@ -1094,7 +1099,11 @@ class _Validator:
                 return
             self.check_references(step, act, index, path)
             self.check_capability(step, act, index, path)
-            block, problems = wardrobe.expand_macro(step)
+            _g = step.get("garment")
+            block, problems = wardrobe.expand_macro(
+                step, garment_type=self.states.types.get(
+                    self.states.split(_g)[0]) if isinstance(_g, str)
+                else None)
             for msg in problems:
                 self.add(ERROR, "bad-macro", msg, index, act,
                          path.rstrip("."))

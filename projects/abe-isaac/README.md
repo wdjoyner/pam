@@ -253,7 +253,7 @@ cast's `outfit` keys in `pam_sidecar.json`:
 
 | Character | Wears |
 |---|---|
-| Abraham | a robe's collar (Isaac catches him by it in Scene 3), a belt (the scroll is tucked into it), sandals (one slips in Scene 3), and the strap of his satchel, from his right shoulder across his body |
+| Abraham | a robe with long sleeves (a region hull, Phase C3a: blue, as his torso was), a robe's collar (Isaac catches him by it in Scene 3), a belt (the scroll is tucked into it), sandals (one slips in Scene 3), and the strap of his satchel, from his right shoulder across his body |
 | Isaac | sandals and a championship belt |
 
 The garments are props of the continuity ledger. When the satchel slips
@@ -261,6 +261,14 @@ off Abraham's shoulder in Scene 5 (`s05_blade`), its strap goes with it
 (a cue step moves `abraham_strap` onto the satchel), and it stays there
 in Scene 6. The cast keys `shoe_color` are gone: the sandals replace
 the shoes they drew. Isaac's costume, and Abraham's "belted robe", are
-proposed for the script in writing-guides pull request #21; the copy in
-`source/` is updated when it is merged.
+proposed for the script in writing-guides pull request #21 (merged; the
+copy in `source/` was updated in pam #33).
+
+Since Phase C3a the robe itself is a region hull, the first garment of
+Abraham's outfit, so the collar, belt, sandals and strap go over it
+(its `layer` in the ledger is 0). He is drawn in layers: his far arm
+behind his body, his near arm, near sleeve and what he holds in his
+near hand (the scroll, the phone) in front, and the strap over the robe
+but under what he holds. Isaac wears no hull and is drawn as before;
+his arms draw over Abraham's robe in the hugs.
 

@@ -68,6 +68,15 @@
         },
         "outfit": [
           {
+            "type": "robe",
+            "color": "#3d5a80"
+          },
+          {
+            "type": "sleeves",
+            "style": "long",
+            "color": "#3d5a80"
+          },
+          {
             "type": "collar",
             "style": "robe",
             "color": "#e8dcc0"
@@ -221,6 +230,46 @@
               }
             },
             "size": 0.24
+          },
+          "abraham_robe": {
+            "type": "robe",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.48,
+            "layer": 0
+          },
+          "abraham_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.0624
           },
           "abraham_collar": {
             "type": "collar",
@@ -524,6 +573,46 @@
             },
             "size": 0.24
           },
+          "abraham_robe": {
+            "type": "robe",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.48,
+            "layer": 0
+          },
+          "abraham_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.0624
+          },
           "abraham_collar": {
             "type": "collar",
             "state": "worn",
@@ -817,6 +906,46 @@
               }
             },
             "size": 0.24
+          },
+          "abraham_robe": {
+            "type": "robe",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.48,
+            "layer": 0
+          },
+          "abraham_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.0624
           },
           "abraham_collar": {
             "type": "collar",
@@ -1114,6 +1243,46 @@
               }
             },
             "size": 0.24
+          },
+          "abraham_robe": {
+            "type": "robe",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.48,
+            "layer": 0
+          },
+          "abraham_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.0624
           },
           "abraham_collar": {
             "type": "collar",
@@ -1415,6 +1584,46 @@
               }
             },
             "size": 0.24
+          },
+          "abraham_robe": {
+            "type": "robe",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.48,
+            "layer": 0
+          },
+          "abraham_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.0624
           },
           "abraham_collar": {
             "type": "collar",
@@ -1720,6 +1929,46 @@
               }
             },
             "size": 0.24
+          },
+          "abraham_robe": {
+            "type": "robe",
+            "state": "worn",
+            "attached": {
+              "to": "abraham",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.48,
+            "layer": 0
+          },
+          "abraham_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "abraham",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.0624
           },
           "abraham_collar": {
             "type": "collar",

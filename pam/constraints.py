@@ -425,6 +425,13 @@ def prop_point(mob, point="center"):
     """World (x, y) of a place on a prop as it is drawn now: a name
     from ``PROP_POINTS`` or ``[dx, dy]`` from the prop's center."""
     c = mob.get_center()
+    if isinstance(point, str) and point not in PROP_POINTS:
+        # a named place of the prop itself (a garment's collar, Phase C3a)
+        named = getattr(mob, "pam_point", None)
+        xy = named(point) if callable(named) else None
+        if xy is not None:
+            return np.array([float(xy[0]), float(xy[1])])
+        point = "center"
     if isinstance(point, str):
         fx, fy = PROP_POINTS[point]
         return np.array([float(c[0]) + fx * float(mob.width),
@@ -667,8 +674,11 @@ def build(step: dict, get_fig, get_prop=None) -> Constraint | None:
                 return None
             if point is None:
                 point = "center"
+            named = getattr(mob, "pam_point", None)
             if not (_is_xy(point) or (isinstance(point, str)
-                                      and point in PROP_POINTS)):
+                                      and point in PROP_POINTS)
+                    or (point == "collar" and callable(named)
+                        and named(point) is not None)):
                 print(f"PAMPlayer: constrain '{cid}' — 'point' must be "
                       f"one of {sorted(PROP_POINTS)} "
                       f"or [dx, dy], got {point!r}; skipping.")
