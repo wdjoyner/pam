@@ -2865,7 +2865,11 @@ def apply_prop_contacts(T, rates, opt):
     fps = float(T.get("fps", 15))
     plans = make_prop_plans(T)
     for c in cons:
-        chain = LIMB_CHAINS.get(c.get("joint"))
+        # the limb the trace recorded (root, middle, end: any rig's,
+        # a dog's or a cat's paw too, Phase C1); older traces name only
+        # a human wrist or ankle
+        js = c.get("joints") or ()
+        chain = tuple(js) if len(js) == 3 else LIMB_CHAINS.get(c.get("joint"))
         piece = next((p for p in (T.get("sampled") or {}).get(c["who"], ())
                       if p.get("constraint") == c["id"]), None)
         ref, off = contact_target(T, plans, c, rates)

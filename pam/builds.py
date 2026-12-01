@@ -197,11 +197,38 @@ BUILDS = {
 }
 
 
+# Other names a screenplay may use for a build (Phase C1).  A Fountain
+# CHARACTER line says ``build=medium`` or ``build=stocky``; these are
+# the human builds they stand for.  (A quadruped has no builds yet: the
+# dog's own proportions stand for every one; see QUADRUPED_BUILDS.)
+BUILD_ALIASES = {
+    "medium": "default",
+    "average": "default",
+    "stocky": "broad",
+    "slim": "narrow",
+    "thin": "narrow",
+}
+
+# Build names a quadruped may be given.  Until Phase C5 adds quadruped
+# builds, each is drawn as the dog is; the name is kept in the cast so
+# that a later build can take it over.
+QUADRUPED_BUILDS = ("default", "medium", "stocky", "slim", "small",
+                    "large", "non-humanoid")
+
+
+def resolve_build(name: str) -> str:
+    """The build preset *name* stands for (an alias, or itself)."""
+    key = str(name).lower().strip()
+    return BUILD_ALIASES.get(key, key)
+
+
 def get_build(name: str) -> dict:
-    """Return a deep copy of a named build preset."""
-    key = name.lower().strip()
+    """Return a deep copy of a named build preset (or of the preset an
+    alias in BUILD_ALIASES stands for)."""
+    key = resolve_build(name)
     if key not in BUILDS:
         raise ValueError(
             f"Unknown build '{name}'.  Available: {sorted(BUILDS.keys())}"
+            f" and the aliases {sorted(BUILD_ALIASES)}"
         )
     return deepcopy(BUILDS[key])

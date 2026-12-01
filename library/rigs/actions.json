@@ -1,0 +1,26 @@
+{
+  "_comment": "Which capability of a figure's rig each action needs, and which keys of the step name the figures that must have it. An action not listed here is not checked. See pam/rigs.py and library/rigs/README.md.",
+  "actions": {
+    "walk_to":          {"capability": "walk",     "keys": ["who"]},
+    "walk_to_prop":     {"capability": "walk",     "keys": ["who"]},
+    "run_to":           {"capability": "run",      "keys": ["who"]},
+    "sit_down":         {"capability": "sit_down", "keys": ["who"]},
+    "stand_up":         {"capability": "stand_up", "keys": ["who"]},
+    "wave":             {"capability": "wave",     "keys": ["who"]},
+    "pick_up":          {"capability": "hold_in_hand", "keys": ["who"]},
+    "grab":             {"capability": "hold_in_hand", "keys": ["who"]},
+    "pick_up_phone":    {"capability": "hold_in_hand", "keys": ["who"]},
+    "peel_from_hand":   {"capability": "hold_in_hand", "keys": ["who"]},
+    "carry":            {"capability": "hold_in_hand", "keys": ["who"]},
+    "hand_to":          {"capability": "hold_in_hand", "keys": ["who", "target"]},
+    "pull_immovable":   {"capability": "hands", "keys": ["who", "target"]},
+    "cork_pop_up":      {"capability": "hands", "keys": ["who", "target"]},
+    "mismatched_hug":   {"capability": "hands", "keys": ["who", "target"]},
+    "catch_by_collar":  {"capability": "hands", "keys": ["who", "target"]},
+    "tie_wrist_loop":   {"capability": "hands", "keys": ["who", "target"]},
+    "reach_and_tighten": {"capability": "hands", "keys": ["who", "target"]},
+    "altar_tumble_hug": {"capability": "hands", "keys": ["who", "target"]},
+    "hoist_overhead":   {"capability": "hands", "keys": ["who", "target"]},
+    "constrain":        {"capability": "constrain_limbs", "keys": ["who"]}
+  }
+}

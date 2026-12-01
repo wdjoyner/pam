@@ -567,6 +567,7 @@ from pam.poses import DOG_JOINTS, DOG_STANDING
 from pam.props import build_prop, resolve_position
 from pam.actions import ACTION_REGISTRY, _resolve_speaker
 from pam.actions import _figure_type_of
+from pam import rigs as _pam_rigs
 from pam.tics import fragment_applies as _fragment_applies
 from pam.tics import get_fragment as _get_fragment
 from pam import hooks as _pam_hooks
@@ -2376,6 +2377,10 @@ class PAMPlayer(MovingCameraScene):
         # block that lists this scene, the props it carries from scene
         # to scene are declared here, opening as the scene before left
         # them.  Nothing happens for any other screenplay.
+        # Phase C1: a reparent_prop whose parent is an attachment object
+        # (a socket on a character, a grip on the prop) is played as the
+        # prop_transition that only moves the prop.
+        actions = _pam_prop_states.rewrite_reparents(actions)
         actions, _n_continuity, _continuity = \
             _pam_prop_states.with_continuity(actions, script_path)
         _states_on = (_continuity is not None
@@ -4952,36 +4957,32 @@ class PAMPlayer(MovingCameraScene):
                     _reassert_z_indices()   # v0.9.19: restore character layering
                     continue
 
+                # on_head_of / on_torso_of (Phase C1): the prop is
+                # placed on a socket of the owner's rig description
+                # (library/rigs/), measured on the owner's pose: a hat on
+                # "head_top" (just above the head circle), anything else
+                # worn on the head on "head", a chest accessory on
+                # "chest" (the figure's x, halfway down the torso).
+                _sock_owner, _sock = None, None
                 if owner:
-                    # on_head_of — position relative to head joint
-                    fig = _get_fig(owner)
-                    if fig:
-                        sp   = fig._apply_scale(fig.pose)
-                        hpos = sp["head"] + fig.offset
-                        hx   = float(hpos[0])
-                        hy   = float(hpos[1])
-                        head_r = fig.style.get("head_radius", 0.28) * fig._scale_sy
-                        kwargs.setdefault("x", hx)
-                        if ptype in ("hat", "delivery_cap", "silver_hair"):
-                            # Accessories sit above the head circle
-                            kwargs.setdefault("y", hy + head_r + 0.03)
-                        else:
-                            kwargs.setdefault("y", hy)
-
+                    _sock_owner = owner
+                    _sock = ("head_top" if ptype in
+                             ("hat", "delivery_cap", "silver_hair")
+                             else "head")
                 elif owner_torso:
-                    # on_torso_of — position relative to torso centre
-                    fig = _get_fig(owner_torso)
-                    if fig:
-                        sp    = fig._apply_scale(fig.pose)
-                        # Torso centre: midpoint of lshoulder and lhip
-                        spos  = sp.get("lshoulder", sp.get("head",
-                                    np.array([0, 0.5, 0]))) + fig.offset
-                        hpos2 = sp.get("lhip",      sp.get("head",
-                                    np.array([0, -0.5, 0]))) + fig.offset
-                        tx = float(fig.offset[0])
-                        ty = float((spos[1] + hpos2[1]) / 2)
-                        kwargs.setdefault("x", tx)
-                        kwargs.setdefault("y", ty)
+                    _sock_owner, _sock = owner_torso, "chest"
+                fig = _get_fig(_sock_owner) if _sock_owner else None
+                if fig:
+                    try:
+                        _sx, _sy = _pam_rigs.socket_xy(fig, _sock,
+                                                       from_pose=True)
+                    except (KeyError, AttributeError) as _e:
+                        print(f"PAMPlayer spawn_prop: '{_sock_owner}' "
+                              f"has no socket '{_sock}' ({_e}); the "
+                              f"prop is placed as its step says.")
+                    else:
+                        kwargs.setdefault("x", _sx)
+                        kwargs.setdefault("y", _sy)
 
                 prop = build_prop(pname, type=ptype,
                                   prop_registry=props._store, **kwargs)

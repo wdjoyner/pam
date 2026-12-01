@@ -114,9 +114,21 @@ An attachment (``attached``):
 ``joints``   character: several joints, instead of ``joint``: a rope
              tied round both wrists, or a prop held between two hands
              (it stays on their middle)
+``socket``   (Phase C1) a named place on the target, instead of
+             ``joint`` or ``point``.  On a character, a socket of its
+             rig description (``library/rigs/``): ``hand_r``,
+             ``head_top``, ``mouth``, ``back``, ...  On a prop, one of
+             ``center``, ``top``, ``bottom``, ``left``, ``right``.  A
+             character attachment with neither ``joint`` nor ``socket``
+             is the right wrist of a figure with hands, and otherwise
+             the first socket of its rig's ``manipulator`` role (a
+             dog's mouth).  A joint the character's rig does not have,
+             and a socket it does not have, are errors.
 ``point``    prop: where on it, as for ``joint_to_prop``: ``center``
              (default), ``top``, ``bottom``, ``left``, ``right`` or
              ``[dx, dy]`` from its center
+``grip``     (Phase C1) which place of the moved prop goes on the
+             socket: the same as ``by``, under its new name
 ``by``       which place of the moved prop sits there: one of the same
              names, a part of a composite prop, or a named point of the
              prop (``grip``, on a scroll).  Default: the prop's anchor
@@ -129,6 +141,13 @@ An attachment (``attached``):
              ``embedded``, ``free`` (default at rest), ``around`` (a
              rope wound round the joints or the prop; not at rest)
 ``hidden``   ``true``: out of sight (inside a satchel, in a pocket)
+
+``reparent_prop`` with an attachment object as its ``parent`` (Phase
+C1) is the ``prop_transition`` that only moves the prop::
+
+    {"action": "reparent_prop", "prop": "mug",
+     "parent": {"to": "bob", "socket": "hand_r", "grip": "bottom"},
+     "frames": 6}
 
 An attachment made by ``prop_transition`` is kept on every frame: the
 prop goes where its character's hand or its parent prop goes, also
@@ -497,8 +516,8 @@ LEGACY_ATTACH_ACTIONS = {
     "move_prop":      ("world",),
 }
 
-ATTACH_KEYS = ("to", "joint", "joints", "point", "by", "offset", "x", "y",
-               "angle", "mode", "hidden")
+ATTACH_KEYS = ("to", "joint", "joints", "socket", "point", "grip", "by",
+               "offset", "x", "y", "angle", "mode", "hidden")
 MODES = ("held", "on", "in", "embedded", "free", "around")
 JOINED = "joined"           # a part that moves with its composite prop
 POINTS = ("center", "top", "bottom", "left", "right")
@@ -561,6 +580,51 @@ def is_stateful_item(spec):
     return str(spec.get("type") or "").lower() in COMPOSITE_TYPES \
         or str(spec.get("type") or "").lower() in TEXT_TYPES \
         or any(k in spec for k in STATE_KEYS)
+
+
+def reparent_as_transition(step):
+    """A ``reparent_prop`` whose ``parent`` is an attachment object
+    (Phase C1)::
+
+        {"action": "reparent_prop", "prop": "mug",
+         "parent": {"to": "bob", "socket": "hand_r", "grip": "handle"},
+         "frames": 6}
+
+    is the ``prop_transition`` that moves the prop there and changes
+    nothing else.  ``reparent_prop`` with a prop name or null as its
+    parent is unchanged."""
+    out = {"action": "prop_transition", "prop": step.get("prop"),
+           "attached": step.get("parent")}
+    for k in ("frames", "rate", "at", "beat", "sound", "sfx",
+              "sfx_trigger", "sfx_delay", "sfx_gain", "sfx_duration",
+              "id"):
+        if k in step:
+            out[k] = step[k]
+    return out
+
+
+def rewrite_reparents(actions):
+    """*actions* with every ``reparent_prop`` whose parent is an
+    attachment object replaced by its ``prop_transition`` (also inside
+    ``do`` lists).  Other steps are the same objects."""
+    if not isinstance(actions, list):
+        return actions
+
+    def _one(s):
+        if not isinstance(s, dict):
+            return s
+        if s.get("action") == "reparent_prop" \
+                and isinstance(s.get("parent"), dict) \
+                and "_comment" not in s and "_hint" not in s:
+            return reparent_as_transition(s)
+        if isinstance(s.get("do"), list):
+            subs = [_one(x) for x in s["do"]]
+            if any(a is not b for a, b in zip(subs, s["do"])):
+                return {**s, "do": subs}
+        return s
+    out = [_one(s) for s in actions]
+    return out if any(a is not b for a, b in zip(out, actions)) \
+        else actions
 
 
 def uses_states(actions):
@@ -1083,6 +1147,8 @@ class World:
         self.specs = {}             # name -> the item that declared it
         self.types = {}             # every declared prop -> its type
         self.characters = set()
+        self.rigs = {}              # character -> its rig's name (Phase
+        #                             C1, pam/rigs.py); absent: unknown
         self.log = []               # events, in order
         self.overrides = []         # where a scene departs from the ledger
         self.removed = set()
@@ -1112,6 +1178,18 @@ class World:
         if base in self.types or base in self.props:
             return "prop"
         return None
+
+    def rig(self, name):
+        """The rig description of character *name* (pam/rigs.py), or
+        None when it is not known."""
+        r = self.rigs.get(name)
+        if r is None:
+            return None
+        from pam import rigs as _rigs
+        try:
+            return _rigs.load(r)
+        except KeyError:
+            return None
 
     def machine(self, name):
         rec = self.props.get(name)
@@ -1191,11 +1269,50 @@ class World:
                     out["joint"] = js[0]
                 else:
                     out["joints"] = list(js)
+            elif kind == "character" and "socket" in att:
+                self._character_socket(att, out, bad, where)
             elif kind == "character":
-                out["joint"] = att.get("joint", "rwrist")
-                if not isinstance(out["joint"], str):
-                    bad.append((ERROR, "invalid-joint",
-                                f"'{where}.joint' must be a joint name"))
+                rig = self.rig(to)
+                if "joint" not in att and rig is not None \
+                        and "rwrist" not in (rig.get("joints") or ()):
+                    # no hands: what the figure holds things with (a
+                    # dog: its mouth), from its rig's manipulator role
+                    from pam import rigs as _rigs
+                    hold = _rigs.role(rig, "manipulator")
+                    if hold:
+                        out["socket"] = hold[0]
+                        out["joint"] = _rigs.socket_joint(rig, hold[0])
+                    else:
+                        bad.append((ERROR, "not-capable",
+                                    f"'{where}.to': '{to}' (a "
+                                    f"{rig.get('rig')}) has nothing to "
+                                    f"hold a prop with"))
+                else:
+                    out["joint"] = att.get("joint", "rwrist")
+                    if not isinstance(out["joint"], str):
+                        bad.append((ERROR, "invalid-joint",
+                                    f"'{where}.joint' must be a joint "
+                                    f"name"))
+                    elif rig is not None and out["joint"] not in \
+                            (rig.get("joints") or ()):
+                        bad.append((ERROR, "invalid-joint",
+                                    self._no_joint(to, rig, out["joint"],
+                                                   where)))
+            elif "socket" in att:
+                sk = att["socket"]
+                if "point" in att:
+                    bad.append((ERROR, "bad-attach",
+                                f"'{where}' has both 'socket' and "
+                                f"'point'; give one"))
+                elif sk not in POINTS:
+                    bad.append((ERROR, "unknown-socket",
+                                f"'{where}.socket': '{to}' has no socket "
+                                f"{sk!r} (a prop's sockets: "
+                                f"{', '.join(POINTS)})"))
+                else:
+                    out["socket"] = sk
+                    if sk != "center":
+                        out["point"] = sk
             elif "point" in att:
                 pt = att["point"]
                 if not (_is_xy(pt) or pt in POINTS):
@@ -1205,6 +1322,14 @@ class World:
                                 f"{pt!r}"))
                 elif pt != "center":
                     out["point"] = list(pt) if _is_xy(pt) else pt
+        if "joints" in att and out.get("kind") == "character" \
+                and isinstance(att["joints"], list) \
+                and self.rig(to) is not None:
+            rig = self.rig(to)
+            for j in [j for j in att["joints"] if isinstance(j, str)]:
+                if j not in (rig.get("joints") or ()):
+                    bad.append((ERROR, "invalid-joint",
+                                self._no_joint(to, rig, j, where)))
         if "joints" in att and out["kind"] != "character":
             bad.append((ERROR, "bad-attach",
                         f"'{where}.joints' is for an attachment to a "
@@ -1223,7 +1348,22 @@ class World:
                         f"around ('to' a character or a prop)"))
             mode = default
         out["mode"] = mode
-        if "by" in att and att["by"] not in (None, "center"):
+        if "grip" in att:
+            # the place of the moved prop that goes on the socket (a
+            # mug's handle): the same as "by", under its Phase C1 name
+            g = att["grip"]
+            if not isinstance(g, str):
+                bad.append((ERROR, "bad-attach",
+                            f"'{where}.grip' must be a name"))
+            elif att.get("by") not in (None, g):
+                bad.append((ERROR, "bad-attach",
+                            f"'{where}' has 'grip' {g!r} and 'by' "
+                            f"{att['by']!r}; give one"))
+            else:
+                out["grip"] = g
+                if g != "center":
+                    out["by"] = g
+        elif "by" in att and att["by"] not in (None, "center"):
             if not isinstance(att["by"], str):
                 bad.append((ERROR, "bad-attach",
                             f"'{where}.by' must be a name"))
@@ -1246,6 +1386,44 @@ class World:
         if att.get("hidden"):
             out["hidden"] = True
         return out
+
+    def _character_socket(self, att, out, bad, where):
+        """An attachment to a socket of a character (Phase C1): a named
+        place of its rig description, such as ``hand_r`` or ``mouth``."""
+        from pam import rigs as _rigs
+        sk, to = att["socket"], att.get("to")
+        if "joint" in att or "joints" in att:
+            bad.append((ERROR, "bad-attach",
+                        f"'{where}' has both 'socket' and 'joint'; give "
+                        f"one"))
+            return
+        if not isinstance(sk, str):
+            bad.append((ERROR, "unknown-socket",
+                        f"'{where}.socket' must be a socket name"))
+            return
+        rig = self.rig(to)
+        if rig is None:
+            rig = _rigs.load(_rigs.DEFAULT_RIG)
+        if sk not in _rigs.sockets(rig):
+            bad.append((ERROR, "unknown-socket",
+                        f"'{where}.socket': '{to}' (a {rig.get('rig')}) "
+                        f"has no socket {sk!r}; its sockets: "
+                        f"{', '.join(sorted(_rigs.sockets(rig)))}"))
+            return
+        out["socket"] = sk
+        j = _rigs.socket_joint(rig, sk)
+        if j is not None:
+            out["joint"] = j
+
+    @staticmethod
+    def _no_joint(to, rig, joint, where):
+        from pam import rigs as _rigs
+        hold = _rigs.role(rig, "manipulator")
+        tip = (f"; it holds things with its socket "
+               f"{' or '.join(repr(h) for h in hold)} (\"socket\": "
+               f"\"{hold[0]}\")") if hold else ""
+        return (f"'{where}': '{to}' is a {rig.get('rig')} "
+                f"({rig.get('family')}) and has no joint '{joint}'{tip}")
 
     def _default_attach(self, spec):
         att = {"to": None, "kind": "world", "mode": "free"}
@@ -1787,7 +1965,9 @@ class World:
                 who = step.get(what[1])
                 if not isinstance(who, str):
                     return None
-                att = {"to": who, "joint": "rwrist"}
+                # (the right hand; a figure without hands, what its rig
+                # holds things with)
+                att = {"to": who}
             elif what[0] == "prop" and isinstance(step.get(what[1]), str):
                 att = {"to": step[what[1]]}
             else:
@@ -2241,6 +2421,14 @@ class StateManager:
         """Tell the books which characters and props exist now."""
         w = self.world
         w.characters = set(self.cast) | self.declared[0]
+        from pam import rigs as _rigs
+        for name, spec in self.cast.items():
+            if not isinstance(spec, dict):
+                continue
+            fig = spec.get("fig")
+            w.rigs[name] = (_rigs.rig_name_for(fig) if fig is not None
+                            else _rigs.rig_name_for_type(
+                                spec.get("figure_type"), spec.get("build")))
         for name, (ptype, spec) in self.declared[1].items():
             if name not in w.types:
                 w.note_prop(name, ptype, spec)
@@ -2399,6 +2587,15 @@ class StateManager:
         import numpy as np
         fig = self.get_fig(att.get("to"))
         dots = getattr(fig, "dots", None) if fig is not None else None
+        if att.get("socket") and dots:
+            # a socket of the figure's rig (Phase C1): a joint, or a
+            # place measured from one, as the figure is drawn now
+            from pam import rigs as _rigs
+            try:
+                x, y = _rigs.socket_xy(fig, att["socket"])
+            except (KeyError, IndexError):
+                return None
+            return np.array([[x, y]])
         names = att.get("joints") or [att.get("joint")]
         if not dots or any(j not in dots for j in names):
             return None
@@ -2681,7 +2878,12 @@ class StateManager:
             if fig is not None and _hooks.active():
                 joints = att.get("joints") or [att["joint"]]
                 joint = joints[0]
-                jc = self._joints_xy(att).mean(axis=0)
+                # the offset is measured from the joints themselves (a
+                # socket is a place measured from a joint), so a reader
+                # of the trace that puts the prop on the joint plus this
+                # offset puts it on the socket
+                jc = self._joints_xy({k: v for k, v in att.items()
+                                      if k != "socket"}).mean(axis=0)
                 for mob, name in self._traced(link):
                     c = self._ref_xy(mob)
                     _hooks.emit(

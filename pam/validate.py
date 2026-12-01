@@ -19,7 +19,14 @@ Errors (the screenplay is rejected)
       without its ``who`` and ``target``, or with
       the same character as both;
     * steps the player cannot read at all (not an object, or no
-      ``"action"`` key and no annotation key).
+      ``"action"`` key and no annotation key);
+    * (Phase C1, ``pam/rigs.py``) an action the character's rig cannot
+      perform (``walk_to`` for a dog, ``pick_up`` for a cat: see
+      ``library/rigs/actions.json``), a ``constrain`` joint that does
+      not end one of the follower's own limbs, an attachment to a joint
+      or a socket the character's rig does not have, or to a socket a
+      prop does not have, and a human's build that is neither a build
+      nor an alias of one.
 
 Warnings (reported, not rejected unless ``strict``)
     * unresolved ``# REVIEW`` and ``# PATCH`` comments left by
@@ -527,11 +534,17 @@ class _Validator:
                          "'point' has no meaning for joint_to_joint; it "
                          "is ignored", index, "constrain", f"{path}point")
             joint = step.get("joint")
+            from pam import rigs
+            rig = self.states.rig(step.get("who"))
+            chains = CHAINS if rig is None else rigs.two_bone_chains(rig)
             if isinstance(joint, str) and joint in self.joints \
-                    and joint not in CHAINS:
+                    and joint not in chains:
+                of = (f" of '{step.get('who')}' (a {rig.get('rig')})"
+                      if rig is not None else "")
                 self.add(ERROR, "invalid-joint",
-                         f"'{joint}' does not end a two-bone limb; use "
-                         f"one of {', '.join(sorted(CHAINS))}", index,
+                         f"'{joint}' does not end a two-bone limb{of}; "
+                         f"use one of "
+                         f"{', '.join(sorted(chains)) or 'none'}", index,
                          "constrain", f"{path}joint")
         elif not isinstance(step.get("who"), str):
             self.add(ERROR, "bad-constraint", "root_lock needs 'who'",
@@ -680,6 +693,58 @@ class _Validator:
             return " (it is defined later)"
         return ""
 
+    # ── rigs (Phase C1, pam/rigs.py) ──────────────────────────────────
+    def _note_rig(self, name, spec):
+        """Record which rig character *name* has, from its cast entry
+        (or the spawn_prop step that makes it)."""
+        from pam import rigs
+        spec = spec if isinstance(spec, dict) else {}
+        self.states.rigs[name] = rigs.rig_name_for_type(
+            spec.get("figure_type"), spec.get("build"))
+
+    def check_build(self, name, spec, index):
+        """A human's or an alien's build must be a preset of
+        ``pam/builds.py`` or one of its aliases (``medium``, ``stocky``,
+        ...): the player stops on any other."""
+        if not isinstance(spec, dict):
+            return
+        build = spec.get("build")
+        if not isinstance(build, str) or spec.get("figure_type", "human") \
+                not in ("human", "alien"):
+            return
+        from pam.builds import BUILDS, BUILD_ALIASES, resolve_build
+        if resolve_build(build) not in BUILDS:
+            self.add(ERROR, "unknown-build",
+                     f"'{name}' has build {build!r}, which is neither a "
+                     f"build ({', '.join(sorted(BUILDS))}) nor an alias "
+                     f"of one ({', '.join(sorted(BUILD_ALIASES))}); the "
+                     f"player would stop", index, "cast",
+                     f"characters.{name}.build")
+
+    def check_capability(self, step, act, index, path):
+        """An action the character's rig cannot perform is an error:
+        ``library/rigs/actions.json`` says which capability each action
+        needs and which keys name the figures that need it."""
+        from pam import rigs
+        need = rigs.action_needs().get(act)
+        if not need:
+            return
+        cap = need.get("capability")
+        for key in need.get("keys") or ():
+            name = step.get(key)
+            if not isinstance(name, str):
+                continue
+            rig = self.states.rig(name)
+            if rig is None or cap in rigs.capabilities(rig):
+                continue
+            can = sorted(rigs.capabilities(rig))
+            self.add(ERROR, "not-capable",
+                     f"'{name}' is a {rig.get('rig')} "
+                     f"({rig.get('family')}) and cannot {act}: its rig "
+                     f"has no '{cap}' capability (it has: "
+                     f"{', '.join(can) or 'none'}); the player would "
+                     f"fail or draw it wrong", index, act, f"{path}{key}")
+
     # ── declarations ─────────────────────────────────────────────────
     def declare_cast(self, step, index):
         chars = step.get("characters")
@@ -691,6 +756,8 @@ class _Validator:
         for name, spec in chars.items():
             self.world.characters.add(name)
             self.states.characters.add(name)
+            self._note_rig(name, spec)
+            self.check_build(name, spec, index)
             if isinstance(spec, dict) and spec.get("figure_type") in ("dog", "cat"):
                 self.world.dogs.add(name)
             if isinstance(spec, dict):
@@ -947,6 +1014,7 @@ class _Validator:
                 if step.get("figure_type") in ("dog", "cat"):
                     w.dogs.add(name)
                     w.characters.add(name)
+                    self._note_rig(name, step)
             return
 
         if act == "sequence":
@@ -969,6 +1037,7 @@ class _Validator:
             return
         if act == "constrain":
             self.check_references(step, act, index, path)
+            self.check_capability(step, act, index, path)
             self.check_constrain(step, index, path)
             return
         if act == "release":
@@ -1022,6 +1091,7 @@ class _Validator:
             return
 
         self.check_references(step, act, index, path)
+        self.check_capability(step, act, index, path)
         if act in specs.TIMELINE_ROUTINES:
             self.check_routine(step, act, index, path, timed=timed)
         if act == "prop_transition":
@@ -1068,6 +1138,9 @@ class _Validator:
                      f"a screenplay must be a JSON array of steps, got "
                      f"{type(actions).__name__}")
             return r
+        # Phase C1: reparent_prop with an attachment object is checked as
+        # the prop_transition the player plays
+        actions = self.pstates.rewrite_reparents(actions)
         r.steps = len(actions)
 
         # Names declared anywhere, for the "defined later" hint.
@@ -1091,6 +1164,11 @@ class _Validator:
         # exists at its own step.
         cast, declared = self.pstates.scan_declarations(actions)
         self.states.characters |= cast
+        for s in actions:
+            if isinstance(s, dict) and s.get("action") == "cast" \
+                    and isinstance(s.get("characters"), dict):
+                for name, spec in s["characters"].items():
+                    self._note_rig(name, spec)
         for name, (ptype, spec) in declared.items():
             self.states.note_prop(name, ptype, spec)
 

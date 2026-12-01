@@ -1,0 +1,84 @@
+{
+  "rig": "swimmer",
+  "format": 1,
+  "family": "swimmer",
+  "_comment": "A sketch for Phase C5 (fish, sharks, dolphins), kept with the tests to show that the format covers a figure with no ground joint and a spine of many segments.",
+  "classes": [
+    "SwimmerGraph"
+  ],
+  "figure_types": [
+    "swimmer"
+  ],
+  "joints": [
+    "snout",
+    "head",
+    "spine_1",
+    "spine_2",
+    "spine_3",
+    "spine_4",
+    "tail",
+    "dorsal",
+    "fin_l",
+    "fin_r"
+  ],
+  "ground_joint": null,
+  "scale": "size",
+  "chains": {
+    "tail": {
+      "joints": [
+        "head",
+        "spine_1",
+        "spine_2",
+        "spine_3",
+        "spine_4",
+        "tail"
+      ],
+      "solver": "fabrik"
+    },
+    "fin_r": {
+      "joints": [
+        "spine_1",
+        "fin_r"
+      ],
+      "solver": "none"
+    }
+  },
+  "sockets": {
+    "head": {
+      "joint": "head"
+    },
+    "mouth": {
+      "joint": "snout"
+    },
+    "head_top": {
+      "joint": "head",
+      "rim": [
+        0.0,
+        1.0
+      ]
+    },
+    "back": {
+      "joint": "dorsal"
+    },
+    "fin": {
+      "joint": "fin_r"
+    }
+  },
+  "roles": {
+    "manipulator": [
+      "mouth"
+    ],
+    "speech_origin": "mouth",
+    "attention": "head",
+    "head_top": "head_top",
+    "gesture": [
+      "fin",
+      "back"
+    ]
+  },
+  "capabilities": [
+    "swim",
+    "speak",
+    "hold_in_mouth"
+  ]
+}
