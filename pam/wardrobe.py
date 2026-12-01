@@ -35,7 +35,8 @@ The garment registry
 ``GARMENTS`` maps a garment type (the ``type`` of a prop item) to::
 
     {"class":  "rigid"            one shape on one socket (Phase C2);
-                                  "band" and "hull" come later
+                                  "band" a strip along a limb (C2b);
+                                  "hull" a region's outline (C3a)
      "socket": "head_top"         where it is worn (on a rig without
                                   that socket it cannot be worn there)
      "pair":   {"l": "foot_l",    a pair: two parts, each worn on its
@@ -148,8 +149,28 @@ torso icons, gloves and shoes.  The figure's body is one layer (its
 ``depth``), so slots before ``torso`` draw behind the whole body and
 the others in front of it, in slot order; the existing attachments keep
 the small offsets they have always had (0.001 to 0.008), below every
-garment slot in front of the body.  Far and near limbs swap when the
-figure turns (Phase C3, with sleeves); a pair is worn in ``near_limb``.
+garment slot in front of the body.  A pair is worn in ``near_limb``.
+A figure that wears a region hull or sleeves is drawn in layers, its
+far arm behind its body and its hulls under the body plane; far and
+near limbs swap when it turns (Phase C3a: see "layering a dressed
+figure" below).
+
+Region hulls (Phase C3a)
+------------------------
+A region hull (shirt, vest, jacket, lab_coat, robe, tunic, skirt,
+dress, dog_sweater) is a closed outline whose corners are worked out
+from the wearer's joints on every frame (see "region hulls" below): a
+deformable garment, traced corner by corner, built in Blender from the
+traced outline.  A jacket or a lab coat (machine ``fastened``) is worn
+``open`` or ``closed``; buttoning is a state change::
+
+    {"action": "prop_transition", "prop": "bob_jacket", "to": "closed",
+     "frames": 6}
+
+Hulls are worn inner to outer in the order they are put on; the
+record's ``layer`` says where (``assign_layer``), and the ledger keeps
+it.  ``put_on`` and ``take_off`` take a hull by its collar
+(``"point": "collar"`` on their ``joint_to_prop``).
 
 Outfits
 -------
@@ -185,6 +206,114 @@ import os
 
 CLASSES = ("rigid", "band", "hull", "loose")
 BAND_POINTS = 6         # control points of a band (its center line)
+
+
+# ── region hull recipes (Phase C3a) ──────────────────────────────────────
+#
+# A corner of a region hull: where on the body it sits (``at``: one or
+# more candidate points, each a joint or a weighted blend of two to four
+# joints, weights summing to 1), which side of the body it is on
+# (``side``: -1, 0, +1), and how it is pushed off that point (in the
+# units of a default figure at scale 1; see "Region hulls" below).
+
+def _c(at, side, w=0.0, pad=0.0, below=0.0, drop=0.0, opening=0):
+    return {"at": at, "side": side, "w": w, "pad": pad, "below": below,
+            "drop": drop, "open": opening}
+
+
+def _lr(*parts):
+    """The left and right candidates of a blend of the paired joints
+    *parts* (``("shoulder", 0.8), ("hip", 0.2)``), or of one of them."""
+    if len(parts) == 1 and isinstance(parts[0], str):
+        return [f"l{parts[0]}", f"r{parts[0]}"]
+    return [{f"{s}{j}": w for j, w in parts} for s in "lr"]
+
+
+_HIPS = {"lhip": 0.5, "rhip": 0.5}
+
+
+def _mid(neck, hips=None):
+    """A point on the spine: *neck* of the way from the hips' middle."""
+    return [{"neck": neck, "lhip": (1 - neck) / 2, "rhip": (1 - neck) / 2}]
+
+
+def _upper(w_sh=0.30, pad_sh=0.12, w_arm=0.33, pad_arm=0.04, w_nk=0.16):
+    """The right half of a top's upper body, from the armpit to the
+    neck (its left half is the mirror)."""
+    return [_c(_lr(("shoulder", 0.78), ("hip", 0.22)), +1, w_arm, pad_arm),
+            _c(_lr("shoulder"), +1, w_sh, pad_sh, below=-0.06),
+            _c(["neck"], +1, w_nk, below=0.04)]
+
+
+def _mirror(corners):
+    """The left-side corners of right-side *corners*, in the order that
+    continues the outline round the body."""
+    out = []
+    for c in reversed(corners):
+        m = dict(c)
+        m["side"] = -c["side"]
+        m["open"] = -c["open"]
+        out.append(m)
+    return out
+
+
+def _top(hem, upper, neckline=()):
+    """A garment for the upper body: *hem* (right-side corners below the
+    armpit, from the bottom up), the *upper* body, and corners across
+    the *neckline* (side 0), mirrored to a closed outline."""
+    right = list(hem) + list(upper)
+    return right + list(neckline) + _mirror(right)
+
+
+_SHIRT = _top([_c(_lr("hip"), +1, 0.30, 0.06, below=0.12)], _upper())
+_TUNIC = _top([_c(_lr(("hip", 0.25), ("knee", 0.75)), +1, 0.34, 0.12,
+                  drop=0.03)], _upper(pad_arm=0.04))
+_ROBE = _top([_c(_lr(("knee", 0.45), ("ankle", 0.55)), +1, 0.40, 0.18,
+                 drop=0.05),
+              _c(_lr("hip"), +1, 0.34, 0.10)],
+             _upper(w_sh=0.32, w_arm=0.36, pad_arm=0.06, w_nk=0.15))
+_DRESS = _top([_c(_lr(("hip", 0.15), ("knee", 0.85)), +1, 0.38, 0.24,
+                  below=0.06, drop=0.04),
+               _c(_lr(("shoulder", 0.35), ("hip", 0.65)), +1, 0.28, 0.0)],
+              _upper(w_sh=0.30, pad_sh=0.08, w_nk=0.14))
+_VEST = _top([_c(_lr("hip"), +1, 0.30, 0.04, below=0.06)],
+             [_c(_lr(("shoulder", 0.6), ("hip", 0.4)), +1, 0.32, -0.04),
+              _c([{"neck": 0.3, "lshoulder": 0.7},
+                  {"neck": 0.3, "rshoulder": 0.7}], +1, 0.26),
+              _c(["neck"], +1, 0.14, below=0.03)],
+             [_c(_mid(0.62), 0, 0.30)])
+
+
+def _coat(hem_at, w, pad, below, drop=0.0):
+    """A jacket or a coat: a front that opens (``gap``), from the hem
+    up the right side, over the shoulders, down the left, and up the
+    opening to the top of the notch between its two fronts."""
+    right = [_c(hem_at, +1, w, pad, below=below, drop=drop)] + \
+        _upper(w_sh=w - 0.02, pad_sh=0.14, w_arm=w + 0.02, pad_arm=0.04,
+               w_nk=0.18)
+    center = [{"neck": 0.0, **_HIPS}]
+    return ([_c(center, 0, w, below=below, drop=drop, opening=+1)] + right
+            + [_c(_mid(0.62), 0, w - 0.02)] + _mirror(right)
+            + [_c(center, 0, w, below=below, drop=drop, opening=-1),
+               _c(_mid(0.42), 0, w)])
+
+
+_JACKET = _coat(_lr("hip"), 0.36, 0.10, 0.26)
+_LAB_COAT = _coat(_lr(("hip", 0.4), ("knee", 0.6)), 0.38, 0.16, 0.0,
+                  drop=0.03)
+_SKIRT = [_c(_lr(("hip", 0.2), ("knee", 0.8)), +1, 0.36, 0.20, drop=0.03),
+          _c(_lr("hip"), +1, 0.30, 0.05, below=-0.14),
+          _c(_lr("hip"), -1, 0.30, 0.05, below=-0.14),
+          _c(_lr(("hip", 0.2), ("knee", 0.8)), -1, 0.36, 0.20, drop=0.03)]
+# a dog's sweater: round its spine from the shoulders to the rump
+# (side +1 is its back, -1 its belly)
+_DOG_SWEATER = [
+    _c([{"spine_rear": 0.9, "spine_mid": 0.1}], -1, 0.17),
+    _c(["spine_mid"], -1, 0.21),
+    _c([{"spine_front": 0.9, "spine_mid": 0.1}], -1, 0.19),
+    _c([{"spine_front": 0.8, "neck": 0.2}], +1, 0.12),
+    _c(["spine_mid"], +1, 0.12),
+    _c([{"spine_rear": 0.9, "spine_mid": 0.1}], +1, 0.11)]
 
 GARMENTS = {
     # ── head ──
@@ -287,6 +416,59 @@ GARMENTS = {
         "class": "band", "socket": "shoulder_r", "end": {"socket": "hip_l"},
         "slot": "collar_tie", "measure": "body", "fit": 0.05,
         "taper": 1.0, "model": "band",
+    },
+    # ── region hulls (Phase C3a): a closed outline over a region of the
+    #    body, its corners worked out from the joints on every frame
+    "shirt": {
+        "class": "hull", "socket": "chest", "outline": _SHIRT,
+        "covers": ("torso",), "slot": "torso_garment", "measure": "body",
+        "fit": 1.0, "model": "hull", "colors": ("#e8e4d8",),
+    },
+    "vest": {
+        "class": "hull", "socket": "chest", "outline": _VEST,
+        "covers": ("torso",), "slot": "torso_garment", "measure": "body",
+        "fit": 1.0, "model": "hull", "colors": ("#5a4632",),
+    },
+    "jacket": {
+        "class": "hull", "socket": "chest", "outline": _JACKET,
+        "machine": "fastened", "gap": 0.16,
+        "covers": ("torso",), "slot": "torso_garment", "measure": "body",
+        "fit": 1.0, "model": "hull", "colors": ("#34495e",),
+    },
+    "lab_coat": {
+        "class": "hull", "socket": "chest", "outline": _LAB_COAT,
+        "machine": "fastened", "gap": 0.22,
+        "covers": ("torso", "legs"), "slot": "torso_garment",
+        "measure": "body", "fit": 1.0, "model": "hull",
+        "colors": ("#f4f4f0",),
+    },
+    "robe": {
+        "class": "hull", "socket": "chest", "outline": _ROBE,
+        "covers": ("torso", "legs"), "slot": "torso_garment",
+        "measure": "body", "fit": 1.0, "model": "hull",
+        "colors": ("#c8b48a",),
+    },
+    "tunic": {
+        "class": "hull", "socket": "chest", "outline": _TUNIC,
+        "covers": ("torso", "legs"), "slot": "torso_garment",
+        "measure": "body", "fit": 1.0, "model": "hull",
+        "colors": ("#a0522d",),
+    },
+    "skirt": {
+        "class": "hull", "socket": "belt", "outline": _SKIRT,
+        "covers": ("legs",), "slot": "torso_garment", "measure": "body",
+        "fit": 1.0, "model": "hull", "colors": ("#7d3c98",),
+    },
+    "dress": {
+        "class": "hull", "socket": "chest", "outline": _DRESS,
+        "covers": ("torso", "legs"), "slot": "torso_garment",
+        "measure": "body", "fit": 1.0, "model": "hull",
+        "colors": ("#c0392b",),
+    },
+    "dog_sweater": {
+        "class": "hull", "socket": "back", "outline": _DOG_SWEATER,
+        "frame": "spine", "slot": "torso_garment", "measure": "body",
+        "fit": 0.6, "model": "hull", "colors": ("#c0392b",),
     },
 }
 
@@ -415,6 +597,32 @@ MACHINES["headwear"] = {
 }
 
 
+# Jackets and coats (Phase C3a): worn open or closed (buttoned).  A
+# jacket that is put on is open unless the step says otherwise; it stays
+# as it is while it is only moved on the same wearer.  Buttoning it is a
+# state change: {"action": "prop_transition", "prop": "bob_jacket",
+# "to": "closed", "frames": 6}.
+OPEN, CLOSED = "open", "closed"
+MACHINES["fastened"] = {
+    "initial": PLACED,
+    "states": {
+        OPEN:   {"mode": ["worn"]},
+        CLOSED: {"mode": ["worn"]},
+        HELD:   {"mode": ["held"]},
+        PLACED: {"mode": list(PLACED_MODES)},
+    },
+    "garment": True,
+}
+# the states that are ways of being worn, by machine (the first is the
+# one a garment is in when it is put on)
+MACHINE_WORN = {"garment": (WORN,), "headwear": WORN_STATES,
+                "fastened": (OPEN, CLOSED)}
+
+
+def worn_states(machine):
+    return MACHINE_WORN.get(machine, (WORN,))
+
+
 def spec_of(gtype):
     """The registry entry of garment type *gtype*, or None."""
     return GARMENTS.get(str(gtype or "").lower())
@@ -453,8 +661,9 @@ def derive_state(rec, old=None):
     """The state a garment's record means, from its attachments.  A hat
     still worn by the same wearer keeps its way of being worn (crooked
     stays crooked when it is only nudged)."""
+    ways = worn_states(rec.get("machine"))
     if old is not None and "parts" not in rec \
-            and old.get("state") in WORN_STATES[1:]:
+            and old.get("state") in ways:
         a, b = rec.get("attached") or {}, old.get("attached") or {}
         if a.get("mode") == "worn" and a.get("to") == b.get("to"):
             return old["state"]
@@ -462,7 +671,8 @@ def derive_state(rec, old=None):
         states = {state_of_mode(((p.get("attached") or {}).get("mode")))
                   for p in (rec.get("parts") or {}).values()}
         return states.pop() if len(states) == 1 else MIXED
-    return state_of_mode((rec.get("attached") or {}).get("mode"))
+    st = state_of_mode((rec.get("attached") or {}).get("mode"))
+    return ways[0] if st == WORN else st
 
 
 def wear_socket(gtype, part=None):
@@ -1255,7 +1465,8 @@ def band_shape(mgr, link):
                                 or getattr(fig, "dots", None) is None):
         return None
     if kind == "character" and att.get("mode") == "worn":
-        set_slot(mob, fig, g.get("slot"))
+        if not getattr(fig, "pam_layered", False):
+            set_slot(mob, fig, g.get("slot"))   # (else: layer_figure)
         chain = (g.get("chain") or {}).get(band["part"])
         if chain:
             if any(j not in fig.dots for j in chain):
@@ -1328,6 +1539,524 @@ def build_band(name, type="sleeves", x=0.0, y=0.0, color=None, size=None,
     grp.pam_set_shape = lambda pts: None      # (its parts are shaped)
     grp.pam_shape = lambda: parts["l"].pam_shape()
     return grp
+
+
+# ── region hulls (Phase C3a) ─────────────────────────────────────────────
+#
+# A region hull is a closed outline over a region of the body (a shirt,
+# a robe, a skirt), worked out from the wearer's joints on every frame:
+# a deformable garment, like a band, whose control points are its
+# corners.  Each corner of a recipe (``_c`` above) is placed in the
+# body's own frame: an origin (the middle of the hips; a quadruped's
+# spine_mid), the spine direction s (toward the neck; a quadruped's
+# spine_front) and the direction across it n (screen right for an
+# upright biped; a quadruped's back).  For a corner:
+#
+#   at     its candidate points, each a joint or a blend of joints
+#   side   +1 or -1: it is on that side of the spine, at the candidate
+#          farthest out on that side (a robe's hem follows whichever
+#          knee is forward), pushed out by "pad" and at least "w" from
+#          the spine (a side view still has a body); 0: on the spine
+#          (front view) or on the body's front edge, "w" out (side view)
+#   below  moved this far down the spine (negative: up it)
+#   drop   moved this far down the screen (a loose hem hangs)
+#   open   on a garment that opens (a jacket), which side of the
+#          opening a corner on the spine is on: the two fronts part by
+#          the garment's "gap" when it is open
+#
+# Lengths are in the units of a default figure at scale 1 (shoulders
+# 1.6 apart, neck 2.6 above the hips) and grow with the wearer's scale.
+# "Front view" and "side view" blend with how far apart the shoulders
+# are now, between the wearer's own standing side and front poses, so a
+# figure that turns is dressed all the way round.
+
+HULL_SOFT = 0.08        # a corner blends between candidates this close
+
+
+def is_hull(gtype):
+    return (spec_of(gtype) or {}).get("class") == "hull"
+
+
+def _blend_point(J, at):
+    """A point of the body: a joint, or a blend of joints."""
+    import numpy as np
+    if isinstance(at, str):
+        return J.get(at)
+    p = np.zeros(2)
+    for j, w in at.items():
+        q = J.get(j)
+        if q is None:
+            return None
+        p = p + float(w) * q
+    return p
+
+
+def _frame_of(J, kind, Ux, Uy, face, front=None):
+    """The body frame (origin, s, n, Ux, Uy, frontness, facing) of the
+    joints *J* (name -> world (x, y)), or None.  *front*: (separation of
+    the shoulders in the wearer's side pose, in its front pose), in
+    pose units; None for a quadruped (always a side view)."""
+    import numpy as np
+    if kind == "spine":
+        need = ("spine_front", "spine_mid", "spine_rear")
+        if any(j not in J for j in need):
+            return None
+        O = J["spine_mid"]
+        s = J["spine_front"] - J["spine_rear"]
+        L = float(np.hypot(*s))
+        if L < 1e-9:
+            return None
+        s = s / L
+        n = np.array([-s[1], s[0]])
+        legs = [J[j] for j in ("fl_hip", "fr_hip", "rl_hip", "rr_hip")
+                if j in J]
+        if legs and float((O - np.mean(legs, axis=0)) @ n) < 0:
+            n = -n                      # its back is away from its legs
+        return O, s, n, Ux, Uy, 0.0, face
+    if any(j not in J for j in ("neck", "lhip", "rhip")):
+        return None
+    O = (J["lhip"] + J["rhip"]) / 2.0
+    s = J["neck"] - O
+    L = float(np.hypot(*s))
+    if L < 1e-9:
+        return None
+    s = s / L
+    n = np.array([s[1], -s[0]])
+    f = 1.0
+    if front is not None and "lshoulder" in J and "rshoulder" in J:
+        side_sep, front_sep = front
+        sep = abs(float((J["rshoulder"] - J["lshoulder"]) @ n)) / Ux
+        f = 1.0 if front_sep - side_sep < 1e-6 else \
+            min(max((sep - side_sep) / (front_sep - side_sep), 0.0), 1.0)
+    return O, s, n, Ux, Uy, f, face
+
+
+def outline_points(gtype, J, frame, state=None):
+    """The corners of hull *gtype* on joints *J* in body frame *frame*
+    (``_frame_of``), in state *state* (a jacket's ``open`` parts its
+    fronts), as a list of [x, y]; None when a joint is missing."""
+    import numpy as np
+    g = spec_of(gtype) or {}
+    if frame is None:
+        return None
+    O, s, n, Ux, Uy, f, face = frame
+    gap = float(g.get("gap", 0.0)) if state == OPEN else 0.0
+    down = np.array([0.0, -1.0])
+    out = []
+    for c in g.get("outline") or ():
+        P = [_blend_point(J, at) for at in c["at"]]
+        if any(p is None for p in P):
+            return None
+        P = np.asarray(P, float)
+        rel = P - O
+        a, d = rel @ s, rel @ n
+        sd, k = c["side"], c["open"]
+        if sd:
+            v = sd * d
+            wts = np.exp((v - v.max()) / (HULL_SOFT * Ux))
+            wts = wts / wts.sum()
+            a0, v0 = float(wts @ a), float(wts @ v)
+            dd = sd * max(v0 + c["pad"] * Ux, c["w"] * Ux)
+        else:
+            a0, d0 = float(a.mean()), float(d.mean())
+            d_front = d0 + k * gap * Ux
+            d_side = face * c["w"] * Ux \
+                - face * gap * Ux * (1 - face * k) / 2.0
+            dd = f * d_front + (1.0 - f) * d_side
+        q = O + (a0 - c["below"] * Uy) * s + dd * n \
+            + c["drop"] * Uy * down
+        out.append([float(q[0]), float(q[1])])
+    return out
+
+
+def _fig_joints(fig):
+    import numpy as np
+    return {j: np.array([float(d.get_center()[0]), float(d.get_center()[1])])
+            for j, d in (getattr(fig, "dots", None) or {}).items()}
+
+
+def _front_seps(fig):
+    """(shoulder separation in the figure's standing side pose, in its
+    standing front pose), or None."""
+    bp = getattr(fig, "_bp", None) or {}
+    try:
+        sf, ss = bp["standing_front"], bp["standing_side"]
+        return (abs(float(ss["rshoulder"][0] - ss["lshoulder"][0])),
+                abs(float(sf["rshoulder"][0] - sf["lshoulder"][0])))
+    except (KeyError, TypeError, IndexError):
+        return None
+
+
+def body_frame(fig, kind="body"):
+    """The body frame of live figure *fig* on this frame (see
+    ``_frame_of``), or None."""
+    from pam import rigs as _rigs
+    J = _fig_joints(fig)
+    try:
+        Ux, Uy = _rigs._scale_of(fig, _rigs.rig_for(fig))
+    except Exception:
+        Ux = Uy = 1.0
+    return _frame_of(J, kind, float(Ux), float(Uy), facing_sign(fig),
+                     None if kind == "spine" else _front_seps(fig))
+
+
+def hull_points(fig, gtype, state=None):
+    """Hull *gtype* as worn by live figure *fig* on this frame."""
+    g = spec_of(gtype) or {}
+    return outline_points(gtype, _fig_joints(fig),
+                          body_frame(fig, g.get("frame", "body")), state)
+
+
+_TEMPLATES = {}
+
+
+def template(gtype):
+    """Hull *gtype* on a default figure standing at scale 1 (a front
+    view; a quadruped's side view), with its top middle at (0, 0):
+    what it looks like folded, held or laid down."""
+    import numpy as np
+    if gtype in _TEMPLATES:
+        return _TEMPLATES[gtype]
+    from pam import poses as _poses
+    g = spec_of(gtype) or {}
+    if g.get("frame") == "spine":
+        J = {k: np.asarray(v, float)[:2]
+             for k, v in _poses.DOG_STANDING.items()}
+        fr = _frame_of(J, "spine", 1.0, 1.0, 1.0)
+    else:
+        J = {k: np.asarray(v, float)[:2]
+             for k, v in _poses.STANDING_FRONT.items()}
+        fr = _frame_of(J, "body", 1.0, 1.0, 1.0)
+    P = np.asarray(outline_points(gtype, J, fr), float)
+    top = np.array([(P[:, 0].min() + P[:, 0].max()) / 2, P[:, 1].max()])
+    T = P - top
+    _TEMPLATES[gtype] = T
+    return T
+
+
+def anchor_index(gtype):
+    """The corners whose middle is a hull's collar (the two highest
+    corners of its template): where it is held and hangs from."""
+    import numpy as np
+    T = template(gtype)
+    return [int(i) for i in np.argsort(-T[:, 1], kind="stable")[:2]]
+
+
+HELD_FOLD = 0.45        # a held garment is folded to this fraction
+LAID_FLAT = 0.30        # ... and a placed one is flattened this much more
+
+
+def hull_held(gtype, x, y, size):
+    """A hull hanging (folded) from (x, y), for a garment of *size*."""
+    T = template(gtype)
+    k = HELD_FOLD * float(size or 1.0)
+    return [[float(x + k * p[0]), float(y + k * p[1])] for p in T]
+
+
+def hull_laid(gtype, x, y, size):
+    """A hull lying folded on the ground (or a prop) at (x, y)."""
+    T = template(gtype)
+    k = HELD_FOLD * float(size or 1.0)
+    h = float(T[:, 1].min())
+    return [[float(x + k * p[0]), float(y + k * LAID_FLAT * (p[1] - h))]
+            for p in T]
+
+
+def hull_mob(name, gtype, x=0.0, y=0.0, color=None, size=None,
+             stroke=None, state=None, **kw):
+    """A region hull: a filled outline through its corners, which are
+    worked out on every frame (``hull_shape``).  A deformable garment,
+    like a band: ``pam_set_shape(points)``, ``pam_shape()``, and its
+    collar as ``pam_anchor()``."""
+    import numpy as np
+    from manim import VMobject
+    g = spec_of(gtype) or {}
+    col = color or (g.get("colors") or ("#c8b48a",))[0]
+    sk = stroke or DEFAULT_STROKE
+    m = VMobject()
+    m.set_fill(col, 1.0).set_stroke(sk, 1.6)
+    k = float(size) if size else fitted_width(gtype)
+    m.pam_hull = {"type": gtype, "size": k, "anchor": anchor_index(gtype)}
+    pts0 = hull_laid(gtype, x, y, k)
+    m.pam_points_now = [list(p) for p in pts0]
+
+    def set_shape(pts, _m=m):
+        pts = [[float(p[0]), float(p[1])] for p in pts]
+        _m.pam_points_now = pts
+        _m.set_points_as_corners([np.array([px, py, 0.0])
+                                  for px, py in pts + pts[:1]])
+
+    def shape(_m=m):
+        return [list(p) for p in _m.pam_points_now]
+
+    def anchor(_m=m):
+        i, j = _m.pam_hull["anchor"]
+        p, q = _m.pam_points_now[i], _m.pam_points_now[j]
+        return np.array([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0.0])
+    set_shape(pts0)
+    m.pam_set_shape, m.pam_shape, m.pam_anchor = set_shape, shape, anchor
+    m.pam_deformable = True
+    m.pam_no_outline = True
+    m.pam_sized = True
+    from pam.props_core import _attach_pam_attrs
+    _attach_pam_attrs(m, name, gtype, x, y, surface_y=y)
+    m.pam_garment = {"type": gtype}
+
+    def _point(key, _m=m):
+        if key in ("collar", "grip"):
+            a = anchor()
+            return (float(a[0]), float(a[1]))
+        return None
+    m.pam_point = _point
+    m.pam_model = {"kind": "garment_hull", "garment": gtype,
+                   "corners": len(pts0), "slot": g.get("slot"),
+                   "colors": {"fill": col, "stroke": sk}}
+    return m
+
+
+def build_hull(name, type="shirt", x=0.0, y=0.0, color=None, size=None,
+               stroke=None, **kw):
+    """The prop builder of a hull garment."""
+    return hull_mob(name, str(type).lower(), x, y, color, size, stroke)
+
+
+def hull_shape(mgr, link):
+    """The corners of a hull on this frame, or None when what it is on
+    is not on stage.  Worn: over its wearer's body, in its state (a
+    jacket open or closed).  Held: hanging folded from the hand.
+    Placed: lying folded on the prop, or on the ground."""
+    import numpy as np
+    mob, att = link.mob, link.attach or {}
+    gtype = mob.pam_hull["type"]
+    size = mob.pam_hull["size"]
+    kind = att.get("kind")
+    fig = mgr.get_fig(att.get("to")) if kind == "character" else None
+    if kind == "character" and (fig is None
+                                or getattr(fig, "dots", None) is None):
+        return None
+    if kind == "character" and att.get("mode") == "worn":
+        rec = getattr(mob, "pam_state_record", None) or {}
+        g = spec_of(gtype) or {}
+        if g.get("frame") == "spine":
+            set_slot(mob, fig, g.get("slot"))   # (bipeds: layer_figure)
+        return hull_points(fig, gtype, rec.get("state"))
+    if kind == "character":
+        tgt = mgr._joints_xy(att)
+        if tgt is None:
+            return None
+        x, y = tgt.mean(axis=0)
+        set_slot(mob, fig, "held_prop")
+        return hull_held(gtype, x, y, size)
+    if kind == "prop":
+        pm = mgr.mob_of(att["to"])
+        if pm is None:
+            return None
+        from pam.prop_states import point_of
+        x, y = point_of(pm, att.get("point", "top"))
+    else:
+        cur = np.asarray(mob.pam_shape(), float)
+        x = att.get("x", float((cur[:, 0].min() + cur[:, 0].max()) / 2))
+        y = att.get("y", float(cur[:, 1].min()))
+    return hull_laid(gtype, x, y, size)
+
+
+def assign_layer(props, name, rec, old=None):
+    """Keep the ``layer`` of region hull *name* (record *rec*, its
+    record before the change *old*): a hull that is put on goes over
+    every hull its wearer has on (0 for the first), and keeps its layer
+    while it stays on; one that is taken off has none.  Outfit
+    garments are put on in the outfit's order; the continuity ledger
+    carries the layers to the next scene."""
+    if not is_hull(rec.get("type")):
+        return
+    att = rec.get("attached") or {}
+    if att.get("mode") != "worn":
+        rec.pop("layer", None)
+        return
+    was = (old or {}).get("attached") or {}
+    if isinstance(rec.get("layer"), int) and (
+            old is None or (was.get("mode") == "worn"
+                            and was.get("to") == att.get("to"))):
+        return
+    on = [r.get("layer") for n, r in props.items()
+          if n != name and is_hull(r.get("type"))
+          and isinstance(r.get("layer"), int)
+          and (r.get("attached") or {}).get("mode") == "worn"
+          and (r.get("attached") or {}).get("to") == att.get("to")]
+    rec["layer"] = max(on) + 1 if on else 0
+
+
+# ── layering a dressed figure (Phase C3a) ────────────────────────────────
+#
+# A figure that wears a region hull, or bands on its arms, is drawn in
+# layers, from back to front (each a small z offset above its depth):
+#
+#   torso lines   under a hull that covers the torso       -0.0010
+#   far arm       (and the prop in its hand)               -0.0009
+#   far sleeve                                             -0.0008
+#   legs          under a hull (and under trousers)        -0.0006
+#   trousers      when a hull is worn                      -0.0005
+#   hulls         inner to outer, in the order they were   -0.0004 ...
+#                 put on (an outfit's order)
+#   a strap       over the hulls, under what the figure     -0.0001
+#                 holds in front of them
+#   the body      head, neck, the near arm                  0
+#   the rigid garments, as in Phase C2 (collar, belt,      +0.0091 ...
+#   sandals) and the near sleeve
+#   a prop in the near hand                                +0.0098
+#
+# The near arm is the one toward the camera: the left arm of a figure
+# facing right, the right arm of one facing left (as
+# ``HumanGraph.get_near_arm``), and both arms in a front view.  As a
+# figure turns, its arms change places.  Garments of the torso and
+# arms go under the body plane, so another figure's arms (a hug) still
+# draw over them.  A figure that wears none of these is not touched.
+
+UNDER_Z = {"torso": -0.0010, "far_limb": -0.0009, "far_sleeve": -0.0008,
+           "legs": -0.0006, "legwear": -0.0005, "hull": -0.0004,
+           "strap": -0.0001}
+LAYER_STEP = 0.00001    # between two hulls, inner to outer
+NEAR_HELD_Z = 0.0098    # a prop in the near hand, over the near sleeve
+FRONT_VIEW = 0.5        # frontness above which both arms are near
+TORSO_JOINTS = ("neck", "lshoulder", "rshoulder", "torso", "torso_left",
+                "torso_right", "lhip", "rhip")
+LEG_JOINTS = ("lhip", "rhip", "lknee", "rknee", "lankle", "rankle")
+
+
+def near_sides(fig):
+    """The arms toward the camera now: ``("l", "r")`` in a front view,
+    else the near one."""
+    fr = body_frame(fig)
+    if fr is not None and fr[5] > FRONT_VIEW:
+        return ("l", "r")
+    return ("l",) if facing_sign(fig) > 0 else ("r",)
+
+
+def _arm_parts(fig, side):
+    lines = getattr(fig, "lines", None) or {}
+    dots = getattr(fig, "dots", None) or {}
+    out = [lines[k] for k in ((f"{side}shoulder", f"{side}elbow"),
+                              (f"{side}elbow", f"{side}wrist"))
+           if k in lines]
+    out += [dots[j] for j in (f"{side}elbow", f"{side}wrist") if j in dots]
+    return out
+
+
+def _set_z(mob, z):
+    if mob is not None and hasattr(mob, "set_z_index") \
+            and abs(float(getattr(mob, "z_index", 0.0)) - z) > 1e-12:
+        mob.set_z_index(z)
+
+
+def layer_figure(fig, worn, held=()):
+    """Draw *fig* in layers for the garments it wears (*worn*: a list of
+    ``(garment type, part, mobject, layer)``) and put the props in its
+    hands (*held*: ``(mobject, joints)``) with the hand that holds them.
+    Undoes the layering when it wears none of these any more."""
+    if fig is None or not hasattr(getattr(fig, "group", None), "z_index"):
+        return
+    lines = getattr(fig, "lines", None) or {}
+    dots = getattr(fig, "dots", None) or {}
+    if "lshoulder" not in dots:
+        return                          # (bipeds only)
+    hulls = [w for w in worn if is_hull(w[0])
+             and (spec_of(w[0]) or {}).get("frame") != "spine"]
+    sleeves = [w for w in worn if w[0] == "sleeves"]
+    z0 = float(getattr(fig, "depth", 0.0) or 0.0)
+    if not hulls and not sleeves:
+        if getattr(fig, "pam_layered", False):
+            for m in list(lines.values()) + list(dots.values()):
+                _set_z(m, z0)
+            fig.pam_layered = False
+        for mob, _ in held:
+            if hasattr(mob, "pam_z_kept"):
+                _set_z(mob, mob.pam_z_kept)
+                del mob.pam_z_kept
+        return
+    fig.pam_layered = True
+    covers = set()
+    for w in hulls:
+        covers |= set((spec_of(w[0]) or {}).get("covers") or ())
+    near = near_sides(fig)
+    far = [s for s in ("l", "r") if s not in near]
+    # the body, then the parts that go under it
+    for k, m in lines.items():
+        z = z0
+        if hulls and k[0] in LEG_JOINTS and k[1] in LEG_JOINTS:
+            z = z0 + UNDER_Z["legs"]
+        if "torso" in covers and k[0] in TORSO_JOINTS \
+                and k[1] in TORSO_JOINTS:
+            z = z0 + UNDER_Z["torso"]
+        _set_z(m, z)
+    for j, m in dots.items():
+        z = z0
+        if hulls and j in LEG_JOINTS:
+            z = z0 + UNDER_Z["legs"]
+        if "torso" in covers and j in ("torso", "torso_left",
+                                       "torso_right"):
+            z = z0 + UNDER_Z["torso"]
+        _set_z(m, z)
+    for side in far:
+        for m in _arm_parts(fig, side):
+            _set_z(m, z0 + UNDER_Z["far_limb"])
+        _set_z(dots.get(f"{side}shoulder"), z0 + UNDER_Z["far_limb"])
+    for gtype, part, mob, layer in worn:
+        g = spec_of(gtype) or {}
+        if gtype == "sleeves":
+            _set_z(mob, z0 + (UNDER_Z["far_sleeve"] if part in far
+                              else SLOT_Z["near_sleeve"]))
+        elif gtype == "trousers" and hulls:
+            _set_z(mob, z0 + UNDER_Z["legwear"] + LAYER_STEP * layer)
+        elif gtype == "strap" and hulls:
+            # over the robe, under what the wearer holds in front of it
+            _set_z(mob, z0 + UNDER_Z["strap"])
+        elif is_hull(gtype) and g.get("frame") != "spine":
+            _set_z(mob, z0 + UNDER_Z["hull"] + LAYER_STEP * layer)
+    for mob, joints in held:
+        hand = next((j for j in joints if j in ("lwrist", "rwrist")), None)
+        if hand is not None:
+            if not hasattr(mob, "pam_z_kept"):
+                mob.pam_z_kept = float(getattr(mob, "z_index", 0.0))
+            # in the far hand, behind the body; in the near hand, in
+            # front of the near sleeve (a scroll held up to be read)
+            _set_z(mob, z0 + (UNDER_Z["far_limb"] + LAYER_STEP
+                              if hand[0] in far else NEAR_HELD_Z))
+        elif hasattr(mob, "pam_z_kept"):
+            _set_z(mob, mob.pam_z_kept)
+            del mob.pam_z_kept
+
+
+def layer_figures(mgr):
+    """Layer every figure on stage for what it wears now (called by the
+    StateManager on every frame, after it has placed the props)."""
+    from collections import defaultdict
+    worn, held = defaultdict(list), defaultdict(list)
+    order = {n: int(r.get("layer", 0) or 0)
+             for n, r in mgr.world.props.items()}
+    for target, link in list(mgr.links.items()):
+        att = link.attach or {}
+        if att.get("kind") != "character" or link.shown is False:
+            continue
+        who = att.get("to")
+        mob = link.mob
+        info = getattr(mob, "pam_garment", None)
+        if att.get("mode") == "worn" and info is not None:
+            base = str(target).split(".")[0]
+            worn[who].append((info.get("type"), info.get("part"), mob,
+                              order.get(base, 0)))
+        elif att.get("mode") != "worn":
+            joints = list(att.get("joints") or [att.get("joint")])
+            if att.get("socket") in ("hand_l", "hand_r"):
+                joints = ["lwrist" if att["socket"] == "hand_l"
+                          else "rwrist"]
+            held[who].append((mob, joints))
+    for who in set(worn) | set(held) | set(
+            getattr(mgr, "_layered", ()) or ()):
+        fig = mgr.get_fig(who)
+        if fig is None or getattr(fig, "dots", None) is None:
+            continue
+        layer_figure(fig, worn.get(who, []), held.get(who, []))
+    mgr._layered = {w for w in worn}
 
 
 def sandal(color, length, x, y, stroke=DEFAULT_STROKE):
@@ -1458,6 +2187,9 @@ def prop_builders():
     for t in ("shoes", "sandals", "gloves"):
         out[t] = (lambda t: lambda name, **kw: build_pair(
             name, type=t, **{k: v for k, v in kw.items() if k != "type"}))(t)
+    for t in (t for t, g in GARMENTS.items() if g.get("class") == "hull"):
+        out[t] = (lambda t: lambda name, **kw: build_hull(
+            name, type=t, **{k: v for k, v in kw.items() if k != "type"}))(t)
     return out
 
 
@@ -1515,7 +2247,7 @@ def is_macro(step):
         and "_comment" not in step
 
 
-def expand_macro(step, where=None):
+def expand_macro(step, where=None, garment_type=None):
     """The timed parallel block a macro step stands for, and its
     problems (a list of strings).  *where(name, joint)* gives a joint's
     position on stage now ((x, y), or None); without it (the validator)
@@ -1549,6 +2281,9 @@ def expand_macro(step, where=None):
             if p is not None else [0.0, 0.0]
 
     rest = pos(who, hand)
+    # a region hull (a jacket) is taken by its collar, the place it
+    # hangs from in the hand
+    grip = {"point": "collar"} if is_hull(garment_type) else {}
     do = []
     if act == "put_on":
         wearer = step.get("on", who)
@@ -1559,7 +2294,7 @@ def expand_macro(step, where=None):
             move["to"] = step["state"]
         do = [{"action": "constrain", "id": f"{bid}.grip",
                "type": "joint_to_prop", "who": who, "joint": hand,
-               "prop": garment, "blend": r},
+               "prop": garment, "blend": r, **grip},
               move,
               {"action": "release", "id": f"{bid}.grip", "at": r + m},
               {"action": "constrain", "id": f"{bid}.back",
@@ -1569,7 +2304,7 @@ def expand_macro(step, where=None):
     elif act == "take_off":
         do = [{"action": "constrain", "id": f"{bid}.grip",
                "type": "joint_to_prop", "who": who, "joint": hand,
-               "prop": garment, "blend": r},
+               "prop": garment, "blend": r, **grip},
               {"action": "prop_transition", "prop": garment,
                "attached": {"to": who, "socket": HAND_SOCKET[hand]},
                "at": r, "frames": m},

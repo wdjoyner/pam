@@ -231,7 +231,10 @@ keys:
                         band, Phase C2b: {"kind": "garment_band",
                         "garment": "sleeves", "side", "width", "taper",
                         "colors"}, traced point by point as a rope's
-                        piece is ("shape", below))
+                        piece is ("shape", below); a region hull,
+                        Phase C3a: {"kind": "garment_hull", "garment":
+                        "robe", "corners", "slot", "colors"}, traced
+                        corner by corner the same way)
   "attachments"         [[t, attachment], ...]: from t the prop is on
                         this attachment (as in pam/prop_states.py: to,
                         kind, joint or point, mode, hidden, ...)
@@ -716,6 +719,8 @@ class PropTracker:
             rec["part"] = getattr(mob, "pam_part", None)
         if isinstance(getattr(mob, "pam_model", None), dict):
             rec["model"] = _json_safe(mob.pam_model)
+            rec["_box_by_frame"] = mob.pam_model.get("kind") in (
+                "garment_band", "garment_hull")
         shape = getattr(mob, "pam_shape", None)
         if getattr(mob, "pam_deformable", False) and callable(shape):
             # its shape as built, until the first "prop_shape" event
@@ -788,7 +793,10 @@ class PropTracker:
             if rec["initial"] is None:
                 rec["initial"] = box
                 rec["_box"] = box
-            elif box != rec["_box"]:
+            elif box != rec["_box"] and not (rec.get("_box_by_frame")
+                                             and t1 > t0):
+                # (a garment's band or hull is written frame by frame
+                # as its shape changes; see "prop_shape")
                 a, b = rec["_box"], box
                 moved = math.hypot(b[0] - a[0], b[1] - a[1]) > PROP_MOVE_EPS
                 sized = any(abs(b[i] - a[i]) > PROP_SIZE_EPS * max(a[i], 0.05)
@@ -1822,6 +1830,31 @@ class Tracer:
             rec = self.pt.ensure(name, mob, "props")
             rec.setdefault("_shape", {})[int(f)] = [
                 _xy(p) for p in data.get("points") or ()]
+            if rec.get("_box_by_frame") and rec["initial"] is not None:
+                # a garment's band or hull (Phase C3a): its box changes
+                # shape frame by frame (a sleeve on a bending arm), so
+                # it is written on the frame it changes, not drawn
+                # straight across a play
+                box = PropTracker._box(mob)
+                a = rec["_box"]
+                moves = rec["moves"]
+                if moves and rec.get("_box_f") == int(f):
+                    # shaped again on the same frame (after the hands
+                    # held on props have moved): the last word is drawn
+                    moves[-1]["to"] = box
+                    rec["_box"] = box
+                elif box != a and (
+                        math.hypot(box[0] - a[0], box[1] - a[1])
+                        > PROP_MOVE_EPS
+                        or any(abs(box[i] - a[i])
+                               > PROP_SIZE_EPS * max(a[i], 0.05)
+                               for i in (2, 3))):
+                    rec["moves"].append({"t0": _r4((int(f) - 1) / FPS),
+                                         "t1": _r4(int(f) / FPS),
+                                         "rate": "linear",
+                                         "from": a, "to": box})
+                    rec["_box"] = box
+                    rec["_box_f"] = int(f)
 
     # ── timeline: frame by frame inside a timed block ────────────────────
     def _on_frame(self, data):

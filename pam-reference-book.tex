@@ -6626,7 +6626,84 @@ renders it). In \texttt{projects/abe-isaac}, Abraham wears a robe
 collar, a belt, sandals and his satchel's strap (which goes with the
 satchel when it slips off in Scene 5), and Isaac sandals and a
 championship belt; the continuity ledger carries them through the six
-scenes.
+scenes. Since Phase C3a, Abraham also wears the robe itself
+(\S14.22).
+
+\subsection{14.22 Region garments and layering (Phase C3a)}\label{region-garments}\index{region hulls}\index{jacket@\texttt{jacket}}\index{robe@\texttt{robe}}\index{layering}\index{near and far arms}
+
+\paragraph{Region hulls.} A region hull covers a region of the body:
+a closed outline whose corners are worked out from the wearer's joints
+on every frame. Each corner is a weighted blend of two to four joints,
+placed in the body's own frame (the middle of the hips, the direction
+of the spine, and the direction across it), on one side of the spine or
+on it, pushed out across the body, and dropped a little for a loose
+hem. So a hull refits to any build and any pose: it leans with a lean,
+lies down when its wearer does, and a robe's hem follows whichever knee
+is forward. In a side view every corner keeps at least the width of a
+body; front and side views blend with how far apart the shoulders are,
+so a figure that turns is dressed all the way round.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Type & Covers & States when worn \\
+\midrule
+\texttt{shirt}, \texttt{vest} & neck to the hips & \texttt{worn} \\
+\texttt{jacket} & neck to below the hips & \texttt{open}, \texttt{closed} \\
+\texttt{lab\_coat} & neck to the knees & \texttt{open}, \texttt{closed} \\
+\texttt{robe} & neck to the shins & \texttt{worn} \\
+\texttt{tunic}, \texttt{dress} & neck to the knees & \texttt{worn} \\
+\texttt{skirt} & hips to the knees (socket \texttt{belt}) & \texttt{worn} \\
+\texttt{dog\_sweater} & a quadruped's back and belly & \texttt{worn} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Buttons.} A jacket or a lab coat (machine
+\texttt{fastened}) is worn \texttt{open} or \texttt{closed}; buttoning
+is a state change, over the step's frames if it has \texttt{frames}:
+
+\begin{verbatim}
+{"action": "prop_transition", "prop": "nate_jacket", "to": "closed",
+ "frames": 6}
+\end{verbatim}
+
+\noindent Its two fronts part down the middle in a front view and at
+its front edge in a side view. Put on, it is \texttt{open} unless the
+step says otherwise; moved on the same wearer, it keeps its state.
+Held, a hull hangs folded from its collar; placed, it lies folded.
+\texttt{put\_on} and \texttt{take\_off} work for a hull: the hand takes
+it by its collar (\texttt{"point": "collar"} on
+\texttt{joint\_to\_prop}, valid on a region hull only).
+
+\paragraph{Layering.} Hulls go on inner to outer in the order they are
+put on (an outfit's order first); a hull's record keeps its
+\texttt{layer}, and the continuity ledger carries it. A figure that
+wears a hull or sleeves is drawn in layers, from back to front: its
+torso lines (under a hull that covers the torso), its far arm (and the
+prop in its far hand), its far sleeve, its legs and trousers (under a
+hull), the hulls, a satchel strap, then its head, neck and near arm,
+and on top its near sleeve and the rigid garments. The near arm is the
+left arm of a figure facing right, the right arm of one facing left,
+and both arms in a front view; through a turn they change places. A
+figure that wears none of these is drawn as before.
+
+\paragraph{The trace and Blender.} A hull is traced corner by corner,
+as a band is (\texttt{"model": \{"kind": "garment\_hull", "garment",
+"corners", "slot", "colors"\}}, and a \texttt{"shape"} record).
+\texttt{trace2blender.py} builds it from its traced outline on every
+frame: a filled outline in the figures' plane with a little thickness,
+an outer garment's slab a little deeper than an inner one's. The
+Blender parity test holds its corners to the replay.
+
+\paragraph{The gallery and Abraham's robe.}
+\texttt{galleries/costume/region\_gallery.json} shows every region
+hull on the default, narrow and broad builds and a dog, through a turn,
+walks both ways, and a jacket taken off, handed over, put on over a
+robe and buttoned. In \texttt{projects/abe-isaac}, Abraham's robe is a
+region hull with long sleeves, under his collar, belt and strap, in all
+six scenes. Every golden trace is unchanged.
 
 \chapter{Character Properties
 Reference}\label{character-properties-reference}

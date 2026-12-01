@@ -6082,7 +6082,14 @@ class PAMPlayer(MovingCameraScene):
                         return None
                     c = d[j].get_center()
                     return (float(c[0]), float(c[1]))
-                _blk, _mprob = _pam_wardrobe.expand_macro(step, _where)
+                _gname = step.get("garment")
+                _gmgr = getattr(self, "_pam_prop_states", None)
+                _gtype = None
+                if _gmgr is not None and isinstance(_gname, str):
+                    _gtype = _gmgr.world.types.get(
+                        _gmgr.world.split(_gname)[0])
+                _blk, _mprob = _pam_wardrobe.expand_macro(
+                    step, _where, garment_type=_gtype)
                 for _msg in _mprob:
                     print(f"PAMPlayer: {act} — {_msg}.")
                 if step.get("beat") and not (_tl is not None and _tl.stack):

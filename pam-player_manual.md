@@ -1788,9 +1788,42 @@ A worn garment pulled off and thrown (Balak's sandal) is a `take_off` of one par
  "attached": {"to": null, "x": 4.5, "y": -2.6, "angle": 340}, "frames": 9, "rate": "rush_from"}
 ```
 
+### Region garments (Phase C3a)
+
+A region hull covers a region of the body: a closed outline whose corners are worked out from the wearer's joints on every frame (each corner a weighted blend of two to four joints, pushed out across the body, with a downward drop for a loose hem). It refits to any build and any pose: it leans with a lean, lies down when its wearer does, and a robe's hem follows whichever knee is forward. In a side view it keeps the width of a body even though the shoulders and hips are close together, and a figure that turns is dressed all the way round.
+
+| Type | Covers | Notes |
+|---|---|---|
+| `shirt` | neck to just below the hips | |
+| `vest` | neck to the hips, a V neck | no sleeves |
+| `jacket` | neck to below the hips, a V neck | `open` or `closed` (default when put on: `open`) |
+| `lab_coat` | neck to the knees | `open` or `closed` |
+| `robe` | neck to the shins | |
+| `tunic` | neck to the knees | |
+| `dress` | neck to the knees, nipped at the waist | |
+| `skirt` | the hips to the knees | worn on `belt` |
+| `dog_sweater` | a quadruped's back and belly, shoulders to rump | dogs and cats |
+
+```json
+{"action": "cast", "characters": {
+  "nate": {"figure_type": "human", "build": "narrow",
+           "outfit": [{"type": "shirt"}, {"type": "trousers", "color": "#3b3b4a"},
+                      {"type": "jacket", "color": "#34495e"},
+                      {"type": "sleeves", "style": "long", "color": "#34495e"}]}}}
+{"action": "prop_transition", "prop": "nate_jacket", "to": "closed", "frames": 6}
+{"action": "take_off", "who": "nate", "garment": "nate_jacket"}
+{"action": "put_on", "who": "bruno", "garment": "nate_jacket", "state": "closed"}
+```
+
+- **Buttoning** is a state change. A `jacket` or `lab_coat` is worn `open` or `closed`. In a front view its two fronts part down the middle, and in a side view at its front edge. With `frames`, the fronts close over the step's frames. Moved on the same wearer, it keeps its state. Put on, it is `open` unless the step says `"to": "closed"` (or `put_on` has `"state": "closed"`). Only a worn jacket can be buttoned. The other hulls are simply `worn`.
+- **Held** (in a hand), a hull hangs folded from its collar; **placed**, it lies folded on the prop or the stage.
+- **`put_on` and `take_off`** work for a hull: the hand takes it by its collar (a new `point` of `joint_to_prop`, `"point": "collar"`, valid on a region hull only).
+- **Inner and outer.** Hulls are layered in the order they were put on: an outfit's garments in the outfit's order, and a hull put on later goes over the ones the wearer already has on. The record's `layer` (0 for the innermost) says where it is, and the continuity ledger carries it to the next scene.
+- **Near and far.** A figure that wears a hull or sleeves is drawn in layers. Its far arm, the far sleeve and a prop in the far hand go behind its body. Under a hull that covers the torso go the torso lines, and under any hull go the legs and trousers. A satchel strap goes over the hulls. The head, the neck and the near arm stay in front, and the near sleeve and the rigid garments (collar, belt, sandals) on top. The near arm is the left arm of a figure facing right and the right arm of one facing left; in a front view both arms are near. As a figure turns, they change places. The torso garments go under the body plane, so another figure's arms (a hug) still draw over them. A figure that wears none of these is drawn exactly as before.
+
 ### The costume gallery
 
-`galleries/costume/costume_gallery.json` shows every garment type on four human builds, a dog and a cat, through a wave, a turn, a walk, the hat states and the three macros. `galleries/render_gallery.sh galleries/costume/costume_gallery.json` renders it and makes a contact sheet; with `BLENDER=1` it also builds it in Blender.
+`galleries/costume/costume_gallery.json` shows every garment type of Phase C2 on four human builds, a dog and a cat, through a wave, a turn, a walk, the hat states and the three macros. `galleries/costume/region_gallery.json` (Phase C3a) shows every region hull on the default, narrow and broad builds and a dog, through a turn, walks both ways (the arms change places) and a jacket taken off, handed over, put on over a robe and buttoned. `galleries/render_gallery.sh galleries/costume/costume_gallery.json` renders a gallery and makes a contact sheet; with `BLENDER=1` it also builds it in Blender.
 
 Keys of a garment item, besides those of any prop item: `size` (its width in stage units), `color`, `stroke`, `style`, `text` (a name tag), and for bands `span` and `end`. Without `size`, a garment is fitted to the first character it is attached to: hats, caps, crowns, glasses, collars and bow ties to the wearer's head (which has the size of the wearer's build), name tags, gloves, shoes and sandals to the wearer's body scale (`scale.sy`). Its size is then kept, whoever has it (Balak's crown will be too big because it was made for someone else), and the ledger carries it to the next scene.
 
@@ -1832,7 +1865,7 @@ A cast entry may name an outfit (new key `outfit`): a list of garment items, or 
              {"type": "shoes", "color": "#5a3b22"}]}}
 ```
 
-A named outfit is looked up in `outfits` blocks (new action, in the scene or the sidecar) and then in `library/outfits/<name>.json`. Each garment becomes a prop named `<character>_<type>` (or the item's `name`), worn by the character when the scene opens. In a project with a continuity ledger, the outfits of the sidecar's cast are props of the ledger: a hat taken off in Scene 1 is still off when Scene 2 opens, and the ledger records each garment's state, attachment and size at the end of every scene. `projects/hat-handoff` is the example: a hat goes from Bob's head to his hand, to Alice's hand and head, and onto Rex. In `projects/abe-isaac`, Abraham wears a robe collar, a belt, sandals and the strap of his satchel (which goes with the satchel when it slips off in Scene 5), and Isaac sandals and a championship belt.
+A named outfit is looked up in `outfits` blocks (new action, in the scene or the sidecar) and then in `library/outfits/<name>.json`. Each garment becomes a prop named `<character>_<type>` (or the item's `name`), worn by the character when the scene opens. In a project with a continuity ledger, the outfits of the sidecar's cast are props of the ledger: a hat taken off in Scene 1 is still off when Scene 2 opens, and the ledger records each garment's state, attachment and size at the end of every scene. `projects/hat-handoff` is the example: a hat goes from Bob's head to his hand, to Alice's hand and head, and onto Rex. In `projects/abe-isaac`, Abraham wears a robe with long sleeves (a region hull, Phase C3a), a robe collar, a belt, sandals and the strap of his satchel (which goes with the satchel when it slips off in Scene 5), and Isaac sandals and a championship belt.
 
 ### The old clothing actions
 
@@ -1842,10 +1875,11 @@ A named outfit is looked up in `outfits` blocks (new action, in the scene or the
 
 - Only a garment can be worn (`not-garment`), by a character whose rig has the `wear` capability (the Governor cannot); a garment worn on a socket the wearer lacks is an error (shoes on a dog: no `foot_l`).
 - An outfit that names no known outfit (`unknown-outfit`), a garment type that does not exist (`unknown-garment`), an item key a garment does not use.
+- A jacket buttoned or unbuttoned while it is not worn, or a robe asked to be `open` or `closed` (`state-requires`, `bad-state`); `"point": "collar"` on a prop that is not a region hull (`bad-constraint`).
 
 ### In the trace and in Blender
 
-A garment is a prop object like any other, with `"model": {"kind": "garment", "garment": ..., "size": [w, h], "colors"}` (a pair's parts: `"garment": "garment_piece"`, `"of": "sandals"`, `"side"`). Its holds put it on the wearer's joint; its turns with the head are in `"angles"`; a new list `"mirrors"` (`[[t, 1 | -1]]`) says when it is mirrored. `trace2blender.py` builds hats, caps, shoes, sandals and gloves as simple solids and the others from their outlines, keeps them on their sockets through the holds, turns and mirrors them, and shows and hides them with their state (a garment worn by someone off stage is hidden). A band (Phase C2b) is traced point by point, as a rope's piece is, and built in Blender as a tube a little thicker than the limb. A garment on a socket between two joints (a belt) is held on both, and a garment that is mirrored or settles into a new hat state is held again with its new offset on that frame.
+A garment is a prop object like any other, with `"model": {"kind": "garment", "garment": ..., "size": [w, h], "colors"}` (a pair's parts: `"garment": "garment_piece"`, `"of": "sandals"`, `"side"`). Its holds put it on the wearer's joint; its turns with the head are in `"angles"`; a new list `"mirrors"` (`[[t, 1 | -1]]`) says when it is mirrored. `trace2blender.py` builds hats, caps, shoes, sandals and gloves as simple solids and the others from their outlines, keeps them on their sockets through the holds, turns and mirrors them, and shows and hides them with their state (a garment worn by someone off stage is hidden). A band (Phase C2b) is traced point by point, as a rope's piece is, and built in Blender as a tube a little thicker than the limb. A region hull (Phase C3a) is traced corner by corner the same way (`"model": {"kind": "garment_hull", "garment", "corners", "slot", "colors"}`), and built in Blender from its traced outline on every frame: a filled outline in the figures' plane, given a little thickness (a slab round the chest, an outer garment's a little deeper than an inner one's). A garment on a socket between two joints (a belt) is held on both, and a garment that is mirrored or settles into a new hat state is held again with its new offset on that frame.
 
 ## Checking a screenplay first
 
