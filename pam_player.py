@@ -2941,6 +2941,11 @@ class PAMPlayer(MovingCameraScene):
                 # depth_scale from an interpolated depth without a
                 # back-reference to the scene's _DepthConfig.
                 fig._depth_k      = _depth_cfg.k
+                # Phase C3b: how round the figure is (its garments refit)
+                try:
+                    fig.pam_girth = float(cast[name].get("girth", 1.0))
+                except (TypeError, ValueError):
+                    fig.pam_girth = 1.0
 
                 # Resolve initial pose
                 if pose_name:
@@ -4386,6 +4391,8 @@ class PAMPlayer(MovingCameraScene):
                         # aliased) so a later merge can't mutate the
                         # shared preamble dict.
                         "sfx":          dict(spec.get("sfx") or {}),
+                        # Phase C3b: how round the figure is
+                        "girth":        spec.get("girth", 1.0),
                     }
 
                     # ── v0.9.22 (backburner item 19): merge-on-redefine ──
@@ -6067,6 +6074,42 @@ class PAMPlayer(MovingCameraScene):
                     _repair_face_overlays()
                     print(f"  FOCUS on={on_names} dim={dim_names} "
                           f"opacity={dim_opacity} rt={rt}s")
+                continue
+
+            # ── reshape (Phase C3b, pam/wardrobe.py) ─────────────────────
+            # A body that changes: how round a figure is (its girth),
+            # set at once or over the step's frames.  Its garments refit
+            # to it on every frame.
+            if act == "reshape":
+                _fig = _get_fig(step.get("who"))
+                try:
+                    _g1 = float(step.get("girth"))
+                except (TypeError, ValueError):
+                    print(f"PAMPlayer: reshape — 'girth' must be a number, "
+                          f"got {step.get('girth')!r}; skipping.")
+                    continue
+                if _fig is None:
+                    print(f"PAMPlayer: reshape — no figure "
+                          f"'{step.get('who')}' on stage; skipping.")
+                    continue
+                _n = step.get("_frames", step.get("frames")) or 0
+                _n = int(_n) if isinstance(_n, (int, float)) else 0
+                _f0 = _pam_timeline.frame_of(self.renderer.time)
+                _g0 = _pam_wardrobe.girth_of(_fig)
+                _fig.pam_frame_clock = (
+                    lambda _s=self: _pam_timeline.frame_of(_s.renderer.time))
+                _fig.pam_girth = _g1
+                _fig.pam_girth_ramp = (_f0, _n, _g0, _g1) if _n > 0 else None
+                print(f"PAMPlayer: reshape {step.get('who')} girth "
+                      f"{_g0:.2f} -> {_g1:.2f} on frame {_f0}"
+                      + (f", over {_n} frames." if _n else "."))
+                if _n > 0:
+                    self.wait(_n / _pam_timeline.FPS, frozen_frame=False)
+                    _fig.pam_girth_ramp = None
+                else:
+                    _mgr = getattr(self, "_pam_prop_states", None)
+                    if _mgr is not None:
+                        _mgr.step()
                 continue
 
             # ── wardrobe macros (Phase C2b, pam/wardrobe.py) ─────────────

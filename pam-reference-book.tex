@@ -6705,6 +6705,65 @@ robe and buttoned. In \texttt{projects/abe-isaac}, Abraham's robe is a
 region hull with long sleeves, under his collar, belt and strap, in all
 six scenes. Every golden trace is unchanged.
 
+\subsection{14.23 Garment places and bodies that change (Phase C3b)}\label{garment-places}\index{garment places}\index{girth@\texttt{girth}}\index{reshape@\texttt{reshape}}\index{sash@\texttt{sash}}\index{napkin@\texttt{napkin}}\index{split seam}\index{notch@\texttt{notch}}
+
+\paragraph{Places.} A garment can hold props and be taken hold of. A
+\texttt{belt} has the places \texttt{tuck} and \texttt{back}; a
+\texttt{sash} \texttt{tuck}, \texttt{side} and \texttt{back}; a
+\texttt{collar} \texttt{grab}; every region hull \texttt{collar}; a
+\texttt{tunic} also \texttt{seam}. A prop goes in a place with an
+ordinary attachment to the garment, and a hand takes hold of one with
+\texttt{joint\_to\_prop}:
+
+\begin{verbatim}
+{"action": "prop_transition", "prop": "scroll",
+ "attached": {"to": "abraham_belt", "point": "tuck", "mode": "in"}}
+{"action": "constrain", "id": "c", "type": "joint_to_prop",
+ "who": "isaac", "joint": "rwrist", "prop": "abraham_collar",
+ "point": "grab"}
+\end{verbatim}
+
+\noindent While the garment is worn, its places are worked out from its
+wearer's joints on every frame, and a prop in one is held on those
+joints in the trace (held again when the wearer turns).
+\texttt{catch\_by\_collar} takes hold of a collar the target wears on
+the neck. In \texttt{projects/abe-isaac} the scroll is in Abraham's
+belt from the end of Scene~1 until he takes it out in Scene~6.
+
+\paragraph{New garments and props.} A \texttt{sash} (on the socket
+\texttt{belt}) and a \texttt{napkin} (on \texttt{collar}, a bib that can
+be untied, tucked into a sash or laid over a seam); the props
+\texttt{wax\_tablet} and \texttt{stylus}.
+
+\paragraph{Bodies that change.} A figure's \texttt{girth} (1 as built;
+0.6 gaunt to 2.0 round) is a cast key, so a scene's cast block can set
+it, and the new action \texttt{reshape} changes it at once or over its
+frames:
+
+\begin{verbatim}
+{"action": "reshape", "who": "kemuel", "girth": 1.7, "frames": 15}
+\end{verbatim}
+
+\noindent The region hulls refit on every frame (in a side view the
+belly goes forward); the stick figure itself does not change.
+
+\paragraph{A split seam and a tighter belt.} A \texttt{tunic} (machine
+\texttt{seamed}) is worn \texttt{worn} or \texttt{split}; split, the
+seam on the side its wearer faces pulls in, and a napkin laid on its
+\texttt{seam} place holds it together. A belt or a sash (machine
+\texttt{buckled}) has a display field \texttt{notch}; each notch
+narrows it and cinches the waist of the hulls its wearer has on:
+\texttt{\{"action": "prop\_transition", "prop": "guard1\_belt",
+"display": \{"notch": 1\}\}}.
+
+\paragraph{Stock outfits and the gallery.} \texttt{library/outfits/}
+has historical (\texttt{shepherd}, \texttt{king}, \texttt{seer},
+\texttt{associate}, \texttt{palace\_guard}, \texttt{peasant}) and
+occupational outfits (\texttt{scientist}, \texttt{business\_suit},
+\texttt{waiter}, \texttt{schoolteacher}), and \texttt{dog\_in\_winter}.
+\texttt{galleries/costume/places\_gallery.json} shows all of the above.
+Every golden trace is unchanged.
+
 \chapter{Character Properties
 Reference}\label{character-properties-reference}
 

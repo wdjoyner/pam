@@ -363,8 +363,8 @@
     "frames": 9,
     "beat": "into_belt",
     "attached": {
-     "to": "abraham",
-     "joint": "rhip",
+     "to": "abraham_belt",
+     "point": "tuck",
      "mode": "in",
      "angle": 25
     }

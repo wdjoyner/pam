@@ -536,6 +536,8 @@ ATTACH_KEYS = ("to", "joint", "joints", "socket", "point", "grip", "by",
 MODES = ("held", "on", "in", "embedded", "free", "around", "worn")
 JOINED = "joined"           # a part that moves with its composite prop
 POINTS = ("center", "top", "bottom", "left", "right")
+PLACE_EPS = 0.002       # a prop in a garment's place is held again when
+                        # the place moves this far against its joints
 RATES = ("smooth", "linear", "rush_into", "rush_from")
 TRANSITION_KEYS = frozenset({
     "action", "prop", "to", "attached", "parts", "display", "text",
@@ -1399,11 +1401,18 @@ class World:
                         out["point"] = sk
             elif "point" in att:
                 pt = att["point"]
-                if not (_is_xy(pt) or pt in POINTS):
+                # a garment's own places (Phase C3b: a belt's "tuck", a
+                # collar's "grab", a tunic's "seam")
+                held_in = _wardrobe.places(
+                    self.types.get(self.split(to)[0]))
+                if isinstance(pt, str) and pt in held_in:
+                    out["point"] = pt
+                elif not (_is_xy(pt) or pt in POINTS):
+                    extra = f", {', '.join(held_in)}" if held_in else ""
                     bad.append((ERROR, "bad-attach",
                                 f"'{where}.point' must be one of "
-                                f"{', '.join(POINTS)} or [dx, dy], got "
-                                f"{pt!r}"))
+                                f"{', '.join(POINTS)}{extra} or [dx, dy], "
+                                f"got {pt!r}"))
                 elif pt != "center":
                     out["point"] = list(pt) if _is_xy(pt) else pt
         if "joints" in att and out.get("kind") == "character" \
@@ -2533,6 +2542,8 @@ class _Link:
         self.start = None           # (x, y, angle) where the travel began
         self.fixed = None           # world (x, y) of a prop at rest
         self.held_by = None         # (fig, joint) of a hold being traced
+        self.place_off = None       # (fig, joints, offset): in a worn
+                                    # garment's place (Phase C3b)
         self.arrived = True
         self.shown = None           # in the scene?
         self.keep = None            # (dx, dy): stay this far from the
@@ -2933,6 +2944,19 @@ class StateManager:
             parent = self.mob_of(att["to"])
             if parent is None or not hasattr(parent, "get_center"):
                 return None
+            plink = self.links.get(att["to"])
+            if plink is not None and plink.shown is None \
+                    and getattr(parent, "pam_garment", None) is not None:
+                self._settle(att["to"])
+            if getattr(parent, "pam_garment", None) is not None \
+                    and plink is not None and plink.shown is not True:
+                # in (or on) a garment that is not on stage: neither is
+                # it (Phase C3b: the scroll in a belt whose wearer has
+                # not come on yet)
+                return None
+            place = self._garment_place(att)
+            if place is not None:
+                return np.array(place[0], float) + off
             return point_of(parent, att.get("point", "center")) + off
         if link.fixed is None:
             c = self._by_xy(link)
@@ -3045,11 +3069,55 @@ class StateManager:
             scene.remove(link.mob)
         link.shown = on
 
+    def _garment_place(self, att):
+        """``(xy, fig, joints)`` of the place of a worn garment that
+        attachment *att* names (Phase C3b), or None."""
+        pt = (att or {}).get("point")
+        if (att or {}).get("kind") != "prop" or not isinstance(pt, str) \
+                or pt in POINTS:
+            return None
+        parent = self.mob_of(att["to"])
+        if parent is None:
+            return None
+        if getattr(parent, "pam_worn_by", None) is None \
+                and att["to"] in self.links:
+            # the garment has not been put on its wearer yet on this
+            # frame (it came on stage with him): put it there first
+            self._settle(att["to"])
+        return _wardrobe.place_xy(parent, pt)
+
     def _arrive(self, link):
         from pam import hooks as _hooks
         link.arrived = True
         link.start, link.rate, link.alpha = None, None, 1.0
         att = link.attach
+        link.place_off = None
+        place = self._garment_place(att) if not att.get("hidden") \
+            and not self._deformable(link.mob) else None
+        if place is not None:
+            # in a worn garment's place: held on the joints the garment
+            # rides on, as far from them as the place is now (Phase C3b)
+            _, fig, joints = place
+            import numpy as np
+            dots = fig.dots
+            jc = np.mean([[float(dots[j].get_center()[0]),
+                           float(dots[j].get_center()[1])]
+                          for j in joints], axis=0)
+            offs = []
+            for mob, name in self._traced(link):
+                c = self._ref_xy(mob)
+                off = [float(c[0] - jc[0]), float(c[1] - jc[1])]
+                offs.append(off)
+                if _hooks.active():
+                    _hooks.emit(
+                        "prop_attach", fig=fig, scene=self.scene,
+                        t=self.time(), prop=mob, prop_name=name,
+                        joints=list(joints),
+                        hand=joints[0] if len(joints) == 1 else None,
+                        mode="transition", offset=off)
+            if _hooks.active():
+                link.held_by = (fig, joints[0])
+            link.place_off = (fig, list(joints), offs[0] if offs else None)
         if _hooks.active():
             for mob, name in self._traced(link):
                 data = dict(att)
@@ -3181,6 +3249,26 @@ class StateManager:
             hidden = bool(att.get("hidden")) and link.start is None
             if link.shown is None or link.shown == hidden:
                 self._show(link, not hidden)
+            po = getattr(link, "place_off", None)
+            if link.arrived and po is None and not att.get("hidden") \
+                    and self._garment_place(att) is not None:
+                # its garment is worn only now: held from here
+                link.arrived = False
+            if link.arrived and po is not None and po[2] is not None:
+                # in a garment's place (Phase C3b): when the place moves
+                # against the joints it is held on (its wearer turns, a
+                # tunic's seam bends), it is held again
+                fig, joints, off = po
+                dots = getattr(fig, "dots", None) or {}
+                if all(j in dots for j in joints):
+                    jc = np.mean([[float(dots[j].get_center()[0]),
+                                   float(dots[j].get_center()[1])]
+                                  for j in joints], axis=0)
+                    c = self._ref_xy(mob)
+                    if math.hypot(c[0] - jc[0] - off[0],
+                                  c[1] - jc[1] - off[1]) > PLACE_EPS:
+                        self._release_hold(link.target)
+                        link.arrived = False
             if link.start is None and not link.arrived:
                 self._arrive(link)
 

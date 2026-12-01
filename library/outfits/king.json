@@ -1,0 +1,27 @@
+{
+  "outfit": "king",
+  "_comment": "A king (Balak): a robe with long sleeves, a sash, a crown, sandals.",
+  "garments": [
+    {
+      "type": "robe",
+      "color": "#5b2c6f"
+    },
+    {
+      "type": "sleeves",
+      "style": "long",
+      "color": "#5b2c6f"
+    },
+    {
+      "type": "sash",
+      "color": "#d4ac0d"
+    },
+    {
+      "type": "crown",
+      "color": "#e0b030"
+    },
+    {
+      "type": "sandals",
+      "color": "#7a5230"
+    }
+  ]
+}

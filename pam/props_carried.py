@@ -1359,6 +1359,79 @@ def build_quill(name: str, x=0.0, y=0.0, color=None,
                      "nib": np.array([x + L / 2, y, 0])},
         parent=parent, attach=attach, attrs=attrs)
 
+def build_wax_tablet(name: str, x=0.0, y=0.0, color=None,
+                     parent=None, attach=None, attrs=None,
+                     prop_registry=None, **kwargs) -> VGroup:
+    """Build a wax writing tablet (Phase C3b, Balaam's): a wooden frame
+    round a dark wax surface, upright, with a few scratched lines.
+
+    Parameters
+    ----------
+    name   : registry name.
+    x, y   : center.
+    color  : the wax.  Default ``"#3b2a1a"``.
+    attrs  : visual overrides (``"scale"``, ``"inclination"``).
+    """
+    wax = color or "#3b2a1a"
+    W, H = 0.20, 0.27
+    frame = RoundedRectangle(width=W, height=H, corner_radius=0.02,
+                             color="#5a3b22", fill_color="#a0703c",
+                             fill_opacity=1.0, stroke_width=1.4)
+    frame.move_to(np.array([x, y, 0]))
+    surface = Rectangle(width=W - 0.05, height=H - 0.05, color=wax,
+                        fill_color=wax, fill_opacity=1.0, stroke_width=0.8)
+    surface.move_to(np.array([x, y, 0]))
+    lines = VGroup(*[
+        Line(np.array([x - 0.06, y + dy, 0]),
+             np.array([x + (0.06 if k % 2 == 0 else 0.03), y + dy, 0]),
+             color="#d9c9a0", stroke_width=1.0)
+        for k, dy in enumerate((0.07, 0.03, -0.01, -0.05))])
+    group = VGroup(frame, surface, lines)
+    _apply_attrs(group, attrs or {})
+    return _attach_pam_attrs(
+        group, name, "wax_tablet", x, y, surface_y=y + H / 2,
+        attachments={"centre": np.array([x, y, 0])},
+        parent=parent, attach=attach, attrs=attrs)
+
+
+def build_stylus(name: str, x=0.0, y=0.0, color=None,
+                 parent=None, attach=None, attrs=None,
+                 prop_registry=None, **kwargs) -> VGroup:
+    """Build a stylus for a wax tablet (Phase C3b): a short rod with a
+    point at +x and a flat spatula end at -x.
+
+    Parameters
+    ----------
+    name   : registry name.
+    x, y   : center.
+    color  : the rod.  Default ``"#b08d57"`` (bone).
+    attrs  : visual overrides (``"scale"``, ``"inclination"``).
+    """
+    c = color or "#e3d3b0"
+    L = 0.22
+    rod = Line(np.array([x - L / 2 + 0.03, y, 0]),
+               np.array([x + L / 2 - 0.03, y, 0]),
+               color=c, stroke_width=3.0)
+    point = Polygon(np.array([x + L / 2 - 0.035, y + 0.008, 0]),
+                    np.array([x + L / 2, y, 0]),
+                    np.array([x + L / 2 - 0.035, y - 0.008, 0]),
+                    color="#6b5a3a", fill_color=c, fill_opacity=1.0,
+                    stroke_width=0.6)
+    spatula = Polygon(np.array([x - L / 2 + 0.035, y + 0.006, 0]),
+                      np.array([x - L / 2, y + 0.014, 0]),
+                      np.array([x - L / 2, y - 0.014, 0]),
+                      np.array([x - L / 2 + 0.035, y - 0.006, 0]),
+                      color="#6b5a3a", fill_color=c, fill_opacity=1.0,
+                      stroke_width=0.6)
+    group = VGroup(rod, point, spatula)
+    _apply_attrs(group, attrs or {})
+    return _attach_pam_attrs(
+        group, name, "stylus", x, y, surface_y=y + 0.02,
+        attachments={"centre": np.array([x, y, 0]),
+                     "point": np.array([x + L / 2, y, 0])},
+        parent=parent, attach=attach, attrs=attrs)
+
+
 def build_briefcase(name: str, x=0.0, y=0.0,
                     color=None, label=None,
                     parent=None, attach=None, attrs=None,

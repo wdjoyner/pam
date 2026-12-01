@@ -2518,6 +2518,30 @@ HULL_LAYER = 0.03
 HULL_THIN = 0.04             # a hull that is held or put down
 
 
+HULL_CLEAR = 0.03            # a held prop this far in front of a hull
+
+
+def hull_front(T, char):
+    """How far in front of the figures' plane the front of *char*'s
+    outermost region hull is (Phase C3a), or None when *char* wears
+    none.  Cached in the trace dict."""
+    cache = T.setdefault("_hull_front", {})
+    if char in cache:
+        return cache[char]
+    n = 0
+    for o in T.get("prop_objects") or ():
+        if (o.get("model") or {}).get("kind") == "garment_hull" and any(
+                a.get("to") == char and a.get("mode") == "worn"
+                for _, a in o.get("attachments") or ()):
+            n += 1
+    front = None
+    if n and char in (T.get("cast") or {}):
+        front = (CHEST_DEPTH / 2 + HULL_OVER_CHEST + HULL_LAYER * (n - 1)) \
+            * figure_scale(T, char)
+    cache[char] = front
+    return front
+
+
 def smooth_handles(P):
     """Bezier handles that make a smooth curve through the points *P*
     (n x 3): Catmull-Rom tangents, a third of the way to each
@@ -3047,6 +3071,11 @@ def prop_keys(plan, plans, T, rates, opt, native, joints_of):
         vec_h = None
         off = h.get("offset") or [0.0, 0.0]
         hy = HOLD_Y if h.get("start") != "follows" else 0.0
+        front = hull_front(T, h.get("char"))
+        if front is not None and h.get("start") != "follows":
+            # in front of the wearer's region hulls (Phase C3a/C3b): a
+            # belt, a sash, what is tucked in it or held in a hand
+            hy = min(hy, -(front + HULL_CLEAR))
         t_rel = h["t1"]
         ramp = None
         # (no release ramp for a hold another one takes over from at

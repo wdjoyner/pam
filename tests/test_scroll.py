@@ -370,7 +370,8 @@ def test_the_ledger_carries_the_text_and_reports_an_override():
 SCENES = ["scene1", "scene2", "scene3", "scene4", "scene5", "scene6"]
 KNIFE_LINE = "AND ABRAHAM RAISED THE KNIFE?"
 SON_LINE = "AND ABRAHAM RAISED HIS SON."
-BELT = ("abraham", "rhip", "in", False)
+# (since Phase C3b, in the "tuck" place of the belt Abraham wears)
+BELT = ("abraham_belt", "tuck", "in", False)
 
 # The scroll at the end of every scene, from Draft 3 of the script with
 # the scroll-continuity edits (writing-guides, shorts/abe-and-isaac/
@@ -399,8 +400,8 @@ SCROLL = {
 
 
 def _where(att):
-    return (att.get("to"), att.get("joint"), att.get("mode"),
-            bool(att.get("hidden")))
+    return (att.get("to"), att.get("joint", att.get("point")),
+            att.get("mode"), bool(att.get("hidden")))
 
 
 @pytest.fixture(scope="module")
@@ -478,7 +479,7 @@ def test_the_scroll_goes_through_the_script_inside_each_scene(project):
         # ... "turns the period into a question mark"
         (None, None, KNIFE_LINE),
         # "He rolls up the scroll and tucks it into his belt."
-        ("rolled", ("abraham", "rhip"), None),
+        ("rolled", ("abraham_belt", "tuck"), None),
     ]
     for sid in ("scene2", "scene3", "scene4", "scene5"):
         assert trail(sid) == [], sid

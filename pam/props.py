@@ -135,6 +135,8 @@ from pam.props_carried import (
     build_satchel,
     build_scroll,
     build_quill,
+    build_wax_tablet,
+    build_stylus,
     build_rope,
     build_rope_piece,
 )
@@ -216,6 +218,8 @@ PROP_TYPES = {
     "satchel":             build_satchel,
     "scroll":              build_scroll,         # text-bearing (Stage 4b)
     "quill":               build_quill,
+    "wax_tablet":          build_wax_tablet,     # Phase C3b (Balaam's)
+    "stylus":              build_stylus,
     "rope":                build_rope,           # deformable (Stage 4c)
     "rope_piece":          build_rope_piece,
     # ── flora ─────────────────────────────────────────────────────────────

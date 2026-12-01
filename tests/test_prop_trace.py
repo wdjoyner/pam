@@ -701,8 +701,11 @@ def test_the_scroll_is_in_the_belt_from_scene_two_to_five(played):
         end = round(trace["duration"] * 15)
         joints = tt.figure_frames(trace, "abraham")
         x, y, w, h = tt.prop_box(trace, rec, end)
-        # (the tracer leaves out prop moves under 2e-3)
-        assert dist((x, y), joints[end]["rhip"]) < 2e-3, sid
+        # (the tracer leaves out prop moves under 2e-3); in the belt's
+        # "tuck" place since Phase C3b: the middle of his hips
+        hips = [(a + b) / 2 for a, b in zip(joints[end]["lhip"],
+                                             joints[end]["rhip"])]
+        assert dist((x, y), hips) < 2e-3, sid
         assert w < 0.3 and tt.prop_visible(rec, end), sid
         assert [s for _, s in tt.prop_state(trace, "scroll")["states"]] \
             == ["rolled"], sid

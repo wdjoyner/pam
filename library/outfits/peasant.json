@@ -1,0 +1,14 @@
+{
+  "outfit": "peasant",
+  "_comment": "A peasant: a plain tunic and sandals.",
+  "garments": [
+    {
+      "type": "tunic",
+      "color": "#a39171"
+    },
+    {
+      "type": "sandals",
+      "color": "#5a3b22"
+    }
+  ]
+}

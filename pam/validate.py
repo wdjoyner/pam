@@ -548,8 +548,9 @@ class _Validator:
                 _ptype = self.states.types.get(
                     self.states.split(step.get("prop"))[0]) \
                     if isinstance(step.get("prop"), str) else None
-                if point == "collar" and wardrobe.is_hull(_ptype):
-                    pass        # a region hull's collar (Phase C3a)
+                if isinstance(point, str) \
+                        and point in wardrobe.places(_ptype):
+                    pass        # a garment's place (Phase C3a, C3b)
                 elif not (isinstance(point, str) and point in PROP_POINTS):
                     names = sorted(PROP_POINTS)
                     self.add(ERROR, "bad-constraint",
@@ -794,6 +795,16 @@ class _Validator:
                 self.check_joints(spec, index, "cast", p)
                 self.check_durations(spec, index, "cast", p)
                 self.check_pose(spec, index, "cast", p)
+                g = spec.get("girth")
+                if g is not None and (
+                        isinstance(g, bool) or not isinstance(g, (int, float))
+                        or not (wardrobe.GIRTH_MIN <= g
+                                <= wardrobe.GIRTH_MAX)):
+                    self.add(ERROR, "bad-girth",
+                             f"'girth' must be a number from "
+                             f"{wardrobe.GIRTH_MIN} to "
+                             f"{wardrobe.GIRTH_MAX}, got {g!r}", index,
+                             "cast", f"{p}girth")
 
     def declare_items(self, step, act, index, registry):
         items = step.get("items")
@@ -1086,6 +1097,30 @@ class _Validator:
                          f"player skips this step)", index, act,
                          f"{path}id")
             self._constraints.discard(cid)
+            return
+
+        if act == "reshape":
+            # a body that changes (Phase C3b): how round a figure is
+            if parallel:
+                self.add(ERROR, "timeline-unsupported",
+                         "a reshape cannot be a step of a parallel block",
+                         index, act, path.rstrip("."))
+                return
+            self.check_references(step, act, index, path)
+            g = step.get("girth")
+            if isinstance(g, bool) or not isinstance(g, (int, float)) \
+                    or not (wardrobe.GIRTH_MIN <= g <= wardrobe.GIRTH_MAX):
+                self.add(ERROR, "bad-girth",
+                         f"'girth' must be a number from "
+                         f"{wardrobe.GIRTH_MIN} to {wardrobe.GIRTH_MAX}, "
+                         f"got {g!r}", index, act, f"{path}girth")
+            for k in step:
+                if k not in ("action", "who", "girth", "frames", "beat",
+                             "id", "at", "_frames", "rt") \
+                        and not str(k).startswith("_"):
+                    self.add(WARNING, "unused-key",
+                             f"'reshape' does not use '{k}'", index, act,
+                             f"{path}{k}")
             return
 
         if act in wardrobe.MACROS:

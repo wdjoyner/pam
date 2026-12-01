@@ -1,0 +1,254 @@
+[
+  {
+    "_comment": "The garment gallery of Phase C3b: stock outfits (seer, associate, palace_guard, shepherd) on three builds; props in a sash and a belt (a wax tablet, a stylus, a scroll); a napkin worn, untied, tucked into a sash and laid over a split seam; a body growing rounder and another gaunter; a belt pulled one notch tighter.  pam/wardrobe.py lists the garments; galleries/README.md says how to render it."
+  },
+  {
+    "action": "cast",
+    "characters": {
+      "balaam": {
+        "figure_type": "human",
+        "build": "default",
+        "pose": "standing_side",
+        "scale": {
+          "sx": 0.9,
+          "sy": 0.9,
+          "anchor": "lankle"
+        },
+        "offset": [
+          -4.5,
+          -0.5,
+          0
+        ],
+        "outfit": "seer"
+      },
+      "kemuel": {
+        "figure_type": "human",
+        "build": "broad",
+        "pose": "standing_side",
+        "scale": {
+          "sx": 0.9,
+          "sy": 0.9,
+          "anchor": "lankle"
+        },
+        "offset": [
+          -0.5,
+          -0.5,
+          0
+        ],
+        "girth": 1.15,
+        "outfit": "associate"
+      },
+      "guard": {
+        "figure_type": "human",
+        "build": "default",
+        "pose": "standing_front",
+        "scale": {
+          "sx": 0.9,
+          "sy": 0.9,
+          "anchor": "lankle"
+        },
+        "offset": [
+          4.0,
+          -0.5,
+          0
+        ],
+        "girth": 0.8,
+        "outfit": "palace_guard"
+      },
+      "shem": {
+        "figure_type": "human",
+        "build": "narrow",
+        "pose": "standing_side",
+        "scale": {
+          "sx": 0.9,
+          "sy": 0.9,
+          "anchor": "lankle"
+        },
+        "offset": [
+          1.6,
+          -0.5,
+          0
+        ],
+        "outfit": "shepherd"
+      }
+    }
+  },
+  {
+    "action": "set_background",
+    "color": "#9fc7e8"
+  },
+  {
+    "action": "props",
+    "items": {
+      "tablet": {
+        "type": "wax_tablet",
+        "attached": {
+          "to": "balaam_sash",
+          "point": "side",
+          "mode": "in"
+        }
+      },
+      "stylus": {
+        "type": "stylus",
+        "attached": {
+          "to": "balaam_sash",
+          "point": "tuck",
+          "mode": "in",
+          "angle": 70
+        }
+      },
+      "scroll": {
+        "type": "scroll",
+        "state": "rolled",
+        "text": [
+          "GENESIS"
+        ],
+        "attached": {
+          "to": "shem_belt",
+          "point": "tuck",
+          "mode": "in",
+          "angle": 25
+        }
+      }
+    }
+  },
+  {
+    "action": "fade_in",
+    "who": "balaam",
+    "rt": 0.2
+  },
+  {
+    "action": "fade_in",
+    "who": "kemuel",
+    "rt": 0.2
+  },
+  {
+    "action": "fade_in",
+    "who": "shem",
+    "rt": 0.2
+  },
+  {
+    "action": "fade_in",
+    "who": "guard",
+    "rt": 0.2
+  },
+  {
+    "action": "wait",
+    "frames": 6,
+    "beat": "everyone_dressed"
+  },
+  {
+    "action": "walk_to",
+    "who": "kemuel",
+    "x": -0.9
+  },
+  {
+    "action": "prop_transition",
+    "prop": "tablet",
+    "attached": {
+      "to": "balaam",
+      "joint": "lwrist"
+    },
+    "frames": 8
+  },
+  {
+    "action": "prop_transition",
+    "prop": "stylus",
+    "attached": {
+      "to": "balaam",
+      "joint": "rwrist"
+    },
+    "frames": 8
+  },
+  {
+    "action": "prop_transition",
+    "prop": "scroll",
+    "attached": {
+      "to": "shem",
+      "joint": "lwrist"
+    },
+    "frames": 8
+  },
+  {
+    "action": "take_off",
+    "who": "kemuel",
+    "garment": "kemuel_napkin"
+  },
+  {
+    "action": "prop_transition",
+    "prop": "kemuel_napkin",
+    "attached": {
+      "to": "kemuel_sash",
+      "point": "tuck",
+      "mode": "in"
+    },
+    "frames": 8
+  },
+  {
+    "action": "reshape",
+    "who": "kemuel",
+    "girth": 1.7,
+    "frames": 15,
+    "beat": "rounder"
+  },
+  {
+    "action": "prop_transition",
+    "prop": "kemuel_tunic",
+    "to": "split",
+    "frames": 2,
+    "beat": "seam_pops"
+  },
+  {
+    "action": "wait",
+    "frames": 4
+  },
+  {
+    "action": "prop_transition",
+    "prop": "kemuel_napkin",
+    "attached": {
+      "to": "kemuel_tunic",
+      "point": "seam"
+    },
+    "frames": 8
+  },
+  {
+    "action": "prop_transition",
+    "prop": "guard_belt",
+    "display": {
+      "notch": 1
+    },
+    "beat": "one_notch"
+  },
+  {
+    "action": "reshape",
+    "who": "guard",
+    "girth": 0.7,
+    "frames": 10
+  },
+  {
+    "action": "walk_to",
+    "who": "kemuel",
+    "x": -0.4
+  },
+  {
+    "action": "walk_to",
+    "who": "shem",
+    "x": 2.4
+  },
+  {
+    "action": "prop_transition",
+    "prop": "scroll",
+    "attached": {
+      "to": "shem_belt",
+      "point": "tuck",
+      "mode": "in",
+      "angle": 25
+    },
+    "frames": 8
+  },
+  {
+    "action": "wait",
+    "frames": 9,
+    "beat": "the_end"
+  }
+]

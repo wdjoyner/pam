@@ -1,0 +1,26 @@
+{
+  "outfit": "associate",
+  "_comment": "An associate who eats well (Zophar, Kemuel): a spotless tunic with short sleeves, a sash, a napkin tied round the neck, sandals.",
+  "garments": [
+    {
+      "type": "tunic",
+      "color": "#f0e6d0"
+    },
+    {
+      "type": "sleeves",
+      "style": "short",
+      "color": "#f0e6d0"
+    },
+    {
+      "type": "sash",
+      "color": "#2e86c1"
+    },
+    {
+      "type": "napkin"
+    },
+    {
+      "type": "sandals",
+      "color": "#7a5230"
+    }
+  ]
+}

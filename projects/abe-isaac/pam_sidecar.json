@@ -198,6 +198,9 @@
               "joint": "lhip",
               "mode": "worn"
             },
+            "display": {
+              "notch": 0
+            },
             "size": 0.336
           },
           "isaac_sandals": {
@@ -292,6 +295,9 @@
               "socket": "belt",
               "joint": "lhip",
               "mode": "worn"
+            },
+            "display": {
+              "notch": 0
             },
             "size": 0.2016
           },
@@ -399,9 +405,9 @@
             "type": "scroll",
             "state": "rolled",
             "attached": {
-              "to": "abraham",
-              "kind": "character",
-              "joint": "rhip",
+              "to": "abraham_belt",
+              "kind": "prop",
+              "point": "tuck",
               "mode": "in",
               "angle": 25.0
             },
@@ -540,6 +546,9 @@
               "joint": "lhip",
               "mode": "worn"
             },
+            "display": {
+              "notch": 0
+            },
             "size": 0.336
           },
           "isaac_sandals": {
@@ -634,6 +643,9 @@
               "socket": "belt",
               "joint": "lhip",
               "mode": "worn"
+            },
+            "display": {
+              "notch": 0
             },
             "size": 0.2016
           },
@@ -738,9 +750,9 @@
             "type": "scroll",
             "state": "rolled",
             "attached": {
-              "to": "abraham",
-              "kind": "character",
-              "joint": "rhip",
+              "to": "abraham_belt",
+              "kind": "prop",
+              "point": "tuck",
               "mode": "in",
               "angle": 25.0
             },
@@ -874,6 +886,9 @@
               "joint": "lhip",
               "mode": "worn"
             },
+            "display": {
+              "notch": 0
+            },
             "size": 0.336
           },
           "isaac_sandals": {
@@ -968,6 +983,9 @@
               "socket": "belt",
               "joint": "lhip",
               "mode": "worn"
+            },
+            "display": {
+              "notch": 0
             },
             "size": 0.2016
           },
@@ -1072,9 +1090,9 @@
             "type": "scroll",
             "state": "rolled",
             "attached": {
-              "to": "abraham",
-              "kind": "character",
-              "joint": "rhip",
+              "to": "abraham_belt",
+              "kind": "prop",
+              "point": "tuck",
               "mode": "in",
               "angle": 25.0
             },
@@ -1211,6 +1229,9 @@
               "joint": "lhip",
               "mode": "worn"
             },
+            "display": {
+              "notch": 0
+            },
             "size": 0.336
           },
           "isaac_sandals": {
@@ -1305,6 +1326,9 @@
               "socket": "belt",
               "joint": "lhip",
               "mode": "worn"
+            },
+            "display": {
+              "notch": 0
             },
             "size": 0.2016
           },
@@ -1409,9 +1433,9 @@
             "type": "scroll",
             "state": "rolled",
             "attached": {
-              "to": "abraham",
-              "kind": "character",
-              "joint": "rhip",
+              "to": "abraham_belt",
+              "kind": "prop",
+              "point": "tuck",
               "mode": "in",
               "angle": 25.0
             },
@@ -1552,6 +1576,9 @@
               "joint": "lhip",
               "mode": "worn"
             },
+            "display": {
+              "notch": 0
+            },
             "size": 0.336
           },
           "isaac_sandals": {
@@ -1646,6 +1673,9 @@
               "socket": "belt",
               "joint": "lhip",
               "mode": "worn"
+            },
+            "display": {
+              "notch": 0
             },
             "size": 0.2016
           },
@@ -1754,9 +1784,9 @@
             "type": "scroll",
             "state": "rolled",
             "attached": {
-              "to": "abraham",
-              "kind": "character",
-              "joint": "rhip",
+              "to": "abraham_belt",
+              "kind": "prop",
+              "point": "tuck",
               "mode": "in",
               "angle": 25.0
             },
@@ -1897,6 +1927,9 @@
               "joint": "lhip",
               "mode": "worn"
             },
+            "display": {
+              "notch": 0
+            },
             "size": 0.336
           },
           "isaac_sandals": {
@@ -1991,6 +2024,9 @@
               "socket": "belt",
               "joint": "lhip",
               "mode": "worn"
+            },
+            "display": {
+              "notch": 0
             },
             "size": 0.2016
           },
