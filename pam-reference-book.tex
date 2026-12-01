@@ -6014,7 +6014,9 @@ changes to a base pose of the figure's own build (\texttt{standing\_side},
 ankle gets its elbow or knee solved with the bones at their length, so
 Isaac (broad) and Abraham (narrow) keep their proportions. Each has a
 mirror facing stage left, \texttt{<name>\_left} (and
-\texttt{standing\_side\_left}). Among them: \texttt{count\_hand},
+\texttt{standing\_side\_left}). Every pose with a \texttt{\_left} form also
+answers to \texttt{<name>\_right}, the pose itself, looking right
+(\texttt{chin\_hand\_right}, \texttt{standing\_side\_right}). Among them: \texttt{count\_hand},
 \texttt{stare\_hand}, \texttt{point\_up}, \texttt{wag\_finger},
 \texttt{palms\_up}, \texttt{chin\_hand}, \texttt{thumb\_back},
 \texttt{offer\_r}, \texttt{phone\_check}, \texttt{hold\_up\_r},
@@ -6758,8 +6760,9 @@ narrows it and cinches the waist of the hulls its wearer has on:
 
 \paragraph{Facing.} Garments follow the way a figure faces. Walking
 sets it, and so does a pose taken by name that looks one way: a pose
-named \texttt{\_left} faces left, one named \texttt{\_right} (or an
-acting pose without \texttt{\_left}) faces right; a plain profile pose
+named \texttt{\_left} faces left, one named \texttt{\_right} (such as
+\texttt{standing\_side\_right}, or an acting pose without
+\texttt{\_left}) faces right; a plain profile pose
 such as \texttt{standing\_side}, and a front view, keep the way the
 figure faced. The cast key \texttt{facing} (or \texttt{facing} on a
 \texttt{fade\_in}) sets the way a person faces when it first appears,

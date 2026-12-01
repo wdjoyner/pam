@@ -1305,6 +1305,9 @@ figure's own build (`standing_side`, `standing_front`,
 proportions; a wrist or ankle that moves gets its elbow or knee solved
 with the bones kept at their length. Each has a mirror facing stage
 left, `<name>_left`, and so does `standing_side` (`standing_side_left`).
+Every pose with a `_left` form also answers to `<name>_right`, which is
+the pose itself, looking right (`chin_hand_right`, `standing_side_right`),
+so a script can say "right" in so many words.
 Use them with `morph`, `turn` or `fade_in`'s `pose`.
 
 | Pose | Base | What it shows |
@@ -1861,7 +1864,7 @@ The region hulls refit to it on every frame: rounder, a garment fills out (in a 
 
 **Stock outfits.** `library/outfits/` has historical outfits (`shepherd`, `king`, `seer`, `associate`, `palace_guard`, `peasant`) and occupational ones (`scientist`, `business_suit`, `waiter`, `schoolteacher`), and `dog_in_winter`; its README lists their garments.
 
-**Facing.** Garments follow the way a figure faces: the near arm, a jacket's opening, a belly and a seam are on the side it faces. Walking and running set it, and so does taking a pose by name that looks one way: a pose named `..._left` (`standing_side_left`, `chin_hand_left`, `lying_flat_left`) faces left; one named `..._right`, or an acting pose without `_left` (`chin_hand`), faces right. A plain profile pose (`standing_side`) looks the same either way and keeps the way the figure faced, and so does a front view. This holds for `morph`, `turn`, `fade_in` with a `pose`, steps of timed blocks and the routines. The cast key `facing` (or `facing` on a `fade_in`) sets the way a person faces when it first appears: a plain profile pose or a front view keeps it, and an acting pose such as `chin_hand` is taken as `chin_hand_left` when the cast says `left`. A pose named the other way (`lying_flat_right` with `"facing": "left"`) wins, and the validator warns (`facing-pose`); a `facing` other than `left` or `right` is an error (`bad-facing`).
+**Facing.** Garments follow the way a figure faces: the near arm, a jacket's opening, a belly and a seam are on the side it faces. Walking and running set it, and so does taking a pose by name that looks one way: a pose named `..._left` (`standing_side_left`, `chin_hand_left`, `lying_flat_left`) faces left; one named `..._right` (`standing_side_right`, `chin_hand_right`, `lying_flat_right`), or an acting pose without `_left` (`chin_hand`), faces right. To turn a figure right in place, use `turn` with `standing_side_right`. A plain profile pose (`standing_side`) looks the same either way and keeps the way the figure faced, and so does a front view. This holds for `morph`, `turn`, `fade_in` with a `pose`, steps of timed blocks and the routines. The cast key `facing` (or `facing` on a `fade_in`) sets the way a person faces when it first appears: a plain profile pose or a front view keeps it, and an acting pose such as `chin_hand` is taken as `chin_hand_left` when the cast says `left`. A pose named the other way (`lying_flat_right` with `"facing": "left"`) wins, and the validator warns (`facing-pose`); a `facing` other than `left` or `right` is an error (`bad-facing`).
 
 ### The costume gallery
 

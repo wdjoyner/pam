@@ -674,6 +674,8 @@ class _Validator:
             from pam.poses import POSES
             self._poses = frozenset(POSES)
         key = pose.lower().replace("-", "_").replace(" ", "_")
+        if key.endswith("_right") and key[:-6] + "_left" in self._poses:
+            return          # the pose itself, which looks right
         if key not in self._poses:
             self.add(WARNING, "unknown-pose",
                      f"pose '{pose}' is not in the pose registry (the "

@@ -319,7 +319,25 @@ def _lookup_pose(name_or_none, default=None, fig=None):
             return bp_poses[key]
     if key in POSES:
         return POSES[key]
+    # "<pose>_right" for a pose that has a "<pose>_left": the pose itself,
+    # which looks right (chin_hand_right, standing_side_right)
+    if key.endswith("_right") and _has_left_form(key[:-6], fig):
+        return _lookup_pose(key[:-6], default=default, fig=fig)
     raise ValueError(f"Unknown pose '{name_or_none}'. Available: {sorted(POSES.keys())}")
+
+
+def _has_left_form(base, fig=None):
+    """Whether pose *base* has a ``_left`` form (so ``<base>_right``
+    names *base* itself)."""
+    from pam.poses import POSES
+    left = base + "_left"
+    if left in POSES:
+        return True
+    bp = getattr(fig, "_bp", None) or {}
+    if left in (bp.get("poses") or {}):
+        return True
+    from pam import acting_poses as _ap
+    return left in _ap.names()
 
 
 # ─────────────────────────────────────────────────────────────────────────────

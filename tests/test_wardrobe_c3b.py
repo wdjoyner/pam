@@ -546,3 +546,46 @@ def test_a_person_the_cast_turns_left_wears_its_cap_turned_left(tmp_path):
     left = cap_mirrors("left")
     assert left and all(m[1] == -1 for m in left)
     assert all(m[1] == 1 for m in cap_mirrors(None))
+
+
+# ── <pose>_right for every pose with a _left form ────────────────────────
+
+def test_a_pose_with_a_left_form_has_a_right_name():
+    import pam_player as pp
+    from pam.figure import HumanGraph
+    from pam.actions import _resolve_pose
+
+    def same(a, b):
+        return set(a) == set(b) and all(np.allclose(a[k], b[k]) for k in a)
+    for resolve in (_resolve_pose, pp._resolve_pose):
+        f = HumanGraph(build="narrow")
+        for base in ("chin_hand", "standing_side", "sit_ground"):
+            assert same(resolve(base + "_right", fig=f),
+                        resolve(base, fig=f))
+        # it faces right: standing_side_right turns a figure right in
+        # place, where a plain standing_side keeps the way it faced
+        seen = []
+        for name in ("standing_side_left", "standing_side",
+                     "standing_side_right", "chin_hand_left",
+                     "chin_hand_right"):
+            f.pose = resolve(name, fig=f)
+            seen.append(f.facing)
+        assert seen == ["left", "left", "right", "left", "right"]
+        # a pose with a _right of its own is unchanged; no _left, no _right
+        assert same(resolve("lying_flat_right", fig=f),
+                    poses.POSES["lying_flat_right"])
+        with pytest.raises(ValueError):
+            resolve("at_attention_right", fig=f)
+
+
+def test_the_validator_knows_the_right_names(tmp_path):
+    acts = [
+        {"action": "cast", "characters": {
+            "alice": {"figure_type": "human", "pose": "chin_hand_right"}}},
+        {"action": "fade_in", "who": "alice"},
+        {"action": "turn", "who": "alice", "pose": "standing_side_right"},
+        {"action": "morph", "who": "alice", "pose": "at_attention_right"}]
+    found = [(f.code, f.index) for f in
+             validate_file(_write(tmp_path, acts), sidecar=False).findings]
+    assert ("unknown-pose", 3) in found
+    assert not [i for c, i in found if c == "unknown-pose" and i != 3]
