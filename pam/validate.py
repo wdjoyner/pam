@@ -105,6 +105,7 @@ import os
 from dataclasses import dataclass, field, asdict
 
 from pam import action_specs as specs
+from pam import wardrobe
 
 ERROR = "error"
 WARNING = "warning"
@@ -234,6 +235,27 @@ class _Validator:
     def add(self, level, code, message, index=None, action=None, path=""):
         self.report.findings.append(
             Finding(level, code, message, index, action, path))
+
+    # ── outfits (Phase C2) ───────────────────────────────────────────
+    def check_outfits(self, step, index, path):
+        """An ``outfits`` block: named lists of garment items."""
+        outs = step.get("outfits")
+        if not isinstance(outs, dict):
+            self.add(ERROR, "bad-outfit",
+                     "'outfits' must map outfit names to lists of "
+                     "garments", index, "outfits", f"{path}outfits")
+            return
+        for name, items in outs.items():
+            if isinstance(items, dict):
+                items = items.get("garments")
+            bad = []
+            wardrobe.outfit_items(f"(outfit {name})", items
+                                  if isinstance(items, list) else 0,
+                                  {}, bad)
+            for level, code, msg in bad:
+                self.add(level, code, msg.replace(
+                    f"(outfit {name}).outfit", f"outfits.{name}"),
+                    index, "outfits", f"{path}outfits.{name}")
 
     # ── value checks ─────────────────────────────────────────────────
     def check_durations(self, obj, index, action, path):
@@ -756,6 +778,8 @@ class _Validator:
         for name, spec in chars.items():
             self.world.characters.add(name)
             self.states.characters.add(name)
+            if isinstance(spec, dict):
+                self.states.cast_specs[name] = spec   # (garments, C2)
             self._note_rig(name, spec)
             self.check_build(name, spec, index)
             if isinstance(spec, dict) and spec.get("figure_type") in ("dog", "cat"):
@@ -987,7 +1011,16 @@ class _Validator:
                          f"{k!r}; the bubble is drawn at its usual size",
                          index, act, f"{path}bubble_scale")
 
+        msg = wardrobe.deprecation(act)
+        if msg and not step.get("_auto"):
+            # an old clothing action (Phase C2): still played as before
+            self.add(WARNING, "deprecated", msg, index, act,
+                     path.rstrip("."))
+
         w = self.world
+        if act == "outfits":
+            self.check_outfits(step, index, path)
+            return
         if act == "title":
             if index != 0 or parallel:
                 self.add(WARNING, "misplaced-title",
@@ -1297,6 +1330,15 @@ def validate_file(path, sidecar=True, frames=False, ledger=True):
         actions, n, continuity = prop_states.with_continuity(
             actions, str(path))
         added += n
+    # Phase C2: the garments of the cast's outfits are declared in one
+    # props step after the last cast step, as the player does
+    outfit_at, outfit_problems = None, []
+    if isinstance(actions, list):
+        before = actions
+        actions = wardrobe.expand_outfits(actions, outfit_problems)
+        if actions is not before:
+            outfit_at = next(k for k, s in enumerate(actions)
+                             if isinstance(s, dict) and s.get("_outfits"))
     validator = _Validator(continuity)
     out = validator.run(actions)
     out.path = str(path)
@@ -1322,6 +1364,21 @@ def validate_file(path, sidecar=True, frames=False, ledger=True):
                       "events": list(validator.states.log)}
     if frames:
         out.findings.extend(frame_notes(actions))
+    for level, code, msg in outfit_problems:
+        out.findings.append(Finding(level, code, f"outfits: {msg}"))
+    if outfit_at is not None:
+        # the outfit step is not in the file: its findings name no step
+        # number, and the steps after it move back by one
+        actions = actions[:outfit_at] + actions[outfit_at + 1:]
+        out.steps -= 1
+        for f in out.findings:
+            if f.index is None:
+                continue
+            if f.index == outfit_at:
+                f.index = None
+                f.message = "outfits: " + f.message
+            elif f.index > outfit_at:
+                f.index -= 1
     if added and isinstance(actions, list):
         # The player splices the sidecar after a leading title.
         first = 1 if (actions and isinstance(actions[0], dict)

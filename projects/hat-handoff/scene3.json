@@ -1,0 +1,13 @@
+[
+  {"_comment": "Scene 3. Alice puts the hat on Rex."},
+  {"action": "set_background", "color": "#9fc7e8"},
+  {"action": "fade_in", "who": "alice", "rt": 0.2},
+  {"action": "fade_in", "who": "rex", "rt": 0.2},
+  {"action": "wait", "frames": 6},
+  {"action": "prop_transition", "prop": "bob_hat",
+   "attached": {"to": "alice", "socket": "hand_r"}, "frames": 8},
+  {"action": "prop_transition", "prop": "bob_hat",
+   "attached": {"to": "rex", "mode": "worn"}, "frames": 12},
+  {"action": "trot_to", "who": "rex", "x": 2.0},
+  {"action": "wait", "frames": 6}
+]

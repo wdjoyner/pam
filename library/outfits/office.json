@@ -1,0 +1,9 @@
+{
+  "outfit": "office",
+  "garments": [
+    {"type": "hat",      "color": "#333333"},
+    {"type": "bow_tie",  "color": "#b3261e"},
+    {"type": "name_tag", "text": "HELLO"},
+    {"type": "shoes",    "color": "#1a1a1a"}
+  ]
+}

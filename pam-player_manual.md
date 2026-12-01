@@ -1721,6 +1721,78 @@ A `CHARACTER` line with `type=quadruped` (or `dog`, `cat`) makes a four-legged f
 
 An attachment in the trace (`prop_attached`, `prop_state_changed`) records its `socket` and `grip`, with the `joint` the socket rides on; a contact constraint records the three joints of the limb it moves. `trace2blender.py` puts a prop on its socket where Manim does and solves a paw held on a prop as it solves a hand. Nothing new is drawn.
 
+## Garments and outfits (Phase C2a)
+
+Phase C2 of `pam-characters-wardrobe-props_plan.tex` adds a wardrobe (`pam/wardrobe.py`). A garment is a prop whose attachment is a body region: it keeps its identity and its look while it is **worn** (on a socket of its wearer's rig), **held** (in a hand, or a dog's mouth) or **placed** (on a prop, in one, or at rest on the stage). Taking off a hat, handing it over and putting it on a dog are attachment changes: `prop_transition` steps, recorded in the trace and carried from scene to scene by the continuity ledger.
+
+### Garment types (rigid accessories)
+
+| Type | Worn on (socket) | Grip | Notes |
+|---|---|---|---|
+| `hat` | `head_top` | bottom of the brim | the hat PAM always had; turns with the head |
+| `delivery_cap`, `cap` | `head_top` | bottom | bill toward the front; mirrored with the wearer's facing |
+| `crown` | `head_top` | bottom | turns with the head |
+| `glasses` | `head` | center | a little in front of and above the head's center; mirrored |
+| `collar`, `bow_tie` | `collar` | center | also on dogs and cats |
+| `name_tag` | `chest` | center | `text` |
+| `gloves` | `hand_l`, `hand_r` | center | a pair |
+| `shoes`, `sandals` | `foot_l`, `foot_r` | the ankle | a pair; mirrored with the wearer's facing |
+
+Keys of a garment item, besides those of any prop item: `size` (its width in stage units), `color`, `stroke`, `style`, `text` (a name tag). Without `size`, a garment is fitted to the first character it is attached to: hats, caps, crowns, glasses, collars and bow ties to the wearer's head (which has the size of the wearer's build), name tags, gloves, shoes and sandals to the wearer's body scale (`scale.sy`). Its size is then kept, whoever has it (Balak's crown will be too big because it was made for someone else), and the ledger carries it to the next scene.
+
+### Wearing, holding, placing
+
+```json
+{"action": "props", "items": {
+  "bob_hat": {"type": "hat", "color": "#e8c547",
+              "attached": {"to": "bob", "mode": "worn"}}}}
+{"action": "prop_transition", "prop": "bob_hat",
+ "attached": {"to": "bob", "socket": "hand_r"}, "frames": 9}
+{"action": "prop_transition", "prop": "bob_hat",
+ "attached": {"to": "alice", "mode": "worn"}, "frames": 10}
+{"action": "prop_transition", "prop": "bob_hat",
+ "attached": {"to": "rex", "mode": "worn"}, "frames": 12}
+```
+
+- `"mode": "worn"` (new) puts a garment on its wearer. With no `socket` and no `joint`, it goes on the garment's own socket, by its own grip.
+- A garment's **state follows its attachment**: `worn` (mode `worn`), `held` (mode `held`), `placed` (modes `on`, `in`, `free`). A `prop_transition` that moves a garment and gives no `to` puts it in the state its new attachment means; a `to` that disagrees with the attachment is an error.
+- A **pair** (gloves, shoes, sandals) given one attachment is worn with each part on its own socket; its parts can be moved one by one (`"prop": "abe_sandals.r"`). A pair is `worn`, `held` or `placed` when both parts are, and `mixed` otherwise.
+- While a garment is worn it is drawn in its **layering slot** above its wearer (`hat_glasses`, `collar_tie`, `torso_garment`, `near_limb`, ...), turns with a biped's head (the neck-to-head bone), and an asymmetric one is mirrored when the wearer faces the other way. A quadruped's hat stays level.
+- A garment worn by a character who is not on stage is not on stage either; it appears with its wearer (after the wearer's `fade_in`, as the old shoes and gloves did).
+- `reparent_prop` with an attachment object (Phase C1) moves a garment too.
+
+New garment types (`cap`, `crown`, `glasses`, `collar`, `bow_tie`, `gloves`, `shoes`, `sandals`) are stateful props whatever their item says. A `hat`, `delivery_cap` or `name_tag` is a garment when its item has a state key (`attached`, say); spawned the old way it is played and traced exactly as before.
+
+### Outfits
+
+A cast entry may name an outfit (new key `outfit`): a list of garment items, or the name of one.
+
+```json
+{"action": "cast", "characters": {
+  "bob":   {"figure_type": "human", "build": "broad", "outfit": "bowler"},
+  "alice": {"figure_type": "human", "outfit": [{"type": "glasses"}]},
+  "rex":   {"figure_type": "dog", "outfit": [{"type": "collar", "color": "#c0392b"}]}}}
+{"action": "outfits", "outfits": {
+  "bowler": [{"type": "hat", "color": "#e8c547"},
+             {"type": "bow_tie", "color": "#b3261e"},
+             {"type": "shoes", "color": "#5a3b22"}]}}
+```
+
+A named outfit is looked up in `outfits` blocks (new action, in the scene or the sidecar) and then in `library/outfits/<name>.json`. Each garment becomes a prop named `<character>_<type>` (or the item's `name`), worn by the character when the scene opens. In a project with a continuity ledger, the outfits of the sidecar's cast are props of the ledger: a hat taken off in Scene 1 is still off when Scene 2 opens, and the ledger records each garment's state, attachment and size at the end of every scene. `projects/hat-handoff` is the example: a hat goes from Bob's head to his hand, to Alice's hand and head, and onto Rex.
+
+### The old clothing actions
+
+`attach_gloves`, `attach_shoes`, `attach_torso_icon`, `attach_name_tag` and their `detach_*` actions, and `detach_harness`, still work and draw exactly what they drew before: their shapes are drawn by the wardrobe now (as are the dog harness, the face builder's hats, and the socket of `on_head_of`). Each prints a warning, and `pam-validate` reports it (`deprecated`), naming the garment that replaces it. The cast keys `glove_color` and `shoe_color` do not warn.
+
+### What the validator checks
+
+- Only a garment can be worn (`not-garment`), by a character whose rig has the `wear` capability (the Governor cannot); a garment worn on a socket the wearer lacks is an error (shoes on a dog: no `foot_l`).
+- An outfit that names no known outfit (`unknown-outfit`), a garment type that does not exist (`unknown-garment`), an item key a garment does not use.
+
+### In the trace and in Blender
+
+A garment is a prop object like any other, with `"model": {"kind": "garment", "garment": ..., "size": [w, h], "colors"}` (a pair's parts: `"garment": "garment_piece"`, `"of": "sandals"`, `"side"`). Its holds put it on the wearer's joint; its turns with the head are in `"angles"`; a new list `"mirrors"` (`[[t, 1 | -1]]`) says when it is mirrored. `trace2blender.py` builds hats, caps, shoes, sandals and gloves as simple solids and the others from their outlines, keeps them on their sockets through the holds, turns and mirrors them, and shows and hides them with their state (a garment worn by someone off stage is hidden).
+
 ## Checking a screenplay first
 
 `pam-validate scene.json` checks all of the above without rendering. `pam-validate scene.json --frames` also lists every duration in the screenplay that is not a whole number of frames at 15 fps, with the value it rounds to.

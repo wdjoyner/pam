@@ -105,6 +105,7 @@ def rush_into_start(t: float) -> float:
 
 from pam.poses import _v, scale_pose, STANDING_FRONT
 from pam import hooks as _hooks
+from pam import wardrobe as _wardrobe
 from pam.choreography import (act_slip_on_back, act_pull_immovable,
                                act_cork_pop_up, act_mismatched_hug,
                                act_catch_by_collar, act_tie_wrist_loop,
@@ -418,6 +419,11 @@ def act_fade_out(fig, step, scene, name="I.G. NoreMe", *,
         # Don't None out fig.harness — FadeOut(remover=True) removes the
         # mobject from the scene at animation end; the figure object
         # itself is discarded by the cast-slot clear at the function's end.
+
+    # Phase C2: garments the character wears or holds (pam/wardrobe.py)
+    # fade with the character, and are kept out of sight until it comes
+    # back.  (Other props it holds are left as they always were.)
+    extra_mobs.extend(_wardrobe.garments_of(scene, name))
 
     if collect:
         anims = [FadeOut(fig.edge_group), FadeOut(fig.dot_group)]
@@ -3025,29 +3031,21 @@ def act_react(fig, step, scene, name="I.G. NoreMe", *,
 
 def _build_torso_icon_preset(preset: str, step: dict):
     """Build a torso icon VGroup from a named preset, or return None on
-    unknown preset.  Pure native Manim VMobjects — no bitmaps, no SVG."""
-    if preset == "name_tag":
-        text  = step.get("text", "NAME")
-        fill  = step.get("fill",   "#f0e4b8")
-        stroke= step.get("stroke", "#3a2a14")
-        scale = float(step.get("scale", 1.0))
-        # Compact rectangle with text inside — sized to the text so any
-        # length wraps cleanly.  scale lets authors tune to figure size.
-        label = Text(text, font="Courier New", font_size=14,
-                     color=stroke, weight=BOLD)
-        pad_x, pad_y = 0.08, 0.05
-        plate = RoundedRectangle(
-            width=label.width + 2 * pad_x,
-            height=label.height + 2 * pad_y,
-            corner_radius=0.04,
-            color=stroke, fill_color=fill, fill_opacity=1.0,
-            stroke_width=1.6,
-        )
-        label.move_to(plate.get_center())
-        g = VGroup(plate, label)
-        g.scale(scale)
-        return g
-    return None
+    unknown preset.  Pure native Manim VMobjects — no bitmaps, no SVG.
+    (Phase C2: the preset is drawn by the wardrobe,
+    ``pam.wardrobe.torso_icon_preset``.)"""
+    return _wardrobe.torso_icon_preset(preset, step)
+
+
+def _deprecated(step, name=None):
+    """Print the Phase C2 deprecation warning for an old clothing action
+    (not for the ones the player applies itself from a cast entry's
+    glove_color / shoe_color)."""
+    if step.get("_auto"):
+        return
+    msg = _wardrobe.deprecation(step.get("action"))
+    if msg:
+        print(f"PAMPlayer: {msg}.")
 
 
 def act_attach_torso_icon(fig, step, scene, name="I.G. NoreMe", *,
@@ -3072,6 +3070,7 @@ def act_attach_torso_icon(fig, step, scene, name="I.G. NoreMe", *,
          "preset": "name_tag", "text": "Y. YANNOS",
          "fill": "#f0e4b8", "stroke": "#3a2a14"}
     """
+    _deprecated(step)
     collect = step.get("_collect_anims", False)
     _empty = [] if collect else None
 
@@ -3113,6 +3112,7 @@ def act_detach_torso_icon(fig, step, scene, name="I.G. NoreMe", *,
 
         {"action": "detach_torso_icon", "who": "yannos"}
     """
+    _deprecated(step)
     collect = step.get("_collect_anims", False)
     _empty = [] if collect else None
 
@@ -3145,6 +3145,7 @@ def act_attach_gloves(fig, step, scene, name="I.G. NoreMe", *,
         {"action": "attach_gloves", "who": "freydoon",
          "color": "#3a2a14", "size": 0.18}
     """
+    _deprecated(step)
     collect = step.get("_collect_anims", False)
     _empty = [] if collect else None
 
@@ -3178,6 +3179,7 @@ def act_detach_gloves(fig, step, scene, name="I.G. NoreMe", *,
     ---------
     who : str — character key (required).
     """
+    _deprecated(step)
     collect = step.get("_collect_anims", False)
     _empty = [] if collect else None
 
@@ -3212,6 +3214,7 @@ def act_attach_shoes(fig, step, scene, name="I.G. NoreMe", *,
         {"action": "attach_shoes", "who": "thalia",
          "color": "#3a2a14", "size": 0.30}
     """
+    _deprecated(step)
     collect = step.get("_collect_anims", False)
     _empty = [] if collect else None
 
@@ -3245,6 +3248,7 @@ def act_detach_shoes(fig, step, scene, name="I.G. NoreMe", *,
     ---------
     who : str — character key (required).
     """
+    _deprecated(step)
     collect = step.get("_collect_anims", False)
     _empty = [] if collect else None
 
@@ -3276,6 +3280,7 @@ def act_detach_harness(fig, step, scene, name="I.G. NoreMe", *,
         {"action": "detach_harness", "who": "chekov", "rt": 0.5}
         {"action": "detach_harness", "who": "chekov", "rt": 0}
     """
+    _deprecated(step)
     collect = step.get("_collect_anims", False)
     _empty = [] if collect else None
 
@@ -3358,6 +3363,7 @@ def act_attach_name_tag(fig, step, scene, name="I.G. NoreMe", *,
     tears down the previous tag first; you don't need detach_name_tag
     between swaps.
     """
+    _deprecated(step)
     collect = step.get("_collect_anims", False)
     _empty = [] if collect else None
 
@@ -3401,7 +3407,7 @@ def act_attach_name_tag(fig, step, scene, name="I.G. NoreMe", *,
     # Build and place the tag.  The dy offset is added as a vertical
     # nudge in world units; for face-local "above the anchor" semantics
     # at the typical face scale of 0.35, dy=0.02-0.05 works well.
-    tag = Text(text, color=color, font_size=font_size)
+    tag = _wardrobe.name_tag_text(text, color, font_size)
     tag.move_to(anchor_getter() + np.array([0, dy, 0]))
 
     def _follow(m):
@@ -3426,6 +3432,7 @@ def act_detach_name_tag(fig, step, scene, name="I.G. NoreMe", *,
     --------
         {"action": "detach_name_tag", "who": "chekov"}
     """
+    _deprecated(step)
     collect = step.get("_collect_anims", False)
     _empty = [] if collect else None
 

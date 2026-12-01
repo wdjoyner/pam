@@ -1,0 +1,11 @@
+[
+  {"_comment": "Scene 2. Alice puts the hat on."},
+  {"action": "set_background", "color": "#9fc7e8"},
+  {"action": "fade_in", "who": "bob", "rt": 0.2},
+  {"action": "fade_in", "who": "alice", "rt": 0.2},
+  {"action": "wait", "frames": 6},
+  {"action": "prop_transition", "prop": "bob_hat",
+   "attached": {"to": "alice", "mode": "worn"}, "frames": 10},
+  {"action": "say", "who": "alice", "text": "How do I look?", "frames": 18},
+  {"action": "wait", "frames": 6}
+]

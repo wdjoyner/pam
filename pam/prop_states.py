@@ -472,8 +472,22 @@ TYPE_MACHINE = {
     "barbell": "barbell",
 }
 
+# Garments (Phase C2, pam/wardrobe.py): a garment is a prop whose
+# attachment is a body region; its state (worn, held, placed) follows
+# its attachment.
+from pam import wardrobe as _wardrobe
+MACHINES.update(_wardrobe.MACHINES)
+TYPE_MACHINE.update(_wardrobe.type_machines())
+
 # Prop types that are composite whether or not the item says so.
 COMPOSITE_TYPES = frozenset({"knife", "composite_prop", "rope", "barbell"})
+
+# Garment types new in Phase C2: stateful whether or not the item says
+# so.  (A hat, a delivery cap and a name tag, which PAM had before, are
+# garments only when their item has a state key, "attached" say, so a
+# hat spawned the old way is played and traced as before.)
+GARMENT_TYPES = frozenset({"cap", "crown", "glasses", "collar", "bow_tie",
+                           "gloves", "shoes", "sandals"})
 
 # Prop types that bear text (Stage 4b); stateful whether or not the
 # item says so.
@@ -518,7 +532,7 @@ LEGACY_ATTACH_ACTIONS = {
 
 ATTACH_KEYS = ("to", "joint", "joints", "socket", "point", "grip", "by",
                "offset", "x", "y", "angle", "mode", "hidden")
-MODES = ("held", "on", "in", "embedded", "free", "around")
+MODES = ("held", "on", "in", "embedded", "free", "around", "worn")
 JOINED = "joined"           # a part that moves with its composite prop
 POINTS = ("center", "top", "bottom", "left", "right")
 RATES = ("smooth", "linear", "rush_into", "rush_from")
@@ -579,6 +593,7 @@ def is_stateful_item(spec):
         return False
     return str(spec.get("type") or "").lower() in COMPOSITE_TYPES \
         or str(spec.get("type") or "").lower() in TEXT_TYPES \
+        or str(spec.get("type") or "").lower() in GARMENT_TYPES \
         or any(k in spec for k in STATE_KEYS)
 
 
@@ -1127,6 +1142,8 @@ def describe_attach(att):
     if kind == "character":
         joints = ", ".join(att["joints"]) if att.get("joints") \
             else att.get("joint")
+        if att.get("mode") == "worn" and att.get("socket"):
+            joints = att["socket"]      # (a garment: where it is worn)
         if att.get("mode") == "around":
             s = f"around {att['to']} ({joints})"
         else:
@@ -1152,6 +1169,8 @@ class World:
         self.log = []               # events, in order
         self.overrides = []         # where a scene departs from the ledger
         self.removed = set()
+        self.cast_specs = {}        # character -> its cast entry (a
+        #                             garment is fitted to it; Phase C2)
         self.scene = None           # the scene's name in the ledger, if
         #                             any (text revisions record it)
 
@@ -1196,6 +1215,70 @@ class World:
         if rec is None:
             return None
         return machine_for(rec.get("type"), self.specs.get(name))
+
+    def is_garment(self, name):
+        """True for a prop that is a garment (pam/wardrobe.py)."""
+        return bool((self.machine(name) or {}).get("garment"))
+
+    @staticmethod
+    def _garment_spec(ptype, spec):
+        """A garment item with its attachments as worn garments need
+        them: a socket and a grip when worn with neither; a pair given
+        one attachment split between its parts."""
+        if not _wardrobe.is_garment(ptype) or not isinstance(spec, dict):
+            return spec
+        spec = dict(spec)
+        if _wardrobe.is_pair(ptype):
+            if "attached" in spec and not spec.get("parts"):
+                spec["parts"] = {p: {"attached": a} for p, a in
+                                 _wardrobe.split_pair(
+                                     ptype, spec.pop("attached")).items()}
+            elif isinstance(spec.get("parts"), dict):
+                spec["parts"] = {
+                    p: ({**b, "attached": _wardrobe.fill_wear(
+                        ptype, b["attached"], p)}
+                        if isinstance(b, dict) and "attached" in b else b)
+                    for p, b in spec["parts"].items()}
+        elif "attached" in spec:
+            spec["attached"] = _wardrobe.fill_wear(ptype, spec["attached"])
+        return spec
+
+    @staticmethod
+    def _first_wearer(rec):
+        """The character a garment's record is attached to (its whole,
+        or its first part), or None."""
+        atts = [rec.get("attached")] + [p.get("attached") for p in
+                                        (rec.get("parts") or {}).values()]
+        for a in atts:
+            if a and a.get("kind") == "character":
+                return a.get("to")
+        return None
+
+    def _garment_step(self, base, part, step):
+        """A prop_transition on a garment, as the books read it (see
+        ``_garment_spec``)."""
+        rec = self.props.get(base) or {}
+        ptype = rec.get("type")
+        if not self.is_garment(base):
+            return step
+        step = dict(step)
+        if _wardrobe.is_pair(ptype) and part is None and "attached" in step:
+            parts = dict(step.get("parts") or {}) \
+                if isinstance(step.get("parts"), dict) else {}
+            for p, a in _wardrobe.split_pair(ptype,
+                                             step.pop("attached")).items():
+                parts.setdefault(p, {"attached": a})
+            step["parts"] = parts
+        elif "attached" in step:
+            step["attached"] = _wardrobe.fill_wear(ptype, step["attached"],
+                                                   part)
+        if isinstance(step.get("parts"), dict):
+            step["parts"] = {
+                p: ({**b, "attached": _wardrobe.fill_wear(
+                    ptype, b["attached"], p)}
+                    if isinstance(b, dict) and "attached" in b else b)
+                for p, b in step["parts"].items()}
+        return step
 
     def connected(self, name, state=None):
         """True when the parts of composite prop *name* are joined."""
@@ -1445,6 +1528,8 @@ class World:
         ptype = str(spec.get("type") or (opening or {}).get("type")
                     or "").lower()
         self.note_prop(name, ptype, spec)
+        if is_stateful_item(spec) or opening is not None:
+            spec = self._garment_spec(ptype, spec)
         m = machine_for(ptype, spec)
         rec = {"type": ptype}
         mname = machine_name(ptype, spec)
@@ -1565,6 +1650,21 @@ class World:
             rec["attached"] = att if joined else None
         else:
             rec["attached"] = att
+        if (m or {}).get("garment"):
+            # a garment's state is what its attachment means
+            derived = _wardrobe.derive_state(rec)
+            if "state" not in spec:
+                rec["state"] = derived
+            # its size: as the item gives it, as the ledger kept it, or
+            # fitted to the first character it is attached to (from the
+            # cast entry, so that validating and playing agree); kept
+            # from then on, whoever has it
+            size = spec.get("size", (opening or {}).get("size"))
+            if not (isinstance(size, (int, float))
+                    and not isinstance(size, bool)):
+                size = _wardrobe.width_for(
+                    ptype, self.cast_specs.get(self._first_wearer(rec)))
+            rec["size"] = round(float(size), 4)
         self.props[name] = rec
         problems.extend(self.check_requirements(name))
         return rec, problems
@@ -1583,10 +1683,12 @@ class World:
         """Problems with the state of *name* and where its parts are."""
         rec = self.props.get(name)
         m = self.machine(name)
-        if rec is None or not m:
+        if rec is None:
             return []
+        out = self._check_worn(name, rec, m)
+        if not m:
+            return out
         st = (m.get("states") or {}).get(rec.get("state")) or {}
-        out = []
         modes = st.get("mode")
         att = rec.get("attached")
         if modes and att is not None and att.get("mode") not in modes:
@@ -1605,6 +1707,37 @@ class World:
                             f"'{name}' is {rec['state']}, which needs its "
                             f"{part} {' or '.join(modes)}; it is "
                             f"{describe_attach(att)}"))
+        return out
+
+    def _check_worn(self, name, rec, m):
+        """Only a garment is worn, and only by a character whose rig can
+        wear things (Phase C2)."""
+        out = []
+        atts = [(name, rec.get("attached"))] + [
+            (f"{name}.{p}", pr.get("attached"))
+            for p, pr in (rec.get("parts") or {}).items()]
+        for target, att in atts:
+            if not att or att.get("mode") != "worn":
+                continue
+            if not (m or {}).get("garment"):
+                out.append((ERROR, "not-garment",
+                            f"'{target}' ({rec.get('type') or 'no type'}) "
+                            f"is not a garment, so it cannot be worn "
+                            f"(garments: "
+                            f"{', '.join(sorted(_wardrobe.GARMENTS))})"))
+            elif att.get("kind") != "character":
+                out.append((ERROR, "bad-attach",
+                            f"'{target}' is worn: say who wears it "
+                            f"('to' a character)"))
+            else:
+                rig = self.rig(att.get("to"))
+                from pam import rigs as _rigs
+                if rig is not None and "wear" not in \
+                        _rigs.capabilities(rig):
+                    out.append((ERROR, "not-capable",
+                                f"'{att.get('to')}' (a {rig.get('rig')}) "
+                                f"cannot wear '{target}': its rig has no "
+                                f"'wear' capability"))
         return out
 
     def check_integrity(self, name):
@@ -1665,6 +1798,7 @@ class World:
                 ch.warn("unused-key",
                         f"prop_transition does not use '{key}'")
         m = self.machine(base)
+        step = self._garment_step(base, part, step)
         new = copy.deepcopy(rec)
         composite = "parts" in rec
         ch.record = rec
@@ -1833,6 +1967,13 @@ class World:
                          f"'{target}' cannot be attached to itself")
         if ch.moves:
             ch.changed.append("attached")
+        if (m or {}).get("garment") and ch.moves and "to" not in step:
+            # a garment moved: it is in the state its attachment means
+            derived = _wardrobe.derive_state(new)
+            if derived != new.get("state"):
+                ch.from_state = rec.get("state")
+                new["state"] = ch.to_state = derived
+                ch.changed.append("state")
 
         # ── the display ──────────────────────────────────────────────
         if "display" in step:
@@ -2059,6 +2200,8 @@ class World:
                 row["display"] = dict(rec["display"])
             if "text" in rec:
                 row["text"] = copy.deepcopy(rec["text"])
+            if "size" in rec:
+                row["size"] = rec["size"]       # a garment (Phase C2)
             out[name] = row
         return out
 
@@ -2128,8 +2271,15 @@ class Ledger:
 
     @property
     def props(self):
+        """The props the ledger carries: its ``props``, and (Phase C2)
+        the garments of the outfits of the sidecar's cast, worn by their
+        characters before the first scene."""
         p = self.block.get("props")
-        return p if isinstance(p, dict) else {}
+        p = p if isinstance(p, dict) else {}
+        worn = _wardrobe.cast_outfits(self._blocks)
+        if not worn:
+            return p
+        return {**worn, **p}
 
     @property
     def entries(self):
@@ -2144,6 +2294,10 @@ class Ledger:
         """The props before the first scene, as records."""
         w = World()
         w.characters = set(characters)
+        for b in self._blocks:
+            if isinstance(b, dict) and b.get("action") == "cast" \
+                    and isinstance(b.get("characters"), dict):
+                w.cast_specs.update(b["characters"])
         for name, spec in self.props.items():
             if isinstance(spec, dict):
                 w.note_prop(name, spec.get("type"), spec)
@@ -2425,6 +2579,7 @@ class StateManager:
         for name, spec in self.cast.items():
             if not isinstance(spec, dict):
                 continue
+            w.cast_specs.setdefault(name, spec)
             fig = spec.get("fig")
             w.rigs[name] = (_rigs.rig_name_for(fig) if fig is not None
                             else _rigs.rig_name_for_type(
@@ -2485,6 +2640,14 @@ class StateManager:
             print(f"PAMPlayer: prop states — {msg}"
                   + ("" if lv == ERROR else " (warning)") + ".")
         mob.pam_state_record = rec
+        if self.world.is_garment(name):
+            _wardrobe.adopt(mob, rec.get("type"))
+            # the size the ledger (or the item) gives it
+            w0 = _wardrobe.sized_width(rec)
+            for m in [mob] if "parts" not in rec else list(
+                    (getattr(mob, "pam_parts", None) or {}).values()):
+                if w0 and getattr(m, "pam_sized", True) is False:
+                    _wardrobe.size_mob(m, w0)
         self.mobs[name] = mob
         parts = getattr(mob, "pam_parts", None) or {}
         for part, pmob in parts.items():
@@ -2935,7 +3098,23 @@ class StateManager:
                 if link.shown is not False:
                     self._show(link, False)
                 continue
+            tilt = None
+            if getattr(mob, "pam_garment", None) is not None:
+                # a garment (Phase C2): sized to its wearer, in its
+                # layering slot, turned by the wearer's head and
+                # mirrored with the wearer's facing while it is worn
+                tilt, extra, flipped = _wardrobe.fit(self, link)
+                if extra is not None:
+                    tgt = tgt + np.array(extra, float)
+                if flipped and link.arrived:
+                    # its offset from the joint has changed: hold it
+                    # again, so the trace has the new offset
+                    self._release_hold(link.target)
+                    link.arrived = False
             ang = self._angle(mob)
+            if tilt is not None and "angle" not in att \
+                    and abs(tilt - ang) > _wardrobe.TILT_EPS:
+                ang = tilt
             pos = tgt
             if link.start is not None:
                 a = link.alpha

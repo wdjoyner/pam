@@ -2324,8 +2324,11 @@ def _assemble_face_side(char: dict, xs: int) -> VGroup:
             face.add(_build_earring_side("pearl", xs))
 
     # ── 13. Hat (drawn last — on top of all hair) ────────────────────────────
+    # (Phase C2: a face hat is reached through the wardrobe's registry,
+    # pam/wardrobe.py, which calls _build_hat_side below)
     if hat_style:
-        face.add(_build_hat_side(
+        from pam import wardrobe as _wardrobe
+        face.add(_wardrobe.face_hat("side",
             hat_style, hat_color, xs,
             hat_label       = char.get("hat_label"),
             hat_width       = char.get("hat_width"),
@@ -2513,8 +2516,11 @@ def build_face(char_key: str, view: str = "front") -> VGroup:
         face.add(_build_earrings("pearl", head_rx))
 
     # ── 13. Hat (drawn last — on top of all hair) ────────────────────────────
+    # (Phase C2: a face hat is reached through the wardrobe's registry,
+    # pam/wardrobe.py, which calls _build_hat below)
     if hat_style:
-        face.add(_build_hat(
+        from pam import wardrobe as _wardrobe
+        face.add(_wardrobe.face_hat("front",
             hat_style, hat_color,
             hat_label       = char.get("hat_label"),
             hat_width       = char.get("hat_width"),
