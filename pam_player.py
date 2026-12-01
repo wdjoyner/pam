@@ -660,6 +660,12 @@ def _lookup_pose(name: str | None, default=None, fig=None):
     # dog poses live in the global POSES registry too
     if key in POSES:
         return POSES[key]
+    # "<pose>_right" for a pose that has a "<pose>_left": the pose itself,
+    # which looks right (chin_hand_right, standing_side_right)
+    if key.endswith("_right"):
+        from pam.actions import _has_left_form
+        if _has_left_form(key[:-6], fig):
+            return _lookup_pose(key[:-6], default=default, fig=fig)
     raise ValueError(
         f"Unknown pose '{name}'.  Available: {sorted(POSES.keys())}"
     )
