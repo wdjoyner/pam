@@ -42,7 +42,7 @@
   "pose": "sit_write"
  },
  {
-  "_comment": "# CUE s01_takes_quill (1 step): ABRAHAM (50s), a small, serious man with a scholar's posture, sits on a "
+  "_comment": "# CUE s01_takes_quill (1 step): ABRAHAM (50s), a small, serious man with a scholar's posture, in sandals"
  },
  {
   "action": "perform",
@@ -96,7 +96,7 @@
   ]
  },
  {
-  "_comment": "# CUE s01_writes (1 step): ABRAHAM (50s), a small, serious man with a scholar's posture, sits on a "
+  "_comment": "# CUE s01_writes (1 step): ABRAHAM (50s), a small, serious man with a scholar's posture, in sandals"
  },
  {
   "action": "perform",
