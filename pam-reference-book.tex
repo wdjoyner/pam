@@ -6756,6 +6756,19 @@ narrows it and cinches the waist of the hulls its wearer has on:
 \texttt{\{"action": "prop\_transition", "prop": "guard1\_belt",
 "display": \{"notch": 1\}\}}.
 
+\paragraph{Facing.} Garments follow the way a figure faces. Walking
+sets it, and so does a pose taken by name that looks one way: a pose
+named \texttt{\_left} faces left, one named \texttt{\_right} (or an
+acting pose without \texttt{\_left}) faces right; a plain profile pose
+such as \texttt{standing\_side}, and a front view, keep the way the
+figure faced. The cast key \texttt{facing} (or \texttt{facing} on a
+\texttt{fade\_in}) sets the way a person faces when it first appears,
+as it does for a dog or a cat; with \texttt{left}, an acting pose
+stored facing right (\texttt{chin\_hand}) is taken in its
+\texttt{\_left} form. A pose named the other way wins, and the
+validator warns (\texttt{facing-pose}); a \texttt{facing} other than
+\texttt{left} or \texttt{right} is an error (\texttt{bad-facing}).
+
 \paragraph{Stock outfits and the gallery.} \texttt{library/outfits/}
 has historical (\texttt{shepherd}, \texttt{king}, \texttt{seer},
 \texttt{associate}, \texttt{palace\_guard}, \texttt{peasant}) and
@@ -7374,23 +7387,28 @@ scales with the character.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\subsubsection{\texorpdfstring{1.10 \texttt{facing} (dog
-only)}{1.10 facing (dog only)}}\label{facing-dog-only}
+\subsubsection{\texorpdfstring{1.10
+\texttt{facing}}{1.10 facing}}\label{facing-dog-only}
 
 \emph{Type:} \texttt{str} · \emph{Default:} \texttt{"right"} ·
-\emph{Applies to:} \texttt{figure\_type:\ "dog"}
+\emph{Applies to:} dogs, cats and people
 
-Direction the dog faces at spawn time. Affects which side of the
+Direction the figure faces at spawn time. For a dog or a cat it affects which side of the
 skeleton is drawn solid vs.~dashed (near-side legs solid, far-side
 dashed).
 
 \textbf{Accepted values:} \texttt{"left"}, \texttt{"right"}.
 
-Has no effect on \texttt{HumanGraph} / \texttt{AlienGraph} /
-\texttt{GovernorGraph} --- those use the \texttt{pose} field to express
-facing (\texttt{standing\_side} is right-facing by default; use
-\texttt{pose="standing\_side"} plus a \texttt{turn} action to face
-left).
+For a person (\texttt{HumanGraph}, \texttt{AlienGraph}) it sets the
+way the figure faces when it first appears, and its garments follow
+(the near arm, a jacket's opening, a belly, a seam). A plain profile
+pose (\texttt{standing\_side}) or a front view keeps it; with
+\texttt{"left"}, an acting pose stored facing right (\texttt{chin\_hand})
+is taken in its \texttt{\_left} form. A pose named the other way
+(\texttt{lying\_flat\_right} with \texttt{"facing":\ "left"}) wins, and
+the validator warns (\texttt{facing-pose}). A \texttt{fade\_in} may
+give \texttt{facing} too. Before Phase C3, a person's \texttt{facing}
+was ignored.
 
 \textbf{Example:}
 
@@ -7646,7 +7664,7 @@ each scene's cast block at conversion time.
 \item
   \texttt{offset}, \texttt{scale}, \texttt{pose}
 \item
-  \texttt{facing} (dog only)
+  \texttt{facing}
 \end{itemize}
 
 The registry is loaded \emph{before} conversion: missing canonical
@@ -11490,7 +11508,7 @@ Canonical (registry-stored) & Scene-specific (never registry-stored) \\
 \texttt{figure\_type} & \texttt{offset} \\
 \texttt{build} & \texttt{scale} \\
 \texttt{gender} & \texttt{pose} \\
-\texttt{color} & \texttt{facing} (dog only) \\
+\texttt{color} & \texttt{facing} \\
 \texttt{torso\_color} & \\
 \texttt{style} & \\
 \texttt{default\_scale} & \\
@@ -11575,7 +11593,7 @@ The \texttt{cast} dict is constructed at scene start from the
     \StringTok{"torso\_color"}\NormalTok{: }\StringTok{"..."}\NormalTok{,}
     \StringTok{"tic\_profile"}\NormalTok{: [...],}
     \StringTok{"uniforms"}\NormalTok{:    \{...\},}
-    \StringTok{"facing"}\NormalTok{:      }\StringTok{"..."}\NormalTok{,     }\CommentTok{\# dog only}
+    \StringTok{"facing"}\NormalTok{:      }\StringTok{"..."}\NormalTok{,     }\CommentTok{\# left or right}
     \StringTok{"opacity"}\NormalTok{:     }\FloatTok{1.0}\NormalTok{,       }\CommentTok{\# set by focus / focus\_reset}
 \NormalTok{\}}
 \end{Highlighting}

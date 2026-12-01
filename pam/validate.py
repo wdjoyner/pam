@@ -680,6 +680,29 @@ class _Validator:
                      f"player stops with an error unless the character's "
                      f"build defines it)", index, action, f"{path}pose")
 
+    def check_facing(self, facing, pose, figure_type, index, action,
+                     path):
+        """A person's "facing" (in the cast or on a fade_in) must be
+        "left" or "right"; a pose named the other way wins, so say so.
+        (Name only: the validator builds no figures.)"""
+        if facing is None:
+            return
+        if not isinstance(facing, str) \
+                or facing.lower() not in ("left", "right"):
+            self.add(ERROR, "bad-facing",
+                     f"'facing' must be \"left\" or \"right\", got "
+                     f"{facing!r}", index, action, f"{path}facing")
+            return
+        if figure_type in ("dog", "cat") or not isinstance(pose, str):
+            return
+        key = pose.lower().replace("-", "_").replace(" ", "_")
+        other = {"left": "_right", "right": "_left"}[facing.lower()]
+        if key.endswith(other):
+            self.add(WARNING, "facing-pose",
+                     f"pose '{pose}' looks {other[1:]} but 'facing' is "
+                     f"\"{facing}\"; the player draws the pose (it "
+                     f"wins)", index, action, f"{path}facing")
+
     def check_references(self, step, act, index, path, extra=()):
         """Names in *step* must exist.  *extra* holds names that are
         about to exist (siblings declared in the same block)."""
@@ -795,6 +818,9 @@ class _Validator:
                 self.check_joints(spec, index, "cast", p)
                 self.check_durations(spec, index, "cast", p)
                 self.check_pose(spec, index, "cast", p)
+                self.check_facing(spec.get("facing"), spec.get("pose"),
+                                  spec.get("figure_type"), index, "cast",
+                                  p)
                 g = spec.get("girth")
                 if g is not None and (
                         isinstance(g, bool) or not isinstance(g, (int, float))
@@ -1017,6 +1043,13 @@ class _Validator:
         self.check_frames(step, act, index, path, timed=timed)
         if act not in ("cast", "props", "scene_props", "scene_objects"):
             self.check_pose(step, index, act, path)
+        if act == "fade_in" and "facing" in step:
+            _spec = self.states.cast_specs.get(step.get("who"), {}) \
+                if isinstance(step.get("who"), str) else {}
+            self.check_facing(
+                step["facing"], step.get("pose", _spec.get("pose")),
+                step.get("figure_type", _spec.get("figure_type")),
+                index, act, path)
 
         if act == "say" and "bubble_scale" in step:
             k = step["bubble_scale"]

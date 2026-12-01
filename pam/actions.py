@@ -291,6 +291,16 @@ def _drag_attached_props(fig, name: str, props, scene) -> None:
 
 
 def _resolve_pose(name_or_none, default=None, fig=None):
+    """A named pose for *fig* (see ``_lookup_pose``); a figure that has
+    ``note_pose_facing`` is told which way the pose looks, so that it
+    faces that way when it takes it."""
+    pose = _lookup_pose(name_or_none, default=default, fig=fig)
+    if name_or_none is not None and hasattr(fig, "note_pose_facing"):
+        fig.note_pose_facing(name_or_none, pose)
+    return pose
+
+
+def _lookup_pose(name_or_none, default=None, fig=None):
     """Look up a pose name in the figure's build poses or the global registry."""
     from pam.poses import POSES
     if name_or_none is None:
