@@ -563,7 +563,7 @@ from pam.cat import CatGraph
 from pam.poses import CAT_POSES
 from pam import DEPTH_Z_BACKGROUND, DEPTH_Z_BUBBLE, DEPTH_ATTACH_Z_STEP
 from pam.poses import POSES, STANDING_FRONT, STANDING_SIDE, scale_pose
-from pam.poses import DOG_JOINTS, DOG_STANDING
+from pam.poses import DOG_JOINTS, DOG_STANDING, _flip_dog_pose
 from pam.props import build_prop, resolve_position
 from pam.actions import ACTION_REGISTRY, _resolve_speaker
 from pam.actions import _figure_type_of
@@ -592,6 +592,11 @@ _DEFAULT = "__default__"
 _PARALLEL_OK = {"morph", "scale", "fade_out", "turn"}
 
 
+# the dog poses of the global registry (stored facing right)
+_DOG_POSE_NAMES = frozenset({"dog_standing", "dog_sitting", "dog_trot_a",
+                             "dog_trot_b"})
+
+
 def _resolve_pose(name: str | None, default=None, fig=None):
     """Look up a pose name — first in the figure's own build poses, then
     in the global POSES registry.  For DogGraph figures, also checks the
@@ -607,6 +612,13 @@ def _resolve_pose(name: str | None, default=None, fig=None):
     # cat poses are stored facing right; a left-facing cat gets them mirrored
     if fig is not None and isinstance(fig, CatGraph) and key in CAT_POSES:
         return fig.facing_pose(key)
+    # dog poses are stored facing right too; a left-facing dog gets them
+    # mirrored, as a cat does (before, a dog in the cast with
+    # "facing": "left" was drawn facing right)
+    if fig is not None and isinstance(fig, DogGraph) \
+            and not isinstance(fig, CatGraph) and key in _DOG_POSE_NAMES \
+            and getattr(fig, "facing", "right") == "left":
+        return _flip_dog_pose(POSES[key])
     # dog poses live in the global POSES registry too
     if key in POSES:
         return POSES[key]
@@ -4308,10 +4320,14 @@ class PAMPlayer(MovingCameraScene):
                         "torso_color": spec.get("torso_color"),
                         "gender":      spec.get("gender") or None,
                         "uniforms":    spec.get("uniforms", {}),
-                        # CatGraph only: body size and facing (pam/cat.py)
-                        **({"size": spec.get("size", 1.0),
-                            "facing": spec.get("facing", "right")}
+                        # CatGraph only: body size (pam/cat.py)
+                        **({"size": spec.get("size", 1.0)}
                            if ft == "cat" else {}),
+                        # dogs and cats: which way the figure faces
+                        # (before, a dog's was dropped here, so a dog in
+                        # the cast always faced right)
+                        **({"facing": spec.get("facing", "right")}
+                           if ft in ("dog", "cat") else {}),
                         # prop-characters carry spawn coords in cast block
                         "spawn":       spec.get("spawn", {}),
                         # v0.9.14: speech-tic profile.  List of
