@@ -1,0 +1,210 @@
+[
+ {
+  "_comment": "The first prop gallery (Phase C4a): each described prop (library/props/) at rest, then through its states: the box, the book and the door open and close, the jug pours into the cup, the cup is drunk dry, the scroll unrolls.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "props",
+  "items": {
+   "chair": {
+    "type": "chair",
+    "x": -5.2,
+    "y": -2.6
+   },
+   "table": {
+    "type": "table",
+    "x": -3.3,
+    "y": -2.6,
+    "width": 1.6
+   },
+   "cup": {
+    "type": "cup",
+    "x": -3.8,
+    "y": -1.91
+   },
+   "jug": {
+    "type": "jug",
+    "x": -2.9,
+    "y": -1.91,
+    "state": "filled",
+    "display": {
+     "level": 100
+    }
+   },
+   "bowl": {
+    "type": "bowl",
+    "x": -1.3,
+    "y": -2.6,
+    "width": 0.5,
+    "height": 0.2
+   },
+   "box": {
+    "type": "box",
+    "x": 0.1,
+    "y": -2.6
+   },
+   "book": {
+    "type": "book",
+    "x": 1.5,
+    "y": -1.9,
+    "label": "PAM"
+   },
+   "scroll": {
+    "type": "scroll",
+    "x": 2.6,
+    "y": -1.9,
+    "text": [
+     "GENESIS / B'RESHIT",
+     "IN THE BEGINNING"
+    ]
+   },
+   "rock": {
+    "type": "rock",
+    "x": 3.7,
+    "y": -2.6,
+    "width": 0.5,
+    "height": 0.32
+   },
+   "door": {
+    "type": "door",
+    "x": 5.3,
+    "y": -2.6,
+    "state": "closed"
+   },
+   "satchel": {
+    "type": "satchel",
+    "x": -1.3,
+    "y": -1.2
+   },
+   "briefcase": {
+    "type": "briefcase",
+    "x": 0.1,
+    "y": -1.2
+   }
+  },
+  "rt": 0.3
+ },
+ {
+  "_subscene_marker": "props_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "chair+door",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ },
+ {
+  "action": "parallel",
+  "id": "open_all",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "box",
+    "to": "open",
+    "frames": 12
+   },
+   {
+    "action": "prop_transition",
+    "prop": "book",
+    "to": "open",
+    "frames": 12,
+    "at": 4
+   },
+   {
+    "action": "prop_transition",
+    "prop": "door",
+    "to": "open",
+    "frames": 12,
+    "at": 8
+   },
+   {
+    "action": "prop_transition",
+    "prop": "scroll",
+    "to": "unrolled",
+    "frames": 8,
+    "at": 12
+   }
+  ]
+ },
+ {
+  "action": "parallel",
+  "id": "pour",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "jug",
+    "display": {
+     "level": 67
+    },
+    "frames": 15
+   },
+   {
+    "action": "prop_transition",
+    "prop": "cup",
+    "to": "filled",
+    "display": {
+     "level": 100
+    },
+    "frames": 15
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ },
+ {
+  "action": "parallel",
+  "id": "close_all",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "box",
+    "to": "closed",
+    "frames": 12
+   },
+   {
+    "action": "prop_transition",
+    "prop": "book",
+    "to": "closed",
+    "frames": 12,
+    "at": 4
+   },
+   {
+    "action": "prop_transition",
+    "prop": "door",
+    "to": "closed",
+    "frames": 12,
+    "at": 8
+   },
+   {
+    "action": "prop_transition",
+    "prop": "cup",
+    "to": "empty",
+    "display": {
+     "level": 0
+    },
+    "frames": 15,
+    "at": 4
+   },
+   {
+    "action": "prop_transition",
+    "prop": "scroll",
+    "to": "rolled",
+    "frames": 8,
+    "at": 12
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

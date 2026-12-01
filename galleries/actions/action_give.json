@@ -1,0 +1,105 @@
+[
+ {
+  "_comment": "The action gallery (Phase C4a, pam/macros.py): give.  Small hands a rock up to large; large hands it back down. Two actors of different sizes (small: scale 0.48, narrow; large: scale 0.8, broad) do the same thing with no coordinates tuned by hand.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -3.0,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side_left",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     1.8,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "items": {
+   "rock": {
+    "type": "rock",
+    "x": -2.3,
+    "y": -2.6,
+    "width": 0.26,
+    "height": 0.18
+   }
+  }
+ },
+ {
+  "_subscene_marker": "give_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large+rock",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "pick_up",
+  "who": "small",
+  "prop": "rock",
+  "hand": "rwrist"
+ },
+ {
+  "action": "give",
+  "who": "small",
+  "prop": "rock",
+  "to": "large"
+ },
+ {
+  "action": "give",
+  "who": "large",
+  "prop": "rock",
+  "to": "small"
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

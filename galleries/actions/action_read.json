@@ -1,0 +1,114 @@
+[
+ {
+  "_comment": "The action gallery (Phase C4a, pam/macros.py): read.  Small picks up a closed book and reads it (it opens it first); large reads a rolled scroll it carries (it unrolls it first). Two actors of different sizes (small: scale 0.48, narrow; large: scale 0.8, broad) do the same thing with no coordinates tuned by hand.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -3.6,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side_left",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     2.6,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "items": {
+   "book": {
+    "type": "book",
+    "x": -2.6,
+    "y": -2.45
+   },
+   "scroll": {
+    "type": "scroll",
+    "text": [
+     "GENESIS / B'RESHIT",
+     "IN THE BEGINNING"
+    ],
+    "attached": {
+     "to": "large",
+     "socket": "hand_r"
+    }
+   }
+  }
+ },
+ {
+  "_subscene_marker": "read_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "pick_up",
+  "who": "small",
+  "prop": "book",
+  "hand": "rwrist"
+ },
+ {
+  "action": "read",
+  "who": "small",
+  "prop": "book",
+  "frames_read": 24
+ },
+ {
+  "action": "read",
+  "who": "large",
+  "prop": "scroll",
+  "frames_read": 24
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

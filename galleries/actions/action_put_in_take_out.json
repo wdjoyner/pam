@@ -1,0 +1,150 @@
+[
+ {
+  "_comment": "The action gallery (Phase C4a, pam/macros.py): put_in and take_out.  Small puts a rock in a bowl, where it shows, and takes it out again; large opens a box, puts a book in it (out of sight), takes it out and closes the box. Two actors of different sizes (small: scale 0.48, narrow; large: scale 0.8, broad) do the same thing with no coordinates tuned by hand.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -4.2,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     0.8,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "items": {
+   "rock": {
+    "type": "rock",
+    "x": -3.4,
+    "y": -2.6,
+    "width": 0.2,
+    "height": 0.14
+   },
+   "bowl": {
+    "type": "bowl",
+    "x": -2.0,
+    "y": -2.6,
+    "width": 0.5,
+    "height": 0.2
+   },
+   "book": {
+    "type": "book",
+    "x": 2.2,
+    "y": -2.45
+   },
+   "box": {
+    "type": "box",
+    "x": 3.6,
+    "y": -2.6
+   }
+  }
+ },
+ {
+  "_subscene_marker": "put_in_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large+bowl+box",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "pick_up",
+  "who": "small",
+  "prop": "rock",
+  "hand": "rwrist"
+ },
+ {
+  "action": "put_in",
+  "who": "small",
+  "prop": "rock",
+  "into": "bowl"
+ },
+ {
+  "action": "take_out",
+  "who": "small",
+  "prop": "rock",
+  "from": "bowl"
+ },
+ {
+  "action": "pick_up",
+  "who": "large",
+  "prop": "book",
+  "hand": "rwrist"
+ },
+ {
+  "action": "open",
+  "who": "large",
+  "prop": "box"
+ },
+ {
+  "action": "put_in",
+  "who": "large",
+  "prop": "book",
+  "into": "box"
+ },
+ {
+  "action": "take_out",
+  "who": "large",
+  "prop": "book",
+  "from": "box"
+ },
+ {
+  "action": "close",
+  "who": "large",
+  "prop": "box"
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

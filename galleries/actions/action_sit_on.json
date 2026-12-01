@@ -1,0 +1,112 @@
+[
+ {
+  "_comment": "The action gallery (Phase C4a, pam/macros.py): sit_on and stand_up.  Each walks to a chair and sits on it: small on a seat higher than its knees (its feet hang), large on one lower than its knees (its feet stay on the floor and its knees come up); then each stands up. Two actors of different sizes (small: scale 0.48, narrow; large: scale 0.8, broad) do the same thing with no coordinates tuned by hand.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -4.4,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side_left",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     4.6,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "items": {
+   "chair_s": {
+    "type": "chair",
+    "x": -2.0,
+    "y": -2.6
+   },
+   "chair_l": {
+    "type": "chair",
+    "x": 1.6,
+    "y": -2.6
+   }
+  }
+ },
+ {
+  "_subscene_marker": "sit_on_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large+chair_s+chair_l",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "sit_on",
+  "who": "small",
+  "prop": "chair_s"
+ },
+ {
+  "action": "sit_on",
+  "who": "large",
+  "prop": "chair_l"
+ },
+ {
+  "action": "wait",
+  "frames": 9
+ },
+ {
+  "action": "stand_up",
+  "who": "small"
+ },
+ {
+  "action": "stand_up",
+  "who": "large"
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

@@ -1,0 +1,123 @@
+[
+ {
+  "_comment": "The action gallery (Phase C4a, pam/macros.py): throw.  Small throws a rock to land on the floor, turning a full turn on the way; large throws a book onto a table, where it stays. Two actors of different sizes (small: scale 0.48, narrow; large: scale 0.8, broad) do the same thing with no coordinates tuned by hand.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -4.2,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     0.6,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "items": {
+   "rock": {
+    "type": "rock",
+    "x": -3.6,
+    "y": -2.6,
+    "width": 0.26,
+    "height": 0.18
+   },
+   "book": {
+    "type": "book",
+    "x": 1.4,
+    "y": -2.45
+   },
+   "table": {
+    "type": "table",
+    "x": 4.6,
+    "y": -2.6,
+    "width": 1.2
+   }
+  }
+ },
+ {
+  "_subscene_marker": "throw_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large+table",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "pick_up",
+  "who": "small",
+  "prop": "rock",
+  "hand": "rwrist"
+ },
+ {
+  "action": "throw",
+  "who": "small",
+  "prop": "rock",
+  "x": -1.0,
+  "spin": 360
+ },
+ {
+  "action": "pick_up",
+  "who": "large",
+  "prop": "book",
+  "hand": "rwrist"
+ },
+ {
+  "action": "throw",
+  "who": "large",
+  "prop": "book",
+  "to": "table"
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

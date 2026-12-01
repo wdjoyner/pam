@@ -1,0 +1,130 @@
+[
+ {
+  "_comment": "The action gallery (Phase C4a, pam/macros.py): fill and empty.  Large pours from a jug into an empty cup on a table until it is full; small takes the cup and empties it on the floor. Two actors of different sizes (small: scale 0.48, narrow; large: scale 0.8, broad) do the same thing with no coordinates tuned by hand.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -4.0,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side_left",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     3.6,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "items": {
+   "table": {
+    "type": "table",
+    "x": 0.4,
+    "y": -2.6,
+    "width": 1.6
+   },
+   "cup": {
+    "type": "cup",
+    "x": 0.0,
+    "y": -1.91
+   },
+   "jug": {
+    "type": "jug",
+    "x": 0.8,
+    "y": -1.91,
+    "state": "filled",
+    "display": {
+     "level": 90
+    }
+   }
+  }
+ },
+ {
+  "_subscene_marker": "fill_empty_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large+table",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "pick_up",
+  "who": "large",
+  "prop": "jug",
+  "hand": "rwrist"
+ },
+ {
+  "action": "fill",
+  "who": "large",
+  "prop": "cup",
+  "from": "jug"
+ },
+ {
+  "action": "place",
+  "who": "large",
+  "prop": "jug",
+  "on": "table",
+  "socket": "surface_right"
+ },
+ {
+  "action": "pick_up",
+  "who": "small",
+  "prop": "cup",
+  "hand": "rwrist"
+ },
+ {
+  "action": "empty",
+  "who": "small",
+  "prop": "cup"
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

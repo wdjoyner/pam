@@ -1,0 +1,111 @@
+[
+ {
+  "_comment": "The action gallery (Phase C4a, pam/macros.py): open and close.  Small opens a box on the floor and closes it again; large opens a door (scaled to its size) by its handle and closes it.  The lid and the door swing over the step's frames, the hand on them. Two actors of different sizes (small: scale 0.48, narrow; large: scale 0.8, broad) do the same thing with no coordinates tuned by hand.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -4.0,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     1.2,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "items": {
+   "box": {
+    "type": "box",
+    "x": -2.4,
+    "y": -2.6
+   },
+   "door": {
+    "type": "door",
+    "x": 4.0,
+    "y": -4.1,
+    "state": "closed"
+   }
+  }
+ },
+ {
+  "_subscene_marker": "open_close_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large+box+door",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "open",
+  "who": "small",
+  "prop": "box"
+ },
+ {
+  "action": "close",
+  "who": "small",
+  "prop": "box"
+ },
+ {
+  "action": "open",
+  "who": "large",
+  "prop": "door"
+ },
+ {
+  "action": "close",
+  "who": "large",
+  "prop": "door"
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]
