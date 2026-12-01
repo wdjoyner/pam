@@ -598,7 +598,17 @@ _DOG_POSE_NAMES = frozenset({"dog_standing", "dog_sitting", "dog_trot_a",
                              "dog_trot_b"})
 
 
-def _resolve_pose(name: str | None, default=None, fig=None):
+def _resolve_pose(name, default=None, fig=None):
+    """A named pose for *fig* (see ``_lookup_pose``); a figure that has
+    ``note_pose_facing`` is told which way the pose looks, so that it
+    faces that way when it takes it."""
+    pose = _lookup_pose(name, default=default, fig=fig)
+    if name is not None and hasattr(fig, "note_pose_facing"):
+        fig.note_pose_facing(name, pose)
+    return pose
+
+
+def _lookup_pose(name: str | None, default=None, fig=None):
     """Look up a pose name — first in the figure's own build poses, then
     in the global POSES registry.  For DogGraph figures, also checks the
     dog-specific pose names (dog_standing, dog_trot_a, dog_trot_b)."""

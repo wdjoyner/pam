@@ -441,6 +441,35 @@ def apply_depth_z(fig) -> None:
             _bump(_mob)
 
 
+def profile_facing(fig, name, pose):
+    """Which way pose *pose* (named *name*) of figure *fig* looks:
+    ``"left"`` or ``"right"``, or None for a front view or a profile
+    pose that looks the same either way.  A pose is a profile when its
+    shoulders are closer together than halfway between the figure's own
+    standing side and front poses."""
+    key = str(name or "").lower()
+    bp = getattr(fig, "_bp", None) or {}
+    try:
+        sep = abs(float(pose["rshoulder"][0]) - float(pose["lshoulder"][0]))
+        side = abs(float(bp["standing_side"]["rshoulder"][0])
+                   - float(bp["standing_side"]["lshoulder"][0]))
+        front = abs(float(bp["standing_front"]["rshoulder"][0])
+                    - float(bp["standing_front"]["lshoulder"][0]))
+    except (KeyError, TypeError, IndexError):
+        return None
+    if sep > (side + front) / 2.0:
+        return None                         # a front view
+    if key.endswith("_left"):
+        return "left"
+    if key.endswith("_right"):
+        return "right"
+    # an acting pose (Milestone 6) is drawn looking right unless it is
+    # named _left; a plain profile pose (standing_side, a walk keyframe)
+    # looks the same either way, so it keeps the way the figure faces
+    from pam import acting_poses as _ap
+    return "right" if key in _ap.ACTING_POSES else None
+
+
 class HumanGraph:
     """
     A 15-vertex, 16-edge humanoid skeleton rendered in manim.
@@ -1056,6 +1085,43 @@ class HumanGraph:
         ``apply_depth_z()`` — see it for the actual banding logic.
         Inherited by AlienGraph."""
         apply_depth_z(self)
+
+    # ── facing from a named pose (after Phase C3b) ──────────────────────
+    #
+    # A profile pose named ``..._left`` (``standing_side_left``,
+    # ``lying_flat_left``) looks left; one named ``..._right``, or an
+    # acting pose without ``_left``, looks right.  A plain profile pose
+    # (``standing_side``) looks the same either way and says nothing.
+    # When the figure takes a pose that looks one way, by name, its
+    # ``facing`` follows,
+    # so its garments (the near arm, a jacket's opening, a belly, a
+    # seam) are on the side the pose looks toward.  A front-view pose
+    # leaves ``facing`` as it was.  Walking and running set ``facing``
+    # as before.
+
+    @property
+    def pose(self):
+        return self._pose
+
+    @pose.setter
+    def pose(self, value):
+        self._pose = value
+        hit = (getattr(self, "_pam_pose_facing", None) or {}).get(id(value))
+        if hit is not None and hit[0] is value and hit[1] is not None:
+            self.facing = hit[1]
+
+    def note_pose_facing(self, name, pose):
+        """Remember which way the pose named *name* looks, so that the
+        figure faces that way when it takes it.  Returns *pose*."""
+        if not isinstance(pose, dict):
+            return pose
+        facing = profile_facing(self, name, pose)
+        table = self.__dict__.setdefault("_pam_pose_facing", {})
+        table[id(pose)] = (pose, facing)
+        if len(table) > 64:                 # (acting poses are built anew)
+            for k in list(table)[:32]:
+                del table[k]
+        return pose
 
     def _to_world(self, p, off):
         """Map a scaled pose-space point to world space, honoring the

@@ -460,3 +460,25 @@ def test_the_places_gallery_traces(tmp_path):
     # it goes back into the belt at the end, held on his hips
     rec = tt.prop_object(T, "scroll")
     assert sorted(rec["holds"][-1]["joints"]) == ["lhip", "rhip"]
+
+
+# ── a named pose sets the way a figure faces ─────────────────────────────
+
+def test_a_left_or_right_pose_sets_the_way_a_figure_faces():
+    from pam.figure import HumanGraph
+    from pam.actions import _resolve_pose
+    f = HumanGraph(build="narrow")
+    assert f.facing == "right"
+    seen = []
+    for name in ("standing_side_left", "standing_side", "standing_front",
+                 "chin_hand", "chin_hand_left", "lying_flat_right"):
+        f.pose = _resolve_pose(name, fig=f)
+        seen.append(f.facing)
+    # a plain profile pose and a front view keep the way it faced; an
+    # acting pose looks right unless it is named _left
+    assert seen == ["left", "left", "left", "right", "left", "right"]
+    # set_pose and morph_to go through the same property
+    f.set_pose(_resolve_pose("standing_side_left", fig=f))
+    assert f.facing == "left"
+    # garments follow: the near arm of a figure looking left is its right
+    assert wardrobe.near_sides(f) == ("r",)

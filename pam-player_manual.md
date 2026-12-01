@@ -1861,7 +1861,7 @@ The region hulls refit to it on every frame: rounder, a garment fills out (in a 
 
 **Stock outfits.** `library/outfits/` has historical outfits (`shepherd`, `king`, `seer`, `associate`, `palace_guard`, `peasant`) and occupational ones (`scientist`, `business_suit`, `waiter`, `schoolteacher`), and `dog_in_winter`; its README lists their garments.
 
-**Facing.** Garments follow a human figure's facing as walking and running set it (as the Phase C2 sandals do): the near arm, a jacket's opening, a belly and a seam are on the side the figure last walked toward. A human posed to face left (`standing_side_left`) without walking keeps facing right for its garments.
+**Facing.** Garments follow the way a figure faces: the near arm, a jacket's opening, a belly and a seam are on the side it faces. Walking and running set it, and so does taking a pose by name that looks one way: a pose named `..._left` (`standing_side_left`, `chin_hand_left`, `lying_flat_left`) faces left; one named `..._right`, or an acting pose without `_left` (`chin_hand`), faces right. A plain profile pose (`standing_side`) looks the same either way and keeps the way the figure faced, and so does a front view. This holds for `morph`, `turn`, `fade_in` with a `pose`, steps of timed blocks and the routines. (The cast key `facing` is still for dogs and cats only.)
 
 ### The costume gallery
 
