@@ -1,0 +1,48 @@
+{
+  "rig": "human",
+  "format": 1,
+  "family": "biped",
+  "classes": ["HumanGraph"],
+  "figure_types": ["human"],
+  "joints": ["head", "neck", "lshoulder", "rshoulder", "torso",
+             "lelbow", "relbow", "lwrist", "rwrist",
+             "lhip", "rhip", "lknee", "rknee", "lankle", "rankle"],
+  "ground_joint": "lankle",
+  "scale": "body",
+  "chains": {
+    "lwrist": {"joints": ["lshoulder", "lelbow", "lwrist"], "straight_bend": "back"},
+    "rwrist": {"joints": ["rshoulder", "relbow", "rwrist"], "straight_bend": "back"},
+    "lankle": {"joints": ["lhip", "lknee", "lankle"], "straight_bend": "forward"},
+    "rankle": {"joints": ["rhip", "rknee", "rankle"], "straight_bend": "forward"}
+  },
+  "sockets": {
+    "head":     {"joint": "head"},
+    "head_top": {"joint": "head", "rim": [0.0, 1.0], "gap": 0.03},
+    "mouth":    {"joint": "head"},
+    "neck":     {"joint": "neck"},
+    "collar":   {"joint": "neck"},
+    "chest":    {"joints": ["lshoulder", "lhip"], "x": "origin"},
+    "back":     {"joints": ["lshoulder", "lhip"], "x": "origin"},
+    "shoulder_l": {"joint": "lshoulder"},
+    "shoulder_r": {"joint": "rshoulder"},
+    "hand_l":   {"joint": "lwrist"},
+    "hand_r":   {"joint": "rwrist"},
+    "hip_l":    {"joint": "lhip"},
+    "hip_r":    {"joint": "rhip"},
+    "pocket_l": {"joint": "lhip"},
+    "pocket_r": {"joint": "rhip"},
+    "belt":     {"joints": ["lhip", "rhip"]},
+    "foot_l":   {"joint": "lankle"},
+    "foot_r":   {"joint": "rankle"}
+  },
+  "roles": {
+    "manipulator":   ["hand_r", "hand_l"],
+    "support":       ["foot_l", "foot_r"],
+    "speech_origin": "mouth",
+    "attention":     "head",
+    "head_top":      "head_top",
+    "gesture":       ["hand_r", "hand_l", "head"]
+  },
+  "capabilities": ["walk", "run", "sit_down", "stand_up", "wave", "speak",
+                   "hands", "hold_in_hand", "wear", "constrain_limbs"]
+}

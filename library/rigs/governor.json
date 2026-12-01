@@ -1,0 +1,22 @@
+{
+  "rig": "governor",
+  "format": 1,
+  "family": "artificial",
+  "_comment": "The Governor of Venus: a dodecahedron with no pose system. It floats (no ground joint), has no limbs, and is placed and pulsed as a whole.",
+  "classes": ["GovernorGraph"],
+  "figure_types": ["dodecahedron", "governor"],
+  "joints": [],
+  "ground_joint": null,
+  "scale": "none",
+  "chains": {},
+  "sockets": {
+    "center": {"point": "center"},
+    "top":    {"point": "top"}
+  },
+  "roles": {
+    "speech_origin": "center",
+    "attention":     "center",
+    "head_top":      "top"
+  },
+  "capabilities": ["speak", "glow"]
+}

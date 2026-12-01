@@ -1661,6 +1661,66 @@ Nothing here is new screenplay syntax either. `trace2blender.py` builds a `.blen
 - By default the camera is tilted toward the floor in wide shots and level in close shots (an insert is framed as in Manim), and a speech bubble is raised to show where Manim draws it.
 - A line's fades (`frames_in`, `frames_out`) play in Blender over the same frames.
 
+## Rigs and sockets (Phase C1)
+
+Phase C1 of `pam-characters-wardrobe-props_plan.tex` changes nothing on screen. It writes down what each kind of figure is, in a *rig description* (`library/rigs/human.json`, `alien.json`, `dog.json`, `cat.json`, `governor.json`; the format is at the top of `pam/rigs.py`, and `library/rigs/README.md` lists who reads them). A rig description lists the figure's joints, its limbs (*chains*), named places on it (*sockets*), which sockets play which *roles* (what it holds things with, what it stands on, where it speaks from), and its *capabilities*.
+
+### A paw on a prop
+
+`constrain` takes any limb of the follower's own rig, so a dog's or a cat's paw can be held on a prop, a point or another figure's joint just as a hand can:
+
+```json
+{"action": "constrain", "id": "pat", "type": "joint_to_prop",
+ "who": "mio", "joint": "fl_paw", "prop": "ball", "point": "top", "blend": 4}
+```
+
+The four paws are `fl_paw`, `fr_paw` (front, near and far) and `rl_paw`, `rr_paw` (rear). A front leg starting out straight bends like a knee, a hind leg like an elbow; a bent leg keeps its bend, as an arm does.
+
+### Sockets on attachments
+
+An attachment (`attached` in `prop_transition`, in a `props` item, in the continuity ledger) may name a `socket` instead of a `joint` or `point`, and a `grip`: the place of the moved prop that goes on the socket (the same as `by`):
+
+```json
+{"action": "prop_transition", "prop": "bone",
+ "attached": {"to": "rex", "socket": "mouth"}}
+
+{"action": "prop_transition", "prop": "mug",
+ "attached": {"to": "bob", "socket": "hand_r", "grip": "bottom"}, "frames": 6}
+```
+
+| Figure | Sockets |
+|---|---|
+| human, alien | `head`, `head_top`, `mouth`, `neck`, `collar`, `chest`, `back`, `shoulder_l`, `shoulder_r`, `hand_l`, `hand_r`, `hip_l`, `hip_r`, `pocket_l`, `pocket_r`, `belt`, `foot_l`, `foot_r` |
+| dog, cat | `head`, `head_top`, `mouth`, `ear`, `neck`, `collar`, `chest`, `back`, `saddle`, `rump`, `tail_tip`, `paw_fl`, `paw_fr`, `paw_rl`, `paw_rr` |
+| Governor | `center`, `top` |
+| any prop | `center`, `top`, `bottom`, `left`, `right` (the `point` names) |
+
+A socket is a joint, or a place measured from one: `mouth` on a dog is on the front of its head circle, on the side it faces; `back` is a little above its spine; offsets grow with a cat's `size`. An attachment to a dog or a cat with neither `joint` nor `socket` puts the prop in its mouth (the first socket of its `manipulator` role); a human's stays the right hand.
+
+`reparent_prop` takes an attachment object as its `parent`. It is then the `prop_transition` that only moves the prop (`frames` as on a transition; without it, at once). `reparent_prop` with a prop name or `null` is unchanged.
+
+```json
+{"action": "reparent_prop", "prop": "mug",
+ "parent": {"to": "bob", "socket": "hand_r", "grip": "bottom"}, "frames": 6}
+```
+
+`spawn_prop` with `on_head_of` places the prop on the owner's `head_top` socket (a hat, cap or hair) or `head`, and `on_torso_of` on `chest`, exactly where it went before.
+
+### What the validator checks now
+
+- An action the character's rig cannot perform is an error (`not-capable`): `walk_to`, `run_to`, `sit_down`, `stand_up`, `wave`, the hand actions (`pick_up`, `grab`, `carry`, `hand_to`, ...) and the choreography routines need a figure with hands and legs; a dog or a cat trots (`trot_to`). The table is `library/rigs/actions.json`.
+- A `constrain` joint must end one of the follower's own limbs: `rwrist` is not a dog's.
+- An attachment to a joint or a socket the character does not have is an error, and says what it can hold things with ("'rex' is a dog (quadruped) and has no joint 'rwrist'; it holds things with its socket 'mouth' ...").
+- A human's `build` must be a build or an alias of one. The aliases are `medium` and `average` (`default`), `stocky` (`broad`), `slim` and `thin` (`narrow`).
+
+### Fountain
+
+A `CHARACTER` line with `type=quadruped` (or `dog`, `cat`) makes a four-legged figure, and its walks and runs are written as `trot_to`. A dog has no builds yet: `build=stocky` is kept in the cast for Phase C5 and drawn as the dog is.
+
+### In the trace and in Blender
+
+An attachment in the trace (`prop_attached`, `prop_state_changed`) records its `socket` and `grip`, with the `joint` the socket rides on; a contact constraint records the three joints of the limb it moves. `trace2blender.py` puts a prop on its socket where Manim does and solves a paw held on a prop as it solves a hand. Nothing new is drawn.
+
 ## Checking a screenplay first
 
 `pam-validate scene.json` checks all of the above without rendering. `pam-validate scene.json --frames` also lists every duration in the screenplay that is not a whole number of frames at 15 fps, with the value it rounds to.

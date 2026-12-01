@@ -1,0 +1,46 @@
+# Rig descriptions
+
+Phase C1 of `pam-characters-wardrobe-props_plan.tex`. Each file here
+tells the rest of PAM what one kind of figure *is*: its joints, its limb
+chains, its named attachment points (*sockets*), which sockets play
+which *roles*, and which *capabilities* (kinds of action) it has. The
+classes that draw the figures (`HumanGraph`, `DogGraph`, ...) are not
+changed by them.
+
+| File | Classes | Family | Notes |
+|---|---|---|---|
+| `human.json` | `HumanGraph` | biped | four two-bone limbs (wrists, ankles) |
+| `alien.json` | `AlienGraph` | biped | the human skeleton with the torso split in two |
+| `dog.json` | `DogGraph` | quadruped | 19 joints; four leg chains, a tail; holds things in its mouth |
+| `cat.json` | `CatGraph` | quadruped | extends `dog.json`; sockets grow with the cat's `size`; manipulates with a forepaw first |
+| `governor.json` | `GovernorGraph` | artificial | no joints, no ground joint; sockets on its bounding box |
+| `actions.json` | | | which capability each action needs |
+
+Who reads them (`pam/rigs.py` loads them):
+
+* the contact solver (`pam/constraints.py`): a figure's limbs are the
+  two-bone chains of its rig, so `joint_to_prop` can put a cat's paw on
+  a prop (`"joint": "fl_paw"`);
+* prop attachments (`pam/prop_states.py`): `"socket"` on an attachment
+  names a socket of the character (`hand_r`, `mouth`, `head_top`, ...)
+  or of the prop (`center`, `top`, `bottom`, `left`, `right`);
+  `"grip"` names the place of the moved prop that goes there;
+* `spawn_prop` with `on_head_of` and `on_torso_of` (the sockets
+  `head_top`, `head` and `chest`);
+* the validator (`pam/validate.py`): an action the rig cannot perform,
+  a joint or socket the figure does not have;
+* the tracer and `trace2blender.py`: attachments record their socket,
+  and a contact constraint records the limb it moves, so the Blender
+  build solves a paw as it solves a hand.
+
+The format is described at the top of `pam/rigs.py`. It already allows
+for the families to come in Phase C5: a figure with no ground joint
+(`"ground_joint": null`: fish, the Governor), chains of more than three
+joints (`"solver": "fabrik"`: an octopus arm, a long tail), and a
+single hinge (`"hinges"`: a clam). Sketches of those three are kept
+with the tests in `tests/rigs/`; they are not part of the library until
+their figures exist.
+
+To add a figure class: write its rig description here (or `extends`
+an existing one), list the class in `"classes"` and its cast
+`figure_type` in `"figure_types"`, and run `pytest -k rigs`.

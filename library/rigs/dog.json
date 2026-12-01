@@ -1,0 +1,46 @@
+{
+  "rig": "dog",
+  "format": 1,
+  "family": "quadruped",
+  "classes": ["DogGraph"],
+  "figure_types": ["dog", "quadruped"],
+  "joints": ["head", "neck", "spine_front", "spine_mid", "spine_rear", "tail",
+             "fl_hip", "fl_knee", "fl_paw", "fr_hip", "fr_knee", "fr_paw",
+             "rl_hip", "rl_knee", "rl_paw", "rr_hip", "rr_knee", "rr_paw"],
+  "ground_joint": "fl_paw",
+  "scale": "depth",
+  "chains": {
+    "fl_paw": {"joints": ["fl_hip", "fl_knee", "fl_paw"], "straight_bend": "forward"},
+    "fr_paw": {"joints": ["fr_hip", "fr_knee", "fr_paw"], "straight_bend": "forward"},
+    "rl_paw": {"joints": ["rl_hip", "rl_knee", "rl_paw"], "straight_bend": "back"},
+    "rr_paw": {"joints": ["rr_hip", "rr_knee", "rr_paw"], "straight_bend": "back"},
+    "tail":   {"joints": ["spine_mid", "spine_rear", "tail"], "solver": "none"}
+  },
+  "sockets": {
+    "head":      {"joint": "head"},
+    "head_top":  {"joint": "head", "rim": [0.0, 1.0], "gap": 0.03},
+    "mouth":     {"joint": "head", "rim": [0.87, -0.5]},
+    "ear":       {"joint": "head", "rim": [-0.5, 0.87]},
+    "neck":      {"joint": "neck"},
+    "collar":    {"joint": "neck"},
+    "chest":     {"joint": "spine_front"},
+    "back":      {"joint": "spine_mid", "offset": [0.0, 0.1]},
+    "saddle":    {"joint": "spine_mid", "offset": [0.0, 0.1]},
+    "rump":      {"joint": "spine_rear"},
+    "tail_tip":  {"joint": "tail"},
+    "paw_fl":    {"joint": "fl_paw"},
+    "paw_fr":    {"joint": "fr_paw"},
+    "paw_rl":    {"joint": "rl_paw"},
+    "paw_rr":    {"joint": "rr_paw"}
+  },
+  "roles": {
+    "manipulator":   ["mouth", "paw_fl"],
+    "support":       ["paw_fl", "paw_fr", "paw_rl", "paw_rr"],
+    "speech_origin": "mouth",
+    "attention":     "head",
+    "head_top":      "head_top",
+    "gesture":       ["tail_tip", "ear", "head"]
+  },
+  "capabilities": ["trot", "sit", "speak", "hold_in_mouth", "wear",
+                   "constrain_limbs"]
+}

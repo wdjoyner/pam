@@ -1,0 +1,17 @@
+{
+  "rig": "cat",
+  "format": 1,
+  "extends": "dog",
+  "_comment": "CatGraph is a DogGraph with cat poses, a size factor and a face: the dog's skeleton, chains and sockets, scaled by the cat's size. The cat can also manipulate with a forepaw.",
+  "classes": ["CatGraph"],
+  "figure_types": ["cat"],
+  "scale": "size",
+  "roles": {
+    "manipulator":   ["paw_fl", "mouth"],
+    "support":       ["paw_fl", "paw_fr", "paw_rl", "paw_rr"],
+    "speech_origin": "mouth",
+    "attention":     "head",
+    "head_top":      "head_top",
+    "gesture":       ["tail_tip", "ear", "head"]
+  }
+}

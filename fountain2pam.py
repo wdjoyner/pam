@@ -4381,13 +4381,27 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
         char_scale = annot.get("scale") or {"sy": scale, "sx": scale, "anchor": "lankle"}
         gender = annot.get("gender", "")
 
+        # The figure: a CHARACTER line's type=quadruped (or dog, cat)
+        # makes a four-legged figure (Phase C1; see library/rigs/), any
+        # other type a human, or an alien by its build.
+        _ctype = str(annot.get("type", "human")).lower()
+        if _ctype in ("quadruped", "dog"):
+            _ftype = "dog"
+        elif _ctype == "cat":
+            _ftype = "cat"
+        else:
+            _ftype = "alien" if build in ("alien", "alien_female") else "human"
         entry = {
-            "figure_type": "alien" if build in ("alien", "alien_female") else "human",
+            "figure_type": _ftype,
             "build":  build,
             "gender": gender,
-            "pose":   "standing_front",
+            "pose":   {"dog": "dog_standing",
+                       "cat": "cat_sitting"}.get(_ftype, "standing_front"),
             "scale":  char_scale,
-            "offset": [char_positions[cname], 0, 0],
+            # (a four-legged figure stands with its paws on the floor,
+            # as a dog spawned beside the humans does)
+            "offset": [char_positions[cname],
+                       -1.95 if _ftype in ("dog", "cat") else 0, 0],
             "style":  {"head_label": annot.get("label") or cname.title(), **palette},
         }
         if annot.get("color"):
@@ -5406,6 +5420,15 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
             "position":     "centre",
         }
 
+    # Phase C1: a four-legged character from a CHARACTER line
+    # (type=quadruped, dog or cat) trots where a human would walk or run
+    _four_legged = {k for k, v in cast_spec.items()
+                    if isinstance(v, dict)
+                    and v.get("figure_type") in ("dog", "cat")
+                    and "spawn" not in v}
+    if _four_legged:
+        actions = _quadruped_locomotion(actions, _four_legged)
+
     prompts = {
         "title":           title_text or Path(fountain_path).stem,
         "source":          str(Path(fountain_path).name),
@@ -5710,6 +5733,23 @@ def load_characters_json(path: str, cast_spec: dict) -> None:
             derived_palette = _palette_from_color(stored_color)
             entry["style"].update(derived_palette)
             entry["color"] = stored_color
+
+
+def _quadruped_locomotion(actions: list, names: set) -> list:
+    """*actions* with every walk_to or run_to of a four-legged character
+    in *names* turned into a trot_to (Phase C1: a dog's or a cat's rig
+    has no walk or run; see library/rigs/actions.json)."""
+    out = []
+    for a in actions:
+        if isinstance(a, dict) and a.get("action") in ("walk_to", "run_to") \
+                and a.get("who") in names:
+            b = {k: v for k, v in a.items()
+                 if k not in ("action", "who", "style")}
+            a = {"action": "trot_to", "prop": a["who"], **b}
+        elif isinstance(a, dict) and isinstance(a.get("do"), list):
+            a = {**a, "do": _quadruped_locomotion(a["do"], names)}
+        out.append(a)
+    return out
 
 
 def _validate(actions: list, cast_spec: dict) -> list[str]:

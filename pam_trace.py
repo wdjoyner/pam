@@ -340,7 +340,9 @@ says what each stretch of motion is.  The types:
   prop_state_changed prop, frames, changed, from, to, attached, display,
                      text, cause (the "prop_events" record)
   prop_attached      prop, object, attach: the prop object is on this
-                     attachment from here
+                     attachment from here (since Phase C1 an attachment
+                     may name a "socket" of the character's rig, with
+                     the "joint" it rides on, and a "grip" on the prop)
   display_changed    prop, display: what a display shows from here
   text_changed       prop, state, reads (each line's words; struck runs
                      in [brackets]), frames: what a text-bearing prop

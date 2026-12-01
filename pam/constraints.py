@@ -46,7 +46,9 @@ Keys of ``constrain``:
 ``type``          ``joint_to_joint``, ``joint_to_prop``,
                   ``joint_to_point`` or ``root_lock``
 ``who``           the figure that yields (the *follower*)
-``joint``         follower's end joint: a wrist or an ankle
+``joint``         follower's end joint: the end of one of its limbs, as
+                  its rig description lists them (a human's wrist or
+                  ankle, a dog's or cat's paw: ``fl_paw``, ...)
                   (root_lock: the joint that stays put, default lankle)
 ``target``        joint_to_joint: the other figure (the *driver*)
 ``target_joint``  joint_to_joint: the driver's joint the hand stays on
@@ -120,13 +122,19 @@ from manim import Mobject
 from pam import hooks as _hooks
 from pam import timeline as _tl
 
-# joint -> (root, middle, end) of the two-bone chain it ends
-CHAINS = {
-    "lwrist": ("lshoulder", "lelbow", "lwrist"),
-    "rwrist": ("rshoulder", "relbow", "rwrist"),
-    "lankle": ("lhip", "lknee", "lankle"),
-    "rankle": ("rhip", "rknee", "rankle"),
-}
+from pam import rigs as _rigs
+
+# joint -> (root, middle, end) of the two-bone chain it ends, for a
+# human.  Since Phase C1 the chains are read from the figure's rig
+# description (library/rigs/); ``chains_of(fig)`` gives any figure's,
+# so a dog's or a cat's paw can be held on a prop too.
+CHAINS = _rigs.two_bone_chains(_rigs.load("human"))
+
+
+def chains_of(fig):
+    """``{end joint: (root, middle, end)}`` of the limbs of *fig* the
+    two-bone solver can move, from its rig description."""
+    return _rigs.two_bone_chains(_rigs.rig_for(fig))
 
 TYPES = ("joint_to_joint", "joint_to_prop", "joint_to_point", "root_lock")
 
@@ -233,9 +241,11 @@ def _place(fig, joints: dict):
 
 def _followers(fig):
     """Mobjects PAM keeps on a joint with an updater (gloves, shoes,
-    face, torso icon, name tag)."""
+    face, torso icon, name tag; a cat's fur, face and tail; a dog's
+    harness)."""
     out = []
-    for attr in ("head_face", "torso_icon", "_name_tag"):
+    for attr in ("head_face", "torso_icon", "_name_tag", "decor",
+                 "harness"):
         m = getattr(fig, attr, None)
         if m is not None:
             out.append(m)
@@ -281,12 +291,15 @@ class _Limb(Constraint):
 
     def __init__(self, cid, who, fig, joint, blend=0, bend="keep"):
         super().__init__(cid, who, fig)
-        if joint not in CHAINS:
+        chains = chains_of(fig)
+        if joint not in chains:
             raise ValueError(
                 f"{self.type}: '{joint}' does not end a two-bone limb; "
-                f"use one of {sorted(CHAINS)}")
+                f"use one of {sorted(chains)}")
         self.joint = joint
-        self.root, self.mid, self.end = CHAINS[joint]
+        self.root, self.mid, self.end = chains[joint]
+        self._bend_forward = _rigs.straight_bend(
+            _rigs.rig_for(fig), joint) == "forward"
         self.joints = (self.root, self.mid, self.end)
         self.blend = max(0, int(blend or 0))
         self.bend = bend
@@ -325,7 +338,7 @@ class _Limb(Constraint):
                 s = side_of(r, e, m)
             if s == 0:              # limb straight: elbows bend back and
                 s = -1 if tgt[0] >= r[0] else 1     # down, knees forward
-                if self.end.endswith("ankle"):
+                if self._bend_forward:  # (the rig's "straight_bend")
                     s = -s
             self.sign = s
 
@@ -631,9 +644,10 @@ def build(step: dict, get_fig, get_prop=None) -> Constraint | None:
         c = RootLock(cid, who, fig, joint=step.get("joint", "lankle"))
     elif ctype in ("joint_to_prop", "joint_to_point"):
         joint = step.get("joint")
-        if joint not in CHAINS or joint not in fig.dots:
+        chains = chains_of(fig)
+        if joint not in chains or joint not in fig.dots:
             print(f"PAMPlayer: constrain '{cid}' — 'joint' must be one "
-                  f"of {sorted(CHAINS)}, got {joint!r}; skipping.")
+                  f"of {sorted(chains)}, got {joint!r}; skipping.")
             return None
         point = step.get("point")
         kw = dict(blend=step.get("blend", 0), bend=step.get("bend", "keep"))
@@ -675,9 +689,10 @@ def build(step: dict, get_fig, get_prop=None) -> Constraint | None:
             print(f"PAMPlayer: constrain '{cid}' — '{target}' has no "
                   f"joint '{tj}', skipping.")
             return None
-        if joint not in CHAINS or joint not in fig.dots:
+        chains = chains_of(fig)
+        if joint not in chains or joint not in fig.dots:
             print(f"PAMPlayer: constrain '{cid}' — 'joint' must be one "
-                  f"of {sorted(CHAINS)}, got {joint!r}; skipping.")
+                  f"of {sorted(chains)}, got {joint!r}; skipping.")
             return None
         c = JointToJoint(cid, who, fig, joint, target, tfig, tj,
                          blend=step.get("blend", 0),

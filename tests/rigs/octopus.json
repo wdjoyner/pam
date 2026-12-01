@@ -1,0 +1,91 @@
+{
+  "rig": "octopus",
+  "format": 1,
+  "family": "cephalopod",
+  "_comment": "A sketch for Phase C5: a soft body with arms of many segments (only two arms shown).",
+  "classes": [
+    "OctopusGraph"
+  ],
+  "figure_types": [
+    "octopus"
+  ],
+  "joints": [
+    "mantle",
+    "head",
+    "a1_0",
+    "a1_1",
+    "a1_2",
+    "a1_3",
+    "a1_4",
+    "a1_5",
+    "a2_0",
+    "a2_1",
+    "a2_2",
+    "a2_3",
+    "a2_4",
+    "a2_5"
+  ],
+  "ground_joint": null,
+  "scale": "size",
+  "chains": {
+    "a1_5": {
+      "joints": [
+        "a1_0",
+        "a1_1",
+        "a1_2",
+        "a1_3",
+        "a1_4",
+        "a1_5"
+      ],
+      "solver": "fabrik"
+    },
+    "a2_5": {
+      "joints": [
+        "a2_0",
+        "a2_1",
+        "a2_2",
+        "a2_3",
+        "a2_4",
+        "a2_5"
+      ],
+      "solver": "fabrik"
+    }
+  },
+  "sockets": {
+    "head": {
+      "joint": "head"
+    },
+    "arm_1": {
+      "joint": "a1_5"
+    },
+    "arm_2": {
+      "joint": "a2_5"
+    },
+    "mouth": {
+      "joint": "head",
+      "rim": [
+        0.0,
+        -1.0
+      ]
+    }
+  },
+  "roles": {
+    "manipulator": [
+      "arm_1",
+      "arm_2"
+    ],
+    "speech_origin": "mouth",
+    "attention": "head",
+    "gesture": [
+      "arm_1",
+      "arm_2"
+    ]
+  },
+  "capabilities": [
+    "crawl",
+    "jet",
+    "ink",
+    "speak",
+    "hold_in_hand"
+  ]
+}

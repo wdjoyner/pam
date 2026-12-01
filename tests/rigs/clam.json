@@ -1,0 +1,24 @@
+{
+  "rig": "clam",
+  "format": 1,
+  "family": "bivalve",
+  "_comment": "A sketch for Phase C5: two shells on a single hinge.",
+  "classes": ["ClamGraph"],
+  "figure_types": ["clam"],
+  "joints": ["hinge", "lip_upper", "lip_lower"],
+  "ground_joint": "hinge",
+  "scale": "size",
+  "chains": {},
+  "hinges": {"shell": {"joint": "hinge", "parts": ["upper", "lower"], "range": [0, 70]}},
+  "sockets": {
+    "mouth": {"joints": ["lip_upper", "lip_lower"]},
+    "top": {"joint": "lip_upper"}
+  },
+  "roles": {
+    "manipulator": ["mouth"],
+    "speech_origin": "mouth",
+    "attention": "mouth",
+    "head_top": "top"
+  },
+  "capabilities": ["open", "snap_shut", "hold_in_mouth"]
+}

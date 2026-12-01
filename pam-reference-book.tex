@@ -6322,6 +6322,123 @@ longer drifts from the hand over the whole hold (the phone and the
 scroll in Scene 6), and a camera cut on the first frame of a
 constrained limb shows the limb as it is after the cut.
 
+\subsection{14.19 Rigs and sockets (Phase C1)}\label{rigs-and-sockets}\index{rig descriptions}\index{sockets}\index{socket@\texttt{socket}}\index{grip@\texttt{grip}}\index{library/rigs@\texttt{library/rigs}}
+
+Phase C1 of \texttt{pam-characters-wardrobe-props\_plan.tex} changes
+nothing on screen. It records what each kind of figure is, in a
+\emph{rig description}: a JSON file in \texttt{library/rigs/} for each
+figure class (\texttt{human.json}, \texttt{alien.json},
+\texttt{dog.json}, \texttt{cat.json}, \texttt{governor.json}). The
+classes that draw the figures are unchanged; \texttt{pam/rigs.py} reads
+the files for the solver, the prop attachments, the validator, the
+tracer and the Blender exporter. The format is described at the top of
+\texttt{pam/rigs.py}.
+
+\begin{verbatim}
+{"rig": "dog", "format": 1, "family": "quadruped",
+ "classes": ["DogGraph"], "figure_types": ["dog", "quadruped"],
+ "joints": [...], "ground_joint": "fl_paw", "scale": "depth",
+ "chains": {"fl_paw": {"joints": ["fl_hip", "fl_knee", "fl_paw"],
+                       "straight_bend": "forward"}, ...},
+ "sockets": {"mouth": {"joint": "head", "rim": [0.87, -0.5]},
+             "back":  {"joint": "spine_mid", "offset": [0.0, 0.1]}, ...},
+ "roles": {"manipulator": ["mouth", "paw_fl"], ...},
+ "capabilities": ["trot", "sit", "speak", "hold_in_mouth", ...]}
+\end{verbatim}
+
+\begin{itemize}
+\tightlist
+\item
+  \emph{Chains} are the figure's limbs, named by their end joint. A
+  chain of three joints is moved by the two-bone solver; longer chains
+  (\texttt{"solver": "fabrik"}, an octopus arm) and chains that only
+  follow poses (\texttt{"solver": "none"}, a tail) are allowed by the
+  format for Phase C5. \texttt{straight\_bend} says which way a limb
+  that starts out straight bends: \texttt{back} like an elbow,
+  \texttt{forward} like a knee.
+\item
+  A \emph{socket} is a joint, or several (their middle), with optional
+  \texttt{rim} (a direction: on the edge of the joint's circle, such
+  as a head), \texttt{gap} (a further distance along it),
+  \texttt{offset} (scaled with the figure and mirrored when it faces
+  left) and \texttt{x: "origin"}. A figure without joints (the
+  Governor) has sockets on its bounding box.
+\item
+  \emph{Roles}: \texttt{manipulator}, \texttt{support},
+  \texttt{speech\_origin}, \texttt{attention}, \texttt{head\_top},
+  \texttt{gesture}. Each names sockets.
+\item
+  \emph{Capabilities}: \texttt{library/rigs/actions.json} says which
+  capability each action needs, and which keys of the step name the
+  figures that need it.
+\item
+  The format also allows a figure that floats
+  (\texttt{"ground\_joint": null}) and a single hinge
+  (\texttt{"hinges"}: a clam). Sketches of a swimmer, an octopus and a
+  clam are kept with the tests (\texttt{tests/rigs/}).
+\end{itemize}
+
+\paragraph{A paw on a prop.} \texttt{constrain} takes any two-bone
+limb of the follower's own rig, so a dog's or a cat's paw
+(\texttt{fl\_paw}, \texttt{fr\_paw}, \texttt{rl\_paw},
+\texttt{rr\_paw}) can be held on a prop, a point or a joint:
+
+\begin{verbatim}
+{"action": "constrain", "id": "pat", "type": "joint_to_prop",
+ "who": "mio", "joint": "fl_paw", "prop": "ball", "point": "top",
+ "blend": 4}
+\end{verbatim}
+
+\paragraph{Sockets and grips on attachments.} An attachment may name a
+\texttt{socket} of the character (\texttt{hand\_r}, \texttt{mouth},
+\texttt{head\_top}, \ldots) or of the prop (\texttt{center},
+\texttt{top}, \texttt{bottom}, \texttt{left}, \texttt{right}), instead
+of a \texttt{joint} or a \texttt{point}, and a \texttt{grip}: the place
+of the moved prop that goes on it (the same as \texttt{by}).
+\texttt{reparent\_prop} with an attachment object as its
+\texttt{parent} is the \texttt{prop\_transition} that only moves the
+prop.
+
+\begin{verbatim}
+{"action": "prop_transition", "prop": "bone",
+ "attached": {"to": "rex", "socket": "mouth"}}
+
+{"action": "reparent_prop", "prop": "mug",
+ "parent": {"to": "bob", "socket": "hand_r", "grip": "bottom"},
+ "frames": 6}
+\end{verbatim}
+
+An attachment to a character with neither \texttt{joint} nor
+\texttt{socket} is the right wrist of a figure with hands, and
+otherwise the first socket of its \texttt{manipulator} role (a dog's
+mouth). \texttt{spawn\_prop} with \texttt{on\_head\_of} uses the
+sockets \texttt{head\_top} (hats, caps, hair) and \texttt{head}, and
+\texttt{on\_torso\_of} the socket \texttt{chest}; the props go exactly
+where they went before.
+
+\paragraph{The validator.} New errors: an action the character's rig
+cannot perform (\texttt{not-capable}: \texttt{walk\_to} for a dog,
+\texttt{pick\_up} for a cat); a \texttt{constrain} joint that does not
+end one of the follower's limbs; a joint or socket the character does
+not have, or a socket the prop does not have; and a human's build that
+is neither a build nor an alias of one (\texttt{unknown-build}). The
+aliases are \texttt{medium} and \texttt{average} (for
+\texttt{default}), \texttt{stocky} (\texttt{broad}), \texttt{slim} and
+\texttt{thin} (\texttt{narrow}).
+
+\paragraph{Fountain.} A \texttt{CHARACTER} line with
+\texttt{type=quadruped} (or \texttt{dog}, \texttt{cat}) makes a
+four-legged figure whose walks and runs are written as
+\texttt{trot\_to}. A dog has no builds yet; its \texttt{build} is kept
+in the cast for Phase C5.
+
+\paragraph{The trace and Blender.} An attachment in the trace records
+its \texttt{socket} and \texttt{grip}, with the \texttt{joint} the
+socket rides on, and a contact constraint the three joints of its limb.
+\texttt{trace2blender.py} puts a prop on its socket where Manim does
+and solves a paw held on a prop as it solves a hand. Every golden
+trace is unchanged.
+
 \chapter{Character Properties
 Reference}\label{character-properties-reference}
 
