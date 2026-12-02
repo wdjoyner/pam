@@ -27,6 +27,14 @@ these files change nothing they draw. They are to props what
 | `jug.json` | `jug`, `pitcher` | rigid, container | pick_up, place, give, pour, fill, empty | new; machine `vessel`; three cups |
 | `box.json` | `box` | rigid, articulated, container | pick_up, place, give, open, close, put_in, take_out | new; machine `openable`; hides what is in it |
 | `book.json` | `book` | rigid, articulated, text_bearing | pick_up, place, give, throw, read, open, close | new; machine `openable` |
+| `taxi_meter.json` | `taxi_meter` | rigid, articulated, container | pick_up, place, give, press, produce, read | Phase C4b; machine `meter`; its flag is the `control`, its slot the `outlet`; hides what waits in it |
+| `receipt.json` | `receipt` | rigid, text_bearing | pick_up, place, give, throw, read | Phase C4b; machine `printout`; held by its `end` |
+| `punch_card.json` | `punch_card` | rigid, text_bearing | pick_up, place, give, throw, read | Phase C4b; machine `punch_card` |
+| `whip.json` | `whip` | rigid | pick_up, place, give, throw | Phase C4b; its `handle` and `tip` |
+| `ribs.json` | `ribs` | rigid | pick_up, place, give, throw | Phase C4b; foil-wrapped |
+| `tumbleweed.json` | `tumbleweed` | rigid | pick_up, place, give, throw | Phase C4b |
+| `steps.json` | `steps` | support | place_on | Phase C4b; the builder measures `foot`, `step1` ... `top` exactly |
+| `sign.json` | `sign` | support, text_bearing | read | Phase C4b |
 
 A prop type with no file here is a plain rigid prop: it affords
 `pick_up`, `place`, `give` and `throw`, and nothing else.
@@ -39,7 +47,9 @@ renderer):
 * the contact solver (`pam/constraints.py`): the `point` of
   `joint_to_prop` may name a socket;
 * the macros (`pam/macros.py`): what a hand takes, where a prop is put,
-  where a sitter's hips go, what is opened, drunk from, filled;
+  where a sitter's hips go, what is opened, drunk from, filled, what a
+  hand presses (`control`, Phase C4b) and where what a prop produces
+  comes out (`outlet`);
 * the validator (`pam/validate.py`): an action a prop does not afford
   (`not-afforded`), a socket it does not have;
 * `trace2blender.py`: an empty on each socket (`socket.<prop>.<name>`).
@@ -53,7 +63,8 @@ are sockets of every prop). It may move with the prop's state
 while an openable prop swings. A builder that draws a moving part can
 also give an exact place for a socket (`pam_point`): the box's lid edge,
 the book's page edge and the door's handle are measured on the part as
-it is drawn.
+it is drawn, and (Phase C4b) the sockets of the taxi meter, the receipt,
+the punch card, the whip and the ribs turn with the prop.
 
 To describe a prop type: write its file here, list its types, and run
 `pytest -k macros` (the first test checks every description).

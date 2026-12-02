@@ -66,6 +66,10 @@ Roles
 ``lip``       what is put to the mouth (``drink``)
 ``spout``     what pours (``fill`` from it, ``empty``)
 ``text``      where a reader looks (``read``)
+``control``   what a hand presses, pulls or slaps to change its state
+              (``press``; Phase C4b: a taxi meter's flag)
+``outlet``    where what it produces comes out (``produce``; Phase
+              C4b: a taxi meter's slot)
 
 Affordances
 -----------
@@ -96,7 +100,9 @@ CATEGORIES = ("rigid", "articulated", "container", "text_bearing",
               "deformable", "composite", "support", "electronic",
               "vehicle")
 ROLES = ("grip", "seat", "surface", "handle", "opening", "inside", "lip",
-         "spout", "text")
+         "spout", "text",
+         # Phase C4b
+         "control", "outlet")
 BOX_POINTS = {"center": (0.0, 0.0), "top": (0.0, 0.5),
               "bottom": (0.0, -0.5), "left": (-0.5, 0.0),
               "right": (0.5, 0.0)}
@@ -120,6 +126,9 @@ AFFORDANCES = {
     "fill":     ("opening", "filled"),
     "pour":     ("spout", "poured from"),
     "empty":    ("spout", "emptied"),
+    # Phase C4b
+    "press":    ("control", "pressed"),
+    "produce":  ("outlet", "made to produce a prop"),
 }
 # what a prop with no description affords: a plain rigid prop
 RIGID = ("pick_up", "place", "give", "throw")

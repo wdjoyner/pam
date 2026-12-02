@@ -2471,7 +2471,10 @@ BACK_TYPES = {"door": WALL_Y - 0.06, "pocket_door": WALL_Y - 0.06,
 MODEL_KINDS = ("knife_handle", "knife_blade", "scroll", "rope_piece",
                "garment", "garment_band", "garment_hull",
                # Phase C4a (pam/props_household.py)
-               "cup", "jug", "box", "book")
+               "cup", "jug", "box", "book",
+               # Phase C4b (pam/props_layers.py): drawn in layers that
+               # the display shows or hides
+               "layers")
 # Garments (Phase C2, pam/wardrobe.py) built as solids; the others
 # (crown, glasses, collar, bow tie, name tag) are their Manim outlines
 # extruded, as any cutout.
@@ -2627,6 +2630,34 @@ def box_center_shift(points, angle_deg):
     xs = [x * c - y * sn for x, y in points]
     ys = [x * sn + y * c for x, y in points]
     return ((max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2)
+
+
+def layer_rule_on(rule, display):
+    """True when a layer with *rule* shows for *display*: the same test
+    as ``pam.props_layers.rule_on`` (copied here so that Blender's own
+    Python needs nothing of PAM's; tests/test_props_balak.py checks
+    that the two agree)."""
+    v = (display or {}).get(rule.get("field"), 0)
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        v = 0
+    v = int(v)
+    d = int(rule.get("div", 1) or 1)
+    if d != 1:
+        v = v // d
+    if rule.get("mod"):
+        v = v % int(rule["mod"])
+    if "min" in rule and v < rule["min"]:
+        return False
+    if "max" in rule and v >= rule["max"]:
+        return False
+    return True
+
+
+def layer_total(rec):
+    """How many drawn parts a layered prop has, base and layers."""
+    m = rec.get("model") or {}
+    return len(m.get("base") or []) + sum(
+        len(L.get("parts") or []) for L in m.get("layers") or ())
 
 
 def prop_type(rec):
@@ -3421,6 +3452,29 @@ class PropBuilder:
                 (h0[0] + W * along[0] + L * up[0],
                  h0[1] + W * along[1] + L * up[1]),
                 (h0[0] + L * up[0], h0[1] + L * up[1])]
+
+    def build_layers(self, plan, root, tag, rows):
+        """A layered prop (Phase C4b, pam/props_layers.py): each layer
+        of its model built as a cutout and shown while the display row
+        passes the layer's rule, as Manim shows it."""
+        rule_on = layer_rule_on
+        rec = plan.rec
+        m = rec.get("model") or {}
+        out = []
+        order = len(m.get("base") or [])
+        total = layer_total(rec)
+        initial = m.get("display") or {}
+        rows = rows or [(0.0, initial)]
+        for L in m.get("layers") or ():
+            objs = self.build_cutout(plan, root, f"{tag}.{L['name']}",
+                                     L.get("parts") or [], order, total)
+            order += len(L.get("parts") or [])
+            rule = L.get("rule") or {}
+            self.show_when(objs, rows, lambda r, _r=rule: rule_on(_r, r),
+                           rec)
+            out += objs
+        self.layered = getattr(self, "layered", 0) + 1
+        return out
 
     def build_box(self, plan, root, tag, rows):
         """A box and its lid, turned up about its hinge by the trace's
@@ -4373,13 +4427,16 @@ class PropBuilder:
         apply_keys(self.bpy, mir, "scale", [(0, 0, lambda v: v)], keys)
         return mir
 
-    def build_cutout(self, plan, root, tag):
+    def build_cutout(self, plan, root, tag, parts=None, order0=0, total=None):
         """Extrude the Manim outline: filled shapes become thin solids,
         strokes become round tubes; later parts sit closer to the camera
-        (Manim draws them on top)."""
+        (Manim draws them on top).  *parts* (default: the prop's
+        geometry) may be given, *order0* of *total* in drawing order (a
+        layered prop's layers, Phase C4b)."""
         bpy = self.bpy
-        geo = plan.rec.get("geometry") or {}
-        parts = geo.get("parts") or []
+        if parts is None:
+            geo = plan.rec.get("geometry") or {}
+            parts = geo.get("parts") or []
         out = []
         merge = len(parts) > 24
         groups = {}
@@ -4390,7 +4447,7 @@ class PropBuilder:
             if p["stroke_width"] > 0 and p["stroke_opacity"] >= 0.2:
                 groups.setdefault(("stroke", p["stroke"], p["stroke_width"])
                                   if merge else ("stroke", i), []).append((i, p))
-        n = max(len(parts), 1)
+        n = max(total or len(parts), 1)
         for key, items in groups.items():
             kind = key[0]
             cu = bpy.data.curves.new(f"{tag}.{kind}", "CURVE")
@@ -4411,7 +4468,7 @@ class PropBuilder:
             if not cu.splines:
                 bpy.data.curves.remove(cu)
                 continue
-            order = min(i for i, _ in items)
+            order = order0 + min(i for i, _ in items)
             ob = bpy.data.objects.new(f"{tag}.{kind}", cu)
             self.col.objects.link(ob)
             ob.parent = root
@@ -4645,6 +4702,11 @@ class PropBuilder:
                                        self.display_rows(rec))
             elif k == "book":
                 parts = []      # its cover and pages come with its state
+            elif k == "layers":
+                parts = self.build_cutout(
+                    plan, body, tag + ".base",
+                    (rec.get("model") or {}).get("base") or [], 0,
+                    layer_total(rec))
             elif k in ("desk", "table"):
                 parts = self.build_desk(plan, root, tag)
             elif k == "door":
@@ -4706,6 +4768,9 @@ class PropBuilder:
             if k == "book":
                 parts += self.build_book(plan, body, tag,
                                          self.display_rows(rec))
+            if k == "layers":
+                parts += self.build_layers(plan, body, tag,
+                                           self.display_rows(rec))
             self.fade(parts, rec, tag)
             stats[tag] = {"kind": k, "keys": len(keys.f),
                           "holds": len(rec.get("holds", [])),

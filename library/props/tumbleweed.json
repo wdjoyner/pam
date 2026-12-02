@@ -1,0 +1,19 @@
+{
+  "_comment": "A tumbleweed (Phase C4b): it rolls with a prop_transition that moves and spins it.",
+  "prop": "tumbleweed",
+  "format": 1,
+  "types": [
+    "tumbleweed"
+  ],
+  "categories": [
+    "rigid"
+  ],
+  "sockets": {},
+  "roles": {},
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "throw"
+  ]
+}

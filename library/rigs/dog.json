@@ -42,5 +42,5 @@
     "gesture":       ["tail_tip", "ear", "head"]
   },
   "capabilities": ["trot", "sit", "speak", "hold_in_mouth", "wear",
-                   "constrain_limbs"]
+                   "constrain_limbs", "carry_rider"]
 }

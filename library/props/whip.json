@@ -1,0 +1,30 @@
+{
+  "_comment": "A short whip (Phase C4b): held by the handle on the left, the lash curls to its tip on the right.",
+  "prop": "whip",
+  "format": 1,
+  "types": [
+    "whip"
+  ],
+  "categories": [
+    "rigid"
+  ],
+  "sockets": {
+    "handle": {
+      "x": -0.3478,
+      "y": 0.053
+    },
+    "tip": {
+      "x": 0.5,
+      "y": -0.1591
+    }
+  },
+  "roles": {
+    "grip": "handle"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "throw"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "_comment": "A sign on a post (Phase C4b): its text on the board.",
+  "prop": "sign",
+  "format": 1,
+  "types": [
+    "sign"
+  ],
+  "categories": [
+    "support",
+    "text_bearing"
+  ],
+  "sockets": {
+    "board": {
+      "x": 0.0,
+      "y": 0.3689
+    }
+  },
+  "roles": {
+    "text": "board"
+  },
+  "affordances": [
+    "read"
+  ]
+}

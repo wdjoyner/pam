@@ -11,7 +11,7 @@ changed by them.
 |---|---|---|---|
 | `human.json` | `HumanGraph` | biped | four two-bone limbs (wrists, ankles) |
 | `alien.json` | `AlienGraph` | biped | the human skeleton with the torso split in two |
-| `dog.json` | `DogGraph` | quadruped | 19 joints; four leg chains, a tail; holds things in its mouth |
+| `dog.json` | `DogGraph` | quadruped | 19 joints; four leg chains, a tail; holds things in its mouth; carries a rider on its `saddle` (`carry_rider`, Phase C4b) |
 | `cat.json` | `CatGraph` | quadruped | extends `dog.json`; sockets grow with the cat's `size`; manipulates with a forepaw first |
 | `governor.json` | `GovernorGraph` | artificial | no joints, no ground joint; sockets on its bounding box |
 | `actions.json` | | | which capability each action needs |
@@ -33,6 +33,9 @@ Who reads them (`pam/rigs.py` loads them):
   socket (a hat on `head_top`, a collar on `collar`, shoes on `foot_l`
   and `foot_r`), and only by a figure whose rig has the `wear`
   capability;
+* the riding macros (`pam/macros.py`, Phase C4b): a rider is kept on
+  its mount's `saddle` socket by a root lock with a target, and only a
+  figure whose rig has the `carry_rider` capability can be ridden;
 * the tracer and `trace2blender.py`: attachments record their socket,
   and a contact constraint records the limb it moves, so the Blender
   build solves a paw as it solves a hand.

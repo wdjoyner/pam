@@ -1,0 +1,124 @@
+[
+ {
+  "_comment": "The action gallery (Phase C4b, pam/macros.py): mount, ride_to and dismount. Each actor walks to a placeholder donkey (a dog until Phase C5 brings quadruped builds), vaults onto its saddle socket, rides it somewhere (the donkey trots, the rider kept on the saddle by a root lock with a target) and gets down: small beside the saddle, large at a place it names. Two actors of different sizes (small: scale 0.3, narrow; large: scale 0.38, broad) do the same thing with no coordinates tuned by hand. A human with \"anchor\": \"lankle\" stands at its offset's y minus 2.6, a dog at its offset's y minus 0.65: both stand on y = -2.4.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#e8d9a8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.3,
+     "sx": 0.3,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -6.0,
+     0.2,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side_left",
+    "scale": {
+     "sy": 0.38,
+     "sx": 0.38,
+     "anchor": "lankle"
+    },
+    "offset": [
+     6.0,
+     0.2,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   },
+   "jenny": {
+    "figure_type": "dog",
+    "build": "stocky",
+    "offset": [
+     -3.0,
+     -1.75,
+     0
+    ]
+   },
+   "jack": {
+    "figure_type": "dog",
+    "build": "stocky",
+    "facing": "left",
+    "offset": [
+     3.0,
+     -1.75,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "jenny",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "jack",
+  "rt": 0.2
+ },
+ {
+  "action": "mount",
+  "who": "small",
+  "on": "jenny"
+ },
+ {
+  "action": "mount",
+  "who": "large",
+  "on": "jack"
+ },
+ {
+  "action": "ride_to",
+  "who": "small",
+  "x": -1.5
+ },
+ {
+  "action": "ride_to",
+  "who": "large",
+  "x": 1.2
+ },
+ {
+  "action": "dismount",
+  "who": "small"
+ },
+ {
+  "action": "dismount",
+  "who": "large",
+  "x": 2.5
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

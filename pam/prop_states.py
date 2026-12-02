@@ -461,6 +461,34 @@ MACHINES = {
         # how far it is open, 0 to 100: follows the state, over the
         # frames of the step that changes it
         "display": {"swing": 0},
+        "display_follows": {"swing": {"open": 100}},
+    },
+    # Phase C4b (pam/props_balak.py; layered props, pam/props_layers.py).
+    # The taxi meter runs (its flag up) or is stopped (flag down); its
+    # needle ticks, its fare climbs, its shekel flips once for every
+    # 100 of "flip".  A receipt is printed: how much of it is out.  A
+    # punch card has holes punched.  A row of props shows its first
+    # "shown".
+    "meter": {
+        "initial": "running",
+        "states": {"running": {}, "stopped": {}},
+        "display": {"tick": 0, "fare": 0, "flip": 0, "flag": 0},
+        "display_follows": {"flag": {"stopped": 100}},
+    },
+    "printout": {
+        "initial": "printed",
+        "states": {"printed": {}},
+        "display": {"length": 100},
+    },
+    "punch_card": {
+        "initial": "issued",
+        "states": {"issued": {}},
+        "display": {"punched": 0},
+    },
+    "array": {
+        "initial": "standing",
+        "states": {"standing": {}},
+        "display": {"shown": 0},
     },
     # The three patterns PAM already had.
     "doors": {
@@ -498,6 +526,9 @@ TYPE_MACHINE = {
     # Phase C4a
     "cup": "vessel", "mug": "vessel", "jug": "vessel", "pitcher": "vessel",
     "box": "openable", "book": "openable", "door": "openable",
+    # Phase C4b
+    "taxi_meter": "meter", "receipt": "printout",
+    "punch_card": "punch_card", "prop_array": "array",
 }
 
 # Garments (Phase C2, pam/wardrobe.py): a garment is a prop whose
@@ -527,9 +558,13 @@ TEXT_TYPES = frozenset({"scroll"})
 # its item has a state key, so a door built the old way is drawn and
 # traced as before.)
 INTERACTIVE_TYPES = frozenset({"cup", "mug", "jug", "pitcher", "box",
-                               "book"})
+                               "book",
+                               # Phase C4b (pam/props_balak.py)
+                               "taxi_meter", "receipt", "punch_card",
+                               "prop_array"})
 # ... and those of them whose item's y is what they stand on
-STANDING_TYPES = frozenset({"cup", "mug", "jug", "pitcher", "box", "door"})
+STANDING_TYPES = frozenset({"cup", "mug", "jug", "pitcher", "box", "door",
+                            "taxi_meter", "prop_array"})
 
 # Prop types whose shape is worked out on every frame (Stage 4c).
 DEFORMABLE_TYPES = frozenset({"rope"})
@@ -1645,11 +1680,15 @@ class World:
                         new[k] = v
                 override("display", (opening or {}).get("display"), new)
                 disp = new
-            if "swing" in disp and not (
-                    isinstance(spec.get("display"), dict)
-                    and "swing" in spec["display"]):
-                # an openable prop (Phase C4a) is as open as its state
-                disp["swing"] = 100 if rec.get("state") == "open" else 0
+            for fld, by in ((m or {}).get("display_follows")
+                            or {}).items():
+                if fld in disp and not (
+                        isinstance(spec.get("display"), dict)
+                        and fld in spec["display"]):
+                    # a field that follows the state: how far an
+                    # openable prop is open (Phase C4a), where a taxi
+                    # meter's flag is (Phase C4b)
+                    disp[fld] = by.get(rec.get("state"), 0)
             rec["display"] = disp
         # text (a text-bearing prop)
         if m and m.get("text"):
@@ -2108,17 +2147,22 @@ class World:
                     ch.changed.append("display")
                 else:
                     ch.display_from = None
-        swing = ((m or {}).get("display") or {}).get("swing", None)
-        if swing is not None and "state" in ch.changed and not (
-                isinstance(step.get("display"), dict)
-                and "swing" in step["display"]):
-            # an openable prop (Phase C4a): how far it is open follows
-            # its state, over the step's frames (a lid swings up)
-            want = 100 if new.get("state") == "open" else 0
-            before = dict(rec.get("display") or m["display"])
-            if before.get("swing") != want:
-                ch.display_from = before
-                after = {**before, "swing": want}
+        for fld, by in ((m or {}).get("display_follows") or {}).items():
+            if "state" not in ch.changed or (
+                    isinstance(step.get("display"), dict)
+                    and fld in step["display"]):
+                continue
+            # a field that follows the state, over the step's frames: a
+            # lid swings up (Phase C4a), a meter's flag comes down
+            # (Phase C4b)
+            want = by.get(new.get("state"), 0)
+            before = dict(new.get("display") or rec.get("display")
+                          or m["display"])
+            if before.get(fld) != want:
+                if ch.display_from is None:
+                    ch.display_from = dict(rec.get("display")
+                                           or m["display"])
+                after = {**before, fld: want}
                 new["display"] = after
                 ch.display = after
                 if "display" not in ch.changed:

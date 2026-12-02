@@ -1,0 +1,54 @@
+{
+  "_comment": "The donkey's brass taxi meter (Phase C4b): runs with its flag up, stopped with it down; what it prints waits inside it, out of sight, and comes out of the slot on top. Machine 'meter' (display tick, fare, flip, flag).",
+  "prop": "taxi_meter",
+  "format": 1,
+  "types": [
+    "taxi_meter"
+  ],
+  "categories": [
+    "rigid",
+    "articulated",
+    "container"
+  ],
+  "sockets": {
+    "outlet": {
+      "x": -0.1212,
+      "y": 0.05
+    },
+    "flag": {
+      "x": 0.2197,
+      "y": 0.2625,
+      "states": {
+        "stopped": {
+          "x": 0.4318,
+          "y": 0.0875
+        }
+      }
+    },
+    "dial": {
+      "x": -0.1136,
+      "y": -0.2125
+    },
+    "base": {
+      "x": 0.0,
+      "y": -0.5
+    }
+  },
+  "roles": {
+    "grip": "base",
+    "control": "flag",
+    "outlet": "outlet",
+    "text": "dial"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "press",
+    "produce",
+    "read"
+  ],
+  "container": {
+    "hides_contents": true
+  }
+}

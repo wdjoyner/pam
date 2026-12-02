@@ -51,6 +51,9 @@ PLAYER_ACTIONS = frozenset({
     # their new keys or after a sit_on)
     "place", "give", "throw", "sit_on", "open", "close", "read", "drink",
     "put_in", "take_out", "fill", "empty",
+    # (Phase C4b) riding a mount; pressing a control, a prop that
+    # produces a prop
+    "mount", "ride_to", "dismount", "press", "produce",
     # a body that changes (Phase C3b)
     "reshape",
     # characters
@@ -268,6 +271,7 @@ REFERENCE_OVERRIDES = {
     # constraints hold one figure's joint on another figure's joint
     ("constrain", "who"):        "character",
     ("constrain", "target"):     "character",
+    ("mount", "on"):             "character",
     # choreography routines act on two figures
     ("pull_immovable", "who"):      "character",
     ("pull_immovable", "target"):   "character",

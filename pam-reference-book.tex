@@ -964,6 +964,12 @@ containers), a throw that arcs and spins, the generic macros
 \texttt{put\_in}, \texttt{take\_out}, \texttt{fill},
 \texttt{empty}), the \texttt{cup}, \texttt{jug}, \texttt{box} and
 \texttt{book}, and the first action and prop galleries. All opt-in.
+\textbf{Phase C4b} (its first part): riding (\texttt{mount},
+\texttt{ride\_to}, \texttt{dismount}; a root lock kept on a socket of
+another figure or on a point), \texttt{press} and \texttt{produce},
+layered props (\texttt{taxi\_meter}, \texttt{receipt},
+\texttt{punch\_card}, \texttt{prop\_array}), the other \emph{Balak
+and Balaam} props, and three more gallery clips. All opt-in.
 See \S14. \\
 0.9.23 & Backburner items 10--11, 18, and item-6 Option C.
 \textbf{2.5D depth system} (items 10--11): optional
@@ -6796,9 +6802,10 @@ Every golden trace is unchanged.
 Phase C4 of \texttt{pam-characters-wardrobe-props\_plan.tex} is split
 in two. \emph{C4a} (this section) gives props named places and the
 generic actions they support, adds a throw, and adds macros with which
-any character with hands uses any prop. \emph{C4b} adds the props of
-\emph{Balak and Balaam}, riding, a meter that produces receipts and
-scenery that accumulates, with the film itself as its test.
+any character with hands uses any prop. \emph{C4b} (\S14.25) adds the
+props of \emph{Balak and Balaam}, riding, a meter that produces
+receipts and scenery that accumulates, with the film itself as its
+test.
 
 \paragraph{Prop descriptions.} A JSON file in \texttt{library/props/}
 (read by \texttt{pam/props\_library.py}, which imports no renderer)
@@ -6901,6 +6908,100 @@ book whose page turns out from the spine, a door that swings toward the
 camera; every described prop gets empties on its sockets, and a prop
 put in a container carries the container's name (\texttt{pam\_in}).
 The Blender parity tolerances hold for the gallery clips.
+
+\subsection{14.25 Riding, pressing, props that produce props (Phase C4b)}\label{riding-pressing-producing}\index{riding}\index{mount@\texttt{mount}}\index{ride_to@\texttt{ride\_to}}\index{dismount@\texttt{dismount}}\index{press@\texttt{press}}\index{produce@\texttt{produce}}\index{layered props}\index{taxi_meter@\texttt{taxi\_meter}}\index{prop_array@\texttt{prop\_array}}
+
+The first part of Phase C4b (C4b1) lets a character ride another, gives
+props a control and an outlet, draws props in layers that their display
+shows or hides, and adds the props of \emph{Balak and Balaam}. The film
+itself, \texttt{projects/balak-balaam}, is the second part (C4b2).
+
+\paragraph{A root lock on a socket.} A \texttt{root\_lock} may name a
+\texttt{target} figure and one of its rig's \texttt{socket}s (plus an
+\texttt{offset}), or a stage \texttt{point}: the joint is kept there as
+the target moves, getting there from where it is over \texttt{blend}
+frames along an arc \texttt{arc} high. Released, the figure stays where
+the lock left it. A root lock without these keys is unchanged.
+
+\begin{verbatim}
+{"action": "constrain", "id": "ride_balaam", "type": "root_lock",
+ "who": "balaam", "joint": "lhip", "target": "donkey",
+ "socket": "saddle", "blend": 12, "arc": 0.4}
+\end{verbatim}
+
+\paragraph{Riding.} \texttt{mount} walks the rider to stand beside the
+mount, its hips under the \texttt{saddle} socket, and vaults it on
+(pose \texttt{ride\_astride}; the lock \texttt{ride\_<rider>} stays on
+after the step). \texttt{ride\_to} trots the mount so that the rider
+ends up at \texttt{x}. \texttt{dismount} lets go and drops the rider to
+the floor it mounted from, beside the saddle or at \texttt{x}. A rider
+counts as seated: the other macros move only its arm, leaning along the
+mount's neck (\texttt{ride\_lean}) for a place ahead of it. The mount
+needs the rig capability \texttt{carry\_rider} (the dog has it, and
+stands in for the donkey until Phase C5) and a \texttt{saddle}.
+
+\begin{verbatim}
+{"action": "mount",    "who": "balaam", "on": "donkey"}
+{"action": "ride_to",  "who": "balaam", "x": 3.0}
+{"action": "dismount", "who": "balaam", "x": 2.5}
+\end{verbatim}
+
+\paragraph{Press and produce.} \texttt{press} puts the hand on the
+prop's \texttt{control} socket (a new role) and moves the prop to the
+next state of its machine (or \texttt{to}). \texttt{produce} brings a
+prop that waits hidden inside another out of the producer's
+\texttt{outlet} socket (a new role), prints it to its full length if it
+is a printout, and, with \texttt{to} or \texttt{x}, flies it there as a
+throw does. New affordances \texttt{press} and \texttt{produce}.
+
+\begin{verbatim}
+{"action": "press",   "who": "balaam", "prop": "meter"}
+{"action": "produce", "prop": "receipt", "from": "meter",
+ "to": "balak", "socket": "head", "spin": 360}
+\end{verbatim}
+
+\paragraph{Layered props.} A layered prop (\texttt{pam/props\_layers.py})
+is drawn whole, and each frame shows the layers its display asks for: a
+rule names a display field and, after whole division by \texttt{div}
+and modulo \texttt{mod}, a range \texttt{min} to \texttt{max}. Its
+bounding box never changes. \texttt{taxi\_meter} (machine
+\texttt{meter}: \texttt{running}, \texttt{stopped}; display
+\texttt{tick}, \texttt{fare}, \texttt{flip}, and \texttt{flag}, which
+follows the state), \texttt{receipt} (machine \texttt{printout};
+display \texttt{length}), \texttt{punch\_card} (machine
+\texttt{punch\_card}; display \texttt{punched}) and
+\texttt{prop\_array} (machine \texttt{array}; display \texttt{shown}:
+a row of props of type \texttt{of}, the first \texttt{shown} of them
+shown, each with a plume of smoke if \texttt{"with": "smoke"}). A
+machine may declare fields that follow its state
+(\texttt{display\_follows}); the openable props' \texttt{swing} is now
+declared that way.
+
+\paragraph{The other props.} \texttt{whip}, \texttt{ribs},
+\texttt{sign}, \texttt{tumbleweed}, \texttt{steps}, \texttt{hill},
+\texttt{bull}, \texttt{ram}, \texttt{pen} and \texttt{smoke}
+(\texttt{pam/props\_balak.py}), with descriptions for the meter, the
+receipt, the card, the whip, the ribs, the tumbleweed, the steps and
+the sign.
+
+\paragraph{Validation.} A rider that walks, runs, sits down or trots
+(\texttt{riding}); a mount without \texttt{carry\_rider} or a saddle, a
+second rider, \texttt{ride\_to} or \texttt{dismount} with nothing to
+ride (\texttt{bad-macro}); a root lock's unknown socket, missing socket,
+both \texttt{target} and \texttt{point}, or bad \texttt{offset} or
+\texttt{arc}; a prop that does not afford \texttt{press} or
+\texttt{produce}; a product not in its producer.
+
+\paragraph{Galleries, trace and Blender.}
+\texttt{galleries/actions/action\_ride.json},
+\texttt{galleries/actions/action\_press\_produce.json} and
+\texttt{galleries/props/balak\_gallery.json} have golden traces; every
+earlier golden trace is unchanged. A layered prop's trace
+\texttt{model} (kind \texttt{layers}) holds the outlines of its base and
+of each layer with its rule, and \texttt{trace2blender.py} builds each
+layer and keys it visible on the frames its rule passes. A rider's lock
+is sampled on every frame once every constraint has had its turn. The
+Blender parity tolerances hold for the three clips.
 
 \chapter{Character Properties
 Reference}\label{character-properties-reference}
@@ -15895,7 +15996,12 @@ Added for the Blender roadmap (\S14.12): \texttt{knife} (a composite of
 \texttt{rope\_piece} (in \texttt{props\_carried.py}); and (\S14.24)
 \texttt{cup} (\texttt{mug}), \texttt{jug} (\texttt{pitcher}),
 \texttt{box} and \texttt{book} (in \texttt{props\_household.py}),
-each with a description in \texttt{library/props/}. The states of every stateful prop, old
+each with a description in \texttt{library/props/}; and (\S14.25)
+\texttt{taxi\_meter}, \texttt{receipt}, \texttt{punch\_card},
+\texttt{prop\_array}, \texttt{smoke}, \texttt{whip}, \texttt{ribs},
+\texttt{sign}, \texttt{tumbleweed}, \texttt{steps}, \texttt{hill},
+\texttt{bull}, \texttt{ram} and \texttt{pen} (in
+\texttt{props\_balak.py}). The states of every stateful prop, old
 and new, are kept by \texttt{pam/prop\_states.py}.
 
 \subsection{\texorpdfstring{6.1 Furniture

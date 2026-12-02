@@ -36,6 +36,10 @@
     "put_in":           {"capability": "hands", "keys": ["who"]},
     "take_out":         {"capability": "hands", "keys": ["who"]},
     "fill":             {"capability": "hands", "keys": ["who"]},
-    "empty":            {"capability": "hands", "keys": ["who"]}
+    "empty":            {"capability": "hands", "keys": ["who"]},
+    "mount":            {"capability": "hands", "keys": ["who"]},
+    "ride_to":          {"capability": "hands", "keys": ["who"]},
+    "dismount":         {"capability": "hands", "keys": ["who"]},
+    "press":            {"capability": "hands", "keys": ["who"]}
   }
 }
