@@ -982,6 +982,14 @@ step, talking muzzles, \texttt{herd} and \texttt{crowd},
 \texttt{hoof\_over}, the macros with a mouth or a paw,
 anthropomorphic animals, and the real donkey of \emph{Balak and
 Balaam}. All opt-in.
+\textbf{Phase C5b}: the sea creatures (\texttt{SwimmerGraph},
+\texttt{ClamGraph}, \texttt{OctopusGraph}), the swim wave and the
+\texttt{body} step, FABRIK for limbs of many segments,
+\texttt{swim\_to}, \texttt{jet\_to}, \texttt{crawl\_to},
+\texttt{breathe}, the underwater props (\texttt{water},
+\texttt{seabed}, \texttt{school}, \texttt{bubbles}, ...), a quadruped
+build that turns round, and the film \texttt{projects/quarantine-dogs}.
+All opt-in.
 See \S14. \\
 0.9.23 & Backburner items 10--11, 18, and item-6 Option C.
 \textbf{2.5D depth system} (items 10--11): optional
@@ -7216,6 +7224,170 @@ every earlier golden trace is unchanged, and so is every kitten
 (\texttt{tests/test\_c5a.py} compares CatGraph with a copy of its code
 from before the phase). The parity tolerances hold for the clips and
 the film (joints 0.002, an animal's points 0.005).
+
+\subsection{14.28 Sea creatures: swimmers, the clam and the octopus (Phase C5b)}\label{sea-c5b}\index{sea creatures}\index{SwimmerGraph@\texttt{SwimmerGraph}}\index{ClamGraph@\texttt{ClamGraph}}\index{OctopusGraph@\texttt{OctopusGraph}}\index{body@\texttt{body}}\index{swim_to@\texttt{swim\_to}}\index{jet_to@\texttt{jet\_to}}\index{crawl_to@\texttt{crawl\_to}}\index{breathe@\texttt{breathe}}\index{FABRIK}\index{school@\texttt{school}}\index{bubbles@\texttt{bubbles}}
+
+Phase C5b is the sea creatures. Test film 3, \emph{Quarantine Dogs}
+(\texttt{projects/quarantine-dogs}), has Douglas the dog shark, his clam
+and a school of fish beside Polly, Randy and Mr.~Mio.
+
+\paragraph{Three families.} A cast entry whose \texttt{figure\_type} is
+\texttt{swimmer}, \texttt{clam} or \texttt{octopus} (or whose
+\texttt{build} is a sea build, \texttt{library/builds/sea.json}) is a
+sea creature (\texttt{pam/sea.py}): \texttt{SwimmerGraph} (builds
+\texttt{dogshark}, \texttt{fish}, \texttt{dolphin}: a spine of eight
+joints from snout to tail, the tip of a dorsal fin and of two pectoral
+fins, no ground joint), \texttt{ClamGraph} (build \texttt{clam}: two
+shells on one hinge) and \texttt{OctopusGraph} (build \texttt{octopus}:
+a mantle, a head and eight arms of six joints, \texttt{a1} to
+\texttt{a4} the near arms and \texttt{a5} to \texttt{a8} the far ones).
+Each registers as a dog does, so \texttt{say}, \texttt{morph},
+\texttt{fade\_in}, \texttt{face}, attachments and constraints take it.
+Nothing of its skeleton is drawn: its parts are worked out from its
+joints, its face and its body state on every frame by
+\texttt{pam/sea\_shapes.py}, which needs neither Manim nor Blender.
+\texttt{scale} means what it does for a person (the build's
+\texttt{length} is its length, or width, at scale 1); \texttt{offset} is
+the middle of a swimmer's body, and the floor under a clam or an
+octopus. Its rigs are \texttt{library/rigs/swimmer.json},
+\texttt{clam.json} and \texttt{octopus.json}; the sockets
+(\texttt{mouth}, \texttt{fin}, \texttt{head\_top}; a clam's
+\texttt{inside} and \texttt{top}; an octopus's \texttt{arm\_1} to
+\texttt{arm\_8}) are measured on the drawn parts.
+
+\begin{verbatim}
+"douglas": {"figure_type": "swimmer", "build": "dogshark", "scale": 0.4,
+            "facing": "left", "offset": [2.35, -0.8, 0]}
+"clam":    {"figure_type": "clam", "scale": 0.55, "facing": "left",
+            "offset": [0.95, -2.15, 0]}
+"octo":    {"figure_type": "octopus", "scale": 0.55,
+            "offset": [-4.2, -2.9, 0]}
+\end{verbatim}
+
+\paragraph{Poses.} Named, and worked out for the build and the way it
+faces (no \texttt{\_left} names). A swimmer: \texttt{swim},
+\texttt{swim\_up}, \texttt{swim\_down}, \texttt{glide}, \texttt{dart},
+\texttt{turn\_bend}, \texttt{surface}, \texttt{dive}, \texttt{leap},
+\texttt{tail\_stand}, and, floating head up, \texttt{upright},
+\texttt{upright\_nod}, \texttt{upright\_look\_down},
+\texttt{upright\_fin\_up}, \texttt{upright\_fin\_wave},
+\texttt{upright\_fin\_tuck}, \texttt{upright\_bow},
+\texttt{upright\_bark}, \texttt{upright\_growl},
+\texttt{upright\_breath}. A clam: \texttt{rest}, \texttt{tilt},
+\texttt{tilt\_back}. An octopus: \texttt{rest}, \texttt{crawl\_a},
+\texttt{crawl\_b}, \texttt{float}, \texttt{jet}, \texttt{jet\_fwd},
+\texttt{wave}, \texttt{reach}.
+
+\paragraph{The face and the body step.} Every new family has the shared
+face (\texttt{mouth\_open}, \texttt{blink}, \texttt{look}), set by
+\texttt{face} and recorded in the trace's \texttt{"faces"} rows; none
+has ears that move. A clam's \texttt{mouth\_open} is its shell: the
+upper shell turns on the hinge, so it talks, and snaps shut, by opening
+and closing. The new \texttt{body} step sets a sea creature's body
+state, at once or over \texttt{frames}, also in a timed block:
+\texttt{wave} (a swimmer's swim wave, 0 to 1.5: a wave that travels from
+head to tail along the drawn spine, its amplitude growing toward the
+tail, computed on every frame from its phase while the joints keep
+their pose), \texttt{rate} (cycles a second, 0 to 4; the phase moves on
+with the scene's clock), \texttt{squeeze} (an octopus's mantle, 0 to 1)
+and \texttt{facing} (\texttt{left} or \texttt{right}: it turns round at
+once in the pose it is in). A quadruped build takes \texttt{facing} too,
+and trots the new way from then on.
+
+\begin{verbatim}
+{"action": "body", "who": "douglas", "wave": 1.0, "rate": 1.6, "frames": 4}
+{"action": "body", "who": "octo", "squeeze": 1.0, "frames": 2}
+{"action": "body", "who": "randy", "facing": "left"}
+\end{verbatim}
+
+\paragraph{Getting about.} Macros of primitives (\texttt{morph} with
+\texttt{dx} and \texttt{dy}, \texttt{body}; \texttt{pam/sea\_macros.py}).
+\texttt{swim\_to} (a swimmer; an octopus drifts): it turns to face the
+way it is going, raises its wave, glides to (\texttt{x}, \texttt{y}) in
+\texttt{pose} (default \texttt{swim}), settles its wave and takes the
+pose \texttt{then} (default: the one it was in); keys \texttt{wave},
+\texttt{rate}, \texttt{speed}, \texttt{turn}. \texttt{jet\_to} (an
+octopus): the mantle squeezes and the body shoots mantle first, arms
+trailing. \texttt{crawl\_to} (an octopus): it walks on its arms along
+the floor, \texttt{crawl\_a} and \texttt{crawl\_b} by turns,
+\texttt{stride} apart. Frames: \texttt{frames\_go}, \texttt{frames\_turn}
+(3), \texttt{frames\_settle} (4), \texttt{frames\_step} (4).
+
+\begin{verbatim}
+{"action": "swim_to", "who": "douglas", "x": -3.3, "y": -1.2}
+{"action": "jet_to", "who": "octo", "x": -4.4, "y": 0.4}
+{"action": "crawl_to", "who": "octo", "x": -0.2}
+{"action": "breathe", "who": "douglas", "prop": "breath"}
+{"action": "bark", "who": "douglas", "text": "WOOF!"}
+\end{verbatim}
+
+\paragraph{Breath and voice.} \texttt{breathe} (a swimmer): it draws
+itself up, opens its mouth, the \texttt{bubbles} prop named by
+\texttt{prop} is put at its mouth and the prop's \texttt{puff} counts
+up, a place every \texttt{frames\_puff} frames (2), until every bubble
+has gone (\texttt{puffs}: fewer; \texttt{hold}: it stays in the pose).
+\texttt{bark} and \texttt{growl} are the dog's macros done by a swimmer.
+
+\paragraph{FABRIK.} \texttt{pam/constraints.py} has a solver for limbs
+of many segments (\texttt{solve\_fabrik}: forward and backward
+reaching). The root stays, the tip goes to the target, every bone keeps
+its length, a target out of reach straightens the limb and reports the
+shortfall; a fixed number of passes from the joints as drawn, so it is
+deterministic. \texttt{constrain} (\texttt{joint\_to\_prop},
+\texttt{joint\_to\_point}) uses it for a limb whose rig chain has the
+\texttt{fabrik} solver: an octopus's arm tips \texttt{a1\_5} to
+\texttt{a8\_5}. The trace samples the arm's joints frame by frame while
+the constraint holds.
+
+\begin{verbatim}
+{"action": "constrain", "id": "reach", "type": "joint_to_prop",
+ "who": "octo", "joint": "a4_5", "prop": "pearl", "blend": 8}
+\end{verbatim}
+
+\paragraph{The underwater set.} \texttt{pam/props\_sea.py}:
+\texttt{water} (a backdrop of bands of blue and rays of light),
+\texttt{seabed} (sand, its top at \texttt{y}), \texttt{seaweed},
+\texttt{wetsuit} (a ragged chunk, with a \texttt{grip}),
+\texttt{lens\_bubble} (a bubble on the lens magnifying a tooth), and two
+layered props: \texttt{school} (light instances of a swimmer build, as a
+\texttt{herd} is of a quadruped build; display \texttt{scatter} 0
+schooling, 1 darting apart, 2 far apart, 3 gone) and \texttt{bubbles}
+(each step of the display \texttt{puff} lifts every bubble one place).
+Whatever a figure stands in front of gets a negative \texttt{depth}.
+
+\paragraph{Fitted shots of animals.} A fitted shot (\texttt{MARGIN})
+finds a sea creature, on stage or about to fade in. A cat or a quadruped
+build is found only when its cast entry says \texttt{"shot\_fit": true}
+(without it, as before, nothing of it is found, so the shots of existing
+films do not change).
+
+\paragraph{Fountain.} A \texttt{CHARACTER} line's \texttt{type} may be
+\texttt{swimmer}, \texttt{clam} or \texttt{octopus}. A cue of more than
+one word is named with its words joined by \texttt{\_}
+(\texttt{name=mr\_mio} for \texttt{MR. MIO}); a cue with an extension,
+\texttt{MR. MIO (V.O.)}, is the same character, and a voice-over does
+not bring its speaker on stage.
+
+\paragraph{Validation.} \texttt{not-capable} (a \texttt{swim\_to},
+\texttt{jet\_to}, \texttt{crawl\_to}, \texttt{breathe} or \texttt{body}
+by a rig that cannot), \texttt{bad-body}, \texttt{unknown-pose} (a pose
+the family does not have: an error), \texttt{unknown-build},
+\texttt{bad-macro}.
+
+\paragraph{Trace, replay, Blender.} A sea creature's cast entry has
+\texttt{"animal"} with \texttt{"family"} \texttt{swimmer}, \texttt{clam}
+or \texttt{octopus}; its \texttt{"faces"} rows carry \texttt{"facing"},
+\texttt{"wave"}, \texttt{"rate"}, \texttt{"phase"} and
+\texttt{"squeeze"}. A row is written only when something other than the
+phase changes: the phase of a later frame is the row's plus $2\pi$ times
+\texttt{rate} times the seconds since. \texttt{trace\_replay.py} works
+out the points the parts hang on (\texttt{animal\_points}), and
+\texttt{trace2blender.py} keys an empty on each and hangs the pieces on
+them: a swimmer's body as tapered segments along its drawn spine (the
+wave runs down it), a clam's two shells on its hinge, an octopus's
+mantle and forty arm segments. Parity, in \texttt{tests/test\_c5b.py}:
+joints 0.002, points 0.005, for the four clips of
+\texttt{galleries/sea/} and the film.
 
 \chapter{Character Properties
 Reference}\label{character-properties-reference}

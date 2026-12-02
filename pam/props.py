@@ -187,6 +187,8 @@ from pam.props_letters import build_letter_graph
 from pam.props_balak import BUILDERS as _BALAK_BUILDERS
 # ── herds and crowds (Phase C5a, pam/props_animals.py) ───────────────────────
 from pam.props_animals import BUILDERS as _ANIMAL_BUILDERS
+# ── the underwater set (Phase C5b, pam/props_sea.py) ─────────────────────────
+from pam.props_sea import BUILDERS as _SEA_BUILDERS
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -244,6 +246,10 @@ PROP_TYPES = {
     # ── herds and crowds (Phase C5a, pam/props_animals.py): light
     # instances of one build, thinned or raised by a display
     **_ANIMAL_BUILDERS,
+    # ── the underwater set (Phase C5b, pam/props_sea.py): a school of
+    # fish and breath bubbles (layered), water, a seabed, seaweed, a
+    # chunk of wetsuit, a bubble on the lens
+    **_SEA_BUILDERS,
     # ── flora ─────────────────────────────────────────────────────────────
     "flower":              build_flower,
     "floral_arrangement":  build_floral_arrangement,

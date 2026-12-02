@@ -306,6 +306,15 @@ def _lookup_pose(name_or_none, default=None, fig=None):
     if name_or_none is None:
         return default or STANDING_FRONT
     key = name_or_none.lower().replace("-", "_").replace(" ", "_")
+    if fig is not None and getattr(fig, "sea_spec", None) is not None:
+        # (Phase C5b) a sea creature has its own poses, worked out for
+        # its build and the way it faces (pam/sea_shapes.py)
+        try:
+            return fig.facing_pose(key)
+        except KeyError:
+            raise ValueError(
+                f"Unknown pose '{name_or_none}' for a {fig.family}.  "
+                f"Available: {sorted(fig.pose_names())}") from None
     if fig is not None and getattr(fig, "build_spec", None) is not None \
             and key in POSES and "spine_mid" in POSES[key]:
         # (Phase C5a) a quadruped build takes a quadruped pose the way it
@@ -3486,9 +3495,13 @@ def act_face(fig, step, scene, name="I.G. NoreMe", *,
     from pam import face as _face
     from pam.quadruped import FaceAnimation
     try:
-        want = _face.target(fig, step)
+        # (Phase C5b) the "body" step is played the same way: a sea
+        # creature's wave, rate, squeeze and facing
+        want = _face.body_target(fig, step) \
+            if step.get("action") == "body" else _face.target(fig, step)
     except ValueError as e:
-        print(f"PAMPlayer face: {name}: {e}; skipping.")
+        print(f"PAMPlayer {step.get('action', 'face')}: {name}: {e}; "
+              f"skipping.")
         return [] if step.get("_collect_anims") else None
     if step.get("_collect_anims"):
         return [FaceAnimation(fig, want, rate_func=linear)]
@@ -3515,6 +3528,8 @@ ACTION_REGISTRY: dict[str, callable] = {
     "morph":           act_morph,
     # Phase C5a: the shared face (mouth, eyes, ears)
     "face":            act_face,
+    # Phase C5b: a sea creature's body state (wave, rate, squeeze)
+    "body":            act_face,
     "scale":           act_scale,
     "walk_to":         act_walk_to,
     "run_to":          act_run_to,
@@ -3525,6 +3540,8 @@ ACTION_REGISTRY: dict[str, callable] = {
     "walk_to_prop":    act_walk_to_prop,
     "run_to_prop":     act_run_to_prop,
     "face":            act_face,
+    # Phase C5b: a sea creature's body state (wave, rate, squeeze)
+    "body":            act_face,
     "point_at":        act_point_at,
     "pick_up":         act_pick_up,
     "put_down":        act_put_down,

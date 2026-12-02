@@ -95,7 +95,13 @@ Animals and faces (Phase C5a).  A cast entry of an animal that draws
 parts over its skeleton has "animal": {"family": "quadruped" (a build:
 QuadrupedGraph) | "cat" (CatGraph) | "upright" (an anthropomorphic
 animal), "build", "spec" (the build, with its colors) or "style" (a
-cat's), "size", "facing", "talk"}.  "faces" holds every figure's face
+cat's), "size", "facing", "talk"}.  (Phase C5b) "family" is also "swimmer",
+"clam" or "octopus" (pam/sea.py; "spec" is the sea build), whose rows
+also carry the body state: "facing", "wave", "rate", "phase" and
+"squeeze"? (pam/sea_shapes.py).  A swimmer's wave moves on by itself:
+its phase on a frame after the row's is the row's "phase" plus 2 pi
+"rate" (cycles a second) times the seconds since (phase_at), so a row is
+written only when something else changes.  "faces" holds every figure's face
 (pam/face.py) on each frame it changes: {"mouth_open", "blink", "look":
 [x, y], "ears"?: [near, far] (degrees, or null: the build's own), "k"?
 (an animal's drawing scale: its size times its depth scale), "facing"?
@@ -659,8 +665,24 @@ def face_row(fig):
     if getattr(fig, "decor", None) is not None and hasattr(fig, "size"):
         row["k"] = _r4(float(fig.size) * float(getattr(fig, "depth_scale",
                                                        1.0) or 1.0))
+        body = getattr(fig, "body_state", None)
+        if callable(body):
+            # (Phase C5b) a sea creature's body state: its swim wave
+            # (and where the wave is: "phase", moving on at "rate"
+            # cycles a second), its mantle's squeeze, the way it faces
+            b = body()
+            row["facing"] = b["facing"]
+            row["wave"], row["rate"] = _r4(b["wave"]), _r4(b["rate"])
+            row["phase"] = _r4(b["phase"])
+            if b.get("squeeze"):
+                row["squeeze"] = _r4(b["squeeze"])
+            return row
         if getattr(fig, "animal_spec", None) is not None:
             # an upright animal turns as a person does
+            row["facing"] = getattr(fig, "facing", "right")
+        elif getattr(fig, "_turned", False):
+            # (Phase C5b) a quadruped build that has turned round (the
+            # body step's "facing")
             row["facing"] = getattr(fig, "facing", "right")
         return row
     if row == FACE_DEFAULT_ROW:
@@ -668,10 +690,38 @@ def face_row(fig):
     return row
 
 
+def phase_at(row_frame, row, f):
+    """A swimmer's wave phase on frame *f* (Phase C5b), from the "faces"
+    row that holds on it (written on frame *row_frame*): the row's phase
+    moved on at the row's rate, in cycles a second."""
+    return (float(row.get("phase", 0.0)) + 2.0 * math.pi
+            * float(row.get("rate", 0.0)) * (f - row_frame) / FPS) \
+        % (2.0 * math.pi)
+
+
+def same_but_phase(last, f, row):
+    """True when *row* (frame *f*) says what the row *last* ([frame,
+    row]) already says: the same face and body, the phase where the
+    rate has taken it."""
+    f0, r0 = last
+    if any(r0.get(k) != v for k, v in row.items() if k != "phase") \
+            or len(r0) != len(row):
+        return False
+    d = abs(phase_at(f0, r0, f) - float(row["phase"]))
+    return min(d, 2.0 * math.pi - d) < 2e-3
+
+
 def animal_info(fig):
     """What the Blender build needs to draw an animal (Phase C5a): for a
     quadruped build, its build (with its colors) and size; for a cat,
     its coat, markings and size.  None for any other figure."""
+    spec = getattr(fig, "sea_spec", None)
+    if spec is not None:
+        # (Phase C5b) a sea creature: a swimmer, a clam or an octopus
+        return {"family": spec.get("family"), "build": spec.get("name"),
+                "spec": _json_safe(spec), "size": _r4(fig.size),
+                "facing": getattr(fig, "facing", "right"),
+                "talk": bool(getattr(fig, "talk", False))}
     spec = getattr(fig, "build_spec", None)
     if spec is not None:
         return {"family": "quadruped", "build": spec.get("name"),
@@ -1601,6 +1651,17 @@ class Tracer:
         return {j: _xy(d.get_center()) for j, d in fig.dots.items()}
 
     def visible(self, fig, on_stage):
+        vm = getattr(fig, "pam_visibility_mob", None)
+        if vm is not None:
+            # (Phase C5b) a sea creature's skeleton is never drawn: its
+            # body says whether it shows
+            if id(vm) not in on_stage:
+                return [False, 0.0]
+            try:
+                op = float(vm.get_fill_opacity())
+            except Exception:
+                op = 1.0
+            return [op > 0.01, _r4(op)]
         ln = fig.lines.get(("lhip", "lknee"))
         if ln is None and getattr(fig, "decor", None) is not None:
             # a cat (pam/cat.py) hides its spine and neck edges and draws
@@ -1837,6 +1898,10 @@ class Tracer:
         if row is None:
             row = dict(FACE_DEFAULT_ROW)
         if rows and rows[-1][1] == row:
+            return
+        if rows and "phase" in row and same_but_phase(rows[-1], f, row):
+            # (Phase C5b) the swim wave has only moved on at its rate:
+            # a reader works that out (phase_at)
             return
         if rows and rows[-1][0] == f:
             rows[-1] = [f, row]

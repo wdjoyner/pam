@@ -1,0 +1,82 @@
+{
+  "rig": "clam",
+  "format": 1,
+  "family": "bivalve",
+  "_comment": "ClamGraph (Phase C5b): two shells on one hinge. Its mouth_open is its shell: the upper shell turns on the hinge by up to the build's 'open' degrees, so the clam talks, and snaps shut, by opening and closing. The sockets are measured on the drawn shells (ClamGraph.pam_socket_xy): 'inside' is between the shells (a pearl, a swallowed prop), 'top' on the upper shell (a hat), 'behind' at the hinge.",
+  "classes": [
+    "ClamGraph"
+  ],
+  "figure_types": [
+    "clam"
+  ],
+  "joints": [
+    "head",
+    "hinge",
+    "lip_lower",
+    "lip_upper"
+  ],
+  "ground_joint": "hinge",
+  "scale": "size",
+  "chains": {},
+  "hinges": {
+    "shell": {
+      "joint": "hinge",
+      "parts": [
+        "upper",
+        "lower"
+      ],
+      "range": [
+        0,
+        48
+      ]
+    }
+  },
+  "sockets": {
+    "head": {
+      "joint": "head"
+    },
+    "mouth": {
+      "joints": [
+        "lip_upper",
+        "lip_lower"
+      ]
+    },
+    "inside": {
+      "joints": [
+        "hinge",
+        "lip_lower"
+      ]
+    },
+    "top": {
+      "joint": "lip_upper"
+    },
+    "head_top": {
+      "joint": "lip_upper"
+    },
+    "behind": {
+      "joint": "hinge"
+    }
+  },
+  "roles": {
+    "manipulator": [
+      "mouth"
+    ],
+    "support": [
+      "behind"
+    ],
+    "speech_origin": "mouth",
+    "attention": "mouth",
+    "head_top": "top",
+    "gesture": [
+      "mouth"
+    ]
+  },
+  "capabilities": [
+    "speak",
+    "hold_in_mouth",
+    "wear",
+    "face",
+    "open",
+    "snap_shut"
+  ]
+}

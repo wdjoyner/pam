@@ -58,6 +58,8 @@ PLAYER_ACTIONS = frozenset({
     "climb",
     # (Phase C5a, pam/animal_macros.py) what an animal does
     "lap", "bark", "growl", "scratch_ear", "hoof_over",
+    # (Phase C5b, pam/sea_macros.py) how a sea creature gets about
+    "swim_to", "jet_to", "crawl_to", "breathe",
     # a body that changes (Phase C3b)
     "reshape",
     # characters
@@ -140,6 +142,8 @@ TIMELINE_ANIMATED = frozenset({
     "morph", "turn", "scale", "slip_on_back", "fade_out",
     # Phase C5a: the shared face (it moves no joint)
     "face",
+    # Phase C5b: a sea creature's body state (wave, rate, squeeze)
+    "body",
 })
 
 # Locomotion: the runner plays the keyframes of the walk, run or trot
@@ -205,7 +209,7 @@ ROUTINE_OPTIONAL_PHASE = {
 # names its fragment ("react" with "fragment"; Milestone 6).
 TIMELINE_TICS = frozenset({"react"})
 
-TIMELINE_POSE_WRITERS = ((TIMELINE_ANIMATED - {"fade_out", "face"})
+TIMELINE_POSE_WRITERS = ((TIMELINE_ANIMATED - {"fade_out", "face", "body"})
                          | TIMELINE_LOCOMOTION | TIMELINE_ROUTINES
                          | TIMELINE_TICS)
 
@@ -231,9 +235,13 @@ JOINT_LIST_KEYS = frozenset({"joints"})
 
 
 def known_joints():
-    """Joint names of every skeleton PAM has (human, alien, dog)."""
+    """Joint names of every skeleton PAM has (human, alien, dog, and,
+    since Phase C5b, swimmer, clam and octopus)."""
     from pam.poses import JOINTS, ALIEN_JOINTS, DOG_JOINTS
-    return frozenset(JOINTS) | frozenset(ALIEN_JOINTS) | frozenset(DOG_JOINTS)
+    from pam import sea_shapes as _sea
+    sea = frozenset(j for fam in _sea.FAMILIES for j in _sea.JOINTS[fam])
+    return frozenset(JOINTS) | frozenset(ALIEN_JOINTS) \
+        | frozenset(DOG_JOINTS) | sea
 
 
 # ── references to characters and props ───────────────────────────────────

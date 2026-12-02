@@ -1,0 +1,58 @@
+[
+ {
+  "_comment": "The sea gallery, clip 3 (Phase C5b, pam/sea.py): a clam on a rock. Its mouth_open is its shell: it opens (its eyes peek out of the gap), looks about and blinks, and talks, the shell opening and closing while its bubble shows; it snaps shut; a chunk of wetsuit drifts down in front of it, and it opens, takes it inside (the clam's 'inside' socket) and shuts on it; it rocks (tilt) and opens to let the wetsuit float up and away. galleries/README.md says how to render it."
+ },
+ {"action": "set_background", "color": "#15486e"},
+ {
+  "action": "cast",
+  "characters": {
+   "clam": {
+    "figure_type": "clam",
+    "scale": 1.5,
+    "facing": "left",
+    "offset": [0.6, -1.9, 0]
+   }
+  }
+ },
+ {
+  "action": "props",
+  "rt": 0.2,
+  "items": {
+   "water": {"type": "water", "x": 0.0, "y": 0.0, "width": 14.4, "height": 8.2, "depth": -6},
+   "seabed": {"type": "seabed", "x": 0.0, "y": -2.9, "width": 14.4, "depth": -1},
+   "rock": {"type": "rock", "x": 0.6, "y": -2.9, "width": 3.6, "height": 1.0, "depth": -0.5},
+   "weed": {"type": "seaweed", "x": -5.6, "y": -2.9, "height": 1.6, "depth": -0.5},
+   "wetsuit": {"type": "wetsuit", "x": -1.6, "y": 3.4, "size": 2.0,
+               "attached": {"to": null, "x": -1.6, "y": 3.4}}
+  }
+ },
+ {"action": "fade_in", "who": "clam", "rt": 0.4},
+ {"action": "wait", "frames": 6},
+ {"action": "face", "who": "clam", "mouth_open": 0.6, "frames": 6},
+ {"action": "face", "who": "clam", "look": [-0.8, 0.3], "frames": 3},
+ {"action": "face", "who": "clam", "blink": 1.0, "frames": 2},
+ {"action": "face", "who": "clam", "blink": 0.0, "look": [0.0, 0.0], "frames": 2},
+ {"action": "say", "who": "clam", "text": "I never open up to strangers.", "side": "left", "frames": 34},
+ {"action": "face", "who": "clam", "mouth_open": 0.0, "frames": 1},
+ {"action": "wait", "frames": 8},
+ {"action": "parallel", "id": "takes_wetsuit", "do": [
+   {"action": "prop_transition", "prop": "wetsuit", "frames": 16,
+    "attached": {"to": null, "x": -1.5, "y": -1.0}},
+   {"action": "face", "who": "clam", "mouth_open": 1.0, "at": 12, "frames": 5},
+   {"action": "prop_transition", "prop": "wetsuit", "at": 18, "frames": 5,
+    "attached": {"to": "clam", "socket": "inside", "mode": "held"}},
+   {"action": "face", "who": "clam", "mouth_open": 0.12, "at": 24, "frames": 2},
+   {"action": "wait", "at": 26, "frames": 10}
+ ]},
+ {"action": "morph", "who": "clam", "pose": "tilt", "frames": 4},
+ {"action": "morph", "who": "clam", "pose": "tilt_back", "frames": 5},
+ {"action": "morph", "who": "clam", "pose": "rest", "frames": 4},
+ {"action": "parallel", "id": "lets_go", "do": [
+   {"action": "face", "who": "clam", "mouth_open": 0.9, "frames": 5},
+   {"action": "prop_transition", "prop": "wetsuit", "at": 4, "frames": 26,
+    "attached": {"to": null, "x": -2.4, "y": 3.2}},
+   {"action": "face", "who": "clam", "look": [-0.5, 0.9], "at": 6, "frames": 4},
+   {"action": "face", "who": "clam", "mouth_open": 0.0, "look": [0.0, 0.0], "at": 24, "frames": 4}
+ ]},
+ {"action": "wait", "frames": 8}
+]

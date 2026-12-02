@@ -1,0 +1,2789 @@
+[
+ {
+  "_comment": "# Compiled by fountain2pam.py --project from source/script.fountain (scene 1) and cues/animation_cues.json.  Edit those, not this file."
+ },
+ {
+  "_comment": "# SCENE: INT. POLLY'S LIVING ROOM - DAY"
+ },
+ {
+  "_subscene_marker": "scene1_shot01",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Polly",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.3
+  }
+ },
+ {
+  "action": "set_background",
+  "color": "#1d2026"
+ },
+ {
+  "action": "props",
+  "rt": 0.2,
+  "items": {
+   "polly_wall": {
+    "type": "backdrop",
+    "x": -5.325,
+    "y": -2.6,
+    "width": 3.55,
+    "height": 6.6,
+    "color": "#ead9be",
+    "depth": -6
+   },
+   "polly_floor": {
+    "type": "backdrop",
+    "x": -5.325,
+    "y": -4.0,
+    "width": 3.55,
+    "height": 1.4,
+    "color": "#a9825a",
+    "depth": -5.5
+   },
+   "clock": {
+    "type": "sign",
+    "x": -4.5,
+    "y": -0.2,
+    "text": "9:00 A.M.",
+    "width": 0.8,
+    "height": 0.3,
+    "post": 0.0,
+    "depth": -4
+   },
+   "armchair": {
+    "type": "chair",
+    "x": -6.75,
+    "y": -2.6,
+    "color": "#8a6b4a",
+    "depth": -1
+   },
+   "sofa_back": {
+    "type": "backdrop",
+    "x": -5.5,
+    "y": -2.6,
+    "width": 1.6,
+    "height": 1.4,
+    "color": "#5f84ad",
+    "depth": -2
+   },
+   "sofa": {
+    "type": "backdrop",
+    "x": -5.5,
+    "y": -2.6,
+    "width": 1.6,
+    "height": 0.5,
+    "color": "#7399c2",
+    "depth": -1
+   },
+   "polly_table": {
+    "type": "desk",
+    "x": -4.22,
+    "y": -2.6,
+    "width": 0.95,
+    "height": 0.5,
+    "depth": -0.5
+   },
+   "polly_laptop": {
+    "type": "laptop",
+    "x": -4.02,
+    "y": -2.1,
+    "hidden": false
+   },
+   "quarantini": {
+    "type": "bowl",
+    "x": -4.52,
+    "y": -2.1,
+    "width": 0.3,
+    "height": 0.12,
+    "color": "#9fd3e6"
+   },
+   "olive1": {
+    "type": "rock",
+    "x": -4.59,
+    "y": -2.0,
+    "width": 0.05,
+    "height": 0.04,
+    "color": "#6f8f2f"
+   },
+   "olive2": {
+    "type": "rock",
+    "x": -4.52,
+    "y": -1.995,
+    "width": 0.05,
+    "height": 0.04,
+    "color": "#6f8f2f"
+   },
+   "olive3": {
+    "type": "rock",
+    "x": -4.45,
+    "y": -2.0,
+    "width": 0.05,
+    "height": 0.04,
+    "color": "#6f8f2f"
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "polly",
+  "rt": 0.2,
+  "x": -5.6,
+  "y": -1.45,
+  "pose": "dog_sitting"
+ },
+ {
+  "_comment": "# CUE s01_room (1 step): A large comfy chair is covered with dog hair. A sofa is clean as a whist"
+ },
+ {
+  "action": "wait",
+  "frames": 10,
+  "beat": "the_room"
+ },
+ {
+  "_comment": "# CUE s01_polly (4 steps): POLLY (female poodle, impeccably groomed) sits on the sofa in front of a"
+ },
+ {
+  "action": "face",
+  "who": "polly",
+  "look": [
+   0.7,
+   -0.3
+  ],
+  "frames": 3
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ },
+ {
+  "action": "face",
+  "who": "polly",
+  "blink": 1.0,
+  "frames": 2
+ },
+ {
+  "action": "face",
+  "who": "polly",
+  "blink": 0.0,
+  "frames": 2
+ },
+ {
+  "_comment": "# CUE s01_laps (2 steps): The clock reads 9:00 A.M. Polly takes a few laps."
+ },
+ {
+  "action": "lap",
+  "who": "polly",
+  "prop": "quarantini",
+  "count": 3
+ },
+ {
+  "action": "morph",
+  "who": "polly",
+  "pose": "dog_sitting",
+  "frames": 6
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Too dry.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_meeting (1 step): ON SCREEN: A VIRTUAL MEETING"
+ },
+ {
+  "action": "on_screen_text",
+  "text": "A VIRTUAL MEETING",
+  "hold": 1.2
+ },
+ {
+  "_comment": "# CUE s01_host (4 steps): Polly occupies the host window. Her lower-third label reads \"Payroll.\" S"
+ },
+ {
+  "action": "face",
+  "who": "polly",
+  "look": [
+   -0.9,
+   -0.5
+  ],
+  "frames": 4
+ },
+ {
+  "action": "wait",
+  "frames": 8,
+  "beat": "admires_fur"
+ },
+ {
+  "action": "face",
+  "who": "polly",
+  "blink": 1.0,
+  "frames": 2
+ },
+ {
+  "action": "face",
+  "who": "polly",
+  "blink": 0.0,
+  "look": [
+   0.0,
+   0.0
+  ],
+  "frames": 3
+ },
+ {
+  "_subscene_marker": "scene1_shot02",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "armchair+Polly+Randy",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.1
+  }
+ },
+ {
+  "_comment": "# CUE s01_randy_joins (3 steps): BOOP! RANDY (male retriever) joins the meeting. A water bowl sits beside"
+ },
+ {
+  "action": "sound_cue",
+  "label": "BOOP!",
+  "x": -1.8,
+  "y": 0.4,
+  "font_size": 30,
+  "hold": 0.5333,
+  "rt_in": 0.0667,
+  "rt_out": 0.2
+ },
+ {
+  "action": "props",
+  "rt": 0.2,
+  "items": {
+   "randy_wall": {
+    "type": "backdrop",
+    "x": -1.775,
+    "y": -2.6,
+    "width": 3.55,
+    "height": 6.6,
+    "color": "#d3e3d6",
+    "depth": -6
+   },
+   "randy_floor": {
+    "type": "backdrop",
+    "x": -1.775,
+    "y": -4.0,
+    "width": 3.55,
+    "height": 1.4,
+    "color": "#8c7355",
+    "depth": -5.5
+   },
+   "window": {
+    "type": "backdrop",
+    "x": -2.75,
+    "y": -1.4,
+    "width": 1.2,
+    "height": 1.3,
+    "color": "#bfe4ff",
+    "depth": -5
+   },
+   "trunk": {
+    "type": "backdrop",
+    "x": -3.12,
+    "y": -1.4,
+    "width": 0.12,
+    "height": 1.3,
+    "color": "#6b4a2b",
+    "depth": -4.8
+   },
+   "branch": {
+    "type": "backdrop",
+    "x": -2.72,
+    "y": -0.96,
+    "width": 0.8,
+    "height": 0.06,
+    "color": "#6b4a2b",
+    "depth": -4.8
+   },
+   "tree": {
+    "type": "hill",
+    "x": -2.8,
+    "y": -0.6,
+    "width": 1.05,
+    "height": 0.45,
+    "color": "#4f9a4a",
+    "depth": -4.7
+   },
+   "squirrel": {
+    "type": "rock",
+    "x": -2.42,
+    "y": -0.9,
+    "width": 0.16,
+    "height": 0.11,
+    "color": "#a5672e",
+    "depth": -4.6
+   },
+   "water_bowl": {
+    "type": "bowl",
+    "x": -2.95,
+    "y": -2.6,
+    "width": 0.34,
+    "height": 0.13,
+    "color": "#c9d6dd",
+    "depth": -0.3
+   },
+   "randy_table": {
+    "type": "desk",
+    "x": -0.52,
+    "y": -2.6,
+    "width": 0.85,
+    "height": 0.42,
+    "depth": -0.5
+   },
+   "randy_laptop": {
+    "type": "laptop",
+    "x": -0.4,
+    "y": -2.18,
+    "hidden": false
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "randy",
+  "rt": 0.2,
+  "x": -1.9,
+  "y": -1.95,
+  "pose": "dog_sitting"
+ },
+ {
+  "_comment": "# CUE s01_randy_label (0 steps): His label reads \"Receiving.\""
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Hi, Randy. Is that a quarantini?",
+  "side": "right",
+  "hold": 1.08,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "No, just water.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "At nine in the morning?",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "Is that bad?",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "No. Admirable.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_squirrel (1 step): Something moves in the tree behind Randy."
+ },
+ {
+  "action": "parallel",
+  "id": "s01_squirrel",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "squirrel",
+    "attached": {
+     "to": null,
+     "x": -2.95,
+     "y": -0.9,
+     "by": "bottom"
+    },
+    "frames": 8
+   },
+   {
+    "action": "prop_transition",
+    "prop": "squirrel",
+    "attached": {
+     "to": null,
+     "x": -2.6,
+     "y": -0.9,
+     "by": "bottom"
+    },
+    "frames": 6,
+    "at": 10
+   }
+  ]
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Randy, what's that behind you?",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_bolts (2 steps): Randy turns, bolts out of frame and BARKS furiously."
+ },
+ {
+  "action": "parallel",
+  "id": "s01_bolts",
+  "do": [
+   {
+    "action": "face",
+    "who": "randy",
+    "ears": "up",
+    "frames": 2
+   },
+   {
+    "action": "morph",
+    "who": "randy",
+    "pose": "dog_standing",
+    "frames": 3
+   },
+   {
+    "action": "body",
+    "who": "randy",
+    "facing": "left",
+    "at": 3
+   },
+   {
+    "action": "trot_to",
+    "who": "randy",
+    "x": -2.05,
+    "at": 4,
+    "frames": 5
+   }
+  ]
+ },
+ {
+  "action": "bark",
+  "who": "randy",
+  "count": 3,
+  "text": "WOOF! WOOF! WOOF!",
+  "side": "right",
+  "bubble_scale": 0.7
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Randy! Shut the dog-damned curtains!",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_curtains (2 steps): The curtains close. Randy returns, panting."
+ },
+ {
+  "action": "props",
+  "rt": 0.3,
+  "items": {
+   "curtains": {
+    "type": "backdrop",
+    "x": -2.75,
+    "y": -1.46,
+    "width": 1.34,
+    "height": 1.42,
+    "color": "#b65d4f",
+    "depth": -4.4
+   }
+  }
+ },
+ {
+  "action": "parallel",
+  "id": "s01_returns",
+  "do": [
+   {
+    "action": "body",
+    "who": "randy",
+    "facing": "right"
+   },
+   {
+    "action": "trot_to",
+    "who": "randy",
+    "x": -1.9,
+    "at": 1,
+    "frames": 5
+   },
+   {
+    "action": "morph",
+    "who": "randy",
+    "pose": "dog_sitting",
+    "frames": 5,
+    "at": 9
+   },
+   {
+    "action": "face",
+    "who": "randy",
+    "ears": "rest",
+    "frames": 2,
+    "at": 9
+   },
+   {
+    "action": "face",
+    "who": "randy",
+    "mouth_open": 0.5,
+    "frames": 2,
+    "at": 10
+   },
+   {
+    "action": "face",
+    "who": "randy",
+    "mouth_open": 0.25,
+    "frames": 2,
+    "at": 12
+   },
+   {
+    "action": "face",
+    "who": "randy",
+    "mouth_open": 0.5,
+    "frames": 2,
+    "at": 14
+   },
+   {
+    "action": "face",
+    "who": "randy",
+    "mouth_open": 0.25,
+    "frames": 2,
+    "at": 16
+   },
+   {
+    "action": "face",
+    "who": "randy",
+    "mouth_open": 0.5,
+    "frames": 2,
+    "at": 18
+   },
+   {
+    "action": "face",
+    "who": "randy",
+    "mouth_open": 0.0,
+    "frames": 2,
+    "at": 20
+   }
+  ]
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "I hate that squirrel.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "What if the new CEO had seen that?",
+  "side": "right",
+  "hold": 1.44,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "Sorry. Won't happen again.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Did you get retested?",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "Negative for coronavirus. Positive for fleas.",
+  "side": "right",
+  "hold": 1.08,
+  "bubble_scale": 0.8
+ },
+ {
+  "_subscene_marker": "scene1_shot03",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Randy+window",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.1
+  }
+ },
+ {
+  "_comment": "# CUE s01_scratch (2 steps): Randy scratches behind his right ear with a back paw. One ear ends up fl"
+ },
+ {
+  "action": "scratch_ear",
+  "who": "randy",
+  "count": 5,
+  "ears": "flop_back"
+ },
+ {
+  "action": "morph",
+  "who": "randy",
+  "pose": "dog_sitting",
+  "frames": 4
+ },
+ {
+  "_subscene_marker": "scene1_shot04",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "armchair+Polly+Randy",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.1
+  }
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Get treated.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "They just squirt something on the back of your neck.",
+  "side": "right",
+  "hold": 1.8,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "That's what they said about the performance bonus.",
+  "side": "right",
+  "hold": 1.44,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_boop_douglas (1 step): BOOP!"
+ },
+ {
+  "action": "sound_cue",
+  "label": "BOOP!",
+  "x": -0.4,
+  "y": 0.6,
+  "font_size": 30,
+  "hold": 0.5333,
+  "rt_in": 0.0667,
+  "rt_out": 0.2
+ },
+ {
+  "_subscene_marker": "scene1_shot05",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Douglas+Clam",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.14
+  }
+ },
+ {
+  "_comment": "# CUE s01_douglas_joins (5 steps): DOUGLAS (male dog shark, magnificently toothy) joins the video grid. He "
+ },
+ {
+  "action": "props",
+  "rt": 0.2,
+  "items": {
+   "water": {
+    "type": "water",
+    "x": 1.775,
+    "y": 0.7,
+    "width": 3.55,
+    "height": 6.6,
+    "depth": -6
+   },
+   "seabed": {
+    "type": "seabed",
+    "x": 1.775,
+    "y": -2.6,
+    "width": 3.55,
+    "height": 1.4,
+    "depth": -5.5
+   },
+   "sea_rock": {
+    "type": "rock",
+    "x": 0.95,
+    "y": -2.6,
+    "width": 1.2,
+    "height": 0.45,
+    "depth": -1
+   },
+   "seaweed": {
+    "type": "seaweed",
+    "x": 3.3,
+    "y": -2.6,
+    "height": 1.3,
+    "depth": -1
+   },
+   "fish": {
+    "type": "school",
+    "build": "fish",
+    "count": 9,
+    "x": 2.2,
+    "y": 1.3,
+    "size": 0.3,
+    "spread": [
+     1.5,
+     0.7
+    ],
+    "facing": "left",
+    "depth": -2,
+    "display": {
+     "scatter": 0
+    }
+   },
+   "wetsuit": {
+    "type": "wetsuit",
+    "size": 1.0,
+    "attached": {
+     "to": "douglas",
+     "socket": "mouth",
+     "grip": "grip",
+     "mode": "held"
+    }
+   },
+   "breath": {
+    "type": "bubbles",
+    "x": 1.775,
+    "y": -6.5,
+    "count": 14,
+    "spread": 0.8,
+    "rise": 1.7,
+    "size": 0.05,
+    "display": {
+     "puff": 0
+    }
+   },
+   "cloud": {
+    "type": "bubbles",
+    "x": 1.775,
+    "y": -8.5,
+    "count": 60,
+    "spread": 3.2,
+    "rise": 5.6,
+    "size": 0.11,
+    "steps": 9,
+    "display": {
+     "puff": 0
+    }
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "clam",
+  "rt": 0.1,
+  "x": 0.95,
+  "y": -2.15
+ },
+ {
+  "action": "fade_in",
+  "who": "douglas",
+  "rt": 0.2,
+  "x": 2.35,
+  "y": -0.75
+ },
+ {
+  "action": "face",
+  "who": "clam",
+  "mouth_open": 0.45,
+  "frames": 6
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ },
+ {
+  "_comment": "# CUE s01_douglas_label (0 steps): His label reads \"Security.\""
+ },
+ {
+  "_comment": "# CUE s01_wetsuit (2 steps): A ragged chunk of black wetsuit dangles from his mouth."
+ },
+ {
+  "action": "face",
+  "who": "douglas",
+  "look": [
+   -0.6,
+   0.2
+  ],
+  "frames": 3
+ },
+ {
+  "action": "wait",
+  "frames": 8,
+  "beat": "wetsuit_dangles"
+ },
+ {
+  "_subscene_marker": "scene1_shot06",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "armchair+Polly+Randy+Douglas+seaweed",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.03
+  }
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Hi, Douglas.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_muffled (1 step): Morning. Sorry I'm late."
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "Morning. Sorry I'm late.",
+  "side": "left",
+  "bubble_scale": 0.85,
+  "frames": 26
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "The new CEO isn't here yet.",
+  "side": "right",
+  "hold": 1.08,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Douglas, what's that on your face?",
+  "side": "right",
+  "hold": 1.08,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_looks_down (3 steps): Douglas tries to look down at his own mouth."
+ },
+ {
+  "action": "morph",
+  "who": "douglas",
+  "pose": "upright_look_down",
+  "frames": 5
+ },
+ {
+  "action": "face",
+  "who": "douglas",
+  "look": [
+   -0.2,
+   -1.0
+  ],
+  "frames": 3
+ },
+ {
+  "action": "wait",
+  "frames": 6,
+  "beat": "looks_at_own_mouth"
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "What?",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "Is that a wetsuit?",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_pulls_chunk (1 step): Douglas pulls the chunk from between his teeth."
+ },
+ {
+  "action": "parallel",
+  "id": "s01_pulls_chunk",
+  "do": [
+   {
+    "action": "morph",
+    "who": "douglas",
+    "pose": "upright_fin_up",
+    "frames": 4
+   },
+   {
+    "action": "prop_transition",
+    "prop": "wetsuit",
+    "attached": {
+     "to": "douglas",
+     "socket": "fin",
+     "mode": "held"
+    },
+    "frames": 3,
+    "at": 4
+   },
+   {
+    "action": "morph",
+    "who": "douglas",
+    "pose": "upright_fin_wave",
+    "frames": 5,
+    "at": 7
+   },
+   {
+    "action": "face",
+    "who": "douglas",
+    "look": [
+     0.0,
+     0.0
+    ],
+    "frames": 3,
+    "at": 7
+   }
+  ]
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "Special delivery. Guy comes down with a parcel.",
+  "side": "left",
+  "hold": 1.44,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "I let him put it on the rock, sign",
+  "side": "left",
+  "hold": 1.62,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "for it, then swim between him and his boat.",
+  "side": "left",
+  "hold": 1.62,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_chuckles (1 step): He chuckles. The little fish scatter."
+ },
+ {
+  "action": "parallel",
+  "id": "s01_chuckles",
+  "do": [
+   {
+    "action": "face",
+    "who": "douglas",
+    "mouth_open": 0.6,
+    "frames": 2
+   },
+   {
+    "action": "face",
+    "who": "douglas",
+    "mouth_open": 0.2,
+    "frames": 2,
+    "at": 2
+   },
+   {
+    "action": "face",
+    "who": "douglas",
+    "mouth_open": 0.6,
+    "frames": 2,
+    "at": 4
+   },
+   {
+    "action": "face",
+    "who": "douglas",
+    "mouth_open": 0.2,
+    "frames": 2,
+    "at": 6
+   },
+   {
+    "action": "face",
+    "who": "douglas",
+    "mouth_open": 0.6,
+    "frames": 2,
+    "at": 8
+   },
+   {
+    "action": "face",
+    "who": "douglas",
+    "mouth_open": 0.0,
+    "frames": 2,
+    "at": 10
+   },
+   {
+    "action": "prop_transition",
+    "prop": "fish",
+    "display": {
+     "scatter": 1
+    },
+    "at": 3
+   },
+   {
+    "action": "prop_transition",
+    "prop": "fish",
+    "display": {
+     "scatter": 2
+    },
+    "at": 6
+   },
+   {
+    "action": "prop_transition",
+    "prop": "fish",
+    "display": {
+     "scatter": 3
+    },
+    "at": 9
+   },
+   {
+    "action": "prop_transition",
+    "prop": "fish",
+    "display": {
+     "scatter": 2
+    },
+    "at": 24
+   },
+   {
+    "action": "prop_transition",
+    "prop": "fish",
+    "display": {
+     "scatter": 1
+    },
+    "at": 28
+   },
+   {
+    "action": "prop_transition",
+    "prop": "fish",
+    "display": {
+     "scatter": 0
+    },
+    "at": 32
+   }
+  ]
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "You bit another deliveryman?",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "Only once. I'm working on it.",
+  "side": "left",
+  "hold": 1.08,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "Did he get away?",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "Oh, sure. Very fast swimmer. Eventually.",
+  "side": "left",
+  "hold": 1.08,
+  "bubble_scale": 0.8
+ },
+ {
+  "_subscene_marker": "scene1_shot07",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Douglas+Clam",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.14
+  }
+ },
+ {
+  "_comment": "# CUE s01_clam_snaps (3 steps): The clam snaps shut."
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "face",
+  "who": "clam",
+  "mouth_open": 0.0,
+  "frames": 1
+ },
+ {
+  "action": "sound_cue",
+  "label": "SNAP!",
+  "x": 0.95,
+  "y": -1.2,
+  "font_size": 22,
+  "hold": 0.3333,
+  "rt_in": 0.0667,
+  "rt_out": 0.2
+ },
+ {
+  "_subscene_marker": "scene1_shot08",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "armchair+Polly+Randy+Douglas+seaweed",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.03
+  }
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Not an appropriate discussion for a meeting with the new CEO.",
+  "side": "right",
+  "hold": 1.98,
+  "bubble_scale": 0.8
+ },
+ {
+  "_subscene_marker": "scene1_shot09",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Douglas+Clam",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.14
+  }
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "You're right. Unprofessional.",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_tucks_wetsuit (1 step): He tucks the wetsuit behind the clam. The clam opens, grabs it and close"
+ },
+ {
+  "action": "parallel",
+  "id": "s01_tucks_wetsuit",
+  "do": [
+   {
+    "action": "morph",
+    "who": "douglas",
+    "pose": "upright_bow",
+    "frames": 7,
+    "dx": -0.15,
+    "dy": -0.4
+   },
+   {
+    "action": "prop_transition",
+    "prop": "wetsuit",
+    "attached": {
+     "to": null,
+     "x": 1.55,
+     "y": -2.15,
+     "by": "bottom"
+    },
+    "frames": 4,
+    "at": 7
+   },
+   {
+    "action": "morph",
+    "who": "douglas",
+    "pose": "upright",
+    "frames": 7,
+    "dx": 0.15,
+    "dy": 0.4,
+    "at": 11
+   },
+   {
+    "action": "face",
+    "who": "clam",
+    "mouth_open": 1.0,
+    "frames": 4,
+    "at": 18
+   },
+   {
+    "action": "prop_transition",
+    "prop": "wetsuit",
+    "attached": {
+     "to": "clam",
+     "socket": "inside",
+     "mode": "held"
+    },
+    "frames": 5,
+    "at": 22
+   },
+   {
+    "action": "face",
+    "who": "clam",
+    "mouth_open": 0.0,
+    "frames": 1,
+    "at": 28
+   },
+   {
+    "action": "sound_cue",
+    "label": "SNAP!",
+    "x": 0.95,
+    "y": -1.2,
+    "font_size": 22,
+    "frames": 9,
+    "frames_in": 1,
+    "frames_out": 3,
+    "at": 28
+   },
+   {
+    "action": "wait",
+    "at": 29,
+    "frames": 14
+   },
+   {
+    "action": "face",
+    "who": "clam",
+    "mouth_open": 0.4,
+    "frames": 8,
+    "at": 43
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene1_shot10",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "armchair+Polly+Randy+Douglas+seaweed",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.03
+  }
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Now, before he arrives. Randy, your receiving projections?",
+  "side": "right",
+  "hold": 1.44,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "Up twelve percent.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "Mostly from people buying things they already own because",
+  "side": "right",
+  "hold": 1.62,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "they can't remember where they put them.",
+  "side": "right",
+  "hold": 1.26,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Payroll is up, too.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Apparently working from home requires a barking allowance.",
+  "side": "right",
+  "hold": 1.44,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "Security incidents are down.",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Good.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "Except for deliveries.",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "We're not putting that in the minutes.",
+  "side": "right",
+  "hold": 1.26,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "Understood.",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Be extra polite.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "We want to make a good first impression.",
+  "side": "right",
+  "hold": 1.44,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Randy, your ear is flopping weird.",
+  "side": "right",
+  "hold": 1.08,
+  "bubble_scale": 0.8
+ },
+ {
+  "_subscene_marker": "scene1_shot11",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Randy+window",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.1
+  }
+ },
+ {
+  "_comment": "# CUE s01_shakes_head (1 step): Randy shakes his head. Both ears flop the other way."
+ },
+ {
+  "action": "parallel",
+  "id": "s01_shakes_head",
+  "do": [
+   {
+    "action": "face",
+    "who": "randy",
+    "look": [
+     -0.8,
+     0.0
+    ],
+    "frames": 2
+   },
+   {
+    "action": "face",
+    "who": "randy",
+    "look": [
+     0.8,
+     0.0
+    ],
+    "frames": 2,
+    "at": 2
+   },
+   {
+    "action": "face",
+    "who": "randy",
+    "look": [
+     -0.8,
+     0.0
+    ],
+    "frames": 2,
+    "at": 4
+   },
+   {
+    "action": "face",
+    "who": "randy",
+    "look": [
+     0.8,
+     0.0
+    ],
+    "frames": 2,
+    "at": 6
+   },
+   {
+    "action": "face",
+    "who": "randy",
+    "ears": "flop_fwd",
+    "frames": 3,
+    "at": 5
+   },
+   {
+    "action": "face",
+    "who": "randy",
+    "look": [
+     0.0,
+     0.0
+    ],
+    "frames": 2,
+    "at": 8
+   },
+   {
+    "action": "wait",
+    "at": 10,
+    "frames": 8
+   }
+  ]
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "How's that?",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "_subscene_marker": "scene1_shot12",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "armchair+Polly+Randy+Douglas+seaweed",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.03
+  }
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "You've gone from one problem to two.",
+  "side": "left",
+  "hold": 1.26,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Never mind.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "What do we know about this guy?",
+  "side": "left",
+  "hold": 1.26,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "Where's he from?",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "All I know is he's Siamese.",
+  "side": "right",
+  "hold": 1.08,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "His name is Mr. Mio. M-I-O.",
+  "side": "right",
+  "hold": 1.08,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "Most people say Thailand. Unless Mr. Mio's really old.",
+  "side": "right",
+  "hold": 1.62,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "Could be a Thai Ridgeback. Lovely dogs. Terrible swimmers.",
+  "side": "left",
+  "hold": 1.62,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "Roger in Receiving is a Rhodesian Ridgeback. Hard worker.",
+  "side": "right",
+  "hold": 1.62,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "Never takes a sick day.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Roger's a stuffed animal.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "Exactly.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "We want to be welcoming, wherever Mr. Mio's from.",
+  "side": "right",
+  "hold": 1.62,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "So, Douglas, be polite.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "You got a bone to pick with me?",
+  "side": "left",
+  "hold": 1.44,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "See? That.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "You growl at meetings.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "No, I don't.",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "_subscene_marker": "scene1_shot13",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Douglas+Clam",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.14
+  }
+ },
+ {
+  "_comment": "# CUE s01_rumble (1 step): A low RUMBLE from Douglas. The clam shuts."
+ },
+ {
+  "action": "parallel",
+  "id": "s01_rumble",
+  "do": [
+   {
+    "action": "growl",
+    "who": "douglas",
+    "frames_growl": 18
+   },
+   {
+    "action": "sound_cue",
+    "label": "rrrRRRrrr",
+    "x": 1.1,
+    "y": 0.1,
+    "font_size": 20,
+    "frames": 16,
+    "frames_in": 1,
+    "frames_out": 3,
+    "at": 3,
+    "color": "#c9e4f5"
+   },
+   {
+    "action": "face",
+    "who": "clam",
+    "mouth_open": 0.0,
+    "frames": 1,
+    "at": 8
+   },
+   {
+    "action": "sound_cue",
+    "label": "SNAP!",
+    "x": 0.95,
+    "y": -1.2,
+    "font_size": 22,
+    "frames": 9,
+    "frames_in": 1,
+    "frames_out": 3,
+    "at": 8
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene1_shot14",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "armchair+Polly+Randy+Douglas+seaweed",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.03
+  }
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "You're doing it now.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "Oh, my gosh. How embarrassing.",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "You even barked when the old CEO retired.",
+  "side": "right",
+  "hold": 1.44,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "I was overcome with emotion.",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "You chased his retirement cake.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "There was a little man on top.",
+  "side": "left",
+  "hold": 1.26,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Made of icing.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "I know that now.",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_school_drifts (1 step): A school of tiny fish drifts behind Douglas."
+ },
+ {
+  "action": "parallel",
+  "id": "s01_school_drifts",
+  "do": [
+   {
+    "action": "face",
+    "who": "clam",
+    "mouth_open": 0.4,
+    "frames": 8
+   },
+   {
+    "action": "prop_transition",
+    "prop": "fish",
+    "attached": {
+     "to": null,
+     "x": 1.5,
+     "y": 1.0
+    },
+    "frames": 30
+   }
+  ]
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "I don't plan to bark or growl. Honest.",
+  "side": "left",
+  "hold": 1.44,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Relax. Try deep breathing. Count to ten.",
+  "side": "right",
+  "hold": 1.26,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "To ten?",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Three. Slowly.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_big_breath (3 steps): Douglas nods and takes an exaggerated breath. A cloud of bubbles rises a"
+ },
+ {
+  "action": "morph",
+  "who": "douglas",
+  "pose": "upright_nod",
+  "frames": 3
+ },
+ {
+  "action": "morph",
+  "who": "douglas",
+  "pose": "upright",
+  "frames": 3
+ },
+ {
+  "action": "breathe",
+  "who": "douglas",
+  "prop": "breath",
+  "mouth_open": 0.8
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "We can't see you.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "That's very relaxing.",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Smaller breaths.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "_subscene_marker": "scene1_shot15",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Douglas+Clam",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.14
+  }
+ },
+ {
+  "_comment": "# CUE s01_lens_bubble (3 steps): Douglas tries again. A bubble sticks to his camera lens, magnifying one "
+ },
+ {
+  "action": "breathe",
+  "who": "douglas",
+  "prop": "breath",
+  "puffs": 5,
+  "mouth_open": 0.3
+ },
+ {
+  "action": "props",
+  "rt": 0.2,
+  "items": {
+   "lens": {
+    "type": "lens_bubble",
+    "x": 1.85,
+    "y": -0.1,
+    "radius": 0.5
+   }
+  }
+ },
+ {
+  "action": "wait",
+  "frames": 10,
+  "beat": "one_enormous_tooth"
+ },
+ {
+  "_subscene_marker": "scene1_shot16",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "armchair+Polly+Randy+Douglas+seaweed",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.03
+  }
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "Less tooth, Douglas.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_brushes (3 steps): Douglas brushes the bubble away with a fin."
+ },
+ {
+  "action": "parallel",
+  "id": "s01_brushes",
+  "do": [
+   {
+    "action": "morph",
+    "who": "douglas",
+    "pose": "upright_fin_up",
+    "frames": 4
+   },
+   {
+    "action": "prop_transition",
+    "prop": "lens",
+    "attached": {
+     "to": null,
+     "x": 0.6,
+     "y": 2.6
+    },
+    "frames": 6,
+    "at": 4
+   },
+   {
+    "action": "morph",
+    "who": "douglas",
+    "pose": "upright_fin_wave",
+    "frames": 4,
+    "at": 4
+   },
+   {
+    "action": "morph",
+    "who": "douglas",
+    "pose": "upright",
+    "frames": 5,
+    "at": 10
+   }
+  ]
+ },
+ {
+  "action": "remove_prop",
+  "prop": "lens",
+  "rt": 0.2
+ },
+ {
+  "action": "prop_transition",
+  "prop": "breath",
+  "display": {
+   "puff": 0
+  }
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Perfect. Nobody pant, growl or scratch. We are professionals.",
+  "side": "right",
+  "hold": 1.62,
+  "bubble_scale": 0.8
+ },
+ {
+  "_subscene_marker": "scene1_shot17",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "armchair+Polly+Randy",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.1
+  }
+ },
+ {
+  "_comment": "# CUE s01_paw_rises (2 steps): Randy's back paw slowly rises toward his ear."
+ },
+ {
+  "action": "morph",
+  "who": "randy",
+  "pose": "dog_scratch",
+  "frames": 16
+ },
+ {
+  "action": "wait",
+  "frames": 4,
+  "beat": "paw_at_ear"
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Randy.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_paw_drops (1 step): The paw drops."
+ },
+ {
+  "action": "morph",
+  "who": "randy",
+  "pose": "dog_sitting",
+  "frames": 3
+ },
+ {
+  "_comment": "# CUE s01_boop_ceo (1 step): BOOP!"
+ },
+ {
+  "action": "sound_cue",
+  "label": "BOOP!",
+  "x": 3.4,
+  "y": 0.8,
+  "font_size": 30,
+  "hold": 0.5333,
+  "rt_in": 0.0667,
+  "rt_out": 0.2
+ },
+ {
+  "_subscene_marker": "scene1_shot18",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "ensemble",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false
+  }
+ },
+ {
+  "_comment": "# CUE s01_gray_window (2 steps): A new gray window appears in the grid. Its label reads \"CEO.\""
+ },
+ {
+  "action": "props",
+  "rt": 0.3,
+  "items": {
+   "ceo_window": {
+    "type": "backdrop",
+    "x": 5.325,
+    "y": -4.0,
+    "width": 3.55,
+    "height": 8.0,
+    "color": "#878a8f",
+    "depth": -6
+   }
+  }
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ },
+ {
+  "_comment": "# CUE s01_bolt_upright (1 step): Polly sits bolt upright."
+ },
+ {
+  "action": "parallel",
+  "id": "s01_bolt_upright",
+  "do": [
+   {
+    "action": "face",
+    "who": "polly",
+    "ears": "up",
+    "look": [
+     0.9,
+     0.2
+    ],
+    "frames": 2
+   },
+   {
+    "action": "morph",
+    "who": "polly",
+    "pose": "cat_proud",
+    "frames": 3
+   },
+   {
+    "action": "face",
+    "who": "randy",
+    "look": [
+     0.9,
+     0.2
+    ],
+    "frames": 2,
+    "at": 2
+   }
+  ]
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Mr. Mio! Welcome. I'm Polly from Payroll.",
+  "side": "right",
+  "hold": 1.26,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "Hello, sir. Douglas, Security.",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_tiny_breath (1 step): Douglas takes a tiny, careful breath."
+ },
+ {
+  "action": "breathe",
+  "who": "douglas",
+  "prop": "breath",
+  "puffs": 4,
+  "mouth_open": 0.2
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "Randy from Receiving. Delighted to meet you.",
+  "side": "right",
+  "hold": 1.26,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_silence (1 step): Silence."
+ },
+ {
+  "action": "wait",
+  "frames": 16,
+  "beat": "silence"
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "Sir, you'll need to unmute your microphone.",
+  "side": "right",
+  "hold": 1.26,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_click (1 step): A CLICK."
+ },
+ {
+  "action": "sound_cue",
+  "label": "CLICK",
+  "x": 5.3,
+  "y": -0.9,
+  "font_size": 22,
+  "hold": 0.3333,
+  "rt_in": 0.0667,
+  "rt_out": 0.2,
+  "color": "#ffffff"
+ },
+ {
+  "_comment": "# CUE s01_can_you_see_me (1 step): Can you see me?"
+ },
+ {
+  "action": "sound_cue",
+  "label": "\"Can you see me?\"",
+  "x": 5.3,
+  "y": -0.4,
+  "font_size": 20,
+  "hold": 1.3333,
+  "rt_in": 0.0667,
+  "rt_out": 0.2,
+  "color": "#ffffff"
+ },
+ {
+  "action": "say",
+  "who": "douglas",
+  "text": "No, sir. But we can hear you beautifully.",
+  "side": "left",
+  "hold": 1.44,
+  "bubble_scale": 0.8
+ },
+ {
+  "action": "say",
+  "who": "randy",
+  "text": "Try the little video icon.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_red_line (1 step): The one with the red line?"
+ },
+ {
+  "action": "sound_cue",
+  "label": "\"The one with the red line?\"",
+  "x": 5.3,
+  "y": -0.4,
+  "font_size": 18,
+  "hold": 1.4667,
+  "rt_in": 0.0667,
+  "rt_out": 0.2,
+  "color": "#ffffff"
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "That's the one.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_flickers (8 steps): The gray window flickers."
+ },
+ {
+  "action": "prop_color",
+  "prop": "ceo_window",
+  "color": "#c9ccd1"
+ },
+ {
+  "action": "wait",
+  "frames": 2
+ },
+ {
+  "action": "prop_color",
+  "prop": "ceo_window",
+  "color": "#878a8f"
+ },
+ {
+  "action": "wait",
+  "frames": 2
+ },
+ {
+  "action": "prop_color",
+  "prop": "ceo_window",
+  "color": "#c9ccd1"
+ },
+ {
+  "action": "wait",
+  "frames": 2
+ },
+ {
+  "action": "prop_color",
+  "prop": "ceo_window",
+  "color": "#878a8f"
+ },
+ {
+  "action": "wait",
+  "frames": 2
+ },
+ {
+  "_subscene_marker": "scene1_shot19",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "mr_mio",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.12
+  }
+ },
+ {
+  "_comment": "# CUE s01_mio_appears (4 steps): MR. MIO, a magnificent Siamese CAT, appears. He wears a tiny bow tie."
+ },
+ {
+  "action": "remove_prop",
+  "prop": "ceo_window",
+  "rt": 0.1
+ },
+ {
+  "action": "props",
+  "rt": 0.1,
+  "items": {
+   "mio_wall": {
+    "type": "backdrop",
+    "x": 5.325,
+    "y": -2.6,
+    "width": 3.55,
+    "height": 6.6,
+    "color": "#dcd6ea",
+    "depth": -6
+   },
+   "mio_floor": {
+    "type": "backdrop",
+    "x": 5.325,
+    "y": -4.0,
+    "width": 3.55,
+    "height": 1.4,
+    "color": "#6d6a7a",
+    "depth": -5.5
+   },
+   "mio_desk": {
+    "type": "desk",
+    "x": 5.45,
+    "y": -2.6,
+    "width": 2.3,
+    "height": 0.9,
+    "depth": -0.5
+   },
+   "mio_laptop": {
+    "type": "laptop",
+    "x": 4.85,
+    "y": -1.7,
+    "hidden": false
+   },
+   "mouse": {
+    "type": "rock",
+    "x": 5.5,
+    "y": -1.7,
+    "width": 0.14,
+    "height": 0.07,
+    "color": "#e6e6ea"
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "mr_mio",
+  "rt": 0.2,
+  "x": 6.2,
+  "y": -1.05,
+  "pose": "cat_sitting"
+ },
+ {
+  "action": "wait",
+  "frames": 8,
+  "beat": "mr_mio"
+ },
+ {
+  "action": "say",
+  "who": "mr_mio",
+  "text": "Good morning. I look forward to a productive--",
+  "side": "left",
+  "hold": 1.44,
+  "bubble_scale": 0.8
+ },
+ {
+  "_subscene_marker": "scene1_shot20",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "ensemble",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false
+  }
+ },
+ {
+  "_comment": "# CUE s01_stare (1 step): Polly and Randy stare, slack-jawed."
+ },
+ {
+  "action": "parallel",
+  "id": "s01_stare",
+  "do": [
+   {
+    "action": "face",
+    "who": "polly",
+    "mouth_open": 0.6,
+    "look": [
+     1.0,
+     0.1
+    ],
+    "frames": 3
+   },
+   {
+    "action": "face",
+    "who": "randy",
+    "mouth_open": 0.7,
+    "look": [
+     1.0,
+     0.1
+    ],
+    "ears": "up",
+    "frames": 3
+   },
+   {
+    "action": "face",
+    "who": "mr_mio",
+    "look": [
+     -0.8,
+     0.0
+    ],
+    "frames": 3,
+    "at": 4
+   },
+   {
+    "action": "wait",
+    "at": 3,
+    "frames": 14,
+    "beat": "slack_jawed"
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s01_rumble_again (1 step): Douglas emits a low RUMBLE. The clam snaps shut."
+ },
+ {
+  "action": "parallel",
+  "id": "s01_rumble_again",
+  "do": [
+   {
+    "action": "growl",
+    "who": "douglas",
+    "frames_growl": 16
+   },
+   {
+    "action": "sound_cue",
+    "label": "rrrRRRrrr",
+    "x": 1.1,
+    "y": 0.1,
+    "font_size": 20,
+    "frames": 14,
+    "frames_in": 1,
+    "frames_out": 3,
+    "at": 3,
+    "color": "#c9e4f5"
+   },
+   {
+    "action": "face",
+    "who": "clam",
+    "mouth_open": 0.0,
+    "frames": 1,
+    "at": 7
+   },
+   {
+    "action": "sound_cue",
+    "label": "SNAP!",
+    "x": 0.95,
+    "y": -1.2,
+    "font_size": 22,
+    "frames": 9,
+    "frames_in": 1,
+    "frames_out": 3,
+    "at": 7
+   },
+   {
+    "action": "face",
+    "who": "polly",
+    "mouth_open": 0.0,
+    "frames": 3,
+    "at": 4
+   },
+   {
+    "action": "face",
+    "who": "randy",
+    "mouth_open": 0.0,
+    "frames": 3,
+    "at": 4
+   }
+  ]
+ },
+ {
+  "_comment": "# REVIEW: through clenched teeth"
+ },
+ {
+  "action": "say",
+  "who": "polly",
+  "text": "One. Two. Three.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_randy_barks (1 step): Randy BARKS."
+ },
+ {
+  "action": "bark",
+  "who": "randy",
+  "count": 2,
+  "text": "WOOF!",
+  "side": "right",
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_polly_barks (1 step): Polly BARKS."
+ },
+ {
+  "action": "bark",
+  "who": "polly",
+  "count": 2,
+  "text": "ARF! ARF!",
+  "side": "right",
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# CUE s01_douglas_barks (2 steps): Douglas opens his jaws and lets out a tremendous underwater BARK. Bubble"
+ },
+ {
+  "action": "bark",
+  "who": "douglas",
+  "count": 1,
+  "frames_bark": 9,
+  "text": "WOOF!",
+  "side": "left"
+ },
+ {
+  "action": "parallel",
+  "id": "s01_engulfed",
+  "do": [
+   {
+    "action": "breathe",
+    "who": "douglas",
+    "prop": "cloud",
+    "pose": "upright_bark",
+    "mouth_open": 1.0,
+    "frames_puff": 2
+   },
+   {
+    "action": "prop_transition",
+    "prop": "fish",
+    "display": {
+     "scatter": 1
+    },
+    "at": 2
+   },
+   {
+    "action": "prop_transition",
+    "prop": "fish",
+    "display": {
+     "scatter": 2
+    },
+    "at": 5
+   },
+   {
+    "action": "prop_transition",
+    "prop": "fish",
+    "display": {
+     "scatter": 3
+    },
+    "at": 8
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene1_shot21",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "mr_mio",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.12
+  }
+ },
+ {
+  "_comment": "# CUE s01_mio_clicks (3 steps): Mr. Mio calmly clicks his mouse."
+ },
+ {
+  "action": "morph",
+  "who": "mr_mio",
+  "pose": "cat_paw_tap",
+  "frames": 4
+ },
+ {
+  "action": "sound_cue",
+  "label": "CLICK",
+  "x": 5.5,
+  "y": -1.25,
+  "font_size": 20,
+  "hold": 0.2667,
+  "rt_in": 0.0667,
+  "rt_out": 0.2,
+  "color": "#333333"
+ },
+ {
+  "action": "morph",
+  "who": "mr_mio",
+  "pose": "cat_sitting",
+  "frames": 5
+ },
+ {
+  "_subscene_marker": "scene1_shot22",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "ensemble",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false
+  }
+ },
+ {
+  "_comment": "# CUE s01_muted (1 step): Silence."
+ },
+ {
+  "action": "wait",
+  "frames": 12,
+  "beat": "silence"
+ },
+ {
+  "_comment": "# CUE s01_banner (1 step): ON SCREEN: \"The host has muted all participants.\""
+ },
+ {
+  "action": "on_screen_text",
+  "text": "The host has muted all participants.",
+  "hold": 2.0
+ },
+ {
+  "_comment": "# CUE s01_bark_silently (1 step): Three furious executives bark silently."
+ },
+ {
+  "action": "parallel",
+  "id": "s01_bark_silently",
+  "do": [
+   {
+    "action": "bark",
+    "who": "randy",
+    "count": 3,
+    "id": "silent_randy"
+   },
+   {
+    "action": "bark",
+    "who": "polly",
+    "count": 3,
+    "id": "silent_polly",
+    "at": 2
+   },
+   {
+    "action": "bark",
+    "who": "douglas",
+    "count": 3,
+    "id": "silent_douglas",
+    "at": 4
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene1_shot23",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Douglas+Clam",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.14
+  }
+ },
+ {
+  "_comment": "# CUE s01_wetsuit_floats (1 step): Douglas's clam opens. The chunk of wetsuit floats up past his nose."
+ },
+ {
+  "action": "parallel",
+  "id": "s01_wetsuit_floats",
+  "do": [
+   {
+    "action": "face",
+    "who": "clam",
+    "mouth_open": 1.0,
+    "frames": 5
+   },
+   {
+    "action": "prop_transition",
+    "prop": "wetsuit",
+    "attached": {
+     "to": null,
+     "x": 1.9,
+     "y": 1.9
+    },
+    "frames": 30,
+    "at": 5
+   },
+   {
+    "action": "face",
+    "who": "douglas",
+    "look": [
+     -0.3,
+     0.9
+    ],
+    "frames": 6,
+    "at": 14
+   },
+   {
+    "action": "face",
+    "who": "clam",
+    "mouth_open": 0.3,
+    "frames": 6,
+    "at": 20
+   },
+   {
+    "action": "face",
+    "who": "douglas",
+    "look": [
+     0.0,
+     0.0
+    ],
+    "frames": 4,
+    "at": 32
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene1_shot24",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "mr_mio",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.12
+  }
+ },
+ {
+  "action": "say",
+  "who": "mr_mio",
+  "text": "Excellent. Now, about the barking allowance.",
+  "side": "left",
+  "hold": 1.08,
+  "bubble_scale": 0.8
+ },
+ {
+  "_comment": "# REVIEW: FADE OUT."
+ },
+ {
+  "action": "wait",
+  "frames": 8,
+  "beat": "s01_end_hold"
+ }
+]

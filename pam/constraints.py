@@ -206,6 +206,59 @@ def solve_two_bone(root, target, l1, l2, bend_sign):
     return mid, (tx, ty), short
 
 
+def solve_fabrik(points, target, lengths=None, iterations=16, tol=1e-4):
+    """Place the joints of a limb of many segments (Phase C5b: an
+    octopus's arm; later a tail or a neck) by forward and backward
+    reaching (FABRIK).
+
+    *points* are the joints now, root first, each (x, y); the root stays
+    where it is and the tip reaches for *target*.  *lengths* are the
+    bone lengths (default: as the points have them).
+
+    Returns ``(points, shortfall)``: the new joints, and how far the tip
+    stops short of the target: zero when it is within reach; when it is
+    not, the limb is straightened toward it, as the two-bone solver
+    does.  The passes start from the joints given and their number is
+    fixed, so the same input always gives the same limb, and a limb that
+    is already on its target is returned as it is."""
+    P = [np.array([float(p[0]), float(p[1])]) for p in points]
+    T = np.array([float(target[0]), float(target[1])])
+    n = len(P)
+    if lengths is None:
+        lengths = [float(np.linalg.norm(P[i + 1] - P[i]))
+                   for i in range(n - 1)]
+    lengths = [float(x) for x in lengths]
+
+    def unit(v, fallback):
+        d = float(np.linalg.norm(v))
+        return v / d if d > 1e-9 else np.array(fallback, dtype=float)
+
+    root = P[0].copy()
+    reach = sum(lengths)
+    d = float(np.linalg.norm(T - root))
+    if d >= reach:                  # out of reach: straighten, stop short
+        u = unit(T - root, (1.0, 0.0))
+        out = [root]
+        for L in lengths:
+            out.append(out[-1] + u * L)
+        return [(float(p[0]), float(p[1])) for p in out], d - reach
+    for _ in range(int(iterations)):
+        if float(np.linalg.norm(P[-1] - T)) < tol:
+            break
+        # backward: the tip on the target, each joint its bone's length
+        # from the one after it
+        P[-1] = T.copy()
+        for i in range(n - 2, -1, -1):
+            P[i] = P[i + 1] + unit(P[i] - P[i + 1], (0.0, 1.0)) * lengths[i]
+        # forward: the root back in its place
+        P[0] = root.copy()
+        for i in range(n - 1):
+            P[i + 1] = P[i] + unit(P[i + 1] - P[i], (0.0, -1.0)) * lengths[i]
+    short = float(np.linalg.norm(P[-1] - T))
+    return [(float(p[0]), float(p[1])) for p in P], \
+        (short if short >= tol else 0.0)
+
+
 def side_of(root, target, point) -> int:
     """+1 if *point* is to the left of the line root -> target, -1 if to
     the right, 0 if on it."""
@@ -302,15 +355,26 @@ class _Limb(Constraint):
                  blend_in="limb"):
         super().__init__(cid, who, fig)
         chains = chains_of(fig)
-        if joint not in chains:
+        # (Phase C5b) a limb of many segments, placed by FABRIK: an
+        # octopus's arm
+        many = _rigs.fabrik_chains(_rigs.rig_for(fig))
+        if joint not in chains and joint not in many:
             raise ValueError(
                 f"{self.type}: '{joint}' does not end a two-bone limb; "
-                f"use one of {sorted(chains)}")
+                f"use one of {sorted(chains) + sorted(many)}")
         self.joint = joint
-        self.root, self.mid, self.end = chains[joint]
-        self._bend_forward = _rigs.straight_bend(
-            _rigs.rig_for(fig), joint) == "forward"
-        self.joints = (self.root, self.mid, self.end)
+        self.chain = None
+        if joint in many:
+            self.chain = tuple(many[joint])
+            self.root, self.mid, self.end = (self.chain[0], self.chain[1],
+                                             self.chain[-1])
+            self._bend_forward = False
+            self.joints = self.chain
+        else:
+            self.root, self.mid, self.end = chains[joint]
+            self._bend_forward = _rigs.straight_bend(
+                _rigs.rig_for(fig), joint) == "forward"
+            self.joints = (self.root, self.mid, self.end)
         self.blend = max(0, int(blend or 0))
         self.bend = bend
         # how the target blends in: from where the end joint is against
@@ -326,6 +390,14 @@ class _Limb(Constraint):
 
     def start(self, frame):
         super().start(frame)
+        if self.chain is not None:
+            pts = [_xy(self.fig, j) for j in self.chain]
+            self.lengths = [float(np.linalg.norm(pts[i + 1] - pts[i]))
+                            for i in range(len(pts) - 1)]
+            self._end0 = pts[-1] - pts[0]
+            self._end_world0 = pts[-1]
+            self.sign = 0
+            return
         r, m, e = (_xy(self.fig, j) for j in self.joints)
         self.l1 = float(np.linalg.norm(m - r))
         self.l2 = float(np.linalg.norm(e - m))
@@ -372,6 +444,19 @@ class _Limb(Constraint):
             start = self._end_world0 if self.blend_in == "world" \
                 else r + self._end0
             tgt = start + (tgt - start) * w
+        if self.chain is not None:
+            # from where the limb is drawn now: the pose puts it there
+            # on every frame of a move, and a limb left on its target
+            # is already solved
+            pts, short = solve_fabrik(
+                [_xy(self.fig, j) for j in self.chain], tgt, self.lengths)
+            self.shortfall = short if w >= 1.0 else 0.0
+            if abs(self.shortfall) > abs(self.max_shortfall):
+                self.max_shortfall = self.shortfall
+            placed = {j: pts[i] for i, j in enumerate(self.chain) if i}
+            _place(self.fig, placed)
+            placed[self.root] = (float(r[0]), float(r[1]))
+            return placed
         mid, end, short = solve_two_bone(r, tgt, self.l1, self.l2, self.sign)
         self.shortfall = short if w >= 1.0 else 0.0
         if abs(self.shortfall) > abs(self.max_shortfall):
@@ -788,7 +873,8 @@ def build(step: dict, get_fig, get_prop=None) -> Constraint | None:
                      point=pt if target is None else None)
     elif ctype in ("joint_to_prop", "joint_to_point"):
         joint = step.get("joint")
-        chains = chains_of(fig)
+        chains = {**chains_of(fig),
+                  **_rigs.fabrik_chains(_rigs.rig_for(fig))}
         if joint not in chains or joint not in fig.dots:
             print(f"PAMPlayer: constrain '{cid}' — 'joint' must be one "
                   f"of {sorted(chains)}, got {joint!r}; skipping.")

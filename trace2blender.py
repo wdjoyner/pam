@@ -2228,6 +2228,9 @@ def build_animal(bpy, col, name, T, opt, root, ball_me, bone_me, meshes,
     pts = animal_points(T, name, replay)
     if not pts:
         return {}
+    if A["family"] in SEA_FAMILIES:
+        return build_sea(bpy, col, name, T, opt, root, ball_me, bone_me,
+                         meshes, pts)
     frames = sorted(pts)
     names = [a for a in pts[frames[0]] if not a.startswith("_")]
     empties = {}
@@ -2376,6 +2379,175 @@ def build_animal(bpy, col, name, T, opt, root, ball_me, bone_me, meshes,
     meshes.extend(built)
     _ = sh
     return {"anchors": len(empties), "parts": len(built),
+            "talking_frames": sum(1 for f in frames
+                                  if face_at(rows, f).get("mouth_open", 0)
+                                  > 0.05)}
+
+
+# ── sea creatures (Phase C5b) ─────────────────────────────────────────────
+# A swimmer, a clam or an octopus (pam/sea.py) is drawn in Manim from its
+# joints, its face and its body state by pam/sea_shapes.py, which
+# trace_replay.py reads too: animal_points() above gives the same points
+# on every frame (the drawn spine with its swim wave, the fins, the
+# shells on their hinge, every joint of every arm), an empty is keyed on
+# each ("<name>.animal.<point>"), and the pieces hang on the empties as a
+# land animal's do.  A swimmer's body is a tube swept along its drawn
+# spine: a tapered segment between each pair of spine points, of the
+# build's own width there, so the swim wave runs down it; its fins and
+# its tail are tapered segments too.  A clam is two shells that turn on
+# its hinge (the upper one stretched to the drawn upper lip, which
+# mouth_open lifts), with its eyes between them.  An octopus is a mantle
+# and eight arms of five tapered segments each, which follow the traced
+# joints (FABRIK's included).  Nothing of its skeleton is built.
+
+SEA_FAMILIES = ("swimmer", "clam", "octopus")
+SEA_CLASSES = ("SwimmerGraph", "ClamGraph", "OctopusGraph")
+
+
+def build_sea(bpy, col, name, T, opt, root, ball_me, bone_me, meshes, pts):
+    """The parts of sea creature *name*; see the comment above."""
+    A = T["cast"][name]["animal"]
+    fam = A["family"]
+    spec = A["spec"]
+    colors = spec.get("colors") or {}
+    coat = colors.get("coat", "#8090a0")
+    frames = sorted(pts)
+    names = [a for a in pts[frames[0]] if not a.startswith("_")]
+    empties = {}
+    for a in names:
+        e = bpy.data.objects.new(f"{name}.animal.{a}", None)
+        e.empty_display_size = 0.03
+        e.parent = root
+        col.objects.link(e)
+        _key_locations(e, [(f, pts[f][a]) for f in frames if a in pts[f]],
+                       opt.fps)
+        empties[a] = e
+    S = pts[frames[0]]["_sizes"]
+    mats = {}
+    built = []
+
+    def mat(hx):
+        hx = hx or coat
+        if hx not in mats:
+            mats[hx] = material(bpy, f"{name} sea {hx}", hex_rgba(hx))
+        return mats[hx]
+
+    def seg(tag, a, b, r, color, ratio=1.0, caps=True):
+        if a not in empties or b not in empties or r <= 0:
+            return None
+        ratio = max(0.05, min(float(ratio), 20.0))
+        me = unit_cone_mesh(bpy, ratio) if abs(ratio - 1.0) > 1e-3 \
+            else bone_me
+        ob = bpy.data.objects.new(f"{name}.animal_part.{tag}", me)
+        col.objects.link(ob)
+        ob.material_slots[0].link = "OBJECT"
+        ob.material_slots[0].material = mat(color)
+        ob.scale = (r, 1.0, r)
+        c1 = ob.constraints.new("COPY_LOCATION")
+        c1.target = empties[a]
+        c2 = ob.constraints.new("STRETCH_TO")
+        c2.target = empties[b]
+        c2.rest_length = 1.0
+        c2.volume = "NO_VOLUME"
+        built.append(ob)
+        if caps:
+            ball(f"{tag}.a", a, r, color)
+        return ob
+
+    def ball(tag, a, r, color, flat=(1.0, 1.0, 1.0), front=0.0):
+        if a not in empties:
+            return None
+        ob = bpy.data.objects.new(f"{name}.animal_part.{tag}", ball_me)
+        col.objects.link(ob)
+        ob.material_slots[0].link = "OBJECT"
+        ob.material_slots[0].material = mat(color)
+        ob.parent = empties[a]
+        ob.location = (0, -front, 0)
+        ob.scale = (r * flat[0], r * flat[1], r * flat[2])
+        built.append(ob)
+        return ob
+
+    def eye(side, front):
+        ob = ball(f"eye_{side}", f"eye_{side}", 1.0,
+                  colors.get("eye", "#1B2230"), front=front + 0.012)
+        if ob is not None:
+            _key_scale(ob, [(f, (pts[f]["_sizes"]["eye_w"], 0.02,
+                                 pts[f]["_sizes"]["eye_h"]))
+                            for f in frames], opt.fps)
+        w = ball(f"eye_{side}_white", f"eye_{side}_white", 1.0,
+                 colors.get("white", "#ffffff"), front=front)
+        if w is not None:
+            _key_scale(w, [(f, (pts[f]["_sizes"]["eye_white"], 0.02,
+                                pts[f]["_sizes"]["eye_white"]))
+                           for f in frames], opt.fps)
+
+    def mouth(front):
+        ob = ball("mouth", "mouth", 1.0, MOUTH_COLOR, front=front)
+        if ob is not None:
+            _key_scale(ob, [(f, (max(pts[f]["_sizes"]["mouth_w"], 1e-4),
+                                 0.02,
+                                 max(pts[f]["_sizes"]["mouth_h"], 1e-4)))
+                            for f in frames], opt.fps)
+
+    if fam == "swimmer":
+        n = sum(1 for a in names if a.startswith("spine_"))
+        w = [float(S[f"w_{i}"]) for i in range(n)]
+        fin = colors.get("fin", coat)
+        seg("snout", "spine_0", "snout_tip", w[0], coat, 0.35)
+        for i in range(n - 1):
+            seg(f"body_{i}", f"spine_{i}", f"spine_{i + 1}", w[i], coat,
+                w[i + 1] / max(w[i], 1e-5))
+        ball("body_end", f"spine_{n - 1}", w[-1], coat)
+        seg("tail_up", "tail_base", "tail_up", w[-1] * 1.3, fin, 0.2)
+        seg("tail_low", "tail_base", "tail_low", w[-1] * 1.3, fin, 0.2)
+        seg("dorsal", "dorsal_base", "dorsal_tip", S["fin"] * 2.2, fin,
+            0.15)
+        seg("fin_near", "fin_near_root", "fin_near_tip", S["fin"] * 1.6,
+            fin, 0.3)
+        seg("fin_far", "fin_far_root", "fin_far_tip", S["fin"] * 1.6, fin,
+            0.3)
+        eye("near", w[1] * 0.9)
+        mouth(w[0] * 0.5)
+    elif fam == "clam":
+        W = float(S["width"])
+        seg("shell_lower", "hinge", "lip_lower", S["depth"] * 0.62, coat)
+        ball("shell_lower.b", "lip_lower", S["depth"] * 0.62, coat)
+        seg("shell_upper", "hinge", "lip_upper", S["height"] * 0.62, coat)
+        ball("shell_upper.b", "lip_upper", S["height"] * 0.62, coat)
+        ob = ball("inside", "inside", 1.0, colors.get("inside", "#3A1A22"))
+        if ob is not None:
+            _key_scale(ob, [(f, (W * 0.3, W * 0.2,
+                                 max(pts[f]["_sizes"]["gap"] * 0.4, 1e-4)))
+                            for f in frames], opt.fps)
+        for side in ("near", "far"):
+            eye(side, W * 0.22)
+    else:
+        far = colors.get("far", coat)
+        R = float(S["head"])
+        ball("head", "head", R, coat)
+        m = seg("mantle", "head", "mantle_top", 1.0, coat, caps=False)
+        if m is not None:
+            _key_scale(m, [(f, (pts[f]["_sizes"]["mantle"], 1.0,
+                                pts[f]["_sizes"]["mantle"]))
+                           for f in frames], opt.fps)
+        mb = ball("mantle_end", "mantle", 1.0, coat)
+        if mb is not None:
+            _key_scale(mb, [(f, (pts[f]["_sizes"]["mantle"],) * 3)
+                            for f in frames], opt.fps)
+        w0, w1 = float(S["arm"]), float(S["arm_tip"])
+        nj = 6
+        for i in range(1, 9):
+            for j in range(nj - 1):
+                ra = w0 + (w1 - w0) * j / (nj - 1)
+                rb = w0 + (w1 - w0) * (j + 1) / (nj - 1)
+                seg(f"arm_{i}_{j}", f"a{i}_{j}", f"a{i}_{j + 1}", ra,
+                    coat if i <= 4 else far, rb / ra)
+        for side in ("near", "far"):
+            eye(side, R * 0.9)
+        mouth(R * 0.92)
+    meshes.extend(built)
+    rows = (T.get("faces") or {}).get(name) or []
+    return {"anchors": len(empties), "parts": len(built), "family": fam,
             "talking_frames": sum(1 for f in frames
                                   if face_at(rows, f).get("mouth_open", 0)
                                   > 0.05)}
@@ -2771,7 +2943,11 @@ BACK_TYPES = {"door": WALL_Y - 0.06, "pocket_door": WALL_Y - 0.06,
               "elevator": WALL_Y - 0.10, "backdrop": WALL_Y - 0.10,
               "tv_monitor": WALL_Y - 0.10, "monitor": WALL_Y - 0.10,
               "building": WALL_Y - 0.60, "sun": WALL_Y - 0.15,
-              "moon": WALL_Y - 0.15}
+              "moon": WALL_Y - 0.15,
+              # Phase C5b (pam/props_sea.py): the water behind an
+              # underwater set, its sand floor and its seaweed
+              "water": WALL_Y - 0.10, "seabed": WALL_Y - 0.14,
+              "seaweed": WALL_Y - 0.18}
 
 
 # Parts of stateful props that have a 3D model (the trace says which
@@ -5981,11 +6157,13 @@ def build(trace_path, out_path, opt=None):
         # a dog, a cat or a quadruped build; a cat and a build get their
         # body, ears, face and tail below (Phase C5a)
         is_dog = info.get("class") in ("DogGraph", "CatGraph",
-                                       "QuadrupedGraph")
+                                       "QuadrupedGraph") + SEA_CLASSES
         animal = info.get("animal") if opt.look != "flat" else None
         # (the skeleton an animal's body hides: a four-legged one's)
         animal4 = animal if animal and animal.get("family") in (
             "quadruped", "cat") else None
+        # (Phase C5b) a sea creature: none of its skeleton is built
+        sea = bool(animal) and animal.get("family") in SEA_FAMILIES
         chest = has_chest(joints, opt.look) and not is_dog
         female = is_female(name, info, opt) if chest else False
         if chest and not female and abs(opt.hips - 1.0) > 1e-6:
@@ -6053,6 +6231,8 @@ def build(trace_path, out_path, opt=None):
                 continue                  # hidden inside the chest
             if animal4 and j not in ANIMAL_SHOWN_JOINTS:
                 continue                  # inside the animal's body
+            if sea:
+                continue                  # its parts are built below
             if j == "head":
                 r = (info.get("head_radius", 0.28) if opt.look == "flat"
                      or animal else HEAD_R * sf)
@@ -6129,6 +6309,8 @@ def build(trace_path, out_path, opt=None):
                 continue
             if animal4 and (a, b) in ANIMAL_HIDDEN_EDGES:
                 continue                  # the animal's body replaces it
+            if sea:
+                continue
             bd = bands.get((a, b))
             if bd:
                 # clothed limb: a tapered sleeve / trouser leg in the

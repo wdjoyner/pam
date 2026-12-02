@@ -63,6 +63,25 @@ def _animal_shapes():
         _SHAPES[0] = mod
     return _SHAPES[0]
 
+
+_SEA = [None]
+
+
+def _sea_shapes():
+    """pam/sea_shapes.py (Phase C5b), loaded by its path as
+    pam/animal_shapes.py is."""
+    if _SEA[0] is None:
+        import importlib.util
+        import os
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "pam", "sea_shapes.py")
+        spec = importlib.util.spec_from_file_location("pam_sea_shapes",
+                                                      path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _SEA[0] = mod
+    return _SEA[0]
+
 # How closely a replay of a version 5 trace reconstructs the Manim
 # performance, frame by frame (see tests/test_replay.py and "Replay" in
 # the pam_trace.py docstring).  Distances are in Manim units (the frame
@@ -238,14 +257,20 @@ class Replay:
         {"mouth_open", "blink", "look", "ears"?, "k"?, "facing"?}; the
         default face when the trace has none for it."""
         rows = (self.T.get("faces") or {}).get(name) or []
-        cur = None
+        cur, f_row = None, 0
         for f, row in rows:
             if f > frame:
                 break
-            cur = row
+            cur, f_row = row, f
         if cur is None:
             return {"mouth_open": 0.0, "blink": 0.0, "look": [0.0, 0.0]}
-        return dict(cur)
+        cur = dict(cur)
+        if "phase" in cur and cur.get("rate"):
+            # (Phase C5b) a swimmer's wave moves on at its rate
+            cur["phase"] = (float(cur["phase"]) + 2.0 * math.pi
+                            * float(cur["rate"]) * (frame - f_row)
+                            / self.fps) % (2.0 * math.pi)
+        return cur
 
     def animal_points(self, name, frame, joints=None):
         """The points an animal's parts hang on, on *frame* (Phase C5a:
@@ -264,6 +289,12 @@ class Replay:
         R = float(info.get("head_radius", 0.25))
         sign = -1.0 if face.get("facing", A.get("facing")) == "left" \
             else 1.0
+        if A["family"] in ("swimmer", "clam", "octopus"):
+            # (Phase C5b) a sea creature (pam/sea_shapes.py)
+            sea = _sea_shapes()
+            return sea.sea_parts(J, A["spec"], sign, k,
+                                 float(A["spec"]["head"]["radius"]) * k,
+                                 face)[1]
         if A["family"] == "quadruped":
             return sh.quad_parts(J, A["spec"], sign, k, R, face)[1]
         if A["family"] == "upright":

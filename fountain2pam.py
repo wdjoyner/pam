@@ -4391,6 +4391,16 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
         joined = "".join(cname.lower().split())
         if joined != key and joined in _char_annot:
             key = joined
+        else:
+            # (Phase C5b) or with its words joined by "_" and nothing
+            # but letters and digits kept ("MR. MIO" -> name=mr_mio)
+            _words = [re.sub(r"[^a-z0-9]", "", w)
+                      for w in cname.lower().split()]
+            for _cand in ("_".join(w for w in _words if w),
+                          "".join(_words)):
+                if _cand != key and _cand in _char_annot:
+                    key = joined = _cand
+                    break
         char_key[cname] = key
         if joined == key:
             char_key.setdefault(cname.split()[0], key)
@@ -4426,6 +4436,10 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
             _ftype = "dog"
         elif _ctype == "cat":
             _ftype = "cat"
+        elif _ctype in ("swimmer", "clam", "octopus"):
+            # (Phase C5b) a sea creature: a swimmer (build=fish,
+            # dogshark or dolphin), a clam or an octopus
+            _ftype = _ctype
         else:
             _ftype = "alien" if build in ("alien", "alien_female") else "human"
         entry = {
@@ -4441,6 +4455,18 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
                        -1.95 if _ftype in ("dog", "cat") else 0, 0],
             "style":  {"head_label": annot.get("label") or cname.title(), **palette},
         }
+        if _ftype in ("swimmer", "clam", "octopus"):
+            # it has its own poses and one number for its scale; a
+            # swimmer floats, a clam and an octopus are on the floor
+            entry.pop("pose")
+            _sc = annot.get("scale")
+            entry["scale"] = (_sc.get("sy") if isinstance(_sc, dict)
+                              else _sc) or 0.5
+            entry["build"] = build if build != "default" else {
+                "swimmer": "fish", "clam": "clam",
+                "octopus": "octopus"}[_ftype]
+            entry["offset"] = [char_positions[cname],
+                               0 if _ftype == "swimmer" else -2.6, 0]
         if annot.get("color"):
             entry["color"] = annot["color"]
         if annot.get("torso_color"):
@@ -5091,11 +5117,20 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
             cname = str(elem.character).strip()
             _advance_raw_cursor_to(cname, exact=True)
             _fire_pending_notes(_raw_cursor + 1)
-            key = char_key.get(cname, cname.lower())
+            # (Phase C5b) a cue with an extension, "MR. MIO (V.O.)", is
+            # the character of the cue without it; a voice-over does not
+            # bring its speaker on stage
+            _bare = re.sub(r'\s*\([^)]*\)\s*$', '', cname).strip()
+            _voice_over = bool(re.search(r'\((?:V\.?O\.?|O\.?S\.?|O\.?C\.?)\)\s*$',
+                                         cname, re.I))
+            key = (char_key.get(_bare) if _bare != cname else None) \
+                or char_key.get(cname) or cname.lower()
             last_who = key
             is_prop_char = key in prop_char_keys
 
-            if not is_prop_char and key not in faded_in:
+            if not is_prop_char and key not in faded_in \
+                    and not (_voice_over and _bare != cname
+                             and _bare in char_key):
                 _emit_fade_in(key)
 
             if _cue_mode:
@@ -5471,6 +5506,13 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
                     and "spawn" not in v}
     if _four_legged:
         actions = _quadruped_locomotion(actions, _four_legged)
+    # Phase C5b: a sea creature swims (an octopus crawls) where a human
+    # would walk or run; a clam stays where it is
+    _sea = {k: v.get("figure_type") for k, v in cast_spec.items()
+            if isinstance(v, dict)
+            and v.get("figure_type") in ("swimmer", "clam", "octopus")}
+    if _sea:
+        actions = _sea_locomotion(actions, _sea)
 
     prompts = {
         "title":           title_text or Path(fountain_path).stem,
@@ -5791,6 +5833,28 @@ def _quadruped_locomotion(actions: list, names: set) -> list:
             a = {"action": "trot_to", "prop": a["who"], **b}
         elif isinstance(a, dict) and isinstance(a.get("do"), list):
             a = {**a, "do": _quadruped_locomotion(a["do"], names)}
+        out.append(a)
+    return out
+
+
+def _sea_locomotion(actions: list, types: dict) -> list:
+    """*actions* with every walk_to or run_to of a sea creature (*types*:
+    name -> swimmer, clam or octopus) turned into a swim_to (a swimmer)
+    or a crawl_to (an octopus), and dropped for a clam (Phase C5b; see
+    library/rigs/actions.json)."""
+    out = []
+    for a in actions:
+        if isinstance(a, dict) and a.get("action") in ("walk_to", "run_to") \
+                and a.get("who") in types:
+            kind = types[a["who"]]
+            if kind == "clam":
+                continue
+            b = {k: v for k, v in a.items()
+                 if k in ("x", "beat", "id")}
+            a = {"action": "swim_to" if kind == "swimmer" else "crawl_to",
+                 "who": a["who"], **b}
+        elif isinstance(a, dict) and isinstance(a.get("do"), list):
+            a = {**a, "do": _sea_locomotion(a["do"], types)}
         out.append(a)
     return out
 

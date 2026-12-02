@@ -562,6 +562,11 @@ from pam import HumanGraph, AlienGraph, DogGraph, GovernorGraph
 from pam.cat import CatGraph
 from pam import quadruped as _pam_quadruped
 from pam.quadruped import QuadrupedGraph
+# Phase C5b: the sea creatures (swimmers, the clam, the octopus)
+from pam import sea as _pam_sea
+from pam import sea_shapes as _pam_sea_shapes
+from pam.sea import SeaGraph
+_ANIMAL_TYPES = ("dog", "cat", "quadruped") + _pam_sea.SEA_TYPES
 from pam import face as _pam_face
 from pam import animal_shapes as _pam_animal_shapes
 from pam.poses import CAT_POSES
@@ -652,6 +657,15 @@ def _lookup_pose(name: str | None, default=None, fig=None):
         bp_poses = fig._bp.get("poses", {})
         if key in bp_poses:
             return bp_poses[key]
+    # (Phase C5b) a sea creature has its own poses, worked out for its
+    # build and the way it faces (pam/sea_shapes.py)
+    if fig is not None and isinstance(fig, SeaGraph):
+        try:
+            return fig.facing_pose(key)
+        except KeyError:
+            raise ValueError(
+                f"Unknown pose '{name}' for a {fig.family}.  Available: "
+                f"{sorted(fig.pose_names())}") from None
     # (Phase C5a) a quadruped build takes any quadruped pose the way it
     # faces (a "_left" name as it is)
     if fig is not None and isinstance(fig, QuadrupedGraph) \
@@ -2951,6 +2965,35 @@ class PAMPlayer(MovingCameraScene):
                         scale_sx=sx, scale_sy=sy, scale_anchor=anchor,
                         gender=gender, torso_color=torso_color,
                     )
+                elif figure_type in _pam_sea.SEA_TYPES or (
+                        figure_type in ("dog", "cat", "quadruped")
+                        and _pam_sea_shapes.family_of(
+                            step.get("build", spec.get("build")))):
+                    # (Phase C5b) a sea creature: a swimmer (a fish, a
+                    # shark, a dolphin), a clam or an octopus, by its
+                    # figure type or by its build.  It registers exactly
+                    # like a dog.
+                    fig = _pam_sea.make_sea(
+                        figure_type,
+                        build=step.get("build", spec.get("build"))
+                        if _pam_sea_shapes.family_of(
+                            step.get("build", spec.get("build"))) else None,
+                        offset=offset, style=style,
+                        facing=step.get("facing", spec.get("facing",
+                                                           "right")),
+                        size=step.get("size", spec.get("size")),
+                        scale=_pam_quadruped.scale_number(scale_spec),
+                        talk=step.get("talk", spec.get("talk")))
+                    figure_type = fig.family
+                    fig.pam_scene = self      # (its wave's clock)
+                    for _bk in ("wave", "rate"):
+                        _bv = step.get(_bk, spec.get(_bk))
+                        if isinstance(_bv, (int, float)) \
+                                and not isinstance(_bv, bool):
+                            setattr(fig, _bk, float(_bv))
+                    if props is not None and props.get_raw(name) is None:
+                        props.add(name, _tag_dog_group(
+                            fig, name, offset[0], offset[1]))
                 elif figure_type in ("dog", "cat", "quadruped") and str(
                         step.get("behavior", spec.get("behavior")) or ""
                         ).lower() == "anthropomorphic":
@@ -3035,7 +3078,7 @@ class PAMPlayer(MovingCameraScene):
                 # People: the way the figure faces, from the step or the
                 # cast ("facing": "left" or "right"); see _cast_pose below.
                 _cast_facing = None
-                if figure_type not in ("dog", "cat", "quadruped"):
+                if figure_type not in _ANIMAL_TYPES:
                     _cast_facing = step.get(
                         "facing", cast.get(name, {}).get("facing"))
                     _cast_facing = (str(_cast_facing).lower()
@@ -3064,7 +3107,7 @@ class PAMPlayer(MovingCameraScene):
                     # listeners can follow it from its first frame.
                     _pam_hooks.emit("figure", name=name, fig=fig,
                                     figure_type=figure_type, scene=self)
-                if figure_type in ("dog", "cat", "quadruped"):
+                if figure_type in _ANIMAL_TYPES:
                     if rt is not None:
                         fig.fade_in(self, rt_edges=rt, rt_dots=rt * 0.7)
                     else:
@@ -3426,6 +3469,24 @@ class PAMPlayer(MovingCameraScene):
             spec = cast.get(name)
             if isinstance(spec, dict) and spec.get("fig") is not None:
                 # (its drawn parts: a figure is not a mobject itself)
+                _decor = getattr(spec["fig"], "decor", None)
+                if _decor is not None and (
+                        isinstance(spec["fig"], SeaGraph)
+                        or spec.get("shot_fit")):
+                    # (Phase C5b) an animal that draws its parts over
+                    # its skeleton (a cat, a quadruped build, a sea
+                    # creature) came on stage as one group, and its
+                    # "group" is a new one each time it is asked for:
+                    # measure the one on stage.  A sea creature always;
+                    # a cat or a quadruped build when its cast entry
+                    # says "shot_fit": true (without it nothing of such
+                    # a figure is found, as before, so that the shots of
+                    # existing films stay as they are)
+                    held = [top for top in self.mobjects
+                            if any(sub is _decor for sub in
+                                   getattr(top, "submobjects", ()))]
+                    if held:
+                        return held
                 return [spec["fig"].group]
             mgr = _pam_prop_states.get(self)
             mob = mgr.mobs.get(name) if mgr is not None else None
@@ -3448,7 +3509,8 @@ class PAMPlayer(MovingCameraScene):
             ``fade_in`` step, posed, and never added to the scene.  It
             says where the character's joints will be when they come on,
             so that a shot opening on a prop in their hand can be framed
-            before they appear.  Humans and aliens only."""
+            before they appear.  Humans and aliens and, since Phase C5b,
+            animals (a cat, a quadruped build, a sea creature)."""
             if name in _fit_ghosts:
                 return _fit_ghosts[name]
             fig = None
@@ -3476,6 +3538,38 @@ class PAMPlayer(MovingCameraScene):
                     pose_name = step.get("pose", spec.get("pose"))
                     if pose_name:
                         fig.set_pose(_resolve_pose(pose_name, fig=fig))
+                except Exception:
+                    fig = None
+            elif kind in _ANIMAL_TYPES and (
+                    kind in _pam_sea.SEA_TYPES or spec.get("shot_fit")
+                    or _pam_sea_shapes.family_of(
+                        step.get("build", spec.get("build")))):
+                try:
+                    o = list(spec.get("offset", [0, 0, 0])) + [0, 0, 0]
+                    offset = step.get("offset") or [
+                        step.get("x", o[0]), step.get("y", o[1]), o[2]]
+                    build = step.get("build", spec.get("build"))
+                    facing = step.get("facing", spec.get("facing", "right"))
+                    scale = _pam_quadruped.scale_number(
+                        step.get("scale", spec.get("scale")))
+                    size = step.get("size", spec.get("size"))
+                    if kind in _pam_sea.SEA_TYPES \
+                            or _pam_sea_shapes.family_of(build):
+                        fig = _pam_sea.make_sea(
+                            kind, build=build
+                            if _pam_sea_shapes.family_of(build) else None,
+                            offset=offset, style=spec.get("style", {}),
+                            facing=facing, size=size, scale=scale)
+                    else:
+                        fig = _pam_quadruped.make_animal(
+                            kind, build=build, offset=offset,
+                            style=spec.get("style", {}), facing=facing,
+                            size=size, scale=scale)
+                    pose_name = step.get("pose", spec.get("pose"))
+                    if pose_name:
+                        fig.set_pose(_resolve_pose(pose_name, fig=fig))
+                    if getattr(fig, "decor", None) is None:
+                        fig = None      # (a plain dog: framed as before)
                 except Exception:
                     fig = None
             _fit_ghosts[name] = fig
@@ -4434,9 +4528,14 @@ class PAMPlayer(MovingCameraScene):
                         "governor": None,
                         # (Phase C5a) a quadruped stands as its build does
                         "quadruped": None,
+                        # (Phase C5b) and so does a sea creature
+                        "swimmer": None, "clam": None, "octopus": None,
                     }.get(ft, "standing_front")
-                    if ft in ("dog", "cat") and _pam_animal_shapes.family_of(
-                            spec.get("build")) is not None:
+                    if ft in ("dog", "cat") and (
+                            _pam_animal_shapes.family_of(
+                                spec.get("build")) is not None
+                            or _pam_sea_shapes.family_of(
+                                spec.get("build")) is not None):
                         _default_pose = None
                     _prev = cast.get(cname)   # item 19: prior entry, if any
                     cast[cname] = {
@@ -4458,21 +4557,29 @@ class PAMPlayer(MovingCameraScene):
                         # (Phase C5a) a quadruped build's size, when the
                         # cast gives one (else from its scale)
                         **({"size": spec["size"]}
-                           if ft in ("dog", "quadruped") and "size" in spec
+                           if ft in ("dog", "quadruped")
+                           + _pam_sea.SEA_TYPES and "size" in spec
                            else {}),
+                        # (Phase C5b) a swimmer's wave at rest and its
+                        # rate
+                        **{k: spec[k] for k in ("wave", "rate")
+                           if k in spec},
                         # (Phase C5a) a talking muzzle, the ears' state,
                         # natural or anthropomorphic
-                        **{k: spec[k] for k in ("talk", "ears", "behavior")
+                        **{k: spec[k] for k in ("talk", "ears", "behavior",
+                                                # (Phase C5b) a fitted
+                                                # shot measures it
+                                                "shot_fit")
                            if k in spec},
                         # dogs and cats: which way the figure faces
                         # (before, a dog's was dropped here, so a dog in
                         # the cast always faced right)
                         **({"facing": spec.get("facing", "right")}
-                           if ft in ("dog", "cat", "quadruped") else {}),
+                           if ft in _ANIMAL_TYPES else {}),
                         # people: which way the figure faces, when the
                         # cast says (before, it was dropped for them)
                         **({"facing": spec["facing"]}
-                           if ft not in ("dog", "cat", "quadruped")
+                           if ft not in _ANIMAL_TYPES
                            and "facing" in spec
                            else {}),
                         # prop-characters carry spawn coords in cast block
@@ -6252,7 +6359,9 @@ class PAMPlayer(MovingCameraScene):
                         "press", "produce", "climb",
                         # Phase C5a: pam/animal_macros.py
                         "lap", "bark", "growl", "scratch_ear",
-                        "hoof_over")
+                        "hoof_over",
+                        # Phase C5b: pam/sea_macros.py
+                        "swim_to", "jet_to", "crawl_to", "breathe")
                     or act in _pam_macros.MACROS) \
                     and _pam_macros.is_macro(
                         step, getattr(self, "_pam_seated", {})):

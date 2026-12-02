@@ -19,6 +19,10 @@ place, so that a change shows up where it is easy to see (the plan's
 | `actions/action_read_posted.json` | Phase C4b2: a `wall` with a scroll pinned to it, read where it hangs by a placeholder donkey (`dog_read`) a large person reading it too, and a small one reading a sign; the donkey's acting poses (`dog_look_down`, `dog_lean_in`, `dog_hoof_up`) |
 | `animals/animal_builds.json` | Phase C5a: every quadruped build (`library/builds/quadrupeds.json`) at life-size proportions next to a person; the kitten, cat and Siamese builds; an anthropomorphic retriever on the biped rig; a herd of bulls and one of rams thinning (`herd`, display `shown`) and a crowd raising its arms one after another (`crowd`, display `reach`); two animals talking, and the `face` step (blink, look, ears, mouth) |
 | `animals/animal_behaviors.json` | Phase C5a: `lap` (a poodle at a bowl), `bark`, `growl`, `scratch_ear` (a retriever's near ear ends up flopped), `pick_up` in the mouth and `give` to a person, `hoof_over` (a donkey's forefoot over the person's foot, kept while she talks, then released) |
+| `sea/sea_shark.json` | Phase C5b: Douglas the dog shark (a swimmer, build `dogshark`) floats upright with his wave idling and talks; `swim_to` across and back (he turns round; the wave rises and settles); `growl` and `bark`; a chunk of wetsuit in his teeth; `breathe` (a `bubbles` prop) |
+| `sea/sea_fish_dolphin.json` | Phase C5b: a fish; a `school` of nine (a layered prop) that drifts, scatters and gathers; a dolphin that swims in, leaps, stands on its tail, talks and breathes |
+| `sea/sea_clam.json` | Phase C5b: a clam whose `mouth_open` is its shell: it opens, looks about, talks, snaps shut, takes a chunk of wetsuit inside (its `inside` socket), rocks, and lets it float away |
+| `sea/sea_octopus.json` | Phase C5b: an octopus rests and talks, `crawl_to`, reaches for a pearl with one arm (`constrain` on `a4_5`: FABRIK), takes it, `jet_to`, drifts down (`swim_to`) and waves |
 
 `costume/contact_sheet.png` is the costume gallery as it rendered when
 it was made (six frames), `costume/region_contact_sheet.png` the
@@ -27,7 +31,7 @@ gallery.  `actions/contact_sheet.png` has one row of four frames for
 each clip of the action gallery, and `props/contact_sheet.png` is the
 prop gallery. `actions/c4b_contact_sheet.png` has a row for each of
 the two Phase C4b action clips, and `props/balak_contact_sheet.png` is
-the Balak and Balaam gallery (six frames). `actions/c4b2_contact_sheet.png` has a row for each of the two Phase C4b2 clips, and `animals/contact_sheet.png` a row for each of the two Phase C5a clips.
+the Balak and Balaam gallery (six frames). `actions/c4b2_contact_sheet.png` has a row for each of the two Phase C4b2 clips, and `animals/contact_sheet.png` a row for each of the two Phase C5a clips. `sea/contact_sheet.png` has a row of four frames for each of the four Phase C5b clips.
 
 ```bash
 # from the repository root
@@ -46,4 +50,6 @@ the three Phase C4b clips and builds them in Blender against the replay;
 each has a golden trace too. `tests/test_c4b2.py` does the same for the two
 Phase C4b2 clips, and traces and builds the five scenes of
 `projects/balak-balaam`; `tests/test_c5a.py` for the two Phase C5a
-clips (with the frame probe: where Manim drew each animal's parts).
+clips (with the frame probe: where Manim drew each animal's parts). `tests/test_c5b.py` does the same for the four Phase C5b
+clips of `sea/` (each with a golden trace), and traces and builds
+`projects/quarantine-dogs`.

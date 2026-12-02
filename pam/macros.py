@@ -129,7 +129,9 @@ MACROS = ("pick_up", "place", "give", "throw", "sit_on", "stand_up",
           "empty", "mount", "ride_to", "dismount", "press", "produce",
           "climb",
           # (Phase C5a, pam/animal_macros.py) an animal's behaviors
-          "lap", "bark", "growl", "scratch_ear", "hoof_over")
+          "lap", "bark", "growl", "scratch_ear", "hoof_over",
+          # (Phase C5b, pam/sea_macros.py) how a sea creature gets about
+          "swim_to", "jet_to", "crawl_to", "breathe")
 # the riding macros (Phase C4b): about a character, not a prop
 RIDING = ("mount", "ride_to", "dismount")
 # keys only the pick_up macro uses: a pick_up with none of them is the
@@ -416,6 +418,10 @@ def expand(step, stage=None):
     the books should note once it has played (``{"seated": (who, seat
     or None, dy)}``, or ``{}``)."""
     st = stage or Stage()
+    from pam import sea_macros as _sm
+    if _sm.handles(step, st):
+        # (Phase C5b) a sea creature's locomotion, breath and voice
+        return _sm.expand(step, st)
     from pam import animal_macros as _am
     if _am.handles(step, st):
         # (Phase C5a) an animal's behavior, or a macro done with a mouth
@@ -1861,6 +1867,11 @@ def needs_no_hands(step, world):
     """True for a step the validator should not ask hands of: a read of
     a posted prop, a climb that glides."""
     act = step.get("action")
+    from pam import sea_macros as _sm
+    if _sm.handles(step, Stage(world=world)):
+        # (Phase C5b) a sea creature's macro: its rig must be able to
+        # (library/rigs/actions.json: swim, jet, crawl, breathe, bark)
+        return False
     from pam import animal_macros as _am
     if _am.handles(step, Stage(world=world)):
         # (Phase C5a) an animal's macro checks its own animal

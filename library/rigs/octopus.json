@@ -1,0 +1,226 @@
+{
+  "rig": "octopus",
+  "format": 1,
+  "family": "cephalopod",
+  "_comment": "OctopusGraph (Phase C5b): a mantle, a head and eight arms of six joints each (a1 to a4 the near arms, back to front; a5 to a8 the far ones). An arm's tip is held on a target by the many-segment solver (FABRIK, pam/constraints.py): 'constrain' with joint a4_5, or with socket arm_4. The origin is the floor under it.",
+  "classes": [
+    "OctopusGraph"
+  ],
+  "figure_types": [
+    "octopus"
+  ],
+  "joints": [
+    "head",
+    "mantle",
+    "a1_0",
+    "a1_1",
+    "a1_2",
+    "a1_3",
+    "a1_4",
+    "a1_5",
+    "a2_0",
+    "a2_1",
+    "a2_2",
+    "a2_3",
+    "a2_4",
+    "a2_5",
+    "a3_0",
+    "a3_1",
+    "a3_2",
+    "a3_3",
+    "a3_4",
+    "a3_5",
+    "a4_0",
+    "a4_1",
+    "a4_2",
+    "a4_3",
+    "a4_4",
+    "a4_5",
+    "a5_0",
+    "a5_1",
+    "a5_2",
+    "a5_3",
+    "a5_4",
+    "a5_5",
+    "a6_0",
+    "a6_1",
+    "a6_2",
+    "a6_3",
+    "a6_4",
+    "a6_5",
+    "a7_0",
+    "a7_1",
+    "a7_2",
+    "a7_3",
+    "a7_4",
+    "a7_5",
+    "a8_0",
+    "a8_1",
+    "a8_2",
+    "a8_3",
+    "a8_4",
+    "a8_5"
+  ],
+  "ground_joint": "a1_5",
+  "scale": "size",
+  "chains": {
+    "a1_5": {
+      "joints": [
+        "a1_0",
+        "a1_1",
+        "a1_2",
+        "a1_3",
+        "a1_4",
+        "a1_5"
+      ],
+      "solver": "fabrik"
+    },
+    "a2_5": {
+      "joints": [
+        "a2_0",
+        "a2_1",
+        "a2_2",
+        "a2_3",
+        "a2_4",
+        "a2_5"
+      ],
+      "solver": "fabrik"
+    },
+    "a3_5": {
+      "joints": [
+        "a3_0",
+        "a3_1",
+        "a3_2",
+        "a3_3",
+        "a3_4",
+        "a3_5"
+      ],
+      "solver": "fabrik"
+    },
+    "a4_5": {
+      "joints": [
+        "a4_0",
+        "a4_1",
+        "a4_2",
+        "a4_3",
+        "a4_4",
+        "a4_5"
+      ],
+      "solver": "fabrik"
+    },
+    "a5_5": {
+      "joints": [
+        "a5_0",
+        "a5_1",
+        "a5_2",
+        "a5_3",
+        "a5_4",
+        "a5_5"
+      ],
+      "solver": "fabrik"
+    },
+    "a6_5": {
+      "joints": [
+        "a6_0",
+        "a6_1",
+        "a6_2",
+        "a6_3",
+        "a6_4",
+        "a6_5"
+      ],
+      "solver": "fabrik"
+    },
+    "a7_5": {
+      "joints": [
+        "a7_0",
+        "a7_1",
+        "a7_2",
+        "a7_3",
+        "a7_4",
+        "a7_5"
+      ],
+      "solver": "fabrik"
+    },
+    "a8_5": {
+      "joints": [
+        "a8_0",
+        "a8_1",
+        "a8_2",
+        "a8_3",
+        "a8_4",
+        "a8_5"
+      ],
+      "solver": "fabrik"
+    }
+  },
+  "sockets": {
+    "head": {
+      "joint": "head"
+    },
+    "mouth": {
+      "joint": "head"
+    },
+    "head_top": {
+      "joint": "mantle"
+    },
+    "arm_1": {
+      "joint": "a1_5"
+    },
+    "arm_2": {
+      "joint": "a2_5"
+    },
+    "arm_3": {
+      "joint": "a3_5"
+    },
+    "arm_4": {
+      "joint": "a4_5"
+    },
+    "arm_5": {
+      "joint": "a5_5"
+    },
+    "arm_6": {
+      "joint": "a6_5"
+    },
+    "arm_7": {
+      "joint": "a7_5"
+    },
+    "arm_8": {
+      "joint": "a8_5"
+    }
+  },
+  "roles": {
+    "manipulator": [
+      "arm_4",
+      "arm_3",
+      "arm_2",
+      "arm_1",
+      "arm_8",
+      "arm_7",
+      "arm_6",
+      "arm_5"
+    ],
+    "support": [
+      "arm_1",
+      "arm_4"
+    ],
+    "speech_origin": "mouth",
+    "attention": "head",
+    "head_top": "head_top",
+    "gesture": [
+      "arm_4",
+      "arm_3",
+      "head"
+    ]
+  },
+  "capabilities": [
+    "crawl",
+    "jet",
+    "swim",
+    "speak",
+    "hold_in_hand",
+    "wear",
+    "face",
+    "body",
+    "constrain_limbs"
+  ]
+}

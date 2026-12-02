@@ -339,6 +339,22 @@ class QuadrupedGraph(CatGraph):
     def ear_style(self):
         return (self.build_spec.get("ears") or {}).get("style", "floppy")
 
+    def face_to(self, facing):
+        """Turn round (Phase C5b; the ``body`` step's ``facing``): the
+        pose it is in, mirrored at once, and from here on its trot and
+        its poses face the new way."""
+        from .poses import DOG_TROT_CYCLE, DOG_TROT_CYCLE_LEFT
+        facing = str(facing).lower()
+        if facing not in ("left", "right") or facing == self.facing:
+            return
+        self.facing = facing
+        self._turned = True
+        self._trot_cycle = (DOG_TROT_CYCLE_LEFT if facing == "left"
+                            else DOG_TROT_CYCLE)
+        self._standing_pose = quadruped_pose(self.build_spec["standing"],
+                                             facing)
+        self.set_pose(_flip_dog_pose(self.pose))
+
 
 class FaceAnimation(Animation):
     """Takes a figure's face (mouth_open, blink, look, ears) to new

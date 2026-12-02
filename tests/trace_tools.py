@@ -95,6 +95,14 @@ FIXTURES = (
     # macros with a mouth).
     "galleries/animals/animal_builds.json",
     "galleries/animals/animal_behaviors.json",
+    # Phase C5b: the sea creatures (a dog shark that swims, talks, barks
+    # and breathes bubbles; a fish, a school and a dolphin; a clam that
+    # talks and snaps shut; an octopus that crawls, reaches with FABRIK
+    # and jets).
+    "galleries/sea/sea_shark.json",
+    "galleries/sea/sea_fish_dolphin.json",
+    "galleries/sea/sea_clam.json",
+    "galleries/sea/sea_octopus.json",
 )
 
 # Fixtures written before the timeline existed.  They must keep tracing

@@ -15,6 +15,9 @@ changed by them.
 | `cat.json` | `CatGraph` | quadruped | extends `dog.json`; sockets grow with the cat's `size`; manipulates with a forepaw first |
 | `quadruped.json` | `QuadrupedGraph` | quadruped | Phase C5a: a quadruped build (poodle, retriever, donkey, bull, ram; `library/builds/`); extends `dog.json`; its head and back sockets (`mouth`, `nose`, `ear`, `head_top`, `saddle`, `back`, `withers`, `chest`) are measured on the build's drawn parts; the behaviors' capabilities (`face`, `ears`, `lap`, `scratch`, `bark`, `growl`, `hoof`, `press_with_paw`) |
 | `governor.json` | `GovernorGraph` | artificial | no joints, no ground joint; sockets on its bounding box |
+| `swimmer.json` | `SwimmerGraph` | swimmer | Phase C5b: a fish, a shark, a dolphin (`library/builds/sea.json`): a spine of eight joints, the tips of the dorsal and the two pectoral fins, no ground joint; sockets measured on the drawn parts (`mouth`, `nose`, `head_top`, `eye`, `fin`, `back`, `tail`); capabilities `swim`, `speak`, `hold_in_mouth`, `wear`, `face`, `body`, `bark`, `growl`, `breathe` |
+| `clam.json` | `ClamGraph` | bivalve | Phase C5b: two shells on one hinge (`hinges.shell`); sockets `mouth`, `inside`, `top`, `head_top`, `behind`; capabilities `speak`, `hold_in_mouth`, `wear`, `face`, `open`, `snap_shut` |
+| `octopus.json` | `OctopusGraph` | cephalopod | Phase C5b: a mantle, a head and eight arms of six joints, each a chain with the `fabrik` solver (`a1_5` ... `a8_5`); sockets `mouth`, `head_top`, `arm_1` ... `arm_8`; capabilities `crawl`, `jet`, `swim`, `speak`, `hold_in_hand`, `wear`, `face`, `body`, `constrain_limbs` |
 | `actions.json` | | | which capability each action needs (a list: any one of them, Phase C5a) |
 
 Who reads them (`pam/rigs.py` loads them):
