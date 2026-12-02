@@ -33,7 +33,8 @@ it (`notice`, RACING FORM) and the VIP CHARIOT LOADING sign; the donkey
 at x = -2.9, the taxi meter between her ears; the steps (`steps`, eight
 treads 0.2 high, the foot at x = -1.24 and the top tread at 0.86); the
 terrace (`terrace`, a `wall` from x = 1.0 to 7.2, its top at y = -1.0).
-Behind them, three hills (a `prop_array` of `hill`), the 21 altars on
+Behind them, three hills (a `prop_array` of `hill` at `depth` -4, so
+that everyone on the terrace stands in front of them), the 21 altars on
 them (`altars`, a `prop_array` with smoke, seven a day), and the
 livestock pen with its bulls and rams (`bulls`, `rams`: two `herd`s of
 the `bull` and `ram` builds, 21 each in three rows, fewer each day). A sandy plain and a band of ground (`backdrop`s) are behind

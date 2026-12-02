@@ -59,7 +59,8 @@
        },
        "display": {
         "shown": 3
-       }
+       },
+       "depth": -4
       },
       "pen": {
        "type": "pen",
@@ -245,7 +246,8 @@
        },
        "display": {
         "shown": 3
-       }
+       },
+       "depth": -4
       },
       "pen": {
        "type": "pen",
@@ -458,7 +460,8 @@
        },
        "display": {
         "shown": 3
-       }
+       },
+       "depth": -4
       },
       "pen": {
        "type": "pen",
@@ -620,7 +623,8 @@
        },
        "display": {
         "shown": 3
-       }
+       },
+       "depth": -4
       },
       "pen": {
        "type": "pen",
@@ -830,7 +834,8 @@
        },
        "display": {
         "shown": 3
-       }
+       },
+       "depth": -4
       },
       "pen": {
        "type": "pen",
