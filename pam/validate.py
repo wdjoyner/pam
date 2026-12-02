@@ -427,7 +427,9 @@ class _Validator:
                 end = None
             else:
                 end = start + d["frames"]
-            if d["kind"] in ("anim", "loco", "routine", "tic"):
+            if d["kind"] in ("anim", "loco", "routine", "tic") \
+                    and act != "face":
+                # (a face step, Phase C5a, moves no joint)
                 who = sub.get("who") or sub.get("prop")
                 names = who if isinstance(who, list) else [who]
                 if act in ("cork_pop_up", "catch_by_collar",
@@ -753,7 +755,7 @@ class _Validator:
                      f"'facing' must be \"left\" or \"right\", got "
                      f"{facing!r}", index, action, f"{path}facing")
             return
-        if figure_type in ("dog", "cat") or not isinstance(pose, str):
+        if figure_type in ("dog", "cat", "quadruped") or not isinstance(pose, str):
             return
         key = pose.lower().replace("-", "_").replace(" ", "_")
         other = {"left": "_right", "right": "_left"}[facing.lower()]
@@ -811,7 +813,8 @@ class _Validator:
         from pam import rigs
         spec = spec if isinstance(spec, dict) else {}
         self.states.rigs[name] = rigs.rig_name_for_type(
-            spec.get("figure_type"), spec.get("build"))
+            spec.get("figure_type"), spec.get("build"),
+            spec.get("behavior"))
 
     def check_build(self, name, spec, index):
         """A human's or an alien's build must be a preset of
@@ -832,6 +835,63 @@ class _Validator:
                      f"player would stop", index, "cast",
                      f"characters.{name}.build")
 
+    def check_animal(self, name, spec, index):
+        """Phase C5a: an animal's build (``library/builds/
+        quadrupeds.json``), ``behavior``, ``talk``, ``ears`` and a number
+        for ``scale``."""
+        if not isinstance(spec, dict):
+            return
+        from pam import animal_shapes as _s
+        from pam import face as _face
+        ft = spec.get("figure_type", "human")
+        p = f"characters.{name}."
+        beh = spec.get("behavior")
+        if beh is not None and beh not in ("natural", "anthropomorphic"):
+            self.add(ERROR, "bad-behavior",
+                     f"'behavior' must be natural or anthropomorphic, got "
+                     f"{beh!r}", index, "cast", p + "behavior")
+        if ft not in ("dog", "cat", "quadruped"):
+            for k in ("behavior", "talk", "ears"):
+                if k in spec:
+                    self.add(ERROR, "bad-behavior",
+                             f"'{k}' is for an animal (figure_type dog, "
+                             f"cat or quadruped), not a {ft}", index,
+                             "cast", p + k)
+            return
+        build = spec.get("build")
+        fam = _s.family_of(build) if isinstance(build, str) else None
+        names = ", ".join(sorted(_s.builds()))
+        if ft == "quadruped" and isinstance(build, str) and fam is None:
+            self.add(WARNING, "unknown-build",
+                     f"'{build}' is not a quadruped build ({names}): "
+                     f"'{name}' is drawn as the plain dog", index, "cast",
+                     p + "build")
+        if beh == "anthropomorphic" and fam != "quadruped":
+            self.add(ERROR, "bad-behavior",
+                     f"an anthropomorphic animal needs a quadruped build "
+                     f"whose head it wears (not a cat build): one of "
+                     f"{', '.join(n for n in sorted(_s.builds()) if _s.family_of(n) == 'quadruped')}",
+                     index, "cast", p + "build")
+        if "talk" in spec and not isinstance(spec["talk"], bool):
+            self.add(ERROR, "bad-behavior",
+                     f"'talk' must be true or false, got {spec['talk']!r}",
+                     index, "cast", p + "talk")
+        if "ears" in spec:
+            if fam != "quadruped":
+                self.add(ERROR, "bad-face",
+                         f"'ears' is for a quadruped build with ears that "
+                         f"move ({names})", index, "cast", p + "ears")
+            for msg in _face.check({"ears": spec["ears"]}):
+                self.add(ERROR, "bad-face", msg, index, "cast", p + "ears")
+        sc = spec.get("scale")
+        if sc is not None and fam is not None and not isinstance(
+                sc, dict) and (isinstance(sc, bool)
+                               or not isinstance(sc, (int, float))
+                               or sc <= 0):
+            self.add(ERROR, "bad-scale",
+                     f"an animal's 'scale' must be a positive number, got "
+                     f"{sc!r}", index, "cast", p + "scale")
+
     def check_capability(self, step, act, index, path):
         """An action the character's rig cannot perform is an error:
         ``library/rigs/actions.json`` says which capability each action
@@ -846,13 +906,17 @@ class _Validator:
             if not isinstance(name, str):
                 continue
             rig = self.states.rig(name)
-            if rig is None or cap in rigs.capabilities(rig):
+            # (Phase C5a: a list is any one of them: a person's hands
+            # or an animal's mouth)
+            caps_ok = cap if isinstance(cap, list) else [cap]
+            if rig is None or any(c in rigs.capabilities(rig)
+                                  for c in caps_ok):
                 continue
             can = sorted(rigs.capabilities(rig))
             self.add(ERROR, "not-capable",
                      f"'{name}' is a {rig.get('rig')} "
                      f"({rig.get('family')}) and cannot {act}: its rig "
-                     f"has no '{cap}' capability (it has: "
+                     f"has no '{' or '.join(caps_ok)}' capability (it has: "
                      f"{', '.join(can) or 'none'}); the player would "
                      f"fail or draw it wrong", index, act, f"{path}{key}")
 
@@ -871,7 +935,8 @@ class _Validator:
                 self.states.cast_specs[name] = spec   # (garments, C2)
             self._note_rig(name, spec)
             self.check_build(name, spec, index)
-            if isinstance(spec, dict) and spec.get("figure_type") in ("dog", "cat"):
+            self.check_animal(name, spec, index)
+            if isinstance(spec, dict) and spec.get("figure_type") in ("dog", "cat", "quadruped"):
                 self.world.dogs.add(name)
             if isinstance(spec, dict):
                 p = f"characters.{name}."
@@ -1153,7 +1218,7 @@ class _Validator:
                 self._removed.discard(name)
                 self.declare_prop(name, step, act, index,
                                   path.rstrip("."), w.props)
-                if step.get("figure_type") in ("dog", "cat"):
+                if step.get("figure_type") in ("dog", "cat", "quadruped"):
                     w.dogs.add(name)
                     w.characters.add(name)
                     self._note_rig(name, step)
@@ -1202,6 +1267,35 @@ class _Validator:
                      f"'{step['who']}' is riding '{_seat[1]}' (mount) and "
                      f"cannot {act}; use ride_to to go somewhere, or "
                      f"dismount first", index, act, f"{path}who")
+        if act == "face":
+            # the shared face (Phase C5a, pam/face.py)
+            from pam import face as _face
+            self.check_references(step, act, index, path)
+            for msg in _face.check(step):
+                self.add(ERROR, "bad-face", msg, index, act,
+                         path.rstrip("."))
+            who = step.get("who")
+            rig = self.states.rig(who) if isinstance(who, str) else None
+            _cs = self.states.cast_specs.get(who) \
+                if isinstance(who, str) else None
+            _upright = isinstance(_cs, dict) and str(
+                _cs.get("behavior") or "") == "anthropomorphic"
+            if "ears" in step and rig is not None and not _upright:
+                from pam import rigs as _rigs
+                if "ears" not in _rigs.capabilities(rig):
+                    self.add(ERROR, "bad-face",
+                             f"'{who}' (a {rig.get('rig')}) has no ears "
+                             f"that move: 'ears' is for a quadruped build "
+                             f"(a poodle, a retriever, a donkey, ...)",
+                             index, act, f"{path}ears")
+            for k in step:
+                if k not in ("action", "who", "mouth_open", "blink",
+                             "look", "ears", "ear", "frames", "rt", "at",
+                             "beat", "_comment", "_hint"):
+                    self.add(WARNING, "unknown-key",
+                             f"'face' does not use '{k}'", index, act,
+                             f"{path}{k}")
+            return
         if act == "reshape":
             # a body that changes (Phase C3b): how round a figure is
             if parallel:

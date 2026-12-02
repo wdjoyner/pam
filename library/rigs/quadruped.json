@@ -1,0 +1,24 @@
+{
+  "rig": "quadruped",
+  "format": 1,
+  "extends": "dog",
+  "_comment": "QuadrupedGraph (Phase C5a): a quadruped build (poodle, retriever, donkey, bull, ram) on the dog's skeleton. The joints, chains and roles are the dog's; the sockets of the head and the back are measured on the build's drawn parts (the muzzle, the ears, the top of the back), which the figure works out itself (QuadrupedGraph.pam_socket_xy), so a donkey's mouth is at the front of her long muzzle and her saddle on top of her back.",
+  "classes": ["QuadrupedGraph"],
+  "figure_types": ["quadruped"],
+  "scale": "size",
+  "sockets": {
+    "nose":      {"joint": "head", "rim": [1.0, -0.2]},
+    "withers":   {"joint": "spine_front", "offset": [0.0, 0.1]}
+  },
+  "roles": {
+    "manipulator":   ["mouth", "paw_fl"],
+    "support":       ["paw_fl", "paw_fr", "paw_rl", "paw_rr"],
+    "speech_origin": "mouth",
+    "attention":     "head",
+    "head_top":      "head_top",
+    "gesture":       ["tail_tip", "ear", "head"]
+  },
+  "capabilities": ["trot", "sit", "speak", "hold_in_mouth", "wear",
+                   "constrain_limbs", "carry_rider", "face", "ears",
+                   "lap", "scratch", "bark", "growl", "hoof", "press_with_paw"]
+}

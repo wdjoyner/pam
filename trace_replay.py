@@ -45,6 +45,24 @@ import sys
 
 FPS = 15
 
+_SHAPES = [None]
+
+
+def _animal_shapes():
+    """pam/animal_shapes.py, loaded by its path (it imports nothing of
+    pam, and pam/__init__ needs Manim)."""
+    if _SHAPES[0] is None:
+        import importlib.util
+        import os
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "pam", "animal_shapes.py")
+        spec = importlib.util.spec_from_file_location("pam_animal_shapes",
+                                                      path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _SHAPES[0] = mod
+    return _SHAPES[0]
+
 # How closely a replay of a version 5 trace reconstructs the Manim
 # performance, frame by frame (see tests/test_replay.py and "Replay" in
 # the pam_trace.py docstring).  Distances are in Manim units (the frame
@@ -214,6 +232,43 @@ class Replay:
         if row is None or not row[1]:
             return 0.0
         return float(row[2]) if len(row) > 2 else 1.0
+
+    def face(self, name, frame):
+        """The face of figure *name* on *frame* (Phase C5a, "faces"):
+        {"mouth_open", "blink", "look", "ears"?, "k"?, "facing"?}; the
+        default face when the trace has none for it."""
+        rows = (self.T.get("faces") or {}).get(name) or []
+        cur = None
+        for f, row in rows:
+            if f > frame:
+                break
+            cur = row
+        if cur is None:
+            return {"mouth_open": 0.0, "blink": 0.0, "look": [0.0, 0.0]}
+        return dict(cur)
+
+    def animal_points(self, name, frame, joints=None):
+        """The points an animal's parts hang on, on *frame* (Phase C5a:
+        a cat, a quadruped build or an upright animal; see
+        pam/animal_shapes.py), worked out from the replayed joints (or
+        from *joints*, {joint: (x, y)}) and the traced face as Manim
+        worked them out; None for any other figure."""
+        info = self.T["cast"].get(name) or {}
+        A = info.get("animal")
+        if not A:
+            return None
+        sh = _animal_shapes()
+        J = self.joints(name, frame) if joints is None else joints
+        face = self.face(name, frame)
+        k = float(face.get("k", A.get("size", 1.0)))
+        R = float(info.get("head_radius", 0.25))
+        sign = -1.0 if face.get("facing", A.get("facing")) == "left" \
+            else 1.0
+        if A["family"] == "quadruped":
+            return sh.quad_parts(J, A["spec"], sign, k, R, face)[1]
+        if A["family"] == "upright":
+            return sh.upright_parts(J, A["spec"], sign, k, R, face)[1]
+        return sh.cat_anchors(J, sign, k, R, face)
 
     def figure_opacity(self, name, frame):
         """How opaque figure *name* is on *frame* (0 when not shown)."""

@@ -127,7 +127,9 @@ from pam import props_library as _plib
 MACROS = ("pick_up", "place", "give", "throw", "sit_on", "stand_up",
           "open", "close", "read", "drink", "put_in", "take_out", "fill",
           "empty", "mount", "ride_to", "dismount", "press", "produce",
-          "climb")
+          "climb",
+          # (Phase C5a, pam/animal_macros.py) an animal's behaviors
+          "lap", "bark", "growl", "scratch_ear", "hoof_over")
 # the riding macros (Phase C4b): about a character, not a prop
 RIDING = ("mount", "ride_to", "dismount")
 # keys only the pick_up macro uses: a pick_up with none of them is the
@@ -185,6 +187,9 @@ REFERENCES = {
     "fill": {"from": "prop"},
     "empty": {"into": "prop"},
     "produce": {"from": "prop", "to": "any"},
+    # (Phase C5a)
+    "lap": {"prop": "prop"},
+    "hoof_over": {"target": "character"},
 }
 HAND_SOCKET = {"rwrist": "hand_r", "lwrist": "hand_l"}
 WALK_SPEED = 2.2        # stage units a second, at scale 1
@@ -411,6 +416,11 @@ def expand(step, stage=None):
     the books should note once it has played (``{"seated": (who, seat
     or None, dy)}``, or ``{}``)."""
     st = stage or Stage()
+    from pam import animal_macros as _am
+    if _am.handles(step, st):
+        # (Phase C5a) an animal's behavior, or a macro done with a mouth
+        # or a paw
+        return _am.expand(step, st)
     world = st.world
     problems = []
     act = step.get("action")
@@ -1851,6 +1861,10 @@ def needs_no_hands(step, world):
     """True for a step the validator should not ask hands of: a read of
     a posted prop, a climb that glides."""
     act = step.get("action")
+    from pam import animal_macros as _am
+    if _am.handles(step, Stage(world=world)):
+        # (Phase C5a) an animal's macro checks its own animal
+        return True
     if act == "read":
         return is_posted(world, step.get("prop"))
     if act == "climb":

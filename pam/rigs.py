@@ -188,11 +188,28 @@ def action_needs(rig_dir=None):
 
 # ── which rig a figure has ──────────────────────────────────────────────
 
-def rig_name_for_type(figure_type, build=None):
-    """The rig of a cast entry's ``figure_type`` (None: a human)."""
+def rig_name_for_type(figure_type, build=None, behavior=None):
+    """The rig of a cast entry's ``figure_type`` (None: a human).
+
+    Phase C5a: a quadruped build names its rig (a cat build the cat's,
+    any other build the quadruped's); an anthropomorphic animal stands
+    on the biped rig."""
     ft = (figure_type or "human").lower()
     if ft == "human" and str(build or "").lower().startswith("alien"):
         ft = "alien"
+    if ft in ("dog", "cat", "quadruped"):
+        if str(behavior or "").lower() == "anthropomorphic":
+            return DEFAULT_RIG
+        from pam import animal_shapes as _shapes
+        fam = _shapes.family_of(build)
+        if fam == "cat":
+            return "cat"
+        if fam == "quadruped":
+            return "quadruped"
+        if ft == "quadruped":
+            # (a quadruped with no build of its own, the placeholder
+            # dog of Phase C4b)
+            return "dog"
     for n, r in all_rigs().items():
         if ft in (r.get("figure_types") or ()):
             return n
@@ -342,6 +359,13 @@ def socket_xy(fig, name, rig=None, from_pose=False):
     spec = sockets(rig).get(name)
     if spec is None:
         raise KeyError(f"{rig.get('rig')} has no socket '{name}'")
+    own = getattr(fig, "pam_socket_xy", None)
+    if callable(own):
+        # a figure that measures some of its sockets on its own drawn
+        # parts (Phase C5a: a quadruped build's muzzle, ears and back)
+        xy = own(name, from_pose)
+        if xy is not None:
+            return float(xy[0]), float(xy[1])
     if "point" in spec:
         box = getattr(fig, "group", None)
         if box is None or not hasattr(box, "get_center"):

@@ -560,6 +560,10 @@ import numpy as np
 
 from pam import HumanGraph, AlienGraph, DogGraph, GovernorGraph
 from pam.cat import CatGraph
+from pam import quadruped as _pam_quadruped
+from pam.quadruped import QuadrupedGraph
+from pam import face as _pam_face
+from pam import animal_shapes as _pam_animal_shapes
 from pam.poses import CAT_POSES
 from pam import DEPTH_Z_BACKGROUND, DEPTH_Z_BUBBLE, DEPTH_ATTACH_Z_STEP
 from pam.poses import POSES, STANDING_FRONT, STANDING_SIDE, scale_pose
@@ -648,6 +652,11 @@ def _lookup_pose(name: str | None, default=None, fig=None):
         bp_poses = fig._bp.get("poses", {})
         if key in bp_poses:
             return bp_poses[key]
+    # (Phase C5a) a quadruped build takes any quadruped pose the way it
+    # faces (a "_left" name as it is)
+    if fig is not None and isinstance(fig, QuadrupedGraph) \
+            and key in POSES and "spine_mid" in POSES[key]:
+        return fig.facing_pose(key)
     # cat poses are stored facing right; a left-facing cat gets them mirrored
     if fig is not None and isinstance(fig, CatGraph) and key in CAT_POSES:
         return fig.facing_pose(key)
@@ -2930,9 +2939,11 @@ class PAMPlayer(MovingCameraScene):
                 cast[name]["depth_scale"] = _fi_depth_scale
 
                 # ── pick the right class ──────────────────────────────────
-                sx = scale_spec.get("sx", 1.0) if scale_spec else 1.0
-                sy = scale_spec.get("sy", 1.0) if scale_spec else 1.0
-                anchor = scale_spec.get("anchor", "lankle") if scale_spec else "lankle"
+                # (Phase C5a: an animal's scale may be one number)
+                _sdict = scale_spec if isinstance(scale_spec, dict) else None
+                sx = _sdict.get("sx", 1.0) if _sdict else 1.0
+                sy = _sdict.get("sy", 1.0) if _sdict else 1.0
+                anchor = _sdict.get("anchor", "lankle") if _sdict else "lankle"
 
                 if figure_type == "alien":
                     fig = AlienGraph(
@@ -2940,15 +2951,39 @@ class PAMPlayer(MovingCameraScene):
                         scale_sx=sx, scale_sy=sy, scale_anchor=anchor,
                         gender=gender, torso_color=torso_color,
                     )
-                elif figure_type in ("dog", "cat"):
+                elif figure_type in ("dog", "cat", "quadruped") and str(
+                        step.get("behavior", spec.get("behavior")) or ""
+                        ).lower() == "anthropomorphic":
+                    # (Phase C5a) an anthropomorphic animal: a person's
+                    # skeleton with the build's head and tail; from here
+                    # on it is played as a person
+                    fig = _pam_quadruped.make_animal(
+                        figure_type,
+                        build=step.get("build", spec.get("build")),
+                        offset=offset, style=style,
+                        facing=step.get("facing", spec.get("facing",
+                                                           "right")),
+                        scale=scale_spec, behavior="anthropomorphic",
+                        gender=gender)
+                    figure_type = "human"
+                elif figure_type in ("dog", "cat", "quadruped"):
                     facing = step.get("facing", spec.get("facing", "right"))
-                    if figure_type == "cat":
-                        # CatGraph is a DogGraph dressed as a kitten
-                        # (pam/cat.py); it registers exactly like a dog.
-                        fig = CatGraph(offset=offset, style=style, facing=facing,
-                                       size=step.get("size", spec.get("size", 1.0)))
-                    else:
-                        fig = DogGraph(offset=offset, style=style, facing=facing)
+                    # A cat with no build is CatGraph, a dog with none the
+                    # DogGraph, as before; a quadruped build (Phase C5a,
+                    # library/builds/quadrupeds.json) is a QuadrupedGraph,
+                    # or a CatGraph for the cat builds.  They all register
+                    # exactly like a dog.
+                    fig = _pam_quadruped.make_animal(
+                        figure_type,
+                        build=step.get("build", spec.get("build")),
+                        offset=offset, style=style, facing=facing,
+                        size=step.get("size", spec.get("size")),
+                        scale=scale_spec,
+                        talk=step.get("talk", spec.get("talk")))
+                    _ears0 = step.get("ears", spec.get("ears"))
+                    if _ears0 is not None and _pam_face.has_ears(fig):
+                        _pam_face.set_face(fig, _pam_face.target(
+                            fig, {"ears": _ears0}))
                     # Path C dual registration (v0.9.14): also expose this
                     # DogGraph via the prop registry under the same name so
                     # trot_to, prop_say, move_prop, etc. resolve to the same
@@ -3000,7 +3035,7 @@ class PAMPlayer(MovingCameraScene):
                 # People: the way the figure faces, from the step or the
                 # cast ("facing": "left" or "right"); see _cast_pose below.
                 _cast_facing = None
-                if figure_type not in ("dog", "cat"):
+                if figure_type not in ("dog", "cat", "quadruped"):
                     _cast_facing = step.get(
                         "facing", cast.get(name, {}).get("facing"))
                     _cast_facing = (str(_cast_facing).lower()
@@ -3029,7 +3064,7 @@ class PAMPlayer(MovingCameraScene):
                     # listeners can follow it from its first frame.
                     _pam_hooks.emit("figure", name=name, fig=fig,
                                     figure_type=figure_type, scene=self)
-                if figure_type in ("dog", "cat"):
+                if figure_type in ("dog", "cat", "quadruped"):
                     if rt is not None:
                         fig.fade_in(self, rt_edges=rt, rt_dots=rt * 0.7)
                     else:
@@ -4397,7 +4432,12 @@ class PAMPlayer(MovingCameraScene):
                         "dog":      "dog_standing",
                         "cat":      "cat_sitting",
                         "governor": None,
+                        # (Phase C5a) a quadruped stands as its build does
+                        "quadruped": None,
                     }.get(ft, "standing_front")
+                    if ft in ("dog", "cat") and _pam_animal_shapes.family_of(
+                            spec.get("build")) is not None:
+                        _default_pose = None
                     _prev = cast.get(cname)   # item 19: prior entry, if any
                     cast[cname] = {
                         "fig":         None,
@@ -4413,16 +4453,27 @@ class PAMPlayer(MovingCameraScene):
                         "uniforms":    spec.get("uniforms", {}),
                         # CatGraph only: body size (pam/cat.py)
                         **({"size": spec.get("size", 1.0)}
-                           if ft == "cat" else {}),
+                           if ft == "cat" and "size" in spec or ft == "cat"
+                           and not spec.get("build") else {}),
+                        # (Phase C5a) a quadruped build's size, when the
+                        # cast gives one (else from its scale)
+                        **({"size": spec["size"]}
+                           if ft in ("dog", "quadruped") and "size" in spec
+                           else {}),
+                        # (Phase C5a) a talking muzzle, the ears' state,
+                        # natural or anthropomorphic
+                        **{k: spec[k] for k in ("talk", "ears", "behavior")
+                           if k in spec},
                         # dogs and cats: which way the figure faces
                         # (before, a dog's was dropped here, so a dog in
                         # the cast always faced right)
                         **({"facing": spec.get("facing", "right")}
-                           if ft in ("dog", "cat") else {}),
+                           if ft in ("dog", "cat", "quadruped") else {}),
                         # people: which way the figure faces, when the
                         # cast says (before, it was dropped for them)
                         **({"facing": spec["facing"]}
-                           if ft not in ("dog", "cat") and "facing" in spec
+                           if ft not in ("dog", "cat", "quadruped")
+                           and "facing" in spec
                            else {}),
                         # prop-characters carry spawn coords in cast block
                         "spawn":       spec.get("spawn", {}),
@@ -6198,7 +6249,10 @@ class PAMPlayer(MovingCameraScene):
             if (act in ("place", "give", "throw", "sit_on", "open",
                         "close", "read", "drink", "put_in", "take_out",
                         "fill", "empty", "mount", "ride_to", "dismount",
-                        "press", "produce")
+                        "press", "produce", "climb",
+                        # Phase C5a: pam/animal_macros.py
+                        "lap", "bark", "growl", "scratch_ear",
+                        "hoof_over")
                     or act in _pam_macros.MACROS) \
                     and _pam_macros.is_macro(
                         step, getattr(self, "_pam_seated", {})):

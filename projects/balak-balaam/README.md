@@ -2,17 +2,19 @@
 
 The five scenes of the short, compiled from the screenplay with
 choreography cues (Phase C4b2 of `pam-characters-wardrobe-props_plan.tex`,
-test film 2). The donkey is a placeholder (the dog) until Phase C5
-brings quadruped builds: she cannot turn round, so she comes in facing
-the steps in Scene 1 and is parked facing out, toward the street, from
-Scene 2 on.
+test film 2). Since Phase C5a the donkey is the real one, the `donkey`
+quadruped build (`library/builds/quadrupeds.json`): a long muzzle that
+talks while her bubble shows, long ears with the meter between them, a
+mane, hooves and a tufted tail. A quadruped does not turn round, so she
+comes in facing the steps in Scene 1 and is parked facing out, toward
+the street, from Scene 2 on.
 
 | File | What it holds |
 |---|---|
 | `project.json` | where everything is: the screenplay, the cue file, the sidecar, and the scene files in order |
 | `source/script.fountain` | a copy of the screenplay; the authoritative literary version is `shorts/balak-and-balaam/balak-and-balaam.fountain` in `writing-guides`, and `project.json` records the commit it was copied from and its sha256 |
 | `cues/animation_cues.json` | the hand-authored choreography, keyed by the beat notes in the screenplay (`[[beat: s03_hoof]]`), what each scene starts and ends with, and which side each character's uncued lines put their bubble |
-| `pam_sidecar.json` | the cast (in the stock outfits `king`, `seer`, `palace_guard` and `peasant`, and the associates' tunics), and the `continuity` block: the props that carry over and the ledger PAM writes |
+| `pam_sidecar.json` | the cast (in the stock outfits `king`, `seer`, `palace_guard` and `peasant`, and the associates' tunics; the donkey, `"figure_type": "quadruped", "build": "donkey"`), and the `continuity` block: the props that carry over and the ledger PAM writes |
 | `scene1.json` ... `scene5.json` | the scenes, **compiled**: edit the screenplay or the cues, not these |
 
 ```bash
@@ -31,24 +33,40 @@ it (`notice`, RACING FORM) and the VIP CHARIOT LOADING sign; the donkey
 at x = -2.9, the taxi meter between her ears; the steps (`steps`, eight
 treads 0.2 high, the foot at x = -1.24 and the top tread at 0.86); the
 terrace (`terrace`, a `wall` from x = 1.0 to 7.2, its top at y = -1.0).
-Behind them, three hills (a `prop_array` of `hill`), the 21 altars on
+Behind them, three hills (a `prop_array` of `hill` at `depth` -4, so
+that everyone on the terrace stands in front of them), the 21 altars on
 them (`altars`, a `prop_array` with smoke, seven a day), and the
-livestock pen with its bulls and rams (`bulls`, `rams`, 21 each, fewer
-each day). A sandy plain and a band of ground (`backdrop`s) are behind
+livestock pen with its bulls and rams (`bulls`, `rams`: two `herd`s of
+the `bull` and `ram` builds, 21 each in three rows, fewer each day). A sandy plain and a band of ground (`backdrop`s) are behind
 everything.
 
-On the terrace (a person's offset y 1.6): Guard 2 at x = 3.25, Balak
-pacing between x = 3.9 and 5.0, Guard 1 at x = 6.0. Each day Balaam,
+On the terrace (a person's offset y 1.6): Guard 2 at x = 3.7, Balak
+pacing between x = 4.25 and 5.3, Guard 1 at x = 6.4. Each day Balaam,
 Kemuel and Zophar walk in from the left past the donkey, climb the steps
 one after another (`climb`, three steps of one timed block), and stand
-at x = 2.2 (Balaam), 1.5 (Kemuel) and on the top tread (Zophar); each
-day they go down the steps and off to the left.
+at x = 2.4 (Balaam), 1.7 (Kemuel) and on the top tread (Zophar); each
+day they go down the steps and off to the left. (In Scene 4, where
+Balaam raises a finger and the associates stagger after him as he turns
+to go, Balaam stands at 2.8, Guard 2 at 3.95, and Balak paces back to 4.6.) (Phase C5a spaced them
+out: before, Zophar and Kemuel stood head to head, and Balaam next to
+Guard 2; `tests/test_c4b2.py` now checks that nobody on the terrace
+crowds anybody else.) In Scene 3 a street crowd (a `crowd`) stands at
+the left, where the pedestrians come from and Guard 1 disappears; in
+Scene 5 the peasants stand a little farther back (y 0.12, behind the
+donkey and whoever is at the foot of the steps) at x = -2.3, -1.7 and
+-1.1, a crowd of them behind, Guard 1 on the third tread (-0.54) and
+Guard 2 at the top until, as the three come up, he goes past the king to
+the far post (x = 6.3, where Guard 1 stands on the other days); when the
+three bolt down, Kemuel and Zophar spread out at the foot (-1.75 and
+-1.15) while Balaam vaults on; Guard 1 brings the sandal back to x =
+3.55.
 
 The scale of the cast is the screenplay's times about 0.475 (Balak
-0.31, Balaam and the guards 0.38, Zophar and Kemuel 0.45), so that a
-human can ride the placeholder donkey (a dog cannot be scaled up); the
-script's `CHARACTER` lines keep their numbers for the real donkey of
-Phase C5.
+0.31, Balaam and the guards 0.38, Zophar and Kemuel 0.45, the donkey
+0.285), so that the terrace and the street fit one wide shot (it was
+first chosen so that a human could ride the placeholder dog, which could
+not be scaled up). The script's `CHARACTER` lines keep their numbers;
+the donkey's is `build=donkey scale=0.60`.
 
 ## The scenes
 
@@ -65,16 +83,16 @@ Phase C5.
 | `s02_looks_at_altars`, `s02_points` | Balak looks up at the smoking hill; Balaam lifts a finger toward the second hill |
 | `s02_see_you`, `s02_leave` | the line; down and off, Balak yelling "Get me that curse, Goddammit!" after them (the line's beat, `s02_goddammit`, is in this cue) |
 | `s03_pedestrians` | (a medium shot on the donkey) she reads; two pedestrians pass behind her |
-| `s03_whip`, `s03_steps_up` | Guard 1 comes down the steps and flicks his whip at her rump; she starts; he steps up beside her and faces her |
-| `s03_looks_down`, `s03_whisper`, `s03_hoof` | she looks down at his foot, leans in, whispers, and lifts a forefoot over his toes (`dog_hoof_up`) |
-| `s03_backs_off`, `s03_into_crowd`, `s03_ding` | he snatches his foot up and backs away still facing her (`climb` on the level, backward), then walks off; the meter dings and she reads on |
+| `s03_whip`, `s03_steps_up` | Guard 1 comes down the steps and flicks his whip at her rump; she starts; he steps right up beside her (under her neck, by her forefoot) and faces her |
+| `s03_looks_down`, `s03_whisper`, `s03_hoof` | she looks down at his foot, leans in, whispers (her muzzle moving), and lifts a forefoot over his toes (`hoof_over`, kept there) |
+| `s03_backs_off`, `s03_into_crowd`, `s03_ding` | he snatches his foot up (the hoof is let go) and backs away still facing her (`climb` on the level, backward), then walks off into the street crowd; the meter dings and she reads on |
 | `s04_opening`, `s04_climbs_steps` | fourteen altars, a ding; Balak paces fast; the three come up, the associates fatter |
 | `s04_stomp` | Balak stomps; his crown drops over his eyes (`over_eyes`) and he shoves it back up, crooked |
 | `s04_pinch`, `s04_turns_to_go`, `s04_ritual` | a finger raised; Balaam turns to the steps and the associates sag; he turns back to say the ritual protocol |
 | `s04_belly`, `s04_seam` | Balaam presents his associates; Kemuel pats his belly; the seam pops (the tunic `split`) and Zophar steps in front of him |
 | `s04_notch` | (the medium shot on the guards) they look at each other across the king; Guard 1's belt goes in one notch |
 | `s04_see_you`, `s04_leave` | the line and a bow; down and off |
-| `s05_tumbleweed`, `s05_peasants` | twenty-one altars; a tumbleweed rolls through the empty pen; the peasants reach up the steps and the gaunt guards shoo them back; Balak paces |
+| `s05_tumbleweed`, `s05_peasants` | twenty-one altars; a tumbleweed rolls through the empty pen; the peasants reach up the steps, the crowd behind them raising its arms one after another (`crowd`, display `reach`), and the gaunt guards shoo them back; Balak paces |
 | `s05_climbs_steps` | the three come up, the associates waddling (`frames_step` 8), carrying their ribs; Kemuel's napkin holds his seam |
 | `s05_twitch`, `s05_presents_card`, `s05_card_insert` | Balak's head jerks; the punch card from Balaam's sash with a flourish, and Balak snatches it (`give`); the insert on the card (three punched) |
 | `s05_yanks_sandal`, `s05_hurls_sandal` | Balak takes off one sandal (`take_off`, one of the pair), hops, cocks his arm and throws it past Balaam's head (he flinches) to the foot of the steps |

@@ -1,0 +1,53 @@
+[
+ {"_comment": "The build gallery (Phase C5a): every quadruped build (library/builds/quadrupeds.json) at its life-size proportions next to a person (cast 'scale' as a person's); the cat builds (kitten, cat, Siamese) on CatGraph; an anthropomorphic retriever on the biped rig; a herd of bulls and of rams that thins (display 'shown') and a crowd whose arms go up one after another (display 'reach'). Each animal talks (its muzzle moves while the bubble shows) and the face step moves eyes and ears. galleries/README.md says how to render it."},
+ {"action": "set_background", "color": "#e8dcc0"},
+ {"action": "cast", "characters": {
+   "person": {"figure_type": "human", "build": "medium", "gender": "male", "pose": "standing_side", "scale": {"sx": 0.3, "sy": 0.3, "anchor": "lankle"}, "offset": [-6.4, 0.0, 0], "style": {"head_label": "P"}},
+   "jenny": {"figure_type": "quadruped", "build": "donkey", "scale": 0.3, "offset": [-5.0, -1.95, 0]},
+   "ferdinand": {"figure_type": "quadruped", "build": "bull", "scale": 0.3, "offset": [-2.4, -1.95, 0]},
+   "aries": {"figure_type": "quadruped", "build": "ram", "scale": 0.3, "offset": [0.0, -1.95, 0]},
+   "randy": {"figure_type": "quadruped", "build": "retriever", "scale": 0.3, "offset": [1.9, -1.95, 0]},
+   "polly": {"figure_type": "quadruped", "build": "poodle", "scale": 0.3, "offset": [3.3, -1.95, 0]},
+   "mio": {"figure_type": "cat", "build": "siamese", "scale": 0.3, "offset": [4.4, -1.95, 0], "talk": true},
+   "tabby": {"figure_type": "cat", "build": "cat", "scale": 0.3, "offset": [5.2, -1.95, 0]},
+   "kit": {"figure_type": "cat", "build": "kitten", "scale": 0.3, "offset": [5.9, -1.95, 0]},
+   "professor": {"figure_type": "quadruped", "build": "retriever", "behavior": "anthropomorphic", "scale": 0.3, "facing": "left", "pose": "standing_side_left", "offset": [6.6, 0.0, 0]}
+ }},
+ {"action": "props", "rt": 0.2, "items": {
+   "bulls": {"type": "herd", "build": "bull", "x": -3.5, "y": 1.2, "count": 12, "rows": 2, "size": 0.18, "facing": "mixed", "display": {"shown": 12}},
+   "rams": {"type": "herd", "build": "ram", "x": 0.2, "y": 1.2, "count": 10, "rows": 2, "size": 0.15, "facing": "mixed", "display": {"shown": 10}},
+   "crowd": {"type": "crowd", "build": "narrow", "x": 4.0, "y": 0.9, "count": 7, "spacing": 0.3, "scale": 0.2, "girth": 0.7, "display": {"reach": 0}}
+ }},
+ {"action": "fade_in", "who": "person", "rt": 0.2},
+ {"action": "fade_in", "who": "jenny", "rt": 0.2},
+ {"action": "fade_in", "who": "ferdinand", "rt": 0.2},
+ {"action": "fade_in", "who": "aries", "rt": 0.2},
+ {"action": "fade_in", "who": "randy", "rt": 0.2},
+ {"action": "fade_in", "who": "polly", "rt": 0.2},
+ {"action": "fade_in", "who": "mio", "rt": 0.2},
+ {"action": "fade_in", "who": "tabby", "rt": 0.2},
+ {"action": "fade_in", "who": "kit", "rt": 0.2},
+ {"action": "fade_in", "who": "professor", "rt": 0.2},
+ {"action": "say", "who": "jenny", "text": "Donkey.", "frames": 14, "frames_in": 2, "frames_out": 2, "bubble_scale": 0.5},
+ {"action": "say", "who": "mio", "text": "Mr. Mio.", "frames": 14, "frames_in": 2, "frames_out": 2, "bubble_scale": 0.5},
+ {"action": "parallel", "id": "faces", "do": [
+   {"action": "face", "who": "ferdinand", "blink": 1.0, "frames": 4},
+   {"action": "face", "who": "aries", "look": [0.6, -0.4], "frames": 4},
+   {"action": "face", "who": "randy", "ears": "flop_fwd", "ear": "near", "frames": 4},
+   {"action": "face", "who": "polly", "ears": "up", "mouth_open": 0.6, "frames": 4},
+   {"action": "face", "who": "professor", "ears": "back", "mouth_open": 0.8, "frames": 4},
+   {"action": "prop_transition", "prop": "bulls", "display": {"shown": 5}, "frames": 14},
+   {"action": "prop_transition", "prop": "rams", "display": {"shown": 3}, "frames": 14},
+   {"action": "prop_transition", "prop": "crowd", "display": {"reach": 7}, "frames": 14}
+ ]},
+ {"action": "parallel", "id": "faces_back", "do": [
+   {"action": "face", "who": "ferdinand", "blink": 0.0, "frames": 4},
+   {"action": "face", "who": "aries", "look": [0.0, 0.0], "frames": 4},
+   {"action": "face", "who": "randy", "ears": "rest", "frames": 4},
+   {"action": "face", "who": "polly", "ears": "rest", "mouth_open": 0.0, "frames": 4},
+   {"action": "face", "who": "professor", "ears": "rest", "mouth_open": 0.0, "frames": 4}
+ ]},
+ {"action": "trot_to", "who": "randy", "x": 2.4},
+ {"action": "walk_to", "who": "professor", "x": 6.1},
+ {"action": "wait", "frames": 4}
+]

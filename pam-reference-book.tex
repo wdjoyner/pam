@@ -975,6 +975,13 @@ figure glides), macros as steps of a timed block, the \texttt{wall} and
 reading what is posted, the placeholder donkey's poses,
 \texttt{fade\_in} with \texttt{y}, \texttt{CAMERA} \texttt{BUBBLE}, and
 the film \texttt{projects/balak-balaam}. All opt-in.
+\textbf{Phase C5a}: quadruped builds (\texttt{QuadrupedGraph}; cat
+builds on \texttt{CatGraph}), the shared face and the \texttt{face}
+step, talking muzzles, \texttt{herd} and \texttt{crowd},
+\texttt{lap}, \texttt{bark}, \texttt{growl}, \texttt{scratch\_ear},
+\texttt{hoof\_over}, the macros with a mouth or a paw,
+anthropomorphic animals, and the real donkey of \emph{Balak and
+Balaam}. All opt-in.
 See \S14. \\
 0.9.23 & Backburner items 10--11, 18, and item-6 Option C.
 \textbf{2.5D depth system} (items 10--11): optional
@@ -7014,7 +7021,7 @@ The second part of Phase C4b (C4b2) is the film, \texttt{projects/balak-balaam}
 (\emph{Balak and Balaam}), compiled from the screenplay in
 \texttt{writing-guides} with its cues. It needed a figure that climbs
 steps, a wall with a notice that the donkey reads without hands, a few
-poses for the placeholder donkey (still the dog until Phase C5), and
+poses for the placeholder donkey (the dog until Phase C5a), and
 macros that several figures do at once.
 
 \paragraph{Climbing.} \texttt{climb} takes a figure up or down a flight
@@ -7099,6 +7106,116 @@ keeps its turn (it was left turned the other way); its trace
 \texttt{model} carries its \texttt{outline}, and \texttt{trace2blender.py}
 keeps the bottom middle of its turned box on the head-top socket, as
 Manim does.
+
+\subsection{14.27 Animals: builds, faces, herds and behaviors (Phase C5a)}\label{animals-c5a}\index{quadruped builds}\index{QuadrupedGraph@\texttt{QuadrupedGraph}}\index{face@\texttt{face}}\index{herd@\texttt{herd}}\index{crowd@\texttt{crowd}}\index{lap@\texttt{lap}}\index{bark@\texttt{bark}}\index{growl@\texttt{growl}}\index{scratch_ear@\texttt{scratch\_ear}}\index{hoof_over@\texttt{hoof\_over}}\index{anthropomorphic animals}
+
+Phase C5a is the land animals. \emph{Balak and Balaam} now has its real
+donkey.
+
+\paragraph{Builds.} A build is a species or a breed on the dog's
+19-joint skeleton (\texttt{library/builds/quadrupeds.json}):
+\texttt{kitten}, \texttt{cat} and \texttt{siamese} (family
+\texttt{cat}: \texttt{CatGraph} with a size, a coat and markings; the
+Siamese has the new \texttt{points} marking) and \texttt{poodle},
+\texttt{retriever}, \texttt{donkey}, \texttt{bull} and \texttt{ram}
+(family \texttt{quadruped}: the new \texttt{QuadrupedGraph} in
+\texttt{pam/quadruped.py}, a CatGraph subclass). The build's
+\texttt{proportions} stretch every quadruped pose about the floor, so
+every dog pose and the trot work on every build. Its parts (body, neck,
+muzzle, nose, mouth, eyes, ears, horns, tail, mane, hooves, pompoms) are
+worked out from the joints and the face on every frame by
+\texttt{pam/animal\_shapes.py}, which needs neither Manim nor Blender. A
+cast \texttt{scale} means what it does for a person (1: life size; the
+build's \texttt{withers} is the height of its back at scale 1);
+\texttt{size} gives the drawing size directly. A cat with no build is
+\texttt{CatGraph} exactly as before, and a dog with no build (or one,
+such as \texttt{stocky}, that is not a quadruped build) the
+\texttt{DogGraph} as before. The sockets of a build's head and back are
+measured on its parts (\texttt{library/rigs/quadruped.json}): its
+\texttt{mouth} at the front of the muzzle, \texttt{head\_top} between the
+ears, \texttt{saddle} on the top of the back. With \texttt{talk} (the
+default for a build) the mouth opens and closes while the bubble shows.
+
+\begin{verbatim}
+"donkey": {"figure_type": "quadruped", "build": "donkey", "scale": 0.285,
+           "facing": "left", "offset": [-2.9, -1.95, 0]}
+"mio":    {"figure_type": "cat", "build": "siamese", "scale": 0.5, "talk": true}
+\end{verbatim}
+
+\paragraph{The face.} Every figure has \texttt{mouth\_open},
+\texttt{blink}, \texttt{look} and, for a build, \texttt{ears}
+(\texttt{pam/face.py}); the new \texttt{face} step sets them, at once,
+over \texttt{frames}, or in a timed block beside the figure's moves.
+Ear states: \texttt{rest}, \texttt{up}, \texttt{down}, \texttt{back},
+\texttt{flop\_fwd}, \texttt{flop\_back}, or degrees; \texttt{ear}:
+\texttt{near}, \texttt{far} or \texttt{both}.
+
+\begin{verbatim}
+{"action": "face", "who": "randy", "ears": "flop_back", "ear": "near", "frames": 3}
+{"action": "face", "who": "donkey", "blink": 0.6, "look": [0.4, -0.6]}
+\end{verbatim}
+
+\paragraph{Herds and crowds.} \texttt{herd} (a quadruped
+\texttt{build}, \texttt{count} or \texttt{positions}, \texttt{rows},
+\texttt{size}, \texttt{facing}, \texttt{graze}; display \texttt{shown})
+and \texttt{crowd} (a human \texttt{build}, \texttt{count},
+\texttt{spacing}, \texttt{scale}, \texttt{girth}, \texttt{tunic},
+\texttt{poses}; display \texttt{reach}: the first $n$ reach up) draw
+many light instances of one build as one layered prop, so a display
+thins the herd or raises the crowd's arms one after another, in Blender
+too.
+
+\paragraph{Behaviors.} Macros of primitives (\texttt{trot\_to},
+\texttt{morph}, \texttt{face}, \texttt{constrain},
+\texttt{prop\_transition}, \texttt{say}) for any dog, cat or build:
+\texttt{lap} (and \texttt{drink} for an animal), \texttt{bark}
+(\texttt{count}, \texttt{text}), \texttt{growl}
+(\texttt{frames\_growl}), \texttt{scratch\_ear} (the hind paw put on
+the ear socket by the contact solver; \texttt{ears} where they end up)
+and \texttt{hoof\_over} (the near forefoot over \texttt{target}'s foot;
+\texttt{"release": false} keeps it until a \texttt{release} of
+\texttt{<id>.hoof}). The macros of C4 with a mouth or a paw:
+\texttt{pick\_up} (\texttt{"hand": "mouth"}), \texttt{place},
+\texttt{give}, \texttt{press} (\texttt{"hand": "paw"}). New poses:
+\texttt{dog\_lap}, \texttt{dog\_pick}, \texttt{dog\_carry},
+\texttt{dog\_bark}, \texttt{dog\_growl}, \texttt{dog\_scratch}, each
+with \texttt{\_left}.
+
+\begin{verbatim}
+{"action": "lap", "who": "polly", "prop": "bowl", "count": 4}
+{"action": "scratch_ear", "who": "randy", "count": 5, "ears": "flop_back"}
+{"action": "hoof_over", "who": "donkey", "target": "guard1", "release": false}
+{"action": "pick_up", "who": "randy", "prop": "bone", "hand": "mouth"}
+\end{verbatim}
+
+\paragraph{Natural and anthropomorphic.} A cast
+\texttt{"behavior": "anthropomorphic"} stands a build up on the biped
+rig (\texttt{UprightAnimalGraph}): a person's skeleton with the build's
+head and tail, which takes every human pose and macro.
+
+\paragraph{Validation.} \texttt{face} (\texttt{bad-face}), an animal's
+cast entry (\texttt{bad-behavior}, \texttt{bad-face},
+\texttt{bad-scale}; a quadruped build that does not exist is a warning,
+\texttt{unknown-build}), the behaviors (\texttt{bad-macro},
+\texttt{missing-character}). A capability in
+\texttt{library/rigs/actions.json} may be a list (any one of them: a
+person's hands or an animal's mouth).
+
+\paragraph{Trace, replay, Blender.} \texttt{"faces"} records each
+figure's face on the frames it changes (an animal's from its first
+frame, with its drawing scale \texttt{k}); a cast entry of an animal
+carries \texttt{"animal"}. \texttt{Replay.animal\_points} works out an
+animal's parts from the trace, the frame probe records where Manim drew
+them, and \texttt{trace2blender.py} hangs rigid pieces (a capsule for
+body, neck, muzzle and tail, cones for the ears, balls for eyes, nose,
+hooves, and a mouth scaled by \texttt{mouth\_open}) on empties keyed on
+every frame. The gallery clips
+\texttt{galleries/animals/animal\_builds.json} and
+\texttt{galleries/animals/animal\_behaviors.json} have golden traces;
+every earlier golden trace is unchanged, and so is every kitten
+(\texttt{tests/test\_c5a.py} compares CatGraph with a copy of its code
+from before the phase). The parity tolerances hold for the clips and
+the film (joints 0.002, an animal's points 0.005).
 
 \chapter{Character Properties
 Reference}\label{character-properties-reference}

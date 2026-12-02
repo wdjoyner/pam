@@ -87,8 +87,22 @@ Trace format (trace_version 4)
                           "dots": {joint: {"fill", "stroke"}},
                           "label"?: {...}}], ...]},   # figure colors
   "head_hidden": {name: [[t, hidden], ...]},   # head dot hidden by a face
+  "faces":   {name: [[frame, face], ...]},  # (Phase C5a) see below
   "stats":   {...}
 }
+
+Animals and faces (Phase C5a).  A cast entry of an animal that draws
+parts over its skeleton has "animal": {"family": "quadruped" (a build:
+QuadrupedGraph) | "cat" (CatGraph) | "upright" (an anthropomorphic
+animal), "build", "spec" (the build, with its colors) or "style" (a
+cat's), "size", "facing", "talk"}.  "faces" holds every figure's face
+(pam/face.py) on each frame it changes: {"mouth_open", "blink", "look":
+[x, y], "ears"?: [near, far] (degrees, or null: the build's own), "k"?
+(an animal's drawing scale: its size times its depth scale), "facing"?
+(an upright animal's)}; an animal's from its first frame, anyone else's
+only once it is not the default face, and only when there is one.
+pam/animal_shapes.py works an animal's parts out from its joints and its
+face (trace_replay.Replay.animal_points), as Manim drew them.
 
 An overlay record (version 4) is something drawn on or around a figure
 besides its bones, or a loose card on screen:
@@ -623,6 +637,64 @@ def capture_outline(mob, box):
     else:
         colors = {}
     return parts, colors
+
+
+FACE_DEFAULT_ROW = {"mouth_open": 0.0, "blink": 0.0, "look": [0.0, 0.0]}
+
+
+def face_row(fig):
+    """The face of *fig* as a trace row (Phase C5a): always for an animal
+    that draws one (a cat, a quadruped build: with its drawing scale
+    "k", and "ears" for a build with ears), else only when it is not
+    the default face; None otherwise."""
+    from pam import face as _face
+    if not hasattr(fig, "mouth_open") and not hasattr(fig, "blink") \
+            and not hasattr(fig, "look"):
+        return None
+    f = _face.get_face(fig)
+    row = {"mouth_open": _r4(f["mouth_open"]), "blink": _r4(f["blink"]),
+           "look": [_r4(f["look"][0]), _r4(f["look"][1])]}
+    if "ears" in f:
+        row["ears"] = [None if e is None else _r4(e) for e in f["ears"]]
+    if getattr(fig, "decor", None) is not None and hasattr(fig, "size"):
+        row["k"] = _r4(float(fig.size) * float(getattr(fig, "depth_scale",
+                                                       1.0) or 1.0))
+        if getattr(fig, "animal_spec", None) is not None:
+            # an upright animal turns as a person does
+            row["facing"] = getattr(fig, "facing", "right")
+        return row
+    if row == FACE_DEFAULT_ROW:
+        return None
+    return row
+
+
+def animal_info(fig):
+    """What the Blender build needs to draw an animal (Phase C5a): for a
+    quadruped build, its build (with its colors) and size; for a cat,
+    its coat, markings and size.  None for any other figure."""
+    spec = getattr(fig, "build_spec", None)
+    if spec is not None:
+        return {"family": "quadruped", "build": spec.get("name"),
+                "spec": _json_safe(spec), "size": _r4(fig.size),
+                "facing": getattr(fig, "facing", "right"),
+                "talk": bool(getattr(fig, "talk", False))}
+    spec = getattr(fig, "animal_spec", None)
+    if spec is not None:
+        # an anthropomorphic animal: a person with a build's head and tail
+        return {"family": "upright", "build": spec.get("name"),
+                "spec": _json_safe(spec), "size": _r4(fig.size),
+                "facing": getattr(fig, "facing", "right"),
+                "talk": False}
+    cs = getattr(fig, "cat_style", None)
+    if cs is not None:
+        keys = ("coat", "markings", "marking_color", "eye_color",
+                "nose_color", "mouth_color", "outline_color", "leg_width",
+                "far_shade", "accent")
+        return {"family": "cat", "style": {k: cs.get(k) for k in keys},
+                "size": _r4(fig.size),
+                "facing": getattr(fig, "facing", "right"),
+                "talk": bool(getattr(fig, "talk", False))}
+    return None
 
 
 class PropTracker:
@@ -1417,6 +1489,9 @@ class Tracer:
         # opacity on every drawn frame, kept for every figure, prop and
         # overlay but written only into version 5 traces (see "Opacity")
         self._op = {}               # key -> [(frame, opacity, on), ...]
+        # Phase C5a: every figure's face (pam/face.py), frame by frame
+        # when it changes; see "faces"
+        self.faces = {}             # name -> [[frame, face], ...]
         self.stats = {"plays": 0, "pieces_hook": 0, "pieces_pose_target": 0,
                       "pieces_play": 0, "pieces_cut": 0, "segments_stale": 0,
                       "max_target_mismatch": 0.0}
@@ -1490,6 +1565,11 @@ class Tracer:
                 "head_radius": float(style.get("head_radius", 0.28)),
                 "node_radius": float(style.get("node_radius", 0.14)),
             }
+            animal = animal_info(fig)
+            if animal is not None:
+                # Phase C5a: what the Blender build needs to draw the
+                # animal's body, ears, muzzle and tail (see "faces")
+                self.cast[name]["animal"] = animal
             self.tracks[name] = []
             self.visibility[name] = []
         self.ot.update_look(name, self.now())
@@ -1723,6 +1803,7 @@ class Tracer:
             v, op = self.visible(fig, on_stage)
             self._sample_op(("fig", name), f, op if v else 0.0,
                             v or id(next(iter(fig.lines.values()))) in on_stage)
+            self._sample_face(name, fig, f)
         for rec in self.pt.recs:
             mob = rec["_mob"]
             on = id(mob) in on_stage
@@ -1742,6 +1823,25 @@ class Tracer:
             op = _opacity(rec.get("_grp") or rec["_mob"]) if on else 0.0
             self._sample_op(("bubble", rec["id"]), f,
                             op if op > 0.01 else 0.0, on)
+
+    def _sample_face(self, name, fig, f):
+        """Note the figure's face on frame *f* when it has changed (an
+        animal's from its first frame; anyone else's only once it is
+        not the default face)."""
+        row = face_row(fig)
+        rows = self.faces.get(name)
+        if rows is None:
+            if row is None:
+                return
+            rows = self.faces[name] = []
+        if row is None:
+            row = dict(FACE_DEFAULT_ROW)
+        if rows and rows[-1][1] == row:
+            return
+        if rows and rows[-1][0] == f:
+            rows[-1] = [f, row]
+        else:
+            rows.append([f, row])
 
     def _sample_op(self, key, f, op, on):
         rows = self._op.setdefault(key, [])
@@ -2243,6 +2343,8 @@ class Tracer:
                 if opacity_worth_writing(mv):
                     out["opacity"][n] = with_frames(mv)
             out["events"] = semantic_events(out, self.steps, self.shots)
+        if self.faces:
+            out["faces"] = self.faces
         return out
 
 
@@ -2493,7 +2595,9 @@ class FrameProbe:
     The file holds ``{"probe_version", "fps", "frames": [row, ...]}``,
     one row per ``add_frame`` call:
       {"f": first frame, "n": how many frames show it,
-       "figures": {name: {"op", "joints": {joint: [x, y]}}},  # on stage
+       "figures": {name: {"op", "joints": {joint: [x, y]},
+                          "animal"?: {point: [x, y]}}},  # on stage
+                          (Phase C5a: where an animal's parts are drawn)
        "camera": {"center": [x, y], "width": w},
        "props": {prop object id: {"op", "box": [x, y, w, h],
                                   "points"?: [[x, y], ...]}},  # on stage
@@ -2526,6 +2630,13 @@ class FrameProbe:
                 v, op = tr.visible(fig, on_stage)
                 if v:
                     figs[name] = {"op": op, "joints": tr.world(fig)}
+                    dp = getattr(fig, "drawn_points", None)
+                    if callable(dp):
+                        # (Phase C5a) the points an animal's parts
+                        # were drawn on
+                        figs[name]["animal"] = {
+                            k: [_r4(x), _r4(y)] for k, (x, y)
+                            in dp().items()}
             fr = scene.camera.frame
             cam = {"center": _xy(fr.get_center()), "width": _r4(fr.width)}
             props = {}

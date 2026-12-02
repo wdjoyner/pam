@@ -13,8 +13,9 @@ changed by them.
 | `alien.json` | `AlienGraph` | biped | the human skeleton with the torso split in two |
 | `dog.json` | `DogGraph` | quadruped | 19 joints; four leg chains, a tail; holds things in its mouth; carries a rider on its `saddle` (`carry_rider`, Phase C4b) |
 | `cat.json` | `CatGraph` | quadruped | extends `dog.json`; sockets grow with the cat's `size`; manipulates with a forepaw first |
+| `quadruped.json` | `QuadrupedGraph` | quadruped | Phase C5a: a quadruped build (poodle, retriever, donkey, bull, ram; `library/builds/`); extends `dog.json`; its head and back sockets (`mouth`, `nose`, `ear`, `head_top`, `saddle`, `back`, `withers`, `chest`) are measured on the build's drawn parts; the behaviors' capabilities (`face`, `ears`, `lap`, `scratch`, `bark`, `growl`, `hoof`, `press_with_paw`) |
 | `governor.json` | `GovernorGraph` | artificial | no joints, no ground joint; sockets on its bounding box |
-| `actions.json` | | | which capability each action needs |
+| `actions.json` | | | which capability each action needs (a list: any one of them, Phase C5a) |
 
 Who reads them (`pam/rigs.py` loads them):
 
