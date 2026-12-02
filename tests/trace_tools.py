@@ -79,6 +79,12 @@ FIXTURES = (
     "galleries/actions/action_put_in_take_out.json",
     "galleries/actions/action_fill_empty.json",
     "galleries/props/prop_gallery.json",
+    # Phase C4b: riding (mount, ride_to, dismount), press and produce
+    # (the taxi meter and its receipt), and the Balak and Balaam props
+    # (layered props, a row of props that accumulates).
+    "galleries/actions/action_ride.json",
+    "galleries/actions/action_press_produce.json",
+    "galleries/props/balak_gallery.json",
 )
 
 # Fixtures written before the timeline existed.  They must keep tracing

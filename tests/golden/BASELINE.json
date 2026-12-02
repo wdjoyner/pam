@@ -358,6 +358,63 @@
         "pam_version": "1.0.1",
         "recorded": "2026-12-01"
       }
+    },
+    "galleries/actions/action_ride.json": {
+      "golden": "action_ride.trace.json",
+      "fixture_sha256": "e79db04b3212c8b304c58cfa6787d800f03a8d18f4b1431af224ca3102c3ed78",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 18.7333,
+      "cast": [
+        "small",
+        "large",
+        "jenny",
+        "jack"
+      ],
+      "plays": 261,
+      "pieces": 327,
+      "recorded_at": {
+        "commit": "1a594b92939e345145c18d8fef7889b4ba00ca54",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-01"
+      }
+    },
+    "galleries/actions/action_press_produce.json": {
+      "golden": "action_press_produce.trace.json",
+      "fixture_sha256": "b898c78188e3c4614d311f82f4074e839a4c42f349697eecf52a68e78198b3d2",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 18.8667,
+      "cast": [
+        "small",
+        "large",
+        "jenny"
+      ],
+      "plays": 258,
+      "pieces": 162,
+      "recorded_at": {
+        "commit": "1a594b92939e345145c18d8fef7889b4ba00ca54",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-01"
+      }
+    },
+    "galleries/props/balak_gallery.json": {
+      "golden": "balak_gallery.trace.json",
+      "fixture_sha256": "a2d5d5e1838f7118394c99414b750025fe21871b330ea44f2d2ee3eaede0ecab",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 10.9333,
+      "cast": [],
+      "plays": 93,
+      "pieces": 0,
+      "recorded_at": {
+        "commit": "1a594b92939e345145c18d8fef7889b4ba00ca54",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-01"
+      }
     }
   },
   "reference": {

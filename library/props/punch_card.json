@@ -1,0 +1,29 @@
+{
+  "_comment": "A loyalty card (Phase C4b): ten icons, a hole punched in the first few. Machine 'punch_card' (display punched).",
+  "prop": "punch_card",
+  "format": 1,
+  "types": [
+    "punch_card"
+  ],
+  "categories": [
+    "rigid",
+    "text_bearing"
+  ],
+  "sockets": {
+    "edge": {
+      "x": -0.425,
+      "y": -0.1923
+    }
+  },
+  "roles": {
+    "grip": "edge",
+    "text": "center"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "throw",
+    "read"
+  ]
+}

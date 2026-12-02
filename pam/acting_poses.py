@@ -316,6 +316,27 @@ ACTING_POSES = {
                          "rankle": ("rhip", 1.22, -1.28),
                          "lwrist": ("lhip", 0.70, 0.18),
                          "rwrist": ("rhip", 0.80, 0.18)}},
+    # ── Phase C4b: riding (pam/macros.py mount, ride_to, dismount) ───
+    # astride a donkey, seen from the side: upright, the legs down the
+    # flank with the knees a little forward, both hands low in front on
+    # the reins (the hips are kept on the mount's saddle socket)
+    "ride_astride": {"base": "standing_side", "bend": -4,
+                     "bends": {"lankle": 1, "rankle": 1,
+                               "lwrist": -1, "rwrist": -1},
+                     "set": {"lankle": ("lhip", 0.30, -1.85),
+                             "rankle": ("rhip", 0.40, -1.85),
+                             "lwrist": ("lshoulder", 0.75, -0.80),
+                             "rwrist": ("rshoulder", 0.85, -0.85)}},
+    # ... leaning far forward along the mount's neck, the right hand
+    # reaching ahead (a macro's reach from the saddle: Balaam slaps the
+    # meter flag between the donkey's ears)
+    "ride_lean": {"base": "standing_side", "bend": 55,
+                  "bends": {"lankle": 1, "rankle": 1,
+                            "lwrist": -1, "rwrist": -1},
+                  "set": {"lankle": ("lhip", 0.30, -1.85),
+                          "rankle": ("rhip", 0.40, -1.85),
+                          "lwrist": ("lshoulder", 0.75, -0.80),
+                          "rwrist": ("rshoulder", 1.20, -0.45)}},
     # ... holding out both wrists together, to be tied
     "sit_wrists_out": {"base": "standing_side",
                        "move": {"lower": (0.0, -1.0)},

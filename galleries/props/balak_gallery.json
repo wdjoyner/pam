@@ -1,0 +1,369 @@
+[
+ {
+  "_comment": "The prop gallery of Phase C4b (pam/props_balak.py): the Balak and Balaam props. Three bare hills; a row of 21 altars (prop_array, of altar, with smoke) that shows 7, then 14, then 21; a livestock pen whose bulls and rams (two rows) thin from 7 each to 1 and then to none; a tumbleweed that rolls through the empty pen; the brass taxi meter ticking, dinging and stopped; its receipt printed; a loyalty card punched three times; a whip, foil-wrapped ribs, a sign and stone steps at rest.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#e8d9a8"
+ },
+ {
+  "action": "props",
+  "items": {
+   "hill1": {
+    "type": "hill",
+    "x": -4.6,
+    "y": -0.2,
+    "width": 3.0,
+    "height": 1.2
+   },
+   "hill2": {
+    "type": "hill",
+    "x": -1.2,
+    "y": -0.2,
+    "width": 3.0,
+    "height": 1.3
+   },
+   "hill3": {
+    "type": "hill",
+    "x": 2.2,
+    "y": -0.2,
+    "width": 3.0,
+    "height": 1.2
+   },
+   "altars": {
+    "type": "prop_array",
+    "of": "altar",
+    "x": -1.2,
+    "y": 0.9,
+    "positions": [
+     [
+      -4.0,
+      -0.215
+     ],
+     [
+      -3.8,
+      -0.151
+     ],
+     [
+      -3.6,
+      -0.113
+     ],
+     [
+      -3.4,
+      -0.1
+     ],
+     [
+      -3.2,
+      -0.113
+     ],
+     [
+      -3.0,
+      -0.151
+     ],
+     [
+      -2.8,
+      -0.215
+     ],
+     [
+      -0.6,
+      -0.125
+     ],
+     [
+      -0.4,
+      -0.055
+     ],
+     [
+      -0.2,
+      -0.014
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.2,
+      -0.014
+     ],
+     [
+      0.4,
+      -0.055
+     ],
+     [
+      0.6,
+      -0.125
+     ],
+     [
+      2.8,
+      -0.215
+     ],
+     [
+      3.0,
+      -0.151
+     ],
+     [
+      3.2,
+      -0.113
+     ],
+     [
+      3.4,
+      -0.1
+     ],
+     [
+      3.6,
+      -0.113
+     ],
+     [
+      3.8,
+      -0.151
+     ],
+     [
+      4.0,
+      -0.215
+     ]
+    ],
+    "item": {
+     "width": 0.16,
+     "height": 0.09
+    },
+    "with": "smoke",
+    "display": {
+     "shown": 0
+    }
+   },
+   "pen": {
+    "type": "pen",
+    "x": -3.6,
+    "y": -2.6,
+    "width": 3.4
+   },
+   "bulls": {
+    "type": "prop_array",
+    "of": "bull",
+    "x": -3.6,
+    "y": -2.6,
+    "count": 7,
+    "spacing": [
+     0.42,
+     0.0
+    ],
+    "display": {
+     "shown": 7
+    }
+   },
+   "rams": {
+    "type": "prop_array",
+    "of": "ram",
+    "x": -3.5,
+    "y": -2.35,
+    "count": 7,
+    "spacing": [
+     0.42,
+     0.0
+    ],
+    "display": {
+     "shown": 7
+    }
+   },
+   "weed": {
+    "type": "tumbleweed",
+    "x": -6.6,
+    "y": -2.6
+   },
+   "steps": {
+    "type": "steps",
+    "x": 1.0,
+    "y": -2.6,
+    "count": 5
+   },
+   "sign": {
+    "type": "sign",
+    "x": 5.6,
+    "y": -2.6,
+    "text": "VIP CHARIOT LOADING"
+   },
+   "meter": {
+    "type": "taxi_meter",
+    "x": 3.4,
+    "y": -1.2,
+    "attrs": {
+     "scale": 2.5
+    }
+   },
+   "receipt": {
+    "type": "receipt",
+    "x": 4.0,
+    "y": 2.6,
+    "display": {
+     "length": 0
+    }
+   },
+   "card": {
+    "type": "punch_card",
+    "x": 5.6,
+    "y": 1.6,
+    "title": "BALAAM BUDDIES",
+    "attrs": {
+     "scale": 2.0
+    }
+   },
+   "whip": {
+    "type": "whip",
+    "x": 3.2,
+    "y": -2.5
+   },
+   "ribs": {
+    "type": "ribs",
+    "x": 4.2,
+    "y": -2.5
+   }
+  }
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "parallel",
+  "id": "day_two",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "altars",
+    "display": {
+     "shown": 7
+    },
+    "frames": 14
+   },
+   {
+    "action": "prop_transition",
+    "prop": "meter",
+    "display": {
+     "tick": 8
+    },
+    "frames": 16
+   },
+   {
+    "action": "prop_transition",
+    "prop": "meter",
+    "display": {
+     "tick": 9,
+     "fare": 3,
+     "flip": 100
+    },
+    "frames": 6,
+    "at": 16
+   }
+  ]
+ },
+ {
+  "action": "parallel",
+  "id": "day_three",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "altars",
+    "display": {
+     "shown": 14
+    },
+    "frames": 14
+   },
+   {
+    "action": "prop_transition",
+    "prop": "bulls",
+    "display": {
+     "shown": 1
+    },
+    "frames": 12
+   },
+   {
+    "action": "prop_transition",
+    "prop": "rams",
+    "display": {
+     "shown": 1
+    },
+    "frames": 12
+   },
+   {
+    "action": "prop_transition",
+    "prop": "card",
+    "display": {
+     "punched": 3
+    },
+    "frames": 9
+   },
+   {
+    "action": "prop_transition",
+    "prop": "meter",
+    "display": {
+     "tick": 17,
+     "fare": 7,
+     "flip": 200
+    },
+    "frames": 16,
+    "at": 6
+   }
+  ]
+ },
+ {
+  "action": "parallel",
+  "id": "day_four",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "altars",
+    "display": {
+     "shown": 21
+    },
+    "frames": 14
+   },
+   {
+    "action": "prop_transition",
+    "prop": "bulls",
+    "display": {
+     "shown": 0
+    },
+    "frames": 2
+   },
+   {
+    "action": "prop_transition",
+    "prop": "rams",
+    "display": {
+     "shown": 0
+    },
+    "frames": 2
+   },
+   {
+    "action": "prop_transition",
+    "prop": "weed",
+    "attached": {
+     "x": -3.0,
+     "y": -2.44
+    },
+    "spin": -1080,
+    "frames": 30,
+    "rate": "linear",
+    "at": 4
+   },
+   {
+    "action": "prop_transition",
+    "prop": "meter",
+    "to": "stopped",
+    "frames": 6,
+    "at": 20
+   },
+   {
+    "action": "prop_transition",
+    "prop": "receipt",
+    "display": {
+     "length": 100
+    },
+    "frames": 10,
+    "at": 26
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 8
+ }
+]

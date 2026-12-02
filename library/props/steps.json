@@ -1,0 +1,35 @@
+{
+  "_comment": "A flight of stone steps (Phase C4b), climbing to the right (facing 'right'). The builder measures 'foot', 'top' and 'step1' ... exactly (pam_point); these are the places for the default five steps.",
+  "prop": "steps",
+  "format": 1,
+  "types": [
+    "steps"
+  ],
+  "categories": [
+    "support"
+  ],
+  "facing": "right",
+  "sockets": {
+    "foot": {
+      "x": -0.5,
+      "y": -0.5
+    },
+    "top": {
+      "x": 0.4,
+      "y": 0.5
+    },
+    "step1": {
+      "x": -0.4,
+      "y": -0.3
+    }
+  },
+  "roles": {
+    "surface": [
+      "top",
+      "step1"
+    ]
+  },
+  "affordances": [
+    "place_on"
+  ]
+}

@@ -588,6 +588,48 @@ class _Validator:
         elif not isinstance(step.get("who"), str):
             self.add(ERROR, "bad-constraint", "root_lock needs 'who'",
                      index, "constrain", f"{path}who")
+        if ctype == "root_lock" and "point" in step:
+            pt = step.get("point")
+            if "target" in step:
+                self.add(ERROR, "bad-constraint",
+                         "a root_lock takes 'target' (and 'socket') or "
+                         "'point', not both", index, "constrain",
+                         f"{path}point")
+            elif not (isinstance(pt, list) and len(pt) == 2 and all(
+                    isinstance(c, (int, float)) and not isinstance(c, bool)
+                    for c in pt)):
+                self.add(ERROR, "bad-constraint",
+                         f"a root_lock's 'point' must be [x, y], got "
+                         f"{pt!r}", index, "constrain", f"{path}point")
+        if ctype == "root_lock" and "target" in step:
+            # (Phase C4b) kept on a socket of another figure: a rider
+            from pam import rigs
+            tgt, sock = step.get("target"), step.get("socket")
+            rig = self.states.rig(tgt) if isinstance(tgt, str) else None
+            if not isinstance(sock, str):
+                self.add(ERROR, "bad-constraint",
+                         "a root_lock with a 'target' needs 'socket', one "
+                         "of the target's sockets", index, "constrain",
+                         f"{path}socket")
+            elif rig is not None and sock not in rigs.sockets(rig):
+                self.add(ERROR, "unknown-socket",
+                         f"'{tgt}' (a {rig.get('rig')}) has no socket "
+                         f"{sock!r}; its sockets: "
+                         f"{', '.join(sorted(rigs.sockets(rig)))}", index,
+                         "constrain", f"{path}socket")
+            for key in ("arc",):
+                v = step.get(key, 0)
+                if isinstance(v, bool) or not isinstance(v, (int, float)):
+                    self.add(ERROR, "bad-constraint",
+                             f"'{key}' must be a number, got {v!r}",
+                             index, "constrain", f"{path}{key}")
+            off = step.get("offset", [0, 0])
+            if not (isinstance(off, list) and len(off) == 2 and all(
+                    isinstance(c, (int, float)) and not isinstance(c, bool)
+                    for c in off)):
+                self.add(ERROR, "bad-constraint",
+                         f"'offset' must be [dx, dy], got {off!r}", index,
+                         "constrain", f"{path}offset")
         if isinstance(cid, str) and cid:
             self._constraints.add(cid)
 
@@ -1145,6 +1187,16 @@ class _Validator:
             self._constraints.discard(cid)
             return
 
+        _seat = self.seated.get(step.get("who")) \
+            if isinstance(step.get("who"), str) else None
+        if _seat and len(_seat) > 4 and _seat[4] == "ride" and act in (
+                "walk_to", "run_to", "walk_to_prop", "sit_down",
+                "trot_to", "carry", "jump_up"):
+            # (Phase C4b) a rider is kept on its mount's saddle
+            self.add(ERROR, "riding",
+                     f"'{step['who']}' is riding '{_seat[1]}' (mount) and "
+                     f"cannot {act}; use ride_to to go somewhere, or "
+                     f"dismount first", index, act, f"{path}who")
         if act == "reshape":
             # a body that changes (Phase C3b): how round a figure is
             if parallel:

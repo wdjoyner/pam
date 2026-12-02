@@ -1,0 +1,33 @@
+{
+  "_comment": "A long papyrus receipt (Phase C4b), its end on the left: it comes out of a meter end first. Machine 'printout' (display length, 0 to 100).",
+  "prop": "receipt",
+  "format": 1,
+  "types": [
+    "receipt"
+  ],
+  "categories": [
+    "rigid",
+    "text_bearing"
+  ],
+  "sockets": {
+    "end": {
+      "x": -0.5,
+      "y": 0.0
+    },
+    "far_end": {
+      "x": 0.5,
+      "y": 0.0
+    }
+  },
+  "roles": {
+    "grip": "end",
+    "text": "center"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "throw",
+    "read"
+  ]
+}

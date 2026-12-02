@@ -183,6 +183,9 @@ from pam.props_accessories import (
 # ── letter graphs (title sequences) ──────────────────────────────────────────
 from pam.props_letters import build_letter_graph
 
+# ── Balak and Balaam (Phase C4b, pam/props_balak.py) ─────────────────────────
+from pam.props_balak import BUILDERS as _BALAK_BUILDERS
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  PROP TYPE REGISTRY
@@ -232,6 +235,10 @@ PROP_TYPES = {
     "pitcher":             build_jug,            # alias
     "box":                 build_box,
     "book":                build_book,
+    # ── Balak and Balaam (Phase C4b, pam/props_balak.py): the taxi
+    #    meter, its receipt, a punch card, a row of props that
+    #    accumulates, and the plain props of the film ────────────────────
+    **_BALAK_BUILDERS,
     # ── flora ─────────────────────────────────────────────────────────────
     "flower":              build_flower,
     "floral_arrangement":  build_floral_arrangement,

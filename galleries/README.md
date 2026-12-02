@@ -12,13 +12,18 @@ place, so that a change shows up where it is easy to see (the plan's
 
 | `actions/action_*.json` | Phase C4a, the first action gallery: each generic macro (`pam/macros.py`) done by a small actor (scale 0.48, narrow) and a large one (scale 0.8, broad) with no coordinates tuned by hand: `action_pick_up_place`, `action_give`, `action_throw`, `action_sit_on` (and `stand_up`), `action_open_close`, `action_read`, `action_drink`, `action_put_in_take_out`, `action_fill_empty` |
 | `props/prop_gallery.json` | Phase C4a, the first prop gallery: every described prop (`library/props/`) at rest; the box, the book and the door opening and closing; the jug pouring into the cup; the cup drained; the scroll unrolled and rolled again |
+| `actions/action_ride.json` | Phase C4b: `mount`, `ride_to` and `dismount`, by a small rider (scale 0.3, narrow) and a large one (scale 0.38, broad) on two placeholder donkeys (dogs) |
+| `actions/action_press_produce.json` | Phase C4b: `press` and `produce`: a taxi meter on a table pressed by small, its receipt dropping to the floor; large riding the donkey, leaning to slap the meter between her ears, its receipt flying to small's face |
+| `props/balak_gallery.json` | Phase C4b: the *Balak and Balaam* props: 21 altars on three hills appearing seven at a time (`prop_array`), a pen of bulls and rams that empties, a tumbleweed rolling through it, the taxi meter ticking, dinging and stopped, its receipt printed, the punch card punched, a whip, ribs, a sign and steps |
 
 `costume/contact_sheet.png` is the costume gallery as it rendered when
 it was made (six frames), `costume/region_contact_sheet.png` the
 region gallery, and `costume/places_contact_sheet.png` the places
 gallery.  `actions/contact_sheet.png` has one row of four frames for
 each clip of the action gallery, and `props/contact_sheet.png` is the
-prop gallery.
+prop gallery. `actions/c4b_contact_sheet.png` has a row for each of
+the two Phase C4b action clips, and `props/balak_contact_sheet.png` is
+the Balak and Balaam gallery (six frames).
 
 ```bash
 # from the repository root
@@ -32,4 +37,6 @@ BLENDER=1 galleries/render_gallery.sh galleries/costume/costume_gallery.json
 and places galleries (nothing is rendered).  `tests/test_macros.py`
 validates and traces the action and prop galleries and builds three of
 the clips in Blender against the replay; each of the ten has a golden
-trace (`tests/golden/`).
+trace (`tests/golden/`). `tests/test_c4b.py` validates and traces
+the three Phase C4b clips and builds them in Blender against the replay;
+each has a golden trace too.

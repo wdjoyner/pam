@@ -169,7 +169,8 @@ as version 4, byte for byte as before.  Version 5 adds:
   "constraints": [{"id", "type", "who", "joints", "f0", "f1",
                    "max_shortfall", "joint"?, "target"?,
                    "target_joint"?, "prop"?, "point"?, "moving"?,
-                   "blend"?}],                    # for information only
+                   "blend"?, "socket"?, "offset"?, "arc"?}],
+                                                  # for information only
   "blocks": [{"id", "f0", "f1",            # timed parallel blocks; only
               "items": [{"action", "who", "f0", "f1", "beat"?,
                          "track"?, "params"}],   # present when there are
@@ -244,7 +245,13 @@ keys:
                         in its "display" rows; {"kind": "box", "width",
                         "height", "lid", "colors"} and {"kind": "book",
                         "width", "height", "thick", "colors"}, whose
-                        "swing" is)
+                        "swing" is; Phase C4b: a layered prop
+                        {"kind": "layers", "type", "base": [part, ...],
+                        "layers": [{"name", "rule", "parts"}], ...},
+                        each part as in "geometry" (relative to the
+                        prop's center), each rule {"field", "div"?,
+                        "mod"?, "min"?, "max"?} on its "display" rows:
+                        see pam/props_layers.py)
   "attachments"         [[t, attachment], ...]: from t the prop is on
                         this attachment (as in pam/prop_states.py: to,
                         kind, joint or point, mode, hidden, ...)
@@ -728,7 +735,11 @@ class PropTracker:
             rec["part_of"] = mob.pam_part_of
             rec["part"] = getattr(mob, "pam_part", None)
         if isinstance(getattr(mob, "pam_model", None), dict):
-            rec["model"] = _json_safe(mob.pam_model)
+            # (a layered prop's model, Phase C4b, is plain JSON already
+            # and nested deeper than step params are copied)
+            rec["model"] = json.loads(json.dumps(mob.pam_model)) \
+                if mob.pam_model.get("kind") == "layers" \
+                else _json_safe(mob.pam_model)
             rec["_box_by_frame"] = mob.pam_model.get("kind") in (
                 "garment_band", "garment_hull")
         shape = getattr(mob, "pam_shape", None)
@@ -1900,7 +1911,10 @@ class Tracer:
                 rec = {k: data[k] for k in ("id", "type", "who", "joints",
                                             "joint", "target",
                                             "target_joint", "prop",
-                                            "point", "moving", "blend")
+                                            "point", "moving", "blend",
+                                            # (a root lock on a
+                                            # socket, Phase C4b)
+                                            "socket", "offset", "arc")
                        if data.get(k) is not None}
                 rec["f0"] = data.get("frame")
                 rec["f1"] = None
@@ -2367,7 +2381,8 @@ def semantic_events(T, steps=(), shots=()):
         add(c["f0"], "constraint", frames=(c.get("f1") or c["f0"]) - c["f0"],
             **{k: c[k] for k in ("id", "type", "who", "joints", "joint",
                                  "target", "target_joint", "prop", "point",
-                                 "moving", "blend", "max_shortfall")
+                                 "moving", "blend", "socket", "offset",
+                                 "arc", "max_shortfall")
                if k in c})
     # the camera
     for sh in shots:

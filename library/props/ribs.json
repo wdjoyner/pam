@@ -1,0 +1,26 @@
+{
+  "_comment": "Leftover ribs wrapped in foil (Phase C4b), carried like a football.",
+  "prop": "ribs",
+  "format": 1,
+  "types": [
+    "ribs"
+  ],
+  "categories": [
+    "rigid"
+  ],
+  "sockets": {
+    "middle": {
+      "x": -0.0833,
+      "y": 0.0
+    }
+  },
+  "roles": {
+    "grip": "middle"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "throw"
+  ]
+}

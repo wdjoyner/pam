@@ -27,7 +27,9 @@ ACTIONS = tt.REPO / "galleries" / "actions"
 CLIPS = sorted(p.name for p in ACTIONS.glob("action_*.json"))
 PROP_GALLERY = tt.REPO / "galleries" / "props" / "prop_gallery.json"
 PRIMITIVES = {"walk_to", "morph", "constrain", "release",
-              "prop_transition"}
+              "prop_transition",
+              # (Phase C4b: ride_to trots the mount)
+              "trot_to"}
 
 
 def world(**rig_of):
@@ -374,7 +376,9 @@ def test_each_clip_traces_only_primitives_and_every_hand_arrives(traced,
     assert "Traceback" not in log
     macro_blocks = [b for b in T["blocks"] if b["id"].split("_")[0] in (
         "pick", "place", "give", "throw", "sit", "stand", "open", "close",
-        "read", "drink", "put", "take", "fill", "empty")]
+        "read", "drink", "put", "take", "fill", "empty",
+        # (Phase C4b, tests/test_c4b.py)
+        "mount", "ride", "dismount", "press", "produce")]
     assert macro_blocks
     for b in macro_blocks:
         assert {i["action"] for i in b["items"]} <= PRIMITIVES, b["id"]
@@ -383,8 +387,10 @@ def test_each_clip_traces_only_primitives_and_every_hand_arrives(traced,
            if i["action"] in ("morph", "walk_to", "constrain")}
     assert {"small", "large"} <= who
     for c in T["constraints"]:
-        assert c["max_shortfall"] < 0.03, (clip, c["id"],
-                                           c["max_shortfall"])
+        # (a rider's lock, Phase C4b, may still be on when the clip
+        # ends: it has no shortfall yet)
+        assert c.get("max_shortfall", 0.0) < 0.03, (
+            clip, c["id"], c.get("max_shortfall"))
 
 
 def _attach_at_end(T, name):

@@ -1929,7 +1929,7 @@ A garment is a prop object like any other, with `"model": {"kind": "garment", "g
 
 ## Props that characters use (Phase C4a)
 
-Phase C4a of `pam-characters-wardrobe-props_plan.tex` gives props named places and a list of what can be done with them, adds a throw, and adds generic macros with which any character with hands uses any prop: picking it up, putting it down, giving it, throwing it, sitting on it, opening and closing it, reading it, drinking from it, putting things in it and taking them out, filling it and emptying it. Each macro is worked out from where the actor and the prop are and how big the actor is, so the same step works for a small figure and a large one with no coordinates tuned by hand. Phase C4b (the props of *Balak and Balaam*, riding, a meter that produces receipts, scenery that accumulates) is still to come.
+Phase C4a of `pam-characters-wardrobe-props_plan.tex` gives props named places and a list of what can be done with them, adds a throw, and adds generic macros with which any character with hands uses any prop: picking it up, putting it down, giving it, throwing it, sitting on it, opening and closing it, reading it, drinking from it, putting things in it and taking them out, filling it and emptying it. Each macro is worked out from where the actor and the prop are and how big the actor is, so the same step works for a small figure and a large one with no coordinates tuned by hand. Phase C4b (the next section) adds riding, pressing a control, props that produce props, scenery that accumulates and the props of *Balak and Balaam*.
 
 ### Prop descriptions
 
@@ -2051,6 +2051,120 @@ Common keys: `who`, `prop`, `hand` (`rwrist`, the default, or `lwrist`), `walk`,
 ### In the trace and in Blender
 
 The macros put nothing new in the trace: their blocks are ordinary timed blocks, and their steps' parameters are in `blocks` and `events`. A throw's flight is traced frame by frame (it is a step of a timed block) and its spin is in `"angles"`. The new props carry `"model"`: `{"kind": "cup" | "jug", "width", "height", "wall", "spout", "handle_side", "body", "outline", "colors"}`, `{"kind": "box", "width", "height", "lid", "colors"}`, `{"kind": "book", "width", "height", "thick", "colors"}`; their `level` and `swing` are display rows of `prop_states`. `trace2blender.py` builds a cup or a jug as an open vessel with a handle (a jug's spout too) and a drink whose height follows the level; a box whose lid turns up about its hinge; a book whose right page turns out from the spine; and a door with a state whose panel swings toward the camera about its hinge, the doorway dark behind it. Every described prop gets empties on its sockets (`socket.<prop>.<socket>`), and a prop that has been in a container carries the container's name (custom property `pam_in`). The Blender parity tolerances hold for the gallery clips.
+
+## Riding, pressing, props that produce props (Phase C4b)
+
+Phase C4b of `pam-characters-wardrobe-props_plan.tex` (its first part, C4b1) lets a character ride another, gives props a control a hand can press and an outlet that props can come out of, draws props in layers that their display shows or hides (a row of altars that grows from seven to twenty-one, a pen that empties), and adds the props of *Balak and Balaam*. Like the macros of Phase C4a, the new macros are worked out from where everybody is, so the same step works for a small figure and a large one. The film itself, `projects/balak-balaam`, is the second part (C4b2).
+
+### Riding
+
+```json
+{"action": "mount",    "who": "balaam", "on": "donkey"}
+{"action": "ride_to",  "who": "balaam", "x": 3.0}
+{"action": "dismount", "who": "balaam"}
+{"action": "dismount", "who": "balaam", "x": 2.5}
+```
+
+- `mount`: the rider walks to stand beside the mount, its hips under the mount's `saddle` socket, and vaults on (`frames_vault`, 12 frames): it takes the pose `ride_astride` (facing the way the mount faces) while a root lock carries its hips up to the saddle along an arc. The lock (id `ride_<rider>`) stays on after the step: from then on the rider goes wherever the saddle goes, bouncing as the mount trots.
+- `ride_to`: the mount trots so that the rider ends up at `x` (`frames_ride` sets how long; without it the trot takes as long as `trot_to` always has). A placeholder donkey cannot turn round yet: riding the other way is reported.
+- `dismount`: the lock is let go and the rider drops to the floor it mounted from, beside the saddle and a little behind it, or at `x`, taking `standing_side` (`frames_vault`).
+- While it rides, a rider counts as seated: the other macros move only its arm, and for a place ahead of it that is out of reach from the saddle it leans along the mount's neck (`ride_lean`) and sits up again afterward. A rider cannot `walk_to`, `run_to`, `walk_to_prop`, `trot_to`, `carry`, `sit_down` or `jump_up` (`riding`), and a `stand_up` asks for `dismount`.
+- The mount needs the rig capability `carry_rider` and a `saddle` socket (the dog has both, so a dog, or a cat, which extends the dog, can stand in for the donkey until Phase C5 brings quadruped builds). The rider needs hands.
+
+The placeholder donkey is the dog, which is small: in `galleries/actions/action_ride.json` the riders have scale 0.3 and 0.38. A human with `"anchor": "lankle"` stands on its offset's y minus 2.6 (whatever its scale), a dog on its offset's y minus 0.65.
+
+#### A root lock on a socket, or on a point
+
+The riding macros use a root lock that does more than keep a figure where it stands:
+
+```json
+{"action": "constrain", "id": "ride_balaam", "type": "root_lock", "who": "balaam",
+ "joint": "lhip", "target": "donkey", "socket": "saddle",
+ "offset": [0.0, 0.01], "blend": 12, "arc": 0.4}
+{"action": "constrain", "id": "down", "type": "root_lock", "who": "balaam",
+ "joint": "lhip", "point": [2.5, -1.53], "blend": 12, "arc": 0.1}
+```
+
+With `target` (a figure) and `socket` (one of its rig's sockets) the joint is kept on that socket, plus `offset`, as the target moves; with `point`, on that point of the stage. It gets there from where it is over `blend` frames, along an arc `arc` high. When such a lock is released the figure stays where the lock left it. A root lock without these keys is the one PAM always had.
+
+### Pressing a control
+
+```json
+{"action": "press", "who": "balaam", "prop": "meter"}
+{"action": "press", "who": "bob", "prop": "lever", "to": "down"}
+```
+
+The hand goes to the prop's `control` socket (a new role) and the prop goes to the next state of its machine while the hand is on it (or to `to`): Balaam slaps the meter's flag down. The prop must afford `press`.
+
+### Props that produce props
+
+```json
+{"action": "produce", "prop": "receipt", "from": "meter"}
+{"action": "produce", "prop": "receipt", "from": "meter", "to": "balak", "socket": "head", "spin": 360}
+{"action": "produce", "prop": "receipt", "from": "meter", "x": 1.0, "y": -2.6}
+```
+
+What a prop produces waits inside it, out of sight, from the start (`"attached": {"to": "meter", "mode": "in", "hidden": true}`). `produce` brings it out at the producer's `outlet` socket (a new role), its `grip` first and pointing up, and, if it is a printout, prints it to its full length (`frames_out`, 10 frames). With `to` (a character, default socket `head`, or a prop, default its first `surface`) or `x` (and `y`), it then flies there, arcing and spinning as a throw does (`arc`, `spin`, `angle` for how it lands, `frames_fly`). The producer must afford `produce`. Nobody is needed: `produce` has no `who`.
+
+### Layered props
+
+The taxi meter, the receipt, the punch card and a row of props are *layered*: each is drawn whole, and every frame shows the layers its display asks for and hides the others. Nothing moves or changes size, so a layered prop's bounding box never changes (its sockets stay put), and `trace2blender.py` builds the same layers from the trace and keys them from the same display rows by the same rules, so Blender shows exactly what Manim shows. A number on a display climbs over a step's frames as before, so ticking is a number that climbs.
+
+| Type | Machine (states) | Display | Notes |
+|---|---|---|---|
+| `taxi_meter` | `meter` (`running`, `stopped`) | `tick`, `fare`, `flip`, `flag` | a brass box: a dial whose needle is at one of eight places (`tick` modulo 8), three seven-segment digits (`fare`), a shekel above the window that turns over once for every 100 of `flip` (a ding), a flag that is up while it runs and down when it is stopped (`flag` follows the state, 0 to 100); a slot on top (`outlet`) |
+| `receipt` | `printout` (`printed`) | `length` | a long papyrus strip, its `end` on the left; `length` (0 to 100) says how much of it is out, in ten lengths |
+| `punch_card` | `punch_card` (`issued`) | `punched` | ten lightning bolts in two rows, the tenth a star; a hole through each of the first `punched`; `title` across the top |
+| `prop_array` | `array` (`standing`) | `shown` | a row of props of type `of` at `positions` (`[[dx, dy], ...]` from `x`, `y`) or `count` of them `spacing` apart, centered on `x`; `item` holds keys for each prop's builder; `"with": "smoke"` puts a plume on each; the first `shown` are shown |
+
+```json
+"meter":  {"type": "taxi_meter", "attached": {"to": "donkey", "socket": "head_top"}},
+"altars": {"type": "prop_array", "of": "altar", "x": -1.2, "y": 0.9, "count": 7,
+           "spacing": [0.2, 0], "item": {"width": 0.16, "height": 0.09},
+           "with": "smoke", "display": {"shown": 0}}
+
+{"action": "prop_transition", "prop": "meter", "display": {"tick": 12}, "frames": 12}
+{"action": "prop_transition", "prop": "meter", "display": {"fare": 5, "flip": 100}, "frames": 6}
+{"action": "prop_transition", "prop": "altars", "display": {"shown": 7}, "frames": 14}
+```
+
+These four are stateful whatever their item says; the meter and a row stand on their item's `y`. A field that follows the state (the meter's `flag`, an openable prop's `swing`) is now declared by its machine (`"display_follows"`), so any machine can have one.
+
+The meter, the receipt, the punch card, the whip and the ribs measure their sockets on the prop as it is drawn (`pam_point`), so a socket turns with the prop: a receipt coming out of a slot end first, a whip held at an angle.
+
+### The other props of *Balak and Balaam*
+
+| Type | Notes |
+|---|---|
+| `whip` | a handle on the left (`handle`, its grip) and a lash that curls to its `tip` |
+| `ribs` | leftover ribs wrapped in foil, carried like a football |
+| `sign` | a board on a post with `text` on it (`width`, `height`, `post`) |
+| `tumbleweed` | a ball of dry arcs; it rolls with a `prop_transition` that moves and spins it (`size`) |
+| `steps` | `count` stone steps, `rise` high and `run` deep, climbing toward `facing`; places `foot`, `step1` ... and `top` |
+| `hill` | a bare green hill, `width` by `height` |
+| `bull`, `ram` | livestock, facing right (`size`) |
+| `pen` | a livestock fence seen from the side, `width` by `height`, `posts` posts |
+| `smoke` | a plume of greasy smoke rising from its `x`, `y` (`size`) |
+
+The crown, the wax tablet and its stylus were already there (Phases C2 and C3b). Descriptions were added for `taxi_meter`, `receipt`, `punch_card`, `whip`, `ribs`, `tumbleweed`, `steps` and `sign`. Two roles are new, `control` and `outlet`, and two affordances, `press` and `produce`.
+
+### New acting poses
+
+`ride_astride` (upright, the legs down the flank, both hands low in front) and `ride_lean` (leaning far forward along the mount's neck, the right hand reaching ahead), each with `_left` and `_right`.
+
+### What the validator checks
+
+- Riding: a rider that is already riding, a mount that already carries someone or rides itself, a mount without `carry_rider` or a `saddle` (`bad-macro`); a rider that walks, runs, sits down or trots (`riding`); `ride_to` or `dismount` with nothing to ride; `mount` `on` something that is not a character.
+- A root lock with `target` but no `socket`, a socket the target's rig does not have (`unknown-socket`), both `target` and `point`, a `point` that is not `[x, y]`, a bad `offset` or `arc` (`bad-constraint`).
+- `press`: a prop that does not afford it (`not-afforded`), a state it does not have, a prop already in that state or with only one state. `produce`: a producer that does not afford it, a product not in the producer to begin with, `socket` without `to`.
+
+### The galleries
+
+`galleries/actions/action_ride.json` (two riders of different sizes on two placeholder donkeys: mount, ride, dismount beside the saddle and at a named place), `galleries/actions/action_press_produce.json` (a meter on a table and one between a donkey's ears; small presses the first, its receipt drops to the floor; large rides the donkey, leans to slap her meter's flag, and the receipt flies across to small's face) and `galleries/props/balak_gallery.json` (three hills whose 21 altars appear seven at a time, a pen that empties, a tumbleweed, the meter ticking, dinging and stopped, the receipt printed, the card punched, and the other props at rest). Each has a golden trace.
+
+### In the trace and in Blender
+
+A layered prop carries `"model": {"kind": "layers", "type", "base": [parts], "layers": [{"name", "rule", "parts"}], ...}`: its parts are drawn outlines (fill and stroke, Bezier control points from the prop's center), as the tracer records a cutout's geometry, and a rule is `{"field", "div"?, "mod"?, "min"?, "max"?}`. Its display fields are display rows of `prop_states`. `trace2blender.py` builds the base and each layer as a cutout and keys each layer visible on the frames its rule passes (`layer_rule_on`, the same test as `pam.props_layers.rule_on`). A rider's lock is sampled on every frame once every constraint has had its turn, so a rider's hand held on a prop is where Manim draws it. The Blender parity tolerances hold for the three gallery clips.
 
 ## Checking a screenplay first
 

@@ -54,6 +54,10 @@ python -m pytest -k macros   # Phase C4a: prop descriptions, the throw,
                              # the generic macros, the action and prop
                              # galleries traced, and three clips built in
                              # Blender (about two minutes)
+python -m pytest -k c4b      # Phase C4b: riding, press and produce,
+                             # layered props, the Balak and Balaam props,
+                             # the three C4b clips traced and built in
+                             # Blender (about two minutes)
 python -m pytest -k golden   # golden-trace comparison only
 python -m pytest -k validate # validator only (a few seconds)
 ```

@@ -33,6 +33,28 @@ The macros
     {"action": "fill",     "who": "bob", "prop": "mug", "from": "jug"}
     {"action": "empty",    "who": "bob", "prop": "mug", "into": "jug"}
 
+Phase C4b adds riding, a control a hand presses and props that produce
+props::
+
+    {"action": "mount",    "who": "balaam", "on": "donkey"}
+    {"action": "ride_to",  "who": "balaam", "x": 3.0}
+    {"action": "dismount", "who": "balaam", "x": 2.5}
+    {"action": "press",    "who": "balaam", "prop": "meter"}
+    {"action": "produce",  "prop": "receipt", "from": "meter",
+     "to": "balak", "socket": "head", "spin": 360}
+
+``mount`` walks the rider to its mount and vaults it onto the mount's
+``saddle`` socket, where a root lock with a target keeps its hips (id
+``ride_<rider>``, on until ``dismount``); while it rides it counts as
+seated, and leans along the mount's neck (``ride_lean``) for a place
+ahead of it.  ``ride_to`` trots the mount; ``dismount`` drops the rider
+to the floor it mounted from (``frames_vault``, ``frames_ride``).
+``press`` puts the hand on the prop's ``control`` socket and moves the
+prop to its next state (or ``to``).  ``produce`` brings a prop that
+waits hidden in another out of its ``outlet`` socket, prints it to its
+full length if it is a printout (``frames_out``), and, with ``to`` or
+``x``, flies it there as a throw does.
+
 Two of these names were already actions: ``pick_up`` (both hands to the
 prop's surface, then ``carry_hold``) and ``stand_up`` (after
 ``sit_down``).  They keep their meaning.  A ``pick_up`` is this macro
@@ -104,14 +126,17 @@ from pam import props_library as _plib
 
 MACROS = ("pick_up", "place", "give", "throw", "sit_on", "stand_up",
           "open", "close", "read", "drink", "put_in", "take_out", "fill",
-          "empty")
+          "empty", "mount", "ride_to", "dismount", "press", "produce")
+# the riding macros (Phase C4b): about a character, not a prop
+RIDING = ("mount", "ride_to", "dismount")
 # keys only the pick_up macro uses: a pick_up with none of them is the
 # old two-handed action
 PICK_UP_KEYS = ("hand", "grip", "from", "walk", "frames_walk",
                 "frames_reach", "frames_move", "frames_back")
 FRAME_KEYS = {"frames_reach": 8, "frames_move": 10, "frames_back": 8,
               "frames_fly": None, "frames_read": 30, "frames_drink": 12,
-              "frames_pour": 15, "frames_walk": None}
+              "frames_pour": 15, "frames_walk": None, "frames_vault": 12,
+              "frames_ride": None, "frames_out": 10}
 COMMON_KEYS = ("action", "who", "prop", "hand", "walk", "id", "beat",
                "_comment")
 KEYS = {
@@ -129,18 +154,24 @@ KEYS = {
     "take_out": ("from",),
     "fill":     ("from", "amount"),
     "empty":    ("into",),
+    "mount":    ("on",),
+    "ride_to":  ("x",),
+    "dismount": ("x",),
+    "press":    ("to",),
+    "produce":  ("from", "to", "socket", "x", "y", "arc", "spin", "angle"),
 }
 # the affordance each macro asks of its prop (and of its target)
 AFFORDANCE = {"pick_up": "pick_up", "place": "place", "give": "give",
               "throw": "throw", "sit_on": "sit_on", "open": "open",
               "close": "close", "read": "read", "drink": "drink",
               "put_in": "place", "take_out": "pick_up", "fill": "fill",
-              "empty": "empty"}
+              "empty": "empty", "press": "press"}
 TARGET_AFFORDANCE = {"place": ("on", "place_on"),
                      "put_in": ("into", "put_in"),
                      "take_out": ("from", "take_out"),
                      "fill": ("from", "pour"),
-                     "empty": ("into", "fill")}
+                     "empty": ("into", "fill"),
+                     "produce": ("from", "produce")}
 # keys that name a character or a prop, and which (for the validator)
 REFERENCES = {
     "give": {"to": "character"},
@@ -150,6 +181,7 @@ REFERENCES = {
     "take_out": {"from": "prop"},
     "fill": {"from": "prop"},
     "empty": {"into": "prop"},
+    "produce": {"from": "prop", "to": "any"},
 }
 HAND_SOCKET = {"rwrist": "hand_r", "lwrist": "hand_l"}
 WALK_SPEED = 2.2        # stage units a second, at scale 1
@@ -290,6 +322,19 @@ class Stage:
         m = self.mob(prop)
         return float(getattr(m, "pam_angle", 0.0) or 0.0) if m else 0.0
 
+    def fig_socket(self, who, name):
+        """World (x, y) of a socket of figure *who*'s rig now, or None
+        (a donkey's ``saddle``)."""
+        f = self.get_fig(who) if self.get_fig else None
+        if f is None or not getattr(f, "dots", None):
+            return None
+        from pam import rigs as _rigs
+        try:
+            x, y = _rigs.socket_xy(f, name)
+        except (KeyError, TypeError):
+            return None
+        return (float(x), float(y))
+
 
 # ── the world's books ────────────────────────────────────────────────
 
@@ -371,9 +416,10 @@ def expand(step, stage=None):
     for k in step:
         if k not in allowed and not str(k).startswith("_"):
             problems.append(f"'{act}' does not use '{k}'")
-    if not isinstance(who, str):
+    if not isinstance(who, str) and act != "produce":
         problems.append(f"'{act}' needs 'who'")
-    if act != "stand_up" and not isinstance(prop, str):
+    if act != "stand_up" and act not in RIDING \
+            and not isinstance(prop, str):
         problems.append(f"'{act}' needs 'prop'")
     hand = step.get("hand", "rwrist")
     if hand not in HAND_SOCKET:
@@ -403,7 +449,8 @@ def expand(step, stage=None):
     if not isinstance(walk_ok, bool):
         problems.append(f"'walk' must be true or false, got {walk_ok!r}")
         walk_ok = True
-    bid = step.get("id") or f"{act}_{who}" + (f"_{prop}" if prop else "")
+    bid = step.get("id") or (f"{act}_{who}" if who else act) \
+        + (f"_{prop}" if prop else "")
     bid = str(bid).replace(".", "_")
     P = _Plan(bid)
     ptype = _ptype(world, prop)
@@ -433,10 +480,12 @@ def expand(step, stage=None):
             what = {"place_on": "something put on it",
                     "put_in": "something put in it",
                     "take_out": "something taken out of it",
-                    "pour": "poured from", "fill": "filled"}[taff]
+                    "pour": "poured from", "fill": "filled",
+                    "produce": "made to produce a prop"}[taff]
             problems.append(
                 f"'{tgt}' (a {ttype}) cannot be {what}: its description "
-                f"does not list '{taff}'" if taff in ("pour", "fill")
+                f"does not list '{taff}'" if taff in ("pour", "fill",
+                                                      "produce")
                 else f"'{tgt}' (a {ttype}) cannot have {what}: its "
                 f"description does not list '{taff}'")
 
@@ -507,6 +556,20 @@ def expand(step, stage=None):
         it, then take the reach pose; returns (facing, frames used)."""
         if f is None:
             f = face_toward(target[0]) if target else 1
+        if _riding(seated) and me is not None and target is not None:
+            # a rider leans forward along its mount's neck for a place
+            # ahead that is out of reach from the saddle (Phase C4b)
+            fc = seated[3]
+            sh = me["joints"].get("rshoulder" if hand == "rwrist"
+                                  else "lshoulder")
+            if sh and (target[0] - sh[0]) * fc > 0 and math.hypot(
+                    target[0] - sh[0], target[1] - sh[1]) \
+                    > 0.9 * me["arm"]:
+                P.add({"action": "morph", "who": who,
+                       "pose": _side("ride_lean", fc),
+                       "frames": fr["frames_reach"]}, at=P.f)
+                low["lean"] = fc
+            return fc, 0
         if seated or me is None or target is None:
             return f, 0
         pose, x_need, dy = reach_pose(target, f)
@@ -548,6 +611,10 @@ def expand(step, stage=None):
 
     def back(f, at):
         """Release the hand and stand again."""
+        if low.get("lean"):
+            P.add({"action": "morph", "who": who,
+                   "pose": _side(RIDE_POSE, low["lean"]),
+                   "frames": fr["frames_back"]}, at=at)
         if not seated:
             mv = {"action": "morph", "who": who,
                   "pose": _side("standing_side", f),
@@ -908,7 +975,12 @@ def expand(step, stage=None):
             problems.append(f"'{who}' is not sitting on anything "
                             f"(sit_on)")
             seated = (None, None, 0.0, 1)
-        _, chair, dy, fc = seated
+        if _riding(seated):
+            problems.append(f"'{who}' is riding '{seated[1]}': use "
+                            f"'dismount'")
+            return {"action": "parallel", "id": bid, "do": [],
+                    "_macro": act}, problems, after
+        _, chair, dy, fc = seated[:4]
         P.add({"action": "morph", "who": who,
                "pose": _side("standing_side", fc), "frames": m,
                "dy": _r(-float(dy or 0.0))})
@@ -1153,7 +1225,313 @@ def expand(step, stage=None):
                    "point": rest_point(), "blend": b}, at=P.f + r + pour)
             P.add({"action": "release", "id": f"{bid}.lower"},
                   at=P.f + r + pour + b)
+    elif act == "press":
+        _press(step, st, P, problems, me, seated, fr, hand, bid, prop,
+               ptype, approach, back)
+    elif act == "produce":
+        _produce(step, st, P, problems, fr, prop, ptype)
+    elif act == "mount":
+        _riding_mount(step, st, P, problems, after, me, seated, fr,
+                      walk_ok)
+    elif act == "ride_to":
+        _riding_ride_to(step, st, P, problems, seated, fr)
+    elif act == "dismount":
+        _riding_dismount(step, st, P, problems, after, me, seated, fr)
     block = {"action": "parallel", "id": bid, "do": P.do, "_macro": act}
     if "beat" in step:
         block["beat"] = step["beat"]
     return block, problems, after
+
+
+# ── riding (Phase C4b) ───────────────────────────────────────────────
+# A rider is kept on its mount's ``saddle`` socket by a root lock with a
+# target (pam/constraints.py), from the vault of ``mount`` to the drop of
+# ``dismount``.  While it rides, the books count it as seated on the
+# mount (``(who, mount, ground_y, facing, "ride")``): the other macros
+# move only its arms, and ``ride_to`` trots the mount, the rider going
+# along.
+
+RIDE_POSE = "ride_astride"
+RIDE_JOINT = "lhip"
+RIDE_PAD = 0.03         # the hips above the saddle socket, at scale 1
+
+
+def ride_lock_id(who):
+    """The id of the root lock that keeps *who* on its mount."""
+    return f"ride_{who}"
+
+
+def _riding(seated):
+    return bool(seated) and len(seated) > 4 and seated[4] == "ride"
+
+
+def _mount_rig_ok(world, mount, problems):
+    rig = world.rig(mount) if world is not None and hasattr(
+        world, "rig") else None
+    if rig is None:
+        return
+    from pam import rigs as _rigs
+    if "carry_rider" not in _rigs.capabilities(rig):
+        problems.append(f"'{mount}' is a {rig.get('rig')} and cannot be "
+                        f"ridden: its rig has no 'carry_rider' capability")
+    elif "saddle" not in _rigs.sockets(rig):
+        problems.append(f"'{mount}' (a {rig.get('rig')}) has no 'saddle' "
+                        f"socket")
+
+
+def _riding_mount(step, st, P, problems, after, me, seated, fr, walk_ok):
+    who, mount = step.get("who"), step.get("on")
+    if not isinstance(mount, str):
+        problems.append("'mount' needs 'on': the character to ride")
+        return
+    if mount == who:
+        problems.append(f"'{who}' cannot ride itself")
+        return
+    world = st.world
+    if world is not None and mount not in getattr(world, "characters",
+                                                  (mount,)):
+        return          # (the validator says it is not a character)
+    if seated:
+        problems.append(f"'{who}' is already "
+                        + ("riding" if _riding(seated) else "sitting on")
+                        + f" '{seated[1]}'")
+    for other in st.seated.values():
+        if _riding(other) and other[1] == mount and other[0] != who:
+            problems.append(f"'{mount}' already carries '{other[0]}'")
+    if mount in st.seated:
+        problems.append(f"'{mount}' is riding something itself")
+    _mount_rig_ok(st.world, mount, problems)
+    them = st.fig(mount)
+    fc = them["facing"] if them else 1
+    saddle = st.fig_socket(mount, "saddle")
+    vault = fr["frames_vault"]
+    used = 0
+    ground = me["ground"] if me else 0.0
+    if me is not None and saddle is not None:
+        # walk to stand beside the mount, the hips under the saddle
+        here = st.posed(who, _side("standing_side", fc))
+        hips_x = (here["lhip"][0] + here["rhip"][0]) / 2 if here else me["x"]
+        x_walk = me["x"] + saddle[0] - hips_x
+        if walk_ok and abs(x_walk - me["x"]) > 0.05:
+            n = fr["frames_walk"] or max(6, int(math.ceil(
+                abs(x_walk - me["x"]) / (WALK_SPEED * me["scale"]) * 15)))
+            P.add({"action": "walk_to", "who": who, "x": _r(x_walk),
+                   "frames": n})
+            used = n
+    leg = me["leg"] if me else 1.0
+    scale = me["scale"] if me else 1.0
+    P.add({"action": "morph", "who": who, "pose": _side(RIDE_POSE, fc),
+           "frames": vault}, at=used)
+    P.add({"action": "constrain", "id": ride_lock_id(who),
+           "type": "root_lock", "who": who, "joint": RIDE_JOINT,
+           "target": mount, "socket": "saddle",
+           "offset": [0.0, _r(RIDE_PAD * scale)], "blend": vault,
+           "arc": _r(0.35 * leg)}, at=used)
+    # (the lock stays on after the block: dismount releases it)
+    after["seated"] = (who, mount, _r(ground), fc, "ride")
+
+
+def _riding_ride_to(step, st, P, problems, seated, fr):
+    who = step.get("who")
+    x = step.get("x")
+    if not _riding(seated):
+        problems.append(f"'{who}' is not riding anything (mount)")
+        return
+    if isinstance(x, bool) or not isinstance(x, (int, float)):
+        problems.append(f"'ride_to' needs 'x': where the rider ends up, "
+                        f"got {x!r}")
+        return
+    mount = seated[1]
+    them = st.fig(mount)
+    saddle = st.fig_socket(mount, "saddle")
+    to = float(x)
+    if them is not None and saddle is not None:
+        to = them["x"] + (float(x) - saddle[0])
+        if (to - them["x"]) * them["facing"] < -0.05:
+            # (a quadruped cannot turn round yet: it would trot
+            # backward)
+            problems.append(f"'{mount}' faces "
+                            + ("right" if them["facing"] > 0 else "left")
+                            + f" and would trot backward to x={x}")
+    mv = {"action": "trot_to", "who": mount, "x": _r(to)}
+    if fr["frames_ride"]:
+        mv["frames"] = fr["frames_ride"]
+    P.add(mv)
+
+
+def _riding_dismount(step, st, P, problems, after, me, seated, fr):
+    who = step.get("who")
+    if not _riding(seated):
+        problems.append(f"'{who}' is not riding anything (mount)")
+        return
+    mount, ground, fc = seated[1], float(seated[2] or 0.0), seated[3]
+    vault = fr["frames_vault"]
+    x = step.get("x")
+    if x is not None and (isinstance(x, bool)
+                          or not isinstance(x, (int, float))):
+        problems.append(f"'x' must be a number, got {x!r}")
+        x = None
+    stand = _side("standing_side", fc)
+    hip_h = 0.0
+    land = float(x) if x is not None else 0.0
+    if me is not None:
+        here = st.posed(who, stand)
+        if here:
+            hy = (here["lhip"][1] + here["rhip"][1]) / 2
+            hip_h = hy - min(p[1] for p in here.values())
+        hips = me["joints"][RIDE_JOINT]
+        # down the near side, a little behind the saddle
+        land = hips[0] - fc * 0.25 * me["leg"] if x is None else float(x)
+    P.add({"action": "release", "id": ride_lock_id(who)})
+    P.add({"action": "morph", "who": who, "pose": stand, "frames": vault})
+    P.add({"action": "constrain", "id": f"{ride_lock_id(who)}_down",
+           "type": "root_lock", "who": who, "joint": RIDE_JOINT,
+           "point": [_r(land), _r(ground + hip_h)], "blend": vault,
+           "arc": _r(0.12 * (me["leg"] if me else 1.0))})
+    P.add({"action": "release", "id": f"{ride_lock_id(who)}_down"},
+          at=vault)
+    after["seated"] = (who, None, 0.0, fc)
+
+
+# ── pressing and producing (Phase C4b) ───────────────────────────────
+
+def next_state(world, prop, to=None):
+    """The state *prop* goes to when pressed: *to*, else the one after
+    its state in its machine's list (round again after the last)."""
+    m = world.machine(world.split(prop)[0]) if world is not None \
+        and hasattr(world, "machine") else None
+    names = list(((m or {}).get("states") or {}).keys())
+    if to is not None:
+        return to, names
+    cur = _state(world, prop)
+    if cur in names and len(names) > 1:
+        return names[(names.index(cur) + 1) % len(names)], names
+    return None, names
+
+
+def _press(step, st, P, problems, me, seated, fr, hand, bid, prop, ptype,
+           approach, back):
+    """A hand goes to the prop's ``control`` socket and the prop goes to
+    its next state (or ``to``) while it is there: Balaam slaps the
+    meter's flag down."""
+    who = step.get("who")
+    world = st.world
+    to, names = next_state(world, prop, step.get("to"))
+    if to is not None and names and to not in names:
+        problems.append(f"'{prop}' has no state {to!r} (its states: "
+                        f"{', '.join(names)})")
+        to = None
+    elif to is not None and _state(world, prop) == to:
+        problems.append(f"'{prop}' is already {to}")
+    elif to is None and world is not None and _record(world, prop) \
+            is not None and len(names) < 2:
+        problems.append(f"'{prop}' has only one state: nothing to press "
+                        f"it to")
+    ctl = _plib.first_role(ptype, "control", "center")
+    target = st.socket(prop, ctl)
+    r, m = fr["frames_reach"], fr["frames_move"]
+    f, used = approach(target)
+    P.f += used
+    P.add({"action": "constrain", "id": P.cid("press"),
+           "type": "joint_to_prop", "who": who, "joint": hand,
+           "prop": prop, "point": ctl, "blend": r})
+    mv = {"action": "prop_transition", "prop": prop, "frames": m}
+    if to is not None:
+        mv["to"] = to
+    P.add(mv, at=P.f + r)
+    P.add({"action": "release", "id": f"{bid}.press"}, at=P.f + r + m)
+    back(f, P.f + r + m)
+
+
+def _produce(step, st, P, problems, fr, prop, ptype):
+    """*prop* comes out of the ``outlet`` of the prop ``from`` (it was
+    in it, hidden), a printout growing to its full length, and then,
+    with ``to`` (a character and its ``socket``, default ``head``; or a
+    prop) or ``x``, flies there."""
+    world = st.world
+    src = step.get("from")
+    if not isinstance(src, str):
+        problems.append("'produce' needs 'from': the prop it comes out of")
+        return
+    stype = _ptype(world, src)
+    att = _attach(world, prop)
+    if att is not None and not (att.get("to") == src
+                                and att.get("mode") == "in"):
+        problems.append(f"'{prop}' is not in '{src}' (attach it "
+                        f"{{\"to\": \"{src}\", \"mode\": \"in\"}} "
+                        f"to begin with)")
+    outlet = _plib.first_role(stype, "outlet", "top")
+    grip = _plib.first_role(ptype, "grip")
+    out_t = fr["frames_out"]
+    hold = {"to": src, "socket": outlet, "mode": "on",
+            "angle": 90.0}
+    if grip:
+        hold["grip"] = grip
+    has_len = False
+    if world is not None and hasattr(world, "machine"):
+        mm = world.machine(world.split(prop)[0]) or {}
+        has_len = "length" in (mm.get("display") or {})
+    if has_len:
+        # out of the slot at no length, then printed to its full length
+        P.add({"action": "prop_transition", "prop": prop,
+               "attached": hold, "display": {"length": 0}})
+        P.add({"action": "prop_transition", "prop": prop,
+               "display": {"length": 100}, "frames": out_t}, at=1)
+    else:
+        P.add({"action": "prop_transition", "prop": prop,
+               "attached": hold, "frames": out_t})
+    tgt = step.get("to")
+    sock = step.get("socket")
+    land, att2 = None, None
+    start = st.socket(src, outlet)
+    if isinstance(tgt, str):
+        tkind = world.kind(tgt) if world is not None else None
+        if world is not None and tkind is None:
+            problems.append(f"'to': '{tgt}' is not a known character or "
+                            f"prop at this step")
+        if tkind == "character" or (tkind is None and world is None):
+            sock = sock or "head"
+            att2 = {"to": tgt, "socket": sock, "mode": "on"}
+            tf = st.fig(tgt)
+            if tf is not None:
+                from pam import rigs as _rigs
+                try:
+                    land = _rigs.socket_xy(tf["fig"], sock)
+                except KeyError:
+                    land = None
+        else:
+            tt = _ptype(world, tgt)
+            sock = sock or _plib.first_role(tt, "surface", "top")
+            att2 = {"to": tgt, "socket": sock, "mode": "on"}
+            land = st.socket(tgt, sock)
+    elif step.get("x") is not None:
+        if sock is not None:
+            problems.append("'socket' needs 'to'")
+        x = step.get("x")
+        y = step.get("y", -2.6)
+        att2 = {"to": None, "x": _r(x), "y": _r(y), "grip": "bottom"}
+        land = (float(x), float(y))
+    elif sock is not None:
+        problems.append("'socket' needs 'to'")
+    if att2 is None:
+        return
+    ang = step.get("angle", 0.0)
+    if isinstance(ang, bool) or not isinstance(ang, (int, float)):
+        problems.append(f"'angle' must be a number, got {ang!r}")
+        ang = 0.0
+    att2["angle"] = _r(ang)
+    dist = math.hypot(land[0] - start[0], land[1] - start[1]) \
+        if (land and start) else 2.0
+    arc = step.get("arc", round(0.15 * dist + 0.25, 3))
+    spin = step.get("spin", 0)
+    for k, v in (("arc", arc), ("spin", spin)):
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+            problems.append(f"'{k}' must be a number, got {v!r}")
+            arc = 0.5 if k == "arc" else arc
+            spin = 0 if k == "spin" else spin
+    fly = fr["frames_fly"] or max(6, int(round(dist / 4.5 * 15)))
+    move = {"action": "prop_transition", "prop": prop, "attached": att2,
+            "frames": fly, "rate": "linear", "arc": _r(arc)}
+    if spin:
+        move["spin"] = spin
+    P.add(move, at=out_t + (1 if has_len else 0))

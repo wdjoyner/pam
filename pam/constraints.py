@@ -67,6 +67,15 @@ Keys of ``constrain``:
                   of the enclosing sequence
 ``bend``          ``"keep"`` (default), ``"up"`` or ``"down"``: which of
                   the two elbow (or knee) solutions to use
+``blend_in``      (Phase C4a) ``"limb"`` (default) or ``"world"``: the
+                  target blends in from where the end joint is against
+                  its root, or from where it is on stage (a planted foot)
+``target``,       (Phase C4b) root_lock: keep the joint on a socket of
+``socket``        another figure (a rider's hip on a donkey's
+                  ``saddle``), or with ``point`` ``[x, y]`` on a point of
+                  the stage, plus ``offset`` ``[dx, dy]``; ``blend``
+                  frames to get there, along an arc ``arc`` high (a
+                  vault).  When it ends the figure stays where it is.
 
 The four rules of the solver (from the roadmap)
 -----------------------------------------------
@@ -492,19 +501,53 @@ class JointToProp(_Limb):
 
 
 class RootLock(Constraint):
+    """A figure kept where it stands: the whole figure is moved so that
+    its *joint* stays put.
+
+    Phase C4b: with a *target* figure and its *socket* (a rider on a
+    donkey's ``saddle``), the joint is kept on that socket instead, as
+    the target moves, plus *offset*; with a *point*, on that point of
+    the stage.  It gets there from where it is over *blend* frames,
+    along an arc *arc* high (a vault).  When such a lock ends, the
+    figure stays where the lock left it (its root offset takes up the
+    move), so the next pose starts from there."""
     type = "root_lock"
 
-    def __init__(self, cid, who, fig, joint="lankle"):
+    def __init__(self, cid, who, fig, joint="lankle", target=None,
+                 target_fig=None, socket=None, offset=(0.0, 0.0), blend=0,
+                 arc=0.0, point=None):
         super().__init__(cid, who, fig)
         self.joint = joint if joint in fig.dots else next(iter(fig.dots))
         self.joints = tuple(fig.dots)
+        self.target, self.target_fig, self.socket = target, target_fig, socket
+        self.point = None if point is None else np.array(
+            [float(point[0]), float(point[1])])
+        self.offset = np.array([float(offset[0]), float(offset[1])])
+        self.blend = max(0, int(blend or 0))
+        self.arc = float(arc or 0.0)
 
     def start(self, frame):
         super().start(frame)
         self._home = _xy(self.fig, self.joint)
 
+    def goal(self, frame):
+        """Where the joint is kept on this frame."""
+        if self.point is not None:
+            tgt = self.point + self.offset
+        elif self.target_fig is not None:
+            x, y = _rigs.socket_xy(self.target_fig, self.socket)
+            tgt = np.array([float(x), float(y)]) + self.offset
+        else:
+            return self._home
+        if self.blend > 0:
+            w = min(1.0, max(0.0, (frame - self.f0) / self.blend))
+            if w < 1.0:
+                tgt = self._home + (tgt - self._home) * w + np.array(
+                    [0.0, 4.0 * self.arc * w * (1.0 - w)])
+        return tgt
+
     def apply(self, frame):
-        delta = self._home - _xy(self.fig, self.joint)
+        delta = self.goal(frame) - _xy(self.fig, self.joint)
         if float(np.hypot(*delta)) < 1e-6:
             return {}
         shift = np.array([delta[0], delta[1], 0.0])
@@ -514,9 +557,28 @@ class RootLock(Constraint):
             ln.shift(shift)
         return {j: tuple(_xy(self.fig, j)) for j in self.fig.dots}
 
+    def finish(self):
+        """A lock on a target or a point ends: the figure stays where
+        it is."""
+        if self.target_fig is None and self.point is None:
+            return
+        drawn = _xy(self.fig, self.joint)
+        posed = np.array(self.fig._to_world(
+            self.fig._apply_scale(self.fig.pose)[self.joint],
+            self.fig.offset), dtype=float)[:2]
+        d = drawn - posed
+        self.fig.offset = self.fig.offset + np.array([d[0], d[1], 0.0])
+
     def describe(self):
         d = super().describe()
         d["joint"] = self.joint
+        if self.target is not None:
+            d.update(target=self.target, socket=self.socket)
+        if self.point is not None:
+            d["point"] = [float(v) for v in self.point]
+        if self.target is not None or self.point is not None:
+            d.update(offset=[float(v) for v in self.offset],
+                     blend=self.blend, arc=self.arc)
         return d
 
 
@@ -581,6 +643,8 @@ class ConstraintManager:
     def _finish(self, c, frame):
         c.f1 = frame
         self.active.remove(c)
+        if hasattr(c, "finish"):
+            c.finish()
         self.history.append(c)
         note = ""
         if c.max_shortfall > 1e-4:
@@ -618,16 +682,33 @@ class ConstraintManager:
                 el = (t - t0) * _tl.FPS
                 clock[c.id] = (c.f0 + int(math.floor(el + 1e-6)),
                                abs(el - round(el)) < 1e-6)
+        late = []
         for c in ordered:
             frame, whole = clock[c.id]
             placed = c.apply(frame)
+            moving_lock = isinstance(c, RootLock) and (
+                c.target_fig is not None or c.point is not None)
+            if whole and _hooks.active() and not placed and moving_lock:
+                # (Phase C4b) sampled on every frame, moved or not
+                late.append((c, frame))
             if placed:
                 if c.fig not in touched:
                     touched.append(c.fig)
                 if whole and _hooks.active():
+                    if moving_lock:
+                        # (Phase C4b) a figure kept on its mount moves
+                        # whole: its sample is taken once every
+                        # constraint has had its turn, so a hand held on
+                        # a prop is recorded where it is drawn
+                        late.append((c, frame))
+                        continue
                     _hooks.emit("constraint_sample", scene=self.scene,
                                 id=c.id, who=c.who, fig=c.fig, frame=frame,
                                 t=t, joints=placed)
+        for c, frame in late:
+            _hooks.emit("constraint_sample", scene=self.scene, id=c.id,
+                        who=c.who, fig=c.fig, frame=frame, t=t,
+                        joints={j: tuple(_xy(c.fig, j)) for j in c.fig.dots})
         for fig in touched:
             for m in _followers(fig):
                 m.update(0)
@@ -677,7 +758,34 @@ def build(step: dict, get_fig, get_prop=None) -> Constraint | None:
         return None
 
     if ctype == "root_lock":
-        c = RootLock(cid, who, fig, joint=step.get("joint", "lankle"))
+        target = step.get("target")
+        tfig, sock = None, None
+        if target is not None:
+            # (Phase C4b) kept on a socket of another figure: a rider on
+            # its mount
+            tfig = get_fig(target)
+            sock = step.get("socket")
+            if tfig is None or not hasattr(tfig, "dots"):
+                print(f"PAMPlayer: constrain '{cid}' — target '{target}' "
+                      f"has no live figure, skipping.")
+                return None
+            try:
+                _rigs.socket_xy(tfig, sock)
+            except (KeyError, TypeError):
+                print(f"PAMPlayer: constrain '{cid}' — '{target}' has no "
+                      f"socket {sock!r}, skipping.")
+                return None
+        off = step.get("offset", (0.0, 0.0))
+        pt = step.get("point")
+        if pt is not None and not _is_xy(pt):
+            print(f"PAMPlayer: constrain '{cid}' — root_lock 'point' must "
+                  f"be [x, y], got {pt!r}; skipping.")
+            return None
+        c = RootLock(cid, who, fig, joint=step.get("joint", "lankle"),
+                     target=target, target_fig=tfig, socket=sock,
+                     offset=off if _is_xy(off) else (0.0, 0.0),
+                     blend=step.get("blend", 0), arc=step.get("arc", 0.0),
+                     point=pt if target is None else None)
     elif ctype in ("joint_to_prop", "joint_to_point"):
         joint = step.get("joint")
         chains = chains_of(fig)

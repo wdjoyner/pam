@@ -6191,7 +6191,8 @@ class PAMPlayer(MovingCameraScene):
             # macros only with their new keys, or after a sit_on)
             if (act in ("place", "give", "throw", "sit_on", "open",
                         "close", "read", "drink", "put_in", "take_out",
-                        "fill", "empty")
+                        "fill", "empty", "mount", "ride_to", "dismount",
+                        "press", "produce")
                     or act in _pam_macros.MACROS) \
                     and _pam_macros.is_macro(
                         step, getattr(self, "_pam_seated", {})):

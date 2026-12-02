@@ -1,0 +1,196 @@
+[
+ {
+  "_comment": "The action gallery (Phase C4b, pam/macros.py): press and produce. A brass taxi meter stands on a table and another rides between a placeholder donkey's ears; each runs, ticks (its needle: a number that climbs) and dings (a shekel flips and the fare goes up). Small walks to the table and presses its meter's flag down; the receipt inside it comes out of the slot, printed to its full length, and drops to the floor. Large rides the donkey, leans along her neck to slap her meter's flag down, and that receipt flies across to small's face. Two actors of different sizes (small: scale 0.3, narrow; large: scale 0.38, broad), no coordinates tuned by hand.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#e8d9a8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.3,
+     "sx": 0.3,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -6.0,
+     0.2,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.38,
+     "sx": 0.38,
+     "anchor": "lankle"
+    },
+    "offset": [
+     1.0,
+     0.2,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   },
+   "jenny": {
+    "figure_type": "dog",
+    "build": "stocky",
+    "facing": "left",
+    "offset": [
+     4.0,
+     -1.75,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "action": "props",
+  "items": {
+   "table": {
+    "type": "table",
+    "x": -3.0,
+    "y": -2.4
+   },
+   "meter": {
+    "type": "taxi_meter",
+    "attached": {
+     "to": "table",
+     "socket": "surface_center"
+    }
+   },
+   "receipt": {
+    "type": "receipt",
+    "attached": {
+     "to": "meter",
+     "mode": "in",
+     "hidden": true
+    }
+   },
+   "meter2": {
+    "type": "taxi_meter",
+    "attached": {
+     "to": "jenny",
+     "socket": "head_top"
+    }
+   },
+   "receipt2": {
+    "type": "receipt",
+    "attached": {
+     "to": "meter2",
+     "mode": "in",
+     "hidden": true
+    }
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "jenny",
+  "rt": 0.2
+ },
+ {
+  "action": "parallel",
+  "id": "meters_run",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "meter",
+    "display": {
+     "tick": 8
+    },
+    "frames": 16
+   },
+   {
+    "action": "prop_transition",
+    "prop": "meter2",
+    "display": {
+     "tick": 8
+    },
+    "frames": 16
+   },
+   {
+    "action": "prop_transition",
+    "prop": "meter",
+    "display": {
+     "tick": 9,
+     "fare": 12,
+     "flip": 100
+    },
+    "frames": 6,
+    "at": 16
+   },
+   {
+    "action": "prop_transition",
+    "prop": "meter2",
+    "display": {
+     "tick": 9,
+     "fare": 96,
+     "flip": 100
+    },
+    "frames": 6,
+    "at": 16
+   }
+  ]
+ },
+ {
+  "action": "press",
+  "who": "small",
+  "prop": "meter"
+ },
+ {
+  "action": "produce",
+  "prop": "receipt",
+  "from": "meter",
+  "x": -2.2,
+  "y": -2.4,
+  "spin": 180
+ },
+ {
+  "action": "mount",
+  "who": "large",
+  "on": "jenny"
+ },
+ {
+  "action": "press",
+  "who": "large",
+  "prop": "meter2"
+ },
+ {
+  "action": "produce",
+  "prop": "receipt2",
+  "from": "meter2",
+  "to": "small",
+  "socket": "head",
+  "spin": 360
+ },
+ {
+  "action": "wait",
+  "frames": 8
+ }
+]
