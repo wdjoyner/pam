@@ -569,6 +569,7 @@ from pam.actions import ACTION_REGISTRY, _resolve_speaker
 from pam.actions import _figure_type_of
 from pam import rigs as _pam_rigs
 from pam import wardrobe as _pam_wardrobe
+from pam import macros as _pam_macros
 from pam.tics import fragment_applies as _fragment_applies
 from pam.tics import get_fragment as _get_fragment
 from pam import hooks as _pam_hooks
@@ -3484,6 +3485,10 @@ class PAMPlayer(MovingCameraScene):
                     ref = mob.pam_point(by)
                 elif not by and callable(getattr(mob, "pam_anchor", None)):
                     ref = mob.pam_anchor()
+                if ref is None and by:
+                    # a socket of the prop's description (Phase C4a)
+                    from pam import props_library as _plib
+                    ref = _plib.socket_xy(mob, by)
             except Exception:
                 ref = None
             if ref is None:
@@ -4284,7 +4289,10 @@ class PAMPlayer(MovingCameraScene):
                 if _legacy_prop_step is not None:
                     _states.note_legacy(_legacy_prop_step)
                     _legacy_prop_step = None
-                if act in _PROP_LEGACY_ACTIONS:
+                if act in _PROP_LEGACY_ACTIONS and not _pam_macros.is_macro(
+                        step, getattr(self, "_pam_seated", {})):
+                    # (a macro, Phase C4a, moves its props with
+                    # prop_transition steps of its own)
                     _states.before_legacy(step)
                     _legacy_prop_step = step
 
@@ -6171,6 +6179,40 @@ class PAMPlayer(MovingCameraScene):
                     _mgr = getattr(self, "_pam_prop_states", None)
                     if _mgr is not None:
                         _mgr.step()
+                continue
+
+            # ── generic macros (Phase C4a, pam/macros.py) ────────────────
+            # pick_up (with its new keys), place, give, throw, sit_on,
+            # stand_up (after a sit_on), open, close, read, drink,
+            # put_in, take_out, fill, empty: worked out from where the
+            # actors and the prop's sockets are now, and played as the
+            # timed parallel block of primitives they stand for.
+            # (pick_up and stand_up are actions of pam/actions.py too:
+            # macros only with their new keys, or after a sit_on)
+            if (act in ("place", "give", "throw", "sit_on", "open",
+                        "close", "read", "drink", "put_in", "take_out",
+                        "fill", "empty")
+                    or act in _pam_macros.MACROS) \
+                    and _pam_macros.is_macro(
+                        step, getattr(self, "_pam_seated", {})):
+                if not hasattr(self, "_pam_seated"):
+                    self._pam_seated = {}
+                _mstage = _pam_macros.Stage(
+                    get_fig=_get_fig, get_prop=_get_prop,
+                    world=_prop_states().world, seated=self._pam_seated)
+                _prop_states().sync_names()
+                _blk, _mprob, _mafter = _pam_macros.expand(step, _mstage)
+                for _msg in _mprob:
+                    print(f"PAMPlayer: {act} — {_msg}.")
+                if step.get("beat") and not (_tl is not None and _tl.stack):
+                    _pam_timeline.get(self).note_beat(step["beat"], None)
+                _tl_run(_blk)
+                _seat = _mafter.get("seated")
+                if _seat is not None:
+                    if _seat[1] is None:
+                        self._pam_seated.pop(_seat[0], None)
+                    else:
+                        self._pam_seated[_seat[0]] = _seat
                 continue
 
             # ── wardrobe macros (Phase C2b, pam/wardrobe.py) ─────────────

@@ -1,0 +1,37 @@
+{
+  "_comment": "A wooden bowl: things go in it and show.",
+  "prop": "bowl",
+  "format": 1,
+  "types": [
+    "bowl"
+  ],
+  "categories": [
+    "rigid",
+    "container"
+  ],
+  "sockets": {
+    "rim": {
+      "x": 0.0,
+      "y": 0.5
+    },
+    "inside": {
+      "x": 0.0,
+      "y": 0.1
+    }
+  },
+  "roles": {
+    "grip": "rim",
+    "opening": "rim",
+    "inside": "inside"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "put_in",
+    "take_out"
+  ],
+  "container": {
+    "hides_contents": false
+  }
+}

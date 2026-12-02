@@ -101,6 +101,10 @@ Keys:
 ``frames``   how long the move, a climbing number, and writing or
              crossing out take (default 0: at once).  The state itself
              changes on the first frame.
+``arc``      (Phase C4a, a throw) how high above the straight line the
+             move flies, highest halfway through its frames
+``spin``     (Phase C4a) degrees the prop turns on the way (with
+             ``angle``, it ends at ``angle``: give whole turns)
 ``rate``     easing of the move: ``smooth`` (default), ``linear``,
              ``rush_into`` (a fall), ``rush_from``
 ``at``, ``beat``, ``sound``   as on any step of a timed block
@@ -118,7 +122,9 @@ An attachment (``attached``):
              ``joint`` or ``point``.  On a character, a socket of its
              rig description (``library/rigs/``): ``hand_r``,
              ``head_top``, ``mouth``, ``back``, ...  On a prop, one of
-             ``center``, ``top``, ``bottom``, ``left``, ``right``.  A
+             ``center``, ``top``, ``bottom``, ``left``, ``right``, or
+             (Phase C4a) a socket of its description in
+             ``library/props/`` (a desk's ``surface_right``).  A
              character attachment with neither ``joint`` nor ``socket``
              is the right wrist of a figure with hands, and otherwise
              the first socket of its rig's ``manipulator`` role (a
@@ -437,6 +443,25 @@ MACHINES = {
             "altar":     [],
         },
     },
+    # Interactive props (Phase C4a, pam/props_household.py).  A vessel
+    # (a cup, a jug) holds a drink: its level, 0 to 100, is a display
+    # field that rises and falls over a step's frames as the phone's
+    # viewer count climbs.  An openable prop (a box, a book, a door) is
+    # open or closed.  "screen" names what the prop draws in that state.
+    "vessel": {
+        "initial": "empty",
+        "states": {"empty": {"screen": "empty"},
+                   "filled": {"screen": "filled"}},
+        "display": {"level": 0},
+    },
+    "openable": {
+        "initial": "closed",
+        "states": {"closed": {"screen": "closed"},
+                   "open": {"screen": "open"}},
+        # how far it is open, 0 to 100: follows the state, over the
+        # frames of the step that changes it
+        "display": {"swing": 0},
+    },
     # The three patterns PAM already had.
     "doors": {
         "initial": "closed",
@@ -470,6 +495,9 @@ TYPE_MACHINE = {
     "scroll": "scroll",
     "rope": "rope",
     "barbell": "barbell",
+    # Phase C4a
+    "cup": "vessel", "mug": "vessel", "jug": "vessel", "pitcher": "vessel",
+    "box": "openable", "book": "openable", "door": "openable",
 }
 
 # Garments (Phase C2, pam/wardrobe.py): a garment is a prop whose
@@ -493,6 +521,15 @@ GARMENT_TYPES = frozenset({"cap", "crown", "glasses", "collar", "bow_tie",
 # Prop types that bear text (Stage 4b); stateful whether or not the
 # item says so.
 TEXT_TYPES = frozenset({"scroll"})
+
+# Interactive prop types new in Phase C4a; stateful whether or not the
+# item says so.  (A door, which PAM had before, is stateful only when
+# its item has a state key, so a door built the old way is drawn and
+# traced as before.)
+INTERACTIVE_TYPES = frozenset({"cup", "mug", "jug", "pitcher", "box",
+                               "book"})
+# ... and those of them whose item's y is what they stand on
+STANDING_TYPES = frozenset({"cup", "mug", "jug", "pitcher", "box", "door"})
 
 # Prop types whose shape is worked out on every frame (Stage 4c).
 DEFORMABLE_TYPES = frozenset({"rope"})
@@ -541,7 +578,7 @@ PLACE_EPS = 0.002       # a prop in a garment's place is held again when
 RATES = ("smooth", "linear", "rush_into", "rush_from")
 TRANSITION_KEYS = frozenset({
     "action", "prop", "to", "attached", "parts", "display", "text",
-    "frames", "rate",
+    "frames", "rate", "arc", "spin",
     "at", "beat", "sound", "sfx", "sfx_trigger", "sfx_delay", "sfx_gain",
     "sfx_duration", "id", "rt", "run_time"})
 
@@ -597,6 +634,7 @@ def is_stateful_item(spec):
     return str(spec.get("type") or "").lower() in COMPOSITE_TYPES \
         or str(spec.get("type") or "").lower() in TEXT_TYPES \
         or str(spec.get("type") or "").lower() in GARMENT_TYPES \
+        or str(spec.get("type") or "").lower() in INTERACTIVE_TYPES \
         or any(k in spec for k in STATE_KEYS)
 
 
@@ -658,6 +696,9 @@ def uses_states(actions):
             return any(is_stateful_item(v) for v in s["items"].values())
         if act == "spawn_prop":
             return is_stateful_item(s)
+        from pam import macros as _macros
+        if _macros.is_macro(s) and act != "sit_on":
+            return True     # the generic macros (Phase C4a) move props
         subs = s.get("do")
         return isinstance(subs, list) and any(_step(x) for x in subs)
     return isinstance(actions, list) and any(_step(s) for s in actions)
@@ -1108,6 +1149,8 @@ class Change:
         #                             "text"
         self.frames = 0
         self.rate = "smooth"        # easing of the step's moves
+        self.arc = 0.0              # a throw (Phase C4a): how high the
+        self.spin = 0.0             # moves arc, and how far they turn
         self.cause = "prop_transition"
 
     def error(self, code, message):
@@ -1386,15 +1429,19 @@ class World:
                                                    where)))
             elif "socket" in att:
                 sk = att["socket"]
+                # a prop's sockets: the five points of every prop and
+                # those of its description (Phase C4a, library/props/)
+                from pam import props_library as _plib
+                ptype = self.types.get(self.split(to)[0])
                 if "point" in att:
                     bad.append((ERROR, "bad-attach",
                                 f"'{where}' has both 'socket' and "
                                 f"'point'; give one"))
-                elif sk not in POINTS:
+                elif not _plib.has_socket(ptype, sk):
                     bad.append((ERROR, "unknown-socket",
                                 f"'{where}.socket': '{to}' has no socket "
-                                f"{sk!r} (a prop's sockets: "
-                                f"{', '.join(POINTS)})"))
+                                f"{sk!r} (its sockets: "
+                                f"{', '.join(_plib.sockets(ptype))})"))
                 else:
                     out["socket"] = sk
                     if sk != "center":
@@ -1405,8 +1452,13 @@ class World:
                 # collar's "grab", a tunic's "seam")
                 held_in = _wardrobe.places(
                     self.types.get(self.split(to)[0]))
+                from pam import props_library as _plib
                 if isinstance(pt, str) and pt in held_in:
                     out["point"] = pt
+                elif isinstance(pt, str) and pt not in POINTS \
+                        and _plib.has_socket(
+                            self.types.get(self.split(to)[0]), pt):
+                    out["point"] = pt       # a socket (Phase C4a)
                 elif not (_is_xy(pt) or pt in POINTS):
                     extra = f", {', '.join(held_in)}" if held_in else ""
                     bad.append((ERROR, "bad-attach",
@@ -1523,6 +1575,11 @@ class World:
         for c in ("x", "y"):
             if _is_num(spec.get(c)):
                 att[c] = float(spec[c])
+        if str(spec.get("type") or "").lower() in STANDING_TYPES \
+                and "y" in att:
+            # (Phase C4a) a cup, a jug, a box or a door stands on its
+            # y, as its builder says
+            att["by"] = "bottom"
         return att
 
     def declare(self, name, spec, opening=None):
@@ -1588,6 +1645,11 @@ class World:
                         new[k] = v
                 override("display", (opening or {}).get("display"), new)
                 disp = new
+            if "swing" in disp and not (
+                    isinstance(spec.get("display"), dict)
+                    and "swing" in spec["display"]):
+                # an openable prop (Phase C4a) is as open as its state
+                disp["swing"] = 100 if rec.get("state") == "open" else 0
             rec["display"] = disp
         # text (a text-bearing prop)
         if m and m.get("text"):
@@ -1833,6 +1895,21 @@ class World:
                                  f"{', '.join(RATES)}, got {rate!r}")
             rate = "smooth"
         ch.rate = rate
+        # a throw (Phase C4a): the move flies along an arc this high
+        # above the straight line, turning this many degrees on the way
+        for key in ("arc", "spin"):
+            if key in step:
+                v = step[key]
+                if not _is_num(v):
+                    ch.error("bad-throw", f"'{key}' must be a number, got "
+                                          f"{v!r}")
+                else:
+                    setattr(ch, key, float(v))
+        if (ch.arc or ch.spin) and not (isinstance(frames, int)
+                                        and frames > 0):
+            ch.warn("bad-throw", "'arc' and 'spin' shape a move that "
+                                 "takes frames; without 'frames' the prop "
+                                 "is put there at once")
 
         # ── the state ────────────────────────────────────────────────
         if "to" in step:
@@ -2031,6 +2108,21 @@ class World:
                     ch.changed.append("display")
                 else:
                     ch.display_from = None
+        swing = ((m or {}).get("display") or {}).get("swing", None)
+        if swing is not None and "state" in ch.changed and not (
+                isinstance(step.get("display"), dict)
+                and "swing" in step["display"]):
+            # an openable prop (Phase C4a): how far it is open follows
+            # its state, over the step's frames (a lid swings up)
+            want = 100 if new.get("state") == "open" else 0
+            before = dict(rec.get("display") or m["display"])
+            if before.get("swing") != want:
+                ch.display_from = before
+                after = {**before, "swing": want}
+                new["display"] = after
+                ch.display = after
+                if "display" not in ch.changed:
+                    ch.changed.append("display")
         if not ch.ok:
             return ch
 
@@ -2556,6 +2648,9 @@ class _Link:
         self.u = 1.0
         self.flip = False
         self.recoil = None
+        # a throw (Phase C4a): the height of the arc, the turn on the way
+        self.arc = 0.0
+        self.spin = 0.0
 
 
 class StateManager:
@@ -2751,6 +2846,10 @@ class StateManager:
                 return point_of(mob, by)
             named = getattr(mob, "pam_point", None)
             xy = named(by) if callable(named) else None
+            if xy is not None:
+                return np.array([float(xy[0]), float(xy[1])])
+            from pam import props_library as _plib
+            xy = _plib.socket_xy(mob, by)       # a socket (Phase C4a)
             if xy is not None:
                 return np.array([float(xy[0]), float(xy[1])])
         return self._ref_xy(mob)
@@ -3001,6 +3100,7 @@ class StateManager:
             if tgt is not None:
                 link.keep = self._by_xy(link) - tgt
         link.shape0, link.recoil, link.u = None, None, 1.0
+        link.arc, link.spin = 0.0, 0.0
         # a rope that goes round something it was not round before is
         # gathered in on the way (see _deform_target)
         link.gather = bool(travel and self._deformable(mob)
@@ -3236,10 +3336,23 @@ class StateManager:
                 x0, y0, ang0 = link.start
                 pos = np.array([x0, y0]) + a * (tgt - np.array([x0, y0]))
                 ang = ang0
+                if link.arc:
+                    # a throw (Phase C4a): a parabola over the straight
+                    # line, highest halfway through the flight's frames
+                    u = min(1.0, max(0.0, float(link.u)))
+                    pos = pos + np.array([0.0, 4.0 * link.arc * u
+                                          * (1.0 - u)])
+                if link.spin:
+                    ang = ang0 + link.spin * link.alpha
             if "angle" in att:
                 ang = float(att["angle"]) if link.start is None \
                     else link.start[2] + link.alpha * (
-                        float(att["angle"]) - link.start[2])
+                        float(att["angle"]) + link.spin - link.start[2])
+                if link.start is None and abs(
+                        (ang - self._angle(mob) + 180.0) % 360.0
+                        - 180.0) < 1e-6:
+                    # whole turns more (a spin) look the same: kept
+                    ang = self._angle(mob)
             self._set_angle(mob, ang, about=self._by_xy(link))
             by = self._by_xy(link)
             d = pos - by
@@ -3400,6 +3513,8 @@ class StateManager:
                               rate=mv["rate"],
                               inherited=bool(mv.get("inherited")))
             if link is not None:
+                if link.start is not None:
+                    link.arc, link.spin = ch.arc, ch.spin
                 moving.append(link)
         if mob is not None and self._deformable(mob) and timed \
                 and ch.frames and "state" in ch.changed:

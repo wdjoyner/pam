@@ -65,6 +65,20 @@ FIXTURES = (
     # flex in a timed block with two camera cuts: two pieces that
     # recoil and lie on either side of the altar.
     "abe-isaac_rope-snap.json",
+    # Phase C4a of the characters, wardrobe and props plan: the action
+    # gallery (each generic macro, pam/macros.py, done by two actors of
+    # different sizes) and the prop gallery (the interactive props
+    # through their states).
+    "galleries/actions/action_pick_up_place.json",
+    "galleries/actions/action_give.json",
+    "galleries/actions/action_throw.json",
+    "galleries/actions/action_sit_on.json",
+    "galleries/actions/action_open_close.json",
+    "galleries/actions/action_read.json",
+    "galleries/actions/action_drink.json",
+    "galleries/actions/action_put_in_take_out.json",
+    "galleries/actions/action_fill_empty.json",
+    "galleries/props/prop_gallery.json",
 )
 
 # Fixtures written before the timeline existed.  They must keep tracing
@@ -76,6 +90,7 @@ SCENE2 = FIXTURES[5]
 KNIFE = FIXTURES[6]
 SCROLL = FIXTURES[7]
 ROPE = FIXTURES[8]
+GALLERIES = FIXTURES[9:]
 
 # The six-scene project whose prop continuity the ledger tests walk
 # (Milestone 4): scenes and a sidecar with a "continuity" block.

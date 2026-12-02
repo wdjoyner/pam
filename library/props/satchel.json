@@ -1,0 +1,42 @@
+{
+  "_comment": "Abraham's satchel, carried by its strap; what is put in it is out of sight.",
+  "prop": "satchel",
+  "format": 1,
+  "types": [
+    "satchel"
+  ],
+  "categories": [
+    "rigid",
+    "container"
+  ],
+  "sockets": {
+    "strap": {
+      "x": 0.0,
+      "y": 0.5
+    },
+    "opening": {
+      "x": 0.0,
+      "y": 0.185
+    },
+    "inside": {
+      "x": 0.0,
+      "y": -0.158
+    }
+  },
+  "roles": {
+    "grip": "strap",
+    "opening": "opening",
+    "inside": "inside"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "throw",
+    "put_in",
+    "take_out"
+  ],
+  "container": {
+    "hides_contents": true
+  }
+}

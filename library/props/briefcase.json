@@ -1,0 +1,42 @@
+{
+  "_comment": "A briefcase carried by its handle; what is put in it is out of sight.",
+  "prop": "briefcase",
+  "format": 1,
+  "types": [
+    "briefcase"
+  ],
+  "categories": [
+    "rigid",
+    "container"
+  ],
+  "sockets": {
+    "handle": {
+      "x": 0.0,
+      "y": 0.5
+    },
+    "opening": {
+      "x": 0.0,
+      "y": 0.3
+    },
+    "inside": {
+      "x": 0.0,
+      "y": -0.1
+    }
+  },
+  "roles": {
+    "grip": "handle",
+    "opening": "opening",
+    "inside": "inside"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "throw",
+    "put_in",
+    "take_out"
+  ],
+  "container": {
+    "hides_contents": true
+  }
+}

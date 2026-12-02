@@ -1,0 +1,53 @@
+{
+  "_comment": "A book seen from the front; machine 'openable'.  Held by its cover, which stays where it is when the book opens to the right.",
+  "prop": "book",
+  "format": 1,
+  "types": [
+    "book"
+  ],
+  "categories": [
+    "rigid",
+    "articulated",
+    "text_bearing"
+  ],
+  "sockets": {
+    "cover": {
+      "x": 0.0,
+      "y": 0.0,
+      "states": {
+        "open": {
+          "x": -0.25,
+          "y": 0.0
+        }
+      }
+    },
+    "edge": {
+      "x": 0.455,
+      "y": 0.0,
+      "states": {
+        "open": {
+          "x": 0.48,
+          "y": 0.0
+        }
+      }
+    }
+  },
+  "roles": {
+    "grip": "cover",
+    "handle": "edge",
+    "text": "center"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "throw",
+    "read",
+    "open",
+    "close"
+  ],
+  "open": {
+    "open": "open",
+    "closed": "closed"
+  }
+}

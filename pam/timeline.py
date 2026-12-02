@@ -640,6 +640,11 @@ def uses_timeline(actions) -> bool:
                 or any(k in s for k in TIMED_KEYS) or is_routine(s) \
                 or is_perform(s) or is_timed_tic(s):
             return True     # (put_on ...: the wardrobe's macros)
+        from pam import macros as _macros
+        if _macros.is_macro(s):
+            # the generic macros (Phase C4a); a stand_up is one only
+            # after a sit_on, which turns the timeline on already
+            return True
         subs = s.get("do")
         if not isinstance(subs, list):
             return False

@@ -237,7 +237,14 @@ keys:
                         piece is ("shape", below); a region hull,
                         Phase C3a: {"kind": "garment_hull", "garment":
                         "robe", "corners", "slot", "colors"}, traced
-                        corner by corner the same way)
+                        corner by corner the same way; Phase C4a: a
+                        vessel {"kind": "cup" | "jug", "width",
+                        "height", "wall", "spout", "handle_side",
+                        "body", "outline", "colors"}, whose "level" is
+                        in its "display" rows; {"kind": "box", "width",
+                        "height", "lid", "colors"} and {"kind": "book",
+                        "width", "height", "thick", "colors"}, whose
+                        "swing" is)
   "attachments"         [[t, attachment], ...]: from t the prop is on
                         this attachment (as in pam/prop_states.py: to,
                         kind, joint or point, mode, hidden, ...)

@@ -1,0 +1,23 @@
+{
+  "_comment": "Balaam's wax tablet (Phase C3b): read, not written on (yet).",
+  "prop": "wax_tablet",
+  "format": 1,
+  "types": [
+    "wax_tablet"
+  ],
+  "categories": [
+    "rigid",
+    "text_bearing"
+  ],
+  "sockets": {},
+  "roles": {
+    "text": "center"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "throw",
+    "read"
+  ]
+}

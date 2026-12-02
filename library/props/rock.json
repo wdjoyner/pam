@@ -1,0 +1,31 @@
+{
+  "_comment": "A rock to sit on, put things on or throw.",
+  "prop": "rock",
+  "format": 1,
+  "types": [
+    "rock"
+  ],
+  "categories": [
+    "rigid",
+    "support"
+  ],
+  "facing": "right",
+  "sockets": {
+    "seat": {
+      "x": 0.0,
+      "y": 0.5
+    }
+  },
+  "roles": {
+    "seat": "seat",
+    "surface": "seat"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "throw",
+    "sit_on",
+    "place_on"
+  ]
+}

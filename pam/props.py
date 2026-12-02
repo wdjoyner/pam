@@ -169,6 +169,9 @@ from pam.props_environment import (
     build_magazine,
 )
 
+# ── interactive props (Phase C4a) ────────────────────────────────────────────
+from pam.props_household import build_cup, build_jug, build_box, build_book
+
 # ── character accessories ─────────────────────────────────────────────────────
 from pam.props_accessories import (
     build_name_tag,
@@ -222,6 +225,13 @@ PROP_TYPES = {
     "stylus":              build_stylus,
     "rope":                build_rope,           # deformable (Stage 4c)
     "rope_piece":          build_rope_piece,
+    # ── interactive props (Phase C4a, pam/props_household.py) ────────────
+    "cup":                 build_cup,
+    "mug":                 build_cup,            # alias
+    "jug":                 build_jug,
+    "pitcher":             build_jug,            # alias
+    "box":                 build_box,
+    "book":                build_book,
     # ── flora ─────────────────────────────────────────────────────────────
     "flower":              build_flower,
     "floral_arrangement":  build_floral_arrangement,

@@ -2469,7 +2469,9 @@ BACK_TYPES = {"door": WALL_Y - 0.06, "pocket_door": WALL_Y - 0.06,
 # Parts of stateful props that have a 3D model (the trace says which
 # in a prop object's "model").
 MODEL_KINDS = ("knife_handle", "knife_blade", "scroll", "rope_piece",
-               "garment", "garment_band", "garment_hull")
+               "garment", "garment_band", "garment_hull",
+               # Phase C4a (pam/props_household.py)
+               "cup", "jug", "box", "book")
 # Garments (Phase C2, pam/wardrobe.py) built as solids; the others
 # (crown, glasses, collar, bow tie, name tag) are their Manim outlines
 # extruded, as any cutout.
@@ -2854,6 +2856,12 @@ def contact_target(T, plans, c, rates):
     pt = c.get("point", "center")
     if isinstance(pt, str):
         fx, fy = PROP_POINTS.get(pt, (0.0, 0.0))
+        if pt not in PROP_POINTS:
+            # a socket of the prop's description (Phase C4a)
+            from pam import props_library as _plib
+            fr = _plib.fraction(prop_type(members[0].rec), pt)
+            if fr is not None:
+                fx, fy = fr
         world = ((x0 + x1) / 2 + fx * (x1 - x0),
                  (y0 + y1) / 2 + fy * (y1 - y0))
     else:
@@ -3284,11 +3292,14 @@ class PropBuilder:
                 (x0, -0.05, top + 0.03)), root, leg_m))
         return out
 
-    def build_door(self, plan, root, tag):
+    def build_door(self, plan, root, tag, rows=()):
         rec = plan.rec
         fill = rec["colors"].get("fill") or "#2a3a4a"
         stroke = rec["colors"].get("stroke") or "#667788"
         W, H = plan.w, plan.h
+        if any("swing" in r for _, r in rows or ()):
+            return self.build_swing_door(plan, root, tag, rows, fill,
+                                         stroke)
         panel_m = self.mat("door " + fill, _mix(fill, stroke, 0.25),
                            roughness=0.55)
         frame_m = self.mat("door frame " + stroke, hex_rgba(stroke),
@@ -3316,6 +3327,280 @@ class PropBuilder:
         out.append(self.obj(tag + ".handle", _cyl_mesh(
             self.bpy, tag + ".handle", 0.025, hz - 0.12, hz + 0.12, hx, -0.07),
             root, knob_m))
+        return out
+
+    # ── Phase C4a: interactive props (pam/props_household.py) ─────────
+    def key_rows(self, ob, path, index, rows, value, hold_last=True):
+        """Key *ob*.*path*[*index*] to value(row) on each display row's
+        time (the trace's rows are frame by frame while a value ramps),
+        with CONSTANT interpolation."""
+        last = None
+        for t, row in rows:
+            v = value(row)
+            if v == last:
+                continue
+            f = frame_of(t, self.opt.fps)
+            vec = getattr(ob, path)
+            vec[index] = v
+            setattr(ob, path, vec)
+            ob.keyframe_insert(path, index=index, frame=f)
+            last = v
+        if ob.animation_data and ob.animation_data.action:
+            for fc in _id_fcurves(ob):
+                if fc.data_path == path:
+                    for kp in fc.keyframe_points:
+                        kp.interpolation = "CONSTANT"
+
+    def build_vessel(self, plan, root, tag, rows):
+        """A cup or a jug: an open body, a handle, a jug's spout, and
+        the drink inside, its height keyed to the level the trace's
+        display rows give (0 to 100)."""
+        m = plan.rec.get("model") or {}
+        w, h = float(m.get("width", 0.14)), float(m.get("height", 0.17))
+        wall = float(m.get("wall", 0.012))
+        bx, bz = (m.get("body") or [0.0, 0.0])
+        D = w * 0.9
+        col = m.get("colors") or {}
+        body_m = self.mat("vessel " + col.get("body", "#d8d2c4"),
+                          hex_rgba(col.get("body", "#d8d2c4")),
+                          roughness=0.35)
+        drink_m = self.mat("drink " + col.get("drink", "#6b3b1c"),
+                           hex_rgba(col.get("drink", "#6b3b1c")),
+                           roughness=0.15)
+        out = []
+        # the body: a floor and four walls, open at the top
+        for nm, sx, sy, sz, loc in (
+                ("floor", w, D, wall, (bx, 0, bz - h / 2 + wall / 2)),
+                ("front", w, wall, h, (bx, -D / 2 + wall / 2, bz)),
+                ("back", w, wall, h, (bx, D / 2 - wall / 2, bz)),
+                ("left", wall, D, h, (bx - w / 2 + wall / 2, 0, bz)),
+                ("right", wall, D, h, (bx + w / 2 - wall / 2, 0, bz))):
+            out.append(self.obj(f"{tag}.{nm}", _box_mesh(
+                self.bpy, f"{tag}.{nm}", sx, sy, sz, loc), root, body_m))
+        hs = -1.0 if m.get("handle_side") == "left" else 1.0
+        hx = bx + hs * (w / 2 + 0.25 * h * 0.5)
+        for nm, sx, sz, loc in (
+                ("handle_top", 0.25 * h, wall * 1.4,
+                 (bx + hs * (w / 2 + 0.125 * h), 0, bz + 0.30 * h)),
+                ("handle_bot", 0.25 * h, wall * 1.4,
+                 (bx + hs * (w / 2 + 0.125 * h), 0, bz - 0.25 * h)),
+                ("handle_side", wall * 1.4, 0.55 * h + wall * 1.4,
+                 (hx + hs * 0.125 * h * 0.5, 0, bz + 0.025 * h))):
+            out.append(self.obj(f"{tag}.{nm}", _box_mesh(
+                self.bpy, f"{tag}.{nm}", sx, wall * 1.4, sz, loc), root,
+                body_m))
+        if m.get("spout"):
+            s = 0.05
+            out.append(self.obj(tag + ".spout", _box_mesh(
+                self.bpy, tag + ".spout", s, D * 0.4, wall * 1.4,
+                (bx - hs * (w / 2 + s / 2), 0, bz + h / 2 + 0.01)),
+                root, body_m))
+        # the drink: a block whose bottom stays on the cup's floor
+        inner = h - 2 * wall
+        me = _box_mesh(self.bpy, tag + ".drink", w - 2 * wall,
+                       D - 2 * wall, 1.0, (0, 0, 0.5))
+        drink = self.obj(tag + ".drink", me, root, drink_m,
+                         loc=(bx, 0, bz - h / 2 + wall))
+        lv = lambda r: max(1e-4, inner * min(100, max(
+            0, int(r.get("level") or 0))) / 100.0)
+        drink.scale = (1.0, 1.0, lv(rows[0][1]) if rows else 1e-4)
+        self.key_rows(drink, "scale", 2, rows, lv)
+        out.append(drink)
+        return out
+
+    @staticmethod
+    def box_lid(W, H, L, t):
+        """A box's lid corners (body frame: the body's center is the
+        origin) when it is open *t*, as props_household.build_box draws
+        it: turned up about the body's top left corner by 90 t degrees."""
+        a = math.radians(90.0 * t)
+        along = (math.cos(a), math.sin(a))
+        up = (-math.sin(a), math.cos(a))
+        h0 = (-W / 2, H / 2)
+        return [h0, (h0[0] + W * along[0], h0[1] + W * along[1]),
+                (h0[0] + W * along[0] + L * up[0],
+                 h0[1] + W * along[1] + L * up[1]),
+                (h0[0] + L * up[0], h0[1] + L * up[1])]
+
+    def build_box(self, plan, root, tag, rows):
+        """A box and its lid, turned up about its hinge by the trace's
+        display rows (swing 0 to 100).  The root is the Manim box's
+        center, which rises as the lid stands up: the body is keyed to
+        stay where Manim draws it."""
+        m = plan.rec.get("model") or {}
+        W, H = float(m.get("width", 0.5)), float(m.get("height", 0.3))
+        L = float(m.get("lid", 0.06))
+        D = 0.45 * W
+        col = m.get("colors") or {}
+        body_m = self.mat("box " + col.get("body", "#a0783c"),
+                          hex_rgba(col.get("body", "#a0783c")),
+                          roughness=0.6)
+        lid_m = self.mat("box lid " + col.get("lid", "#8a6432"),
+                         hex_rgba(col.get("lid", "#8a6432")), roughness=0.6)
+        pivot = self.bpy.data.objects.new(tag + ".body", None)
+        pivot.empty_display_size = 0.05
+        self.col.objects.link(pivot)
+        pivot.parent = root
+        body = self.obj(tag + ".box", _box_mesh(self.bpy, tag + ".box", W,
+                                                D, H), pivot, body_m)
+        hinge = self.bpy.data.objects.new(tag + ".hinge", None)
+        hinge.empty_display_size = 0.03
+        self.col.objects.link(hinge)
+        hinge.parent = pivot
+        hinge.location = (-W / 2, 0, H / 2)
+        lid = self.obj(tag + ".lid", _box_mesh(
+            self.bpy, tag + ".lid", W, D, L, (W / 2, 0, L / 2)), hinge,
+            lid_m)
+
+        def t_of(r):
+            v = r.get("swing")
+            return min(1.0, max(0.0, float(v) / 100.0)) if isinstance(
+                v, (int, float)) else (1.0 if r.get("screen") == "open"
+                                       else 0.0)
+
+        def center(t):
+            P = [(-W / 2, -H / 2), (W / 2, H / 2)] + self.box_lid(W, H, L,
+                                                                   t)
+            xs, ys = [p[0] for p in P], [p[1] for p in P]
+            return (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+        t0 = t_of(rows[0][1]) if rows else 0.0
+        c0 = center(t0)
+        pivot.location = (-c0[0], 0, -c0[1])
+        hinge.rotation_euler = (0, -math.radians(90.0 * t0), 0)
+        self.key_rows(hinge, "rotation_euler", 1, rows,
+                      lambda r: -math.radians(90.0 * t_of(r)))
+        self.key_rows(pivot, "location", 0, rows, lambda r: -center(
+            t_of(r))[0])
+        self.key_rows(pivot, "location", 2, rows, lambda r: -center(
+            t_of(r))[1])
+        return [body, lid]
+
+    def build_book(self, plan, root, tag, rows):
+        """A book seen from the front: closed, its cover; open, two
+        pages, the right one turned out from the spine so that it shows
+        as wide as Manim draws it (swing 0 to 100)."""
+        m = plan.rec.get("model") or {}
+        W, H = float(m.get("width", 0.22)), float(m.get("height", 0.30))
+        Tk = float(m.get("thick", 0.04))
+        col = m.get("colors") or {}
+        cover_m = self.mat("book " + col.get("cover", "#2f5d8a"),
+                           hex_rgba(col.get("cover", "#2f5d8a")),
+                           roughness=0.5)
+        page_m = self.mat("book page " + col.get("page", "#efe6cc"),
+                          hex_rgba(col.get("page", "#efe6cc")),
+                          roughness=0.8)
+        pivot = self.bpy.data.objects.new(tag + ".body", None)
+        pivot.empty_display_size = 0.05
+        self.col.objects.link(pivot)
+        pivot.parent = root
+        cover = self.obj(tag + ".cover", _box_mesh(
+            self.bpy, tag + ".cover", W, Tk, H), pivot, cover_m)
+        left = self.obj(tag + ".page_l", _box_mesh(
+            self.bpy, tag + ".page_l", W, Tk / 2, H), pivot, page_m)
+        spine = self.bpy.data.objects.new(tag + ".spine", None)
+        spine.empty_display_size = 0.03
+        self.col.objects.link(spine)
+        spine.parent = pivot
+        spine.location = (W / 2, 0, 0)
+        right = self.obj(tag + ".page_r", _box_mesh(
+            self.bpy, tag + ".page_r", W, Tk / 2, H, (W / 2, 0, 0)), spine,
+            page_m)
+
+        def t_of(r):
+            v = r.get("swing")
+            return min(1.0, max(0.0, float(v) / 100.0)) if isinstance(
+                v, (int, float)) else (1.0 if r.get("screen") == "open"
+                                       else 0.0)
+        t0 = t_of(rows[0][1]) if rows else 0.0
+        pivot.location = (-W * t0 / 2, 0, 0)
+        spine.rotation_euler = (0, 0, -math.acos(min(1.0, max(0.0, t0))))
+        self.key_rows(pivot, "location", 0, rows,
+                      lambda r: -W * t_of(r) / 2)
+        self.key_rows(spine, "rotation_euler", 2, rows,
+                      lambda r: -math.acos(min(1.0, max(0.0, t_of(r)))))
+        if rows:
+            self.show_when([left, right], rows, lambda r: t_of(r) > 0,
+                           plan.rec)
+            self.show_when([cover], rows, lambda r: t_of(r) <= 0,
+                           plan.rec)
+        else:
+            self.visibility([cover], plan.rec)
+            key_visibility([left, right], [(0.0, False)], self.opt.fps)
+        return [cover, left, right]
+
+    def build_swing_door(self, plan, root, tag, rows, fill, stroke):
+        """A door that opens (an item with a state, machine "openable"):
+        its panel turns toward the camera about its hinge, the left
+        edge, so that it shows as narrow as Manim draws it (swing 0 to
+        100: k = 1 - 0.72 swing, cos(turn) = k), and the dark doorway
+        shows behind it."""
+        W, H = plan.w, plan.h
+        panel_m = self.mat("door " + fill, _mix(fill, stroke, 0.25),
+                           roughness=0.55)
+        frame_m = self.mat("door frame " + stroke, hex_rgba(stroke),
+                           roughness=0.4, metallic=0.2)
+        knob_m = self.mat("door handle", hex_rgba("#cccccc"),
+                          roughness=0.25, metallic=0.8)
+        dark_m = self.mat("doorway", hex_rgba("#0d1218"), roughness=0.9)
+        hinge = self.bpy.data.objects.new(tag + ".hinge", None)
+        hinge.empty_display_size = 0.05
+        self.col.objects.link(hinge)
+        hinge.parent = root
+        hinge.location = (-W / 2, 0, 0)
+        out = [self.obj(tag + ".panel", _box_mesh(
+            self.bpy, tag + ".panel", W - 0.02, 0.06, H - 0.01,
+            (W / 2, 0, -0.005)), hinge, panel_m)]
+        for zc, hh in ((-H * 0.22, H * 0.38), (H * 0.24, H * 0.38)):
+            out.append(self.obj(tag + ".inset", _box_mesh(
+                self.bpy, tag + ".inset", W * 0.7, 0.02, hh,
+                (W / 2, -0.035, zc)), hinge, frame_m))
+        hz = -H / 2 + H * 0.45
+        out.append(self.obj(tag + ".handle", _cyl_mesh(
+            self.bpy, tag + ".handle", 0.025, hz - 0.12, hz + 0.12,
+            W - 0.15, -0.07), hinge, knob_m))
+        f = 0.08
+        for sx in (-1, 1):
+            out.append(self.obj(tag + ".jamb", _box_mesh(
+                self.bpy, tag + ".jamb", f, 0.16, H + f,
+                (sx * (W / 2 + f / 2), 0, f / 2)), root, frame_m))
+        out.append(self.obj(tag + ".header", _box_mesh(
+            self.bpy, tag + ".header", W + 2 * f, 0.16, f,
+            (0, 0, H / 2 + f / 2)), root, frame_m))
+        way = self.obj(tag + ".doorway", _box_mesh(
+            self.bpy, tag + ".doorway", W, 0.02, H, (0, 0.08, 0)), root,
+            dark_m)
+        out.append(way)
+
+        def turn(r):
+            v = r.get("swing")
+            t = min(1.0, max(0.0, float(v) / 100.0)) if isinstance(
+                v, (int, float)) else (1.0 if r.get("screen") == "open"
+                                       else 0.0)
+            return -math.acos(min(1.0, max(0.0, 1.0 - 0.72 * t)))
+        hinge.rotation_euler = (0, 0, turn(rows[0][1]) if rows else 0.0)
+        self.key_rows(hinge, "rotation_euler", 2, rows, turn)
+        return out
+
+    def build_sockets(self, plan, root, tag):
+        """Empties on the sockets of a prop's description (Phase C4a,
+        library/props/), where they are on its box as built; named
+        "socket.<prop>.<socket>", children of the prop's root."""
+        from pam import props_library as _plib
+        ptype = plan.type
+        if _plib.describe(ptype) is None:
+            return []
+        box = plan.rec.get("initial") or [0, 0, plan.w, plan.h]
+        out = []
+        for name in (_plib.describe(ptype).get("sockets") or {}):
+            fx, fy = _plib.fraction(ptype, name)
+            e = self.bpy.data.objects.new(
+                f"socket.{plan.rec['name']}.{name}", None)
+            e.empty_display_size = 0.02
+            self.col.objects.link(e)
+            e.parent = root
+            e.location = (fx * box[2], -0.01, fy * box[3])
+            e["pam_socket"] = name
+            out.append(e)
         return out
 
     def build_chair(self, plan, root, tag):
@@ -3555,6 +3840,10 @@ class PropBuilder:
         pts = blade_outline(m.get("length", plan.w),
                             m.get("width", plan.h)) \
             if plan.kind == "knife_blade" else None
+        if m.get("outline"):
+            # a cup or a jug (Phase C4a): its outline about its box's
+            # center, as built (pam/props_household._hull)
+            pts = [tuple(p) for p in m["outline"]]
 
         def vec(a):
             sx, sz = box_center_shift(pts, a) if pts else (0.0, 0.0)
@@ -4348,10 +4637,19 @@ class PropBuilder:
                 parts = []      # shapes and text come with its state
             elif k == "phone" and (rows or turn is not None):
                 parts = self.build_phone(plan, body, tag)
+            elif k in ("cup", "jug"):
+                parts = self.build_vessel(plan, body, tag,
+                                          self.display_rows(rec))
+            elif k == "box":
+                parts = self.build_box(plan, root, tag,
+                                       self.display_rows(rec))
+            elif k == "book":
+                parts = []      # its cover and pages come with its state
             elif k in ("desk", "table"):
                 parts = self.build_desk(plan, root, tag)
             elif k == "door":
-                parts = self.build_door(plan, root, tag)
+                parts = self.build_door(plan, root, tag,
+                                        self.display_rows(rec))
             elif k == "chair":
                 parts = self.build_chair(plan, root, tag)
             elif k == "phone":
@@ -4405,12 +4703,26 @@ class PropBuilder:
                 # its shape and its text come and go with its state
                 parts += self.build_scroll(plan, body, tag,
                                            self.text_rows(rec))
+            if k == "book":
+                parts += self.build_book(plan, body, tag,
+                                         self.display_rows(rec))
             self.fade(parts, rec, tag)
             stats[tag] = {"kind": k, "keys": len(keys.f),
                           "holds": len(rec.get("holds", [])),
                           "dz": round(plan.dz, 3)}
             if is_stateful(rec):
                 stats[tag]["stateful"] = True
+            # Phase C4a: the sockets of its description, and what it
+            # is put in (a container's contents)
+            socks = self.build_sockets(plan, root, tag)
+            if socks:
+                stats[tag]["sockets"] = sorted(o["pam_socket"]
+                                               for o in socks)
+            inside = [(t, a.get("to")) for t, a in rec.get("attachments")
+                      or () if a.get("mode") == "in"]
+            if inside:
+                root["pam_in"] = ",".join(sorted({n for _, n in inside}))
+                stats[tag]["in"] = [[round(t, 4), n] for t, n in inside]
         marks = self.build_contacts(plans, roots)
         if marks:
             stats["contacts"] = marks

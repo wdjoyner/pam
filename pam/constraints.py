@@ -289,7 +289,8 @@ class _Limb(Constraint):
     joint_to_joint, joint_to_prop and joint_to_point.  A subclass says
     where the target is on the current frame (``target_xy``)."""
 
-    def __init__(self, cid, who, fig, joint, blend=0, bend="keep"):
+    def __init__(self, cid, who, fig, joint, blend=0, bend="keep",
+                 blend_in="limb"):
         super().__init__(cid, who, fig)
         chains = chains_of(fig)
         if joint not in chains:
@@ -303,6 +304,12 @@ class _Limb(Constraint):
         self.joints = (self.root, self.mid, self.end)
         self.blend = max(0, int(blend or 0))
         self.bend = bend
+        # how the target blends in: from where the end joint is against
+        # its root ("limb", the default: a hand reaching from the
+        # shoulder), or from where it is on stage ("world", Phase C4a:
+        # a planted foot that stays on the floor as the hips go down)
+        self.blend_in = blend_in if blend_in in ("limb", "world") \
+            else "limb"
 
     def target_xy(self):
         """World (x, y) of the target on this frame."""
@@ -316,6 +323,7 @@ class _Limb(Constraint):
         # where the hand is, relative to the shoulder, when the reach
         # begins: the blend starts from here
         self._end0 = e - r
+        self._end_world0 = e
         tgt = self.target_xy()
         if self.bend == "up" or self.bend == "down":
             # "up": the middle joint above the root-target line
@@ -352,7 +360,8 @@ class _Limb(Constraint):
         tgt = self.target_xy()
         w = self.weight(frame)
         if w < 1.0:
-            start = r + self._end0
+            start = self._end_world0 if self.blend_in == "world" \
+                else r + self._end0
             tgt = start + (tgt - start) * w
         mid, end, short = solve_two_bone(r, tgt, self.l1, self.l2, self.sign)
         self.shortfall = short if w >= 1.0 else 0.0
@@ -400,8 +409,10 @@ class JointToPoint(_Limb):
     """
     type = "joint_to_point"
 
-    def __init__(self, cid, who, fig, joint, point, blend=0, bend="keep"):
-        super().__init__(cid, who, fig, joint, blend=blend, bend=bend)
+    def __init__(self, cid, who, fig, joint, point, blend=0, bend="keep",
+                 blend_in="limb"):
+        super().__init__(cid, who, fig, joint, blend=blend, bend=bend,
+                         blend_in=blend_in)
         self._point = point
 
     def target_xy(self):
@@ -443,6 +454,11 @@ def prop_point(mob, point="center"):
         xy = named(point) if callable(named) else None
         if xy is not None:
             return np.array([float(xy[0]), float(xy[1])])
+        # a socket of the prop's description (Phase C4a, library/props/)
+        from pam import props_library as _plib
+        xy = _plib.socket_xy(mob, point)
+        if xy is not None:
+            return np.array([float(xy[0]), float(xy[1])])
         point = "center"
     if isinstance(point, str):
         fx, fy = PROP_POINTS[point]
@@ -459,8 +475,9 @@ class JointToProp(_Limb):
     type = "joint_to_prop"
 
     def __init__(self, cid, who, fig, joint, prop, mob, point="center",
-                 blend=0, bend="keep"):
-        super().__init__(cid, who, fig, joint, blend=blend, bend=bend)
+                 blend=0, bend="keep", blend_in="limb"):
+        super().__init__(cid, who, fig, joint, blend=blend, bend=bend,
+                         blend_in=blend_in)
         self.prop = prop
         self.mob = mob
         self.point = point
@@ -669,7 +686,8 @@ def build(step: dict, get_fig, get_prop=None) -> Constraint | None:
                   f"of {sorted(chains)}, got {joint!r}; skipping.")
             return None
         point = step.get("point")
-        kw = dict(blend=step.get("blend", 0), bend=step.get("bend", "keep"))
+        kw = dict(blend=step.get("blend", 0), bend=step.get("bend", "keep"),
+                  blend_in=step.get("blend_in", "limb"))
         if ctype == "joint_to_point":
             if not _is_xy(point):
                 print(f"PAMPlayer: constrain '{cid}' — joint_to_point "
@@ -686,12 +704,14 @@ def build(step: dict, get_fig, get_prop=None) -> Constraint | None:
                 return None
             if point is None:
                 point = "center"
+            from pam import props_library as _plib
             named = getattr(mob, "pam_point", None)
             if not (_is_xy(point) or (isinstance(point, str)
                                       and point in PROP_POINTS)
                     or (point == "collar" and callable(named)
                         and named(point) is not None)
-                    or point in _garment_places(mob)):
+                    or point in _garment_places(mob)
+                    or _plib.socket_xy(mob, point) is not None):
                 print(f"PAMPlayer: constrain '{cid}' — 'point' must be "
                       f"one of {sorted(PROP_POINTS)} "
                       f"or [dx, dy], got {point!r}; skipping.")

@@ -1783,7 +1783,7 @@ Three macros. Each is worked out from where the actors are when it starts, and p
 - Keys: `who`, `garment` (a garment, or one part of a pair: `"alice_sandals.r"`), `hand` (`rwrist`, the default, or `lwrist`), `frames_reach`, `frames_move`, `frames_back` (defaults 8, 10, 8), `id`, `beat`.
 - A macro is a top-level step (or a step of a `sequence`), not a step of a parallel block. It needs a figure with hands (`not-capable` for a dog). A hand that cannot reach (a hat on a tall head, a dog's head on the floor) stops short, as any constraint does; walk the actor closer first.
 
-A worn garment pulled off and thrown (Balak's sandal) is a `take_off` of one part of a pair, then a `prop_transition` of that part to the stage, with `frames`, a `rate` and an `angle` to spin it: the pair is then `mixed`. The flight is a straight line for now; Phase C4's `throw` will give it an arc.
+A worn garment pulled off and thrown (Balak's sandal) is a `take_off` of one part of a pair, then a `prop_transition` of that part to the stage, with `frames`, a `rate` and an `angle` to spin it: the pair is then `mixed`. Since Phase C4a the flight can arc (`"arc"` on the `prop_transition`), or be a `throw` (see "Props that characters use").
 
 ```json
 {"action": "take_off", "who": "balak", "garment": "balak_sandals.r"}
@@ -1926,6 +1926,131 @@ A named outfit is looked up in `outfits` blocks (new action, in the scene or the
 ### In the trace and in Blender
 
 A garment is a prop object like any other, with `"model": {"kind": "garment", "garment": ..., "size": [w, h], "colors"}` (a pair's parts: `"garment": "garment_piece"`, `"of": "sandals"`, `"side"`). Its holds put it on the wearer's joint; its turns with the head are in `"angles"`; a new list `"mirrors"` (`[[t, 1 | -1]]`) says when it is mirrored. `trace2blender.py` builds hats, caps, shoes, sandals and gloves as simple solids and the others from their outlines, keeps them on their sockets through the holds, turns and mirrors them, and shows and hides them with their state (a garment worn by someone off stage is hidden). A band (Phase C2b) is traced point by point, as a rope's piece is, and built in Blender as a tube a little thicker than the limb. A region hull (Phase C3a) is traced corner by corner the same way (`"model": {"kind": "garment_hull", "garment", "corners", "slot", "colors"}`), and built in Blender from its traced outline on every frame: a filled outline in the figures' plane, given a little thickness (a slab round the chest, an outer garment's a little deeper than an inner one's). A garment on a socket between two joints (a belt) is held on both, and a garment that is mirrored or settles into a new hat state is held again with its new offset on that frame.
+
+## Props that characters use (Phase C4a)
+
+Phase C4a of `pam-characters-wardrobe-props_plan.tex` gives props named places and a list of what can be done with them, adds a throw, and adds generic macros with which any character with hands uses any prop: picking it up, putting it down, giving it, throwing it, sitting on it, opening and closing it, reading it, drinking from it, putting things in it and taking them out, filling it and emptying it. Each macro is worked out from where the actor and the prop are and how big the actor is, so the same step works for a small figure and a large one with no coordinates tuned by hand. Phase C4b (the props of *Balak and Balaam*, riding, a meter that produces receipts, scenery that accumulates) is still to come.
+
+### Prop descriptions
+
+A prop description is a JSON file in `library/props/` (read by `pam/props_library.py`; the format is at the top of that file, and `library/props/README.md` lists the files). It is to a prop what a rig description is to a figure:
+
+```json
+{"prop": "cup", "format": 1, "types": ["cup", "mug"],
+ "categories": ["rigid", "container"],
+ "sockets": {"handle": {"x": 0.455, "y": 0.029}, "rim": {"x": -0.5, "y": 0.5},
+             "opening": {"x": -0.118, "y": 0.5}, "inside": {"x": -0.118, "y": -0.147}},
+ "roles": {"grip": "handle", "lip": "rim", "spout": "rim",
+           "opening": "opening", "inside": "inside"},
+ "affordances": ["pick_up", "place", "give", "throw", "drink", "fill",
+                 "empty", "put_in", "take_out"],
+ "container": {"liquid": true, "capacity": 1, "hides_contents": false}}
+```
+
+- **Sockets** are places on the prop's bounding box as it is drawn on that frame: `x` and `y` are fractions of its width and height from its center (`{"x": 0, "y": 0.5}` is the middle of the top edge). They move and grow with the prop. The five names `center`, `top`, `bottom`, `left` and `right` are sockets of every prop. A socket may move with the prop's state (`"states": {"open": {...}}`): a box's lid edge, a door's handle.
+- **Roles** say which socket does what: `grip` (where a hand takes it), `seat`, `surface` (a list: a row of places), `handle` (what is pulled to open or close it), `opening`, `inside`, `lip`, `spout`, `text`.
+- **Affordances** are the generic actions the prop supports. A prop type with no description is a plain rigid prop: it affords `pick_up`, `place`, `give` and `throw`, and nothing else.
+- **Categories**: `rigid`, `articulated`, `container`, `text_bearing`, `deformable`, `composite`, `support`, `electronic`, `vehicle`.
+- `container`: things can be put in it; `hides_contents` (a satchel, a box: what goes in is out of sight), `liquid` and `capacity` (in cups). `open` names its states for open and closed (a scroll: `unrolled` and `rolled`). `facing`: the way its front faces (a chair: right).
+
+Described: `chair`, `desk` (with `table`, `console`, ...), `door`, `briefcase`, `satchel`, `bowl`, `rock`, `altar`, `scroll`, `wax_tablet`, `magazine`, `rope`, and the new `cup`, `jug`, `box` and `book`.
+
+A socket can be named wherever a place on a prop can (Phase C1's `socket` and `grip` on an attachment, `point` on `joint_to_prop`):
+
+```json
+{"action": "prop_transition", "prop": "mug",
+ "attached": {"to": "desk", "socket": "surface_right", "grip": "bottom"}, "frames": 8}
+{"action": "constrain", "id": "c", "type": "joint_to_prop", "who": "bob",
+ "joint": "rwrist", "prop": "mug", "point": "handle"}
+```
+
+### The new props
+
+| Type | Aliases | Machine | Notes |
+|---|---|---|---|
+| `cup` | `mug` | `vessel` | handle on the right; `color`, `drink` (its color) |
+| `jug` | `pitcher` | `vessel` | handle on the left, spout on the right; holds three cups |
+| `box` | | `openable` | lid hinged on its left edge; hides what is in it |
+| `book` | | `openable` | seen from the front; `label` is its title |
+
+- Machine `vessel`: states `empty` and `filled`, and a display field `level` (0 to 100) that rises and falls over a step's frames, as the phone's viewer count climbs: `{"action": "prop_transition", "prop": "cup", "to": "filled", "display": {"level": 100}, "frames": 15}`.
+- Machine `openable`: states `closed` and `open`, and a display field `swing` (0 to 100) that follows the state over the step's frames: the lid turns up, the page unfolds, the door swings. A `door` (which PAM had before) uses this machine only when its item has a state key (`"state": "closed"`); a door built the old way is drawn and traced as before.
+- These props are stateful whatever their item says, and a `cup`, `jug`, `box` or stateful `door` stands on its item's `y`, as its builder says.
+
+### A throw
+
+A `prop_transition` that takes frames may arc and spin:
+
+```json
+{"action": "prop_transition", "prop": "rock",
+ "attached": {"to": null, "x": 3.5, "y": -2.6, "grip": "bottom"},
+ "frames": 9, "rate": "linear", "arc": 0.6, "spin": 360}
+```
+
+`arc` is how high above the straight line the prop flies, highest halfway through the step's frames; `spin` is how many degrees it turns on the way (with `angle`, it ends at `angle`; use whole turns). Without `frames` both are ignored (a warning). The `throw` macro below works them out for you.
+
+### The macros
+
+```json
+{"action": "pick_up",  "who": "bob", "prop": "mug", "hand": "rwrist"}
+{"action": "place",    "who": "bob", "prop": "mug", "on": "desk", "socket": "surface_right"}
+{"action": "place",    "who": "bob", "prop": "mug", "x": 1.5}
+{"action": "give",     "who": "bob", "prop": "mug", "to": "alice"}
+{"action": "throw",    "who": "bob", "prop": "rock", "x": 3.5, "spin": 360}
+{"action": "throw",    "who": "bob", "prop": "book", "to": "desk"}
+{"action": "sit_on",   "who": "bob", "prop": "chair"}
+{"action": "stand_up", "who": "bob"}
+{"action": "open",     "who": "bob", "prop": "box"}
+{"action": "close",    "who": "bob", "prop": "box"}
+{"action": "read",     "who": "bob", "prop": "book", "frames_read": 30}
+{"action": "drink",    "who": "bob", "prop": "mug", "amount": 30}
+{"action": "put_in",   "who": "bob", "prop": "apple", "into": "box"}
+{"action": "take_out", "who": "bob", "prop": "apple", "from": "box"}
+{"action": "fill",     "who": "bob", "prop": "mug", "from": "jug"}
+{"action": "empty",    "who": "bob", "prop": "mug", "into": "jug"}
+```
+
+Every macro plays as the ordinary timed parallel block of `walk_to`, `morph`, `constrain`, `release` and `prop_transition` steps it stands for, worked out when it starts, so the trace records only those. What each does:
+
+1. **Approach.** When the place it reaches for is out of reach, the actor walks to where its hand has it in front of it, facing it (`walk: false` stops that).
+2. **Reach.** The actor takes the pose that brings its hand near the place's height: `offer_r` at the waist or above, then `bend_reach_r` (bent at the waist), `bend_low_r` (bent further, knees bent) and `crouch_reach_r`, the first whose shoulder has the place within the arm's length (the `_l` forms for the left hand, each with `_left` when the actor faces left). When even the crouch is not low enough, the hips go lower still and the feet stay on the floor (the knees fold). A contact constraint puts the hand on the place.
+3. **Move.** The prop changes attachment, state or display while the hand is on it.
+4. **Back.** The hand lets go and the actor stands again (`standing_side`, or `standing_side_left`), with the prop in its hand if it kept it.
+
+A seated actor (after `sit_on`) neither walks nor changes pose: only its arm moves.
+
+- `pick_up`: takes the prop by its `grip` socket (or `"grip"` on the step). **The old `pick_up` keeps its meaning**: a `pick_up` with none of the macro's keys (`hand`, `grip`, `from`, `walk`, `frames_walk`, `frames_reach`, `frames_move`, `frames_back`) is still the old two-handed action that ends in `carry_hold`. `pam-validate` warns (`old-pick-up`) when an old `pick_up` takes a prop that has a description.
+- `place`: on a prop (`on`; `socket`, default its first `surface`, else `top`), its bottom on the socket; without `on`, on the floor at `x` (default: in front of the actor).
+- `give`: the giver walks up to the taker if they stand too far apart; the hands meet below the lower shoulder, where both reach; `to_hand` says which hand takes it (default the nearer one).
+- `throw`: a wind-up, a swing and a flight that arcs (`arc`, default from the distance) and spins (`spin`, default 0). `to` a character (default socket `head`) or a prop (default its first `surface`): the prop sticks there; without `to`, it lands on the floor at `x` (and `y`). `frames_fly` sets the flight.
+- `sit_on`: the actor walks to the seat and sits on its `seat` socket, facing the way the seat faces, with its hips a little above the seat whatever its size; on a seat lower than its knees, its feet stay on the floor and its knees come up. **`stand_up` is the macro only after a `sit_on`**: after `sit_down`, or anywhere else, it is the old action.
+- `open`, `close`: the hand goes to the prop's `handle` and stays on it as it swings (the actor stands where the far end of its way is in reach). A prop the actor holds opens in its hands. A hand that already holds something leaves the reaching to the other hand, when that one is free.
+- `read`: opens what is read first if it is closed (a scroll is unrolled), holds it up in front of the face for `frames_read` frames, the head bowed, and lowers it again. The actor must hold it.
+- `drink`: the cup goes to the lips, tips (`DRINK_TILT`, 55 degrees) and its level falls by `amount` (default 30) over `frames_drink` frames. The actor must hold a cup with something in it.
+- `put_in`, `take_out`: into or out of a container's `inside` socket, by its `opening`. A container that hides its contents (a box, a satchel) hides what goes in. A closed box must be opened first.
+- `fill`: the actor holds the jug (`from`) and pours it into the prop (`POUR_TILT`, 70 degrees): the prop's level rises by `amount` (default: to the top) and the jug's falls by what that takes (a jug holds three cups). `empty`: the actor pours out what it holds, onto the floor or `into` another vessel.
+
+Common keys: `who`, `prop`, `hand` (`rwrist`, the default, or `lwrist`), `walk`, `id`, `beat`, and the lengths of the phases in frames: `frames_walk`, `frames_reach` (8), `frames_move` (10), `frames_back` (8), `frames_fly`, `frames_read` (30), `frames_drink` (12), `frames_pour` (15). A macro is a top-level step (or a step of a `sequence`), not a step of a parallel block. It needs a figure with hands (`not-capable` for a dog; mouths, paws and beaks come in Phase C5).
+
+### New constraint key and acting poses
+
+- `constrain` takes `blend_in`: `limb` (the default: the target blends in from where the hand is against its shoulder) or `world` (from where the joint is on stage: a planted foot stays on the floor while the hips go down). The macros use it with `"bend": "up"` for feet.
+- Acting poses `bend_reach_r`, `bend_reach_l`, `bend_low_r` and `bend_low_l` (each with `_left` and `_right`).
+
+### What the validator checks
+
+- A prop that does not afford the macro, or a target that does not afford its part (`not-afforded`): Bob cannot sit on the cup; a jug is not drunk from; a prop with no description is not read.
+- Against the books at that step (`bad-macro`): an actor not holding what it gives, places, throws, reads, drinks or pours; a prop already in someone's hand; a closed container; a prop already open or closed; an empty cup; a `stand_up` with nothing to stand up from; a key the macro does not use; a missing `to`, `into` or `from`.
+- A socket a prop does not have (`unknown-socket`, `bad-constraint`, naming its sockets); `arc` or `spin` that is not a number (`bad-throw`); `blend_in` other than `limb` or `world`.
+- The old `pick_up` on a described prop (`old-pick-up`, a warning).
+
+### The galleries
+
+`galleries/actions/` is the first action gallery: one clip for each macro or pair of macros (`action_pick_up_place`, `action_give`, `action_throw`, `action_sit_on`, `action_open_close`, `action_read`, `action_drink`, `action_put_in_take_out`, `action_fill_empty`), each done by a small actor (scale 0.48, narrow) and a large one (scale 0.8, broad). `galleries/props/prop_gallery.json` is the first prop gallery: every described prop at rest, then the box, the book and the door opening and closing, the jug pouring into the cup, the cup drained and the scroll unrolled and rolled. Each has a golden trace, and `galleries/render_gallery.sh` renders any of them with a contact sheet.
+
+### In the trace and in Blender
+
+The macros put nothing new in the trace: their blocks are ordinary timed blocks, and their steps' parameters are in `blocks` and `events`. A throw's flight is traced frame by frame (it is a step of a timed block) and its spin is in `"angles"`. The new props carry `"model"`: `{"kind": "cup" | "jug", "width", "height", "wall", "spout", "handle_side", "body", "outline", "colors"}`, `{"kind": "box", "width", "height", "lid", "colors"}`, `{"kind": "book", "width", "height", "thick", "colors"}`; their `level` and `swing` are display rows of `prop_states`. `trace2blender.py` builds a cup or a jug as an open vessel with a handle (a jug's spout too) and a drink whose height follows the level; a box whose lid turns up about its hinge; a book whose right page turns out from the spine; and a door with a state whose panel swings toward the camera about its hinge, the doorway dark behind it. Every described prop gets empties on its sockets (`socket.<prop>.<socket>`), and a prop that has been in a container carries the container's name (custom property `pam_in`). The Blender parity tolerances hold for the gallery clips.
 
 ## Checking a screenplay first
 

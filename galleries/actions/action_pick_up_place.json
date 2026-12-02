@@ -1,0 +1,130 @@
+[
+ {
+  "_comment": "The action gallery (Phase C4a, pam/macros.py): pick_up and place.  Small takes a cup off a table and sets it on the floor; large picks a book up off the floor and puts it on a table. Two actors of different sizes (small: scale 0.48, narrow; large: scale 0.8, broad) do the same thing with no coordinates tuned by hand.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -3.4,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side_left",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     2.6,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "items": {
+   "table_s": {
+    "type": "table",
+    "x": -1.9,
+    "y": -2.6,
+    "width": 1.0
+   },
+   "cup_s": {
+    "type": "cup",
+    "x": -2.1,
+    "y": -1.91,
+    "state": "filled",
+    "display": {
+     "level": 70
+    }
+   },
+   "table_l": {
+    "type": "table",
+    "x": 4.6,
+    "y": -2.6,
+    "width": 1.0
+   },
+   "book_l": {
+    "type": "book",
+    "x": 1.2,
+    "y": -2.45
+   }
+  }
+ },
+ {
+  "_subscene_marker": "pick_up_place_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large+table_s+table_l+book_l",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "pick_up",
+  "who": "small",
+  "prop": "cup_s",
+  "hand": "rwrist"
+ },
+ {
+  "action": "place",
+  "who": "small",
+  "prop": "cup_s",
+  "x": -3.1
+ },
+ {
+  "action": "pick_up",
+  "who": "large",
+  "prop": "book_l",
+  "hand": "rwrist"
+ },
+ {
+  "action": "place",
+  "who": "large",
+  "prop": "book_l",
+  "on": "table_l"
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

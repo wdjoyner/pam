@@ -953,8 +953,18 @@ and 6 performed, completing Milestone 6. \textbf{Milestone 7}: the
 semantic trace (events, opacity) and \texttt{trace\_replay.py}.
 \textbf{Milestone 8}: Blender parity (\texttt{trace2blender.py
 -{}-parity}, a camera that is level in close shots, bubble fades in the
-trace and in Blender, and a parity test over the six scenes). All
-opt-in. See \S14. \\
+trace and in Blender, and a parity test over the six scenes).
+\textbf{Phases C1--C3} of the characters, wardrobe and props plan:
+rig descriptions and sockets, garments and outfits, region garments.
+\textbf{Phase C4a}: prop descriptions (sockets, roles, affordances,
+containers), a throw that arcs and spins, the generic macros
+(\texttt{pick\_up} with new keys, \texttt{place}, \texttt{give},
+\texttt{throw}, \texttt{sit\_on}, \texttt{stand\_up} after it,
+\texttt{open}, \texttt{close}, \texttt{read}, \texttt{drink},
+\texttt{put\_in}, \texttt{take\_out}, \texttt{fill},
+\texttt{empty}), the \texttt{cup}, \texttt{jug}, \texttt{box} and
+\texttt{book}, and the first action and prop galleries. All opt-in.
+See \S14. \\
 0.9.23 & Backburner items 10--11, 18, and item-6 Option C.
 \textbf{2.5D depth system} (items 10--11): optional
 \texttt{"depth"}/\texttt{"rescale"} on cast and props entries;
@@ -6619,7 +6629,8 @@ Keys: \texttt{who}, \texttt{garment} (or one part of a pair),
 (8, 10, 8), \texttt{id}, \texttt{beat}. A garment pulled off and thrown
 (Balak's sandal) is a \texttt{take\_off} of one part of a pair and a
 \texttt{prop\_transition} of it to the stage with \texttt{frames},
-\texttt{rate} and \texttt{angle}; the arc of a real throw is Phase C4.
+\texttt{rate} and \texttt{angle}; since Phase C4a it can arc
+(\texttt{arc}) or be a \texttt{throw} (\S14.24).
 
 \paragraph{The costume gallery and the costume pass.}
 \texttt{galleries/costume/costume\_gallery.json} shows every garment on
@@ -6779,6 +6790,117 @@ occupational outfits (\texttt{scientist}, \texttt{business\_suit},
 \texttt{waiter}, \texttt{schoolteacher}), and \texttt{dog\_in\_winter}.
 \texttt{galleries/costume/places\_gallery.json} shows all of the above.
 Every golden trace is unchanged.
+
+\subsection{14.24 Props that characters use (Phase C4a)}\label{props-characters-use}\index{prop descriptions}\index{library/props@\texttt{library/props}}\index{affordances}\index{macros}\index{throw@\texttt{throw}}\index{sit_on@\texttt{sit\_on}}\index{drink@\texttt{drink}}\index{cup@\texttt{cup}}\index{box@\texttt{box}}\index{book@\texttt{book}}
+
+Phase C4 of \texttt{pam-characters-wardrobe-props\_plan.tex} is split
+in two. \emph{C4a} (this section) gives props named places and the
+generic actions they support, adds a throw, and adds macros with which
+any character with hands uses any prop. \emph{C4b} adds the props of
+\emph{Balak and Balaam}, riding, a meter that produces receipts and
+scenery that accumulates, with the film itself as its test.
+
+\paragraph{Prop descriptions.} A JSON file in \texttt{library/props/}
+(read by \texttt{pam/props\_library.py}, which imports no renderer)
+describes a prop type: its \emph{sockets}, named places on its bounding
+box as drawn on that frame (\texttt{x} and \texttt{y} are fractions of
+the box's width and height from its center, so they move and grow with
+the prop, and may move with its state); the \emph{roles} its sockets
+play (\texttt{grip}, \texttt{seat}, \texttt{surface}, \texttt{handle},
+\texttt{opening}, \texttt{inside}, \texttt{lip}, \texttt{spout},
+\texttt{text}); its \emph{categories}; its \emph{affordances}, the
+generic actions it supports; and, for a container, whether it hides
+what is in it and holds a liquid. A prop type with no description
+affords \texttt{pick\_up}, \texttt{place}, \texttt{give} and
+\texttt{throw}. Described: \texttt{chair}, \texttt{desk} (and its
+aliases), \texttt{door}, \texttt{briefcase}, \texttt{satchel},
+\texttt{bowl}, \texttt{rock}, \texttt{altar}, \texttt{scroll},
+\texttt{wax\_tablet}, \texttt{magazine}, \texttt{rope}, and the new
+props. A socket can be named in an attachment (\texttt{socket},
+\texttt{grip}) and as the \texttt{point} of \texttt{joint\_to\_prop}.
+
+\paragraph{The new props.} \texttt{cup} (\texttt{mug}) and \texttt{jug}
+(\texttt{pitcher}), machine \texttt{vessel}: states \texttt{empty} and
+\texttt{filled} and a display field \texttt{level} (0 to 100) that
+rises and falls over a step's frames. \texttt{box} and \texttt{book},
+machine \texttt{openable}: states \texttt{closed} and \texttt{open} and
+a display field \texttt{swing} that follows the state over the step's
+frames (a lid turns up, a page unfolds). A \texttt{door} with a state
+key uses the same machine and swings open; a door without one is the
+door it always was.
+
+\paragraph{A throw.} A \texttt{prop\_transition} that takes frames may
+have \texttt{arc} (how high above the straight line it flies, highest
+halfway) and \texttt{spin} (degrees it turns on the way):
+
+\begin{verbatim}
+{"action": "prop_transition", "prop": "rock",
+ "attached": {"to": null, "x": 3.5, "y": -2.6, "grip": "bottom"},
+ "frames": 9, "rate": "linear", "arc": 0.6, "spin": 360}
+\end{verbatim}
+
+\paragraph{Macros.} Each is worked out from where the actor and the
+prop are and how big the actor is, and plays as the timed parallel
+block of \texttt{walk\_to}, \texttt{morph}, \texttt{constrain},
+\texttt{release} and \texttt{prop\_transition} steps it stands for
+(\texttt{pam/macros.py}): the actor walks up if the place is out of
+reach, takes the reach pose that brings its hand near the place's
+height (\texttt{offer\_r}, \texttt{bend\_reach\_r},
+\texttt{bend\_low\_r}, \texttt{crouch\_reach\_r}, lowering the hips
+with the feet on the floor when even the crouch is not enough), puts
+its hand on the place, changes the prop, and stands again.
+
+\begin{verbatim}
+{"action": "pick_up",  "who": "bob", "prop": "mug", "hand": "rwrist"}
+{"action": "place",    "who": "bob", "prop": "mug", "on": "desk"}
+{"action": "give",     "who": "bob", "prop": "mug", "to": "alice"}
+{"action": "throw",    "who": "bob", "prop": "book", "to": "desk"}
+{"action": "sit_on",   "who": "bob", "prop": "chair"}
+{"action": "stand_up", "who": "bob"}
+{"action": "open",     "who": "bob", "prop": "box"}
+{"action": "read",     "who": "bob", "prop": "book"}
+{"action": "drink",    "who": "bob", "prop": "mug", "amount": 30}
+{"action": "put_in",   "who": "bob", "prop": "apple", "into": "box"}
+{"action": "take_out", "who": "bob", "prop": "apple", "from": "box"}
+{"action": "fill",     "who": "bob", "prop": "mug", "from": "jug"}
+{"action": "empty",    "who": "bob", "prop": "mug"}
+\end{verbatim}
+
+\noindent Two of the names were already actions and keep their
+meaning: a \texttt{pick\_up} is the macro only when the step has one of
+its keys (\texttt{hand}, \texttt{grip}, \texttt{from}, \texttt{walk},
+\texttt{frames\_*}), otherwise it is the old two-handed
+\texttt{pick\_up}; a \texttt{stand\_up} is the macro only after a
+\texttt{sit\_on}. Keys and defaults are in the player manual and at the
+top of \texttt{pam/macros.py}. A seated actor only moves its arm; a
+hand that holds something leaves the reaching to the other one. The
+macros need hands (mouths, paws and beaks come in Phase C5).
+
+\paragraph{Other new syntax.} \texttt{constrain} takes
+\texttt{blend\_in}: \texttt{limb} (default) or \texttt{world} (the
+target blends in from where the joint is on stage: a planted foot);
+acting poses \texttt{bend\_reach\_r}, \texttt{bend\_reach\_l},
+\texttt{bend\_low\_r}, \texttt{bend\_low\_l}.
+
+\paragraph{Validation.} A prop or target that does not afford the macro
+(\texttt{not-afforded}); against the books at that step, an actor not
+holding what it gives, places, reads, drinks or pours, a closed
+container, an empty cup, a prop already open (\texttt{bad-macro}); an
+unknown socket; a bad \texttt{arc}, \texttt{spin} or
+\texttt{blend\_in}; and a warning (\texttt{old-pick-up}) for the old
+\texttt{pick\_up} on a described prop.
+
+\paragraph{Galleries, trace and Blender.} \texttt{galleries/actions/}
+has one clip per macro (or pair), each done by a small actor (scale
+0.48) and a large one (0.8); \texttt{galleries/props/prop\_gallery.json}
+shows every described prop through its states. All ten have golden
+traces; every earlier golden trace is unchanged. The new props carry a
+\texttt{model} in the trace, and \texttt{trace2blender.py} builds them:
+a vessel whose drink follows its level, a box whose lid turns up, a
+book whose page turns out from the spine, a door that swings toward the
+camera; every described prop gets empties on its sockets, and a prop
+put in a container carries the container's name (\texttt{pam\_in}).
+The Blender parity tolerances hold for the gallery clips.
 
 \chapter{Character Properties
 Reference}\label{character-properties-reference}
@@ -15770,7 +15892,10 @@ Added for the Blender roadmap (\S14.12): \texttt{knife} (a composite of
 \texttt{bowl} (in \texttt{props\_environment.py}); (\S14.13)
 \texttt{scroll}, a text-bearing prop, and \texttt{quill}; and
 (\S14.14) \texttt{rope}, a deformable prop, with its pieces
-\texttt{rope\_piece} (in \texttt{props\_carried.py}). The states of every stateful prop, old
+\texttt{rope\_piece} (in \texttt{props\_carried.py}); and (\S14.24)
+\texttt{cup} (\texttt{mug}), \texttt{jug} (\texttt{pitcher}),
+\texttt{box} and \texttt{book} (in \texttt{props\_household.py}),
+each with a description in \texttt{library/props/}. The states of every stateful prop, old
 and new, are kept by \texttt{pam/prop\_states.py}.
 
 \subsection{\texorpdfstring{6.1 Furniture

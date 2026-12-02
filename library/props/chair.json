@@ -1,0 +1,38 @@
+{
+  "_comment": "A side-view chair (pam/props_furniture.py): its seat faces right, its back is on the left.",
+  "prop": "chair",
+  "format": 1,
+  "types": [
+    "chair"
+  ],
+  "categories": [
+    "support"
+  ],
+  "facing": "right",
+  "sockets": {
+    "seat": {
+      "x": 0.0,
+      "y": -0.034
+    },
+    "backrest": {
+      "x": -0.314,
+      "y": 0.246
+    },
+    "front": {
+      "x": 0.5,
+      "y": -0.034
+    }
+  },
+  "roles": {
+    "seat": "seat",
+    "grip": "backrest",
+    "surface": "seat"
+  },
+  "affordances": [
+    "sit_on",
+    "place_on",
+    "pick_up",
+    "place",
+    "give"
+  ]
+}

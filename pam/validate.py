@@ -217,6 +217,7 @@ class _Validator:
         # stateful props: the same books the player keeps
         self.pstates = prop_states
         self.states = prop_states.World()
+        self.seated = {}            # who sits where (sit_on, Phase C4a)
         # text revisions record the scene they were made in
         self.states.scene = getattr(continuity, "scene", None)
         self.continuity = continuity
@@ -523,6 +524,11 @@ class _Validator:
                      f"{', '.join(TYPES)})", index, "constrain",
                      f"{path}type")
             return
+        if step.get("blend_in", "limb") not in ("limb", "world"):
+            self.add(ERROR, "bad-constraint",
+                     f"'blend_in' must be limb or world, got "
+                     f"{step.get('blend_in')!r}", index, "constrain",
+                     f"{path}blend_in")
         if ctype in ("joint_to_joint", "joint_to_prop", "joint_to_point"):
             need = {"joint_to_joint": ("who", "joint", "target",
                                        "target_joint"),
@@ -548,11 +554,16 @@ class _Validator:
                 _ptype = self.states.types.get(
                     self.states.split(step.get("prop"))[0]) \
                     if isinstance(step.get("prop"), str) else None
+                from pam import props_library as _plib
                 if isinstance(point, str) \
                         and point in wardrobe.places(_ptype):
                     pass        # a garment's place (Phase C3a, C3b)
+                elif isinstance(point, str) \
+                        and _plib.has_socket(_ptype, point):
+                    pass        # a socket of the prop (Phase C4a)
                 elif not (isinstance(point, str) and point in PROP_POINTS):
-                    names = sorted(PROP_POINTS)
+                    names = sorted(set(PROP_POINTS)
+                                   | set(_plib.sockets(_ptype)))
                     self.add(ERROR, "bad-constraint",
                              f"'point' must be one of {', '.join(names)} "
                              f"or [dx, dy], got {point!r}", index,
@@ -1156,6 +1167,58 @@ class _Validator:
                     self.add(WARNING, "unused-key",
                              f"'reshape' does not use '{k}'", index, act,
                              f"{path}{k}")
+            return
+
+        from pam import macros as _macros
+        if act == "pick_up" and not _macros.is_macro(step) \
+                and isinstance(step.get("prop"), str):
+            from pam import props_library as _plib
+            _pt = self.states.types.get(
+                self.states.split(step["prop"])[0])
+            if _plib.describe(_pt) is not None:
+                self.add(WARNING, "old-pick-up",
+                         f"this is the old two-handed pick_up (both hands "
+                         f"to the prop, then carry_hold); '{step['prop']}' "
+                         f"(a {_pt}) has a description in library/props/, "
+                         f"so the pick_up macro can take it by its grip: "
+                         f"give the step \"hand\": \"rwrist\" (or one of "
+                         f"its other keys) for that", index, act,
+                         path.rstrip("."))
+        if act in _macros.MACROS and _macros.is_macro(step, self.seated):
+            # the generic macros (Phase C4a, pam/macros.py): checked as
+            # the timed block of primitives they become, with what the
+            # books say (who holds what, which state each prop is in,
+            # who sits where) at this step
+            if parallel:
+                self.add(ERROR, "timeline-unsupported",
+                         f"a {act} cannot be a step of a parallel block "
+                         f"(it is a timed block itself)", index, act,
+                         path.rstrip("."))
+                return
+            self.check_references(step, act, index, path)
+            self.check_capability(step, act, index, path)
+            for key, kind in _macros.REFERENCES.get(act, {}).items():
+                name = step.get(key)
+                if isinstance(name, str) and not self.world.has(name, kind):
+                    self.add(ERROR, _KIND_CODE[kind],
+                             f"'{name}' is not a known {_KIND_TEXT[kind]} "
+                             f"at this step{self._hint(name, kind)}",
+                             index, act, f"{path}{key}")
+            self.states.characters |= set(self.world.characters)
+            block, problems, after = _macros.expand(
+                step, _macros.Stage(world=self.states, seated=self.seated))
+            for msg in problems:
+                code = "not-afforded" if "cannot be" in msg \
+                    or "cannot have" in msg or "does not open" in msg \
+                    else "bad-macro"
+                self.add(ERROR, code, msg, index, act, path.rstrip("."))
+            self.check_timed_block(block, index, path)
+            seat = after.get("seated")
+            if seat is not None:
+                if seat[1] is None:
+                    self.seated.pop(seat[0], None)
+                else:
+                    self.seated[seat[0]] = seat
             return
 
         if act in wardrobe.MACROS:

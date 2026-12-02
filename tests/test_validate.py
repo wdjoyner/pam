@@ -457,6 +457,8 @@ EXPECTED = {
     "abe-isaac_knife-break.json": ([], 0),
     "abe-isaac_scroll-revision.json": ([], 0),
     "abe-isaac_rope-snap.json": ([], 0),
+    # Phase C4a: the action gallery and the prop gallery
+    **{f: ([], 0) for f in tt.GALLERIES},
 }
 
 

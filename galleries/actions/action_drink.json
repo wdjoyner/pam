@@ -1,0 +1,129 @@
+[
+ {
+  "_comment": "The action gallery (Phase C4a, pam/macros.py): drink.  Each takes a full cup from a table and drinks from it: the cup goes to the lips, tips, and its level falls. Two actors of different sizes (small: scale 0.48, narrow; large: scale 0.8, broad) do the same thing with no coordinates tuned by hand.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -4.2,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side_left",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     4.4,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "items": {
+   "table": {
+    "type": "table",
+    "x": 0.0,
+    "y": -2.6,
+    "width": 1.8
+   },
+   "cup_s": {
+    "type": "cup",
+    "x": -0.5,
+    "y": -1.91,
+    "state": "filled",
+    "display": {
+     "level": 90
+    }
+   },
+   "cup_l": {
+    "type": "mug",
+    "x": 0.5,
+    "y": -1.91,
+    "color": "#c95c3c",
+    "state": "filled",
+    "display": {
+     "level": 90
+    }
+   }
+  }
+ },
+ {
+  "_subscene_marker": "drink_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large+table",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "pick_up",
+  "who": "small",
+  "prop": "cup_s",
+  "hand": "rwrist"
+ },
+ {
+  "action": "drink",
+  "who": "small",
+  "prop": "cup_s",
+  "amount": 40
+ },
+ {
+  "action": "pick_up",
+  "who": "large",
+  "prop": "cup_l",
+  "hand": "rwrist"
+ },
+ {
+  "action": "drink",
+  "who": "large",
+  "prop": "cup_l",
+  "amount": 90
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

@@ -10,10 +10,15 @@ place, so that a change shows up where it is easy to see (the plan's
 | `costume/region_gallery.json` | Phase C3a: every region hull (shirt, vest, jacket, lab coat, robe, tunic, skirt, dress, dog sweater) on the default, narrow and broad human builds and a dog; inner and outer garments; a turn and walks both ways (the far and near arms change places); a jacket taken off, handed over, put on over a robe and buttoned |
 | `costume/places_gallery.json` | Phase C3b: the stock outfits `seer`, `associate`, `palace_guard` and `shepherd` on three builds; a wax tablet, a stylus and a scroll taken from a sash and a belt; a napkin worn, untied, tucked into a sash and laid over a split seam; a body growing rounder and another gaunter; a belt pulled one notch tighter |
 
+| `actions/action_*.json` | Phase C4a, the first action gallery: each generic macro (`pam/macros.py`) done by a small actor (scale 0.48, narrow) and a large one (scale 0.8, broad) with no coordinates tuned by hand: `action_pick_up_place`, `action_give`, `action_throw`, `action_sit_on` (and `stand_up`), `action_open_close`, `action_read`, `action_drink`, `action_put_in_take_out`, `action_fill_empty` |
+| `props/prop_gallery.json` | Phase C4a, the first prop gallery: every described prop (`library/props/`) at rest; the box, the book and the door opening and closing; the jug pouring into the cup; the cup drained; the scroll unrolled and rolled again |
+
 `costume/contact_sheet.png` is the costume gallery as it rendered when
 it was made (six frames), `costume/region_contact_sheet.png` the
 region gallery, and `costume/places_contact_sheet.png` the places
-gallery.
+gallery.  `actions/contact_sheet.png` has one row of four frames for
+each clip of the action gallery, and `props/contact_sheet.png` is the
+prop gallery.
 
 ```bash
 # from the repository root
@@ -24,4 +29,7 @@ BLENDER=1 galleries/render_gallery.sh galleries/costume/costume_gallery.json
 
 `tests/test_wardrobe.py` validates and traces the costume gallery, and
 `tests/test_wardrobe_c3a.py` and `tests/test_wardrobe_c3b.py` the region
-and places galleries (nothing is rendered).
+and places galleries (nothing is rendered).  `tests/test_macros.py`
+validates and traces the action and prop galleries and builds three of
+the clips in Blender against the replay; each of the ten has a golden
+trace (`tests/golden/`).

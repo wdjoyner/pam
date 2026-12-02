@@ -1,0 +1,35 @@
+{
+  "_comment": "The scroll (Stage 4b): held by its grip (the near roller); opened is unrolled, closed is rolled.",
+  "prop": "scroll",
+  "format": 1,
+  "types": [
+    "scroll"
+  ],
+  "categories": [
+    "rigid",
+    "text_bearing"
+  ],
+  "sockets": {
+    "grip": {
+      "point": "center"
+    }
+  },
+  "roles": {
+    "grip": "grip",
+    "handle": "grip",
+    "text": "center"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "throw",
+    "read",
+    "open",
+    "close"
+  ],
+  "open": {
+    "open": "unrolled",
+    "closed": "rolled"
+  }
+}
