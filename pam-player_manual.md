@@ -2242,7 +2242,12 @@ Every macro of the block is worked out when the block starts, from where everybo
 
 ### In the trace and in Blender
 
-Nothing new: a climb is root locks, contacts and morphs, and the wall is a plain prop built from its traced outline. The Blender parity tolerances hold for the two clips and for the five scenes of the film.
+A climb is root locks, contacts and morphs, and the wall is a plain prop built from its traced outline. Two things were fixed for hats that turn with their wearer's head (a cap, a crown), which the film's guards and king exercise:
+
+- In Manim, a hat mirrored while it was turned (its wearer turned round with the head tilted) was left turned the other way, and the next tilt was added to that: a cap could sit 20 degrees askew. It is now turned back level, mirrored and turned again.
+- A hat's `"model"` in the trace now carries its `"outline"` (as drawn before it is turned or mirrored, about the middle of its box). Manim keeps the bottom middle of a worn hat's box on the head-top socket as the hat turns, so the middle of the box rises and falls with the height of the turned box; `trace2blender.py` now builds the hat the same way (before, it turned the hat about its own middle, up to 0.13 off when a guard bent down).
+
+A garment held again after its wearer turns by a morph slides to its new side over the short move Manim gives it, in Blender too. The Blender parity tolerances hold for the two clips and for the five scenes of the film, hats included.
 
 ## Checking a screenplay first
 

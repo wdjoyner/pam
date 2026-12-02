@@ -2621,6 +2621,48 @@ def blade_outline(length, width):
             (h * 0.45, -w * 0.9)]
 
 
+def hat_outline(rec):
+    """The outline of a hat that turns with its wearer's head (Phase
+    C4b2), about the middle of its box as drawn before it is turned or
+    mirrored (the tracer records it in the hat's "model"), or None."""
+    m = rec.get("model") or {}
+    if m.get("kind") != "garment" or not m.get("outline"):
+        return None
+    return [tuple(p) for p in m["outline"]]
+
+
+def angle_at(rec, t, rates=None):
+    """A prop's turn (degrees) at time *t*, from its "angles" rows (each
+    eased by its rate, when *rates* has it)."""
+    rows = rec.get("angles") or []
+    if not rows:
+        return 0.0
+    a = rows[0]["from"]
+    for r in rows:
+        if t < r["t0"] - 1e-9:
+            break
+        if r["t1"] <= r["t0"] or t >= r["t1"]:
+            a = r["to"]
+        else:
+            u = (t - r["t0"]) / (r["t1"] - r["t0"])
+            f = (rates or {}).get(r.get("rate") or "linear")
+            if f is not None:
+                u = float(f(u))
+            a = r["from"] + u * (r["to"] - r["from"])
+    return float(a)
+
+
+def hat_half_height(pts, angle_deg):
+    """Half the height of a hat's box turned by *angle_deg*.  Manim
+    keeps the bottom middle of a worn hat's box on the head-top socket
+    as the hat turns (its grip is "bottom", Phase C2), so the middle of
+    the box sits this high above the socket."""
+    a = math.radians(angle_deg)
+    c, sn = math.cos(a), math.sin(a)
+    ys = [x * sn + y * c for x, y in pts]
+    return (max(ys) - min(ys)) / 2
+
+
 def box_center_shift(points, angle_deg):
     """Center of the bounding box of *points* turned by *angle_deg*
     about the origin.  Manim keeps a turned prop's bounding-box center
@@ -3133,6 +3175,25 @@ def prop_keys(plan, plans, T, rates, opt, native, joints_of):
         vec_h = [off[0], hy, off[1], 0.0, 1.0] + infl
         spans.append((h, vec_h, ramp))
 
+    # (Phase C4b2) a hat's box keeps its bottom middle on the head-top
+    # socket as the hat turns: the middle of its box, which the hold's
+    # offset gives on the hold's first frame, rises and falls with the
+    # height of the turned box
+    hat = hat_outline(rec)
+
+    def hat_vec(h, vec_h, t):
+        if hat is None or not rec.get("angles"):
+            return vec_h
+        a0, a = angle_at(rec, h["t0"], rates), angle_at(rec, t, rates)
+        if abs(a - a0) < 1e-9:
+            return vec_h
+        # (mirrored, as it is drawn while the hold lasts)
+        pts = hat if mirror_at(rec, h["t0"]) > 0 \
+            else [(-x, y) for x, y in hat]
+        v = list(vec_h)
+        v[2] += hat_half_height(pts, a) - hat_half_height(pts, a0)
+        return v
+
     def in_span(t):
         # the end of a span counts as inside it: the span's own end keys
         # (below) say where the prop goes from there, and a key of the
@@ -3181,6 +3242,20 @@ def prop_keys(plan, plans, T, rates, opt, native, joints_of):
             events.append((slide["t1"], 2, vec_h, ("LINEAR", "AUTO")))
         else:
             events.append((h["t0"], 2, vec_h, ("LINEAR", "AUTO")))
+        if hat is not None and rec.get("angles"):
+            # the hat's box moves as it turns (see hat_vec)
+            for row in rec["angles"]:
+                tks = [row["t0"], row["t1"]]
+                if row["t1"] > row["t0"]:
+                    tks[1:1] = [float(x) for x in _inner_times(
+                        row["t0"], row["t1"], opt.fps)]
+                for tk in tks:
+                    if h["t0"] + 1e-6 < tk < h["t1"] - 1e-6:
+                        events.append((tk, 2, hat_vec(h, vec_h, tk),
+                                       ("LINEAR", "AUTO")))
+            vec_end = hat_vec(h, vec_h, h["t1"])
+        else:
+            vec_end = vec_h
         # (a hold that ends on the time another begins, as when a
         # garment is held again after its wearer turns, Phase C2b, ends
         # before the next one starts: its end keys sort first)
@@ -3188,10 +3263,10 @@ def prop_keys(plan, plans, T, rates, opt, native, joints_of):
         if ramp is not None:
             nat = native.get(ramp["rate"])
             spec = (nat[0], nat[1]) if nat else ("SINE", "EASE_IN_OUT")
-            events.append((ramp["t0"], e3, vec_h, spec))
+            events.append((ramp["t0"], e3, vec_end, spec))
             events.append((ramp["t1"], e4, free_at(ramp["t1"]), ("LINEAR", "AUTO")))
         else:
-            events.append((h["t1"], e3, vec_h, ("CONSTANT", "AUTO")))
+            events.append((h["t1"], e3, vec_end, ("CONSTANT", "AUTO")))
             if round(h["t1"], 6) not in starts or h["t1"] <= h["t0"]:
                 events.append((h["t1"], e4, free_at(h["t1"]),
                                ("LINEAR", "AUTO")))
@@ -3925,23 +4000,45 @@ class PropBuilder:
             # center, as built (pam/props_household._hull)
             pts = [tuple(p) for p in m["outline"]]
 
-        def vec(a):
-            sx, sz = box_center_shift(pts, a) if pts else (0.0, 0.0)
+        hat = hat_outline(rec)
+        if hat is not None:
+            # (Phase C4b2) a hat: its own outline, mirrored as it is
+            # drawn at the time
+            pts = hat
+
+        def vec(a, t=0.0):
+            p = pts
+            if hat is not None and mirror_at(rec, t) < 0:
+                p = [(-x, y) for x, y in pts]
+            sx, sz = box_center_shift(p, a) if p else (0.0, 0.0)
             return [a, -sx, -sz]
 
-        keys = KeyList(self.opt.fps)
-        keys.add(0.0, vec(rows[0]["from"]))
+        ev = [(0.0, vec(rows[0]["from"]))]
         for r in rows:
             if r["t1"] <= r["t0"]:
-                keys.add(r["t0"], vec(r["from"]))
-                keys.add(r["t0"], vec(r["to"]))
+                ev.append((r["t0"], vec(r["from"], r["t0"] - 1e-4)))
+                ev.append((r["t0"], vec(r["to"], r["t0"])))
                 continue
             rate = self.rates.get(r["rate"]) or self.rates["linear"]
             ts = _inner_times(r["t0"], r["t1"], self.opt.fps)
             tt = np.concatenate([[r["t0"]], ts, [r["t1"]]])
             al = rate((tt - r["t0"]) / (r["t1"] - r["t0"]))
             for t, x in zip(tt, al):
-                keys.add(t, vec(r["from"] + float(x) * (r["to"] - r["from"])))
+                ev.append((float(t), vec(r["from"] + float(x)
+                                         * (r["to"] - r["from"]), float(t))))
+        if hat is not None and rec.get("mirrors"):
+            # (Phase C4b2) a hat mirrored while it is turned: its shift
+            # changes then (unless a turn that takes no time is keyed
+            # there already)
+            steps = {round(r["t0"], 6) for r in rows if r["t1"] <= r["t0"]}
+            for tm, _ in rec["mirrors"]:
+                if round(tm, 6) in steps or tm <= 0.0:
+                    continue
+                ev.append((tm, vec(angle_at(rec, tm - 1e-6), tm - 1e-4)))
+                ev.append((tm, vec(angle_at(rec, tm), tm)))
+        keys = KeyList(self.opt.fps)
+        for t, v in sorted(ev, key=lambda e: e[0]):     # (stable)
+            keys.add(t, v)
         return keys
 
     # ── a phone's display (stateful phones only) ───────────────────────

@@ -384,12 +384,6 @@ def _blend(trace, out, tmp_path, *extra):
     return proc.stdout
 
 
-# hats, caps and crowns: the Blender build turns them about their middle
-# (see _parity)
-HEADWEAR = ("hat", "cap", "crown")
-HAT_TOL = 0.15
-
-
 def _parity(T, name, tmp_path):
     """Build *T* with --parity, probe it in Blender, and hold it to the
     replay as Milestone 8 does (tests/test_blender_parity.py, its
@@ -449,29 +443,14 @@ def _parity(T, name, tmp_path):
                     <= TOL["prop_turn"], (name, f, rec["name"])
             if f in exempt[pid]:
                 continue
-            # a prop turned in the picture plane (a cap that turns with
-            # its wearer's head) is placed about its pivot in Blender,
-            # while Manim's box is the box of the turned shape, whose
-            # center moves off the pivot (a cap's bill tilts up and the
-            # box grows on one side) by up to its size times the sine of
-            # the turn: the turn itself is checked above, and the hold
-            # that keeps it on the head with the joints
-            a = math.radians(abs(tbp.prop_angle(r, rec, f)))
-            tol = TOL["prop"] + max(q["box"][2:4]) * math.sin(
-                min(a, math.pi / 2))
             e = math.dist(d["loc"], q["box"][:2])
-            if t2b.garment_model(rec)[0] in HEADWEAR:
-                # a hat that turns with its wearer's head: Blender turns
-                # it about its own middle, Manim about the head-top
-                # socket (an approximation from Phase C2, see the PR);
-                # held to HAT_TOL, and the largest gap is reported
+            if rec["name"].endswith(("_cap", "_crown", "_hat")):
                 hats[0] = max(hats[0], e)
-                assert e <= HAT_TOL, (name, f, rec["name"], e)
-                continue
+            tol = TOL["prop"]
             assert e <= tol, \
                 (name, f, rec["name"], d["loc"], q["box"][:2])
     assert n > 0
-    print(f"{name}: largest gap of a turned hat {hats[0]:.4f}")
+    print(f"{name}: largest gap of a hat {hats[0]:.4f}")
     return hats[0]
 
 
