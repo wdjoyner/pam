@@ -70,6 +70,8 @@ Roles
               (``press``; Phase C4b: a taxi meter's flag)
 ``outlet``    where what it produces comes out (``produce``; Phase
               C4b: a taxi meter's slot)
+``post``      where a notice is pinned or posted on the prop's face, to
+              be read where it hangs (Phase C4b2: a wall's ``pin``)
 
 Affordances
 -----------
@@ -102,7 +104,9 @@ CATEGORIES = ("rigid", "articulated", "container", "text_bearing",
 ROLES = ("grip", "seat", "surface", "handle", "opening", "inside", "lip",
          "spout", "text",
          # Phase C4b
-         "control", "outlet")
+         "control", "outlet",
+         # Phase C4b2
+         "post")
 BOX_POINTS = {"center": (0.0, 0.0), "top": (0.0, 0.5),
               "bottom": (0.0, -0.5), "left": (-0.5, 0.0),
               "right": (0.5, 0.0)}
@@ -129,6 +133,8 @@ AFFORDANCES = {
     # Phase C4b
     "press":    ("control", "pressed"),
     "produce":  ("outlet", "made to produce a prop"),
+    # Phase C4b2
+    "climb":    ("surface", "climbed"),
 }
 # what a prop with no description affords: a plain rigid prop
 RIGID = ("pick_up", "place", "give", "throw")

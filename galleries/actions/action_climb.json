@@ -1,0 +1,177 @@
+[
+ {
+  "_comment": "The action gallery (Phase C4b2, pam/macros.py): climb. Two actors of different sizes (small: scale 0.31, narrow; large: scale 0.45, broad) climb a flight of eight steps together (climb as steps of one timed block, each worked out when the block starts), walk along the top, come down again (small backing down, still facing up the steps; large at a run), climb a slope by its angle, and large glides back along the level (\"glide\": true, as a floating figure will). galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#e8d9a8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.31,
+     "sx": 0.31,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -6.0,
+     0.0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.45,
+     "sx": 0.45,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -4.8,
+     0.0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "rt": 0.2,
+  "items": {
+   "steps": {
+    "type": "steps",
+    "x": -2.12,
+    "y": -2.6,
+    "count": 8,
+    "rise": 0.2,
+    "run": 0.28
+   },
+   "terrace": {
+    "type": "wall",
+    "x": 0.1,
+    "y": -2.6,
+    "width": 2.0,
+    "height": 1.6
+   },
+   "slope": {
+    "type": "hill",
+    "x": 4.6,
+    "y": -2.6,
+    "width": 4.4,
+    "height": 1.0
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "parallel",
+  "id": "both_up",
+  "do": [
+   {
+    "action": "climb",
+    "who": "small",
+    "prop": "steps"
+   },
+   {
+    "action": "climb",
+    "who": "large",
+    "prop": "steps",
+    "at": 12
+   }
+  ]
+ },
+ {
+  "action": "parallel",
+  "id": "along_top",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "small",
+    "x": 0.6,
+    "frames": 12
+   },
+   {
+    "action": "walk_to",
+    "who": "large",
+    "x": -0.2,
+    "frames": 9
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ },
+ {
+  "action": "climb",
+  "who": "large",
+  "prop": "steps",
+  "gait": "run"
+ },
+ {
+  "action": "climb",
+  "who": "small",
+  "prop": "steps",
+  "to": "step3",
+  "backward": true
+ },
+ {
+  "action": "climb",
+  "who": "small",
+  "prop": "steps",
+  "to": "foot"
+ },
+ {
+  "action": "parallel",
+  "id": "to_slope",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "large",
+    "x": 2.6,
+    "frames": 30
+   }
+  ]
+ },
+ {
+  "action": "climb",
+  "who": "large",
+  "angle": 24,
+  "x": 3.6
+ },
+ {
+  "action": "climb",
+  "who": "large",
+  "angle": -24,
+  "x": 2.6,
+  "glide": true
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

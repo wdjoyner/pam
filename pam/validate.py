@@ -196,7 +196,12 @@ class _World:
         if kind == "character":
             return name in self.characters
         if kind == "prop":
-            return name in self.props or name in self.scene_objects
+            if name in self.props or name in self.scene_objects:
+                return True
+            # (Phase C4b2) one part of a pair a figure wears: the
+            # sandal Balak pulls off ("balak_sandals.r")
+            base, _, part = name.partition(".")
+            return part in ("l", "r") and base in self.props
         if kind == "dog":
             return name in self.dogs
         return (name in self.characters or name in self.props
@@ -1248,7 +1253,8 @@ class _Validator:
                          path.rstrip("."))
                 return
             self.check_references(step, act, index, path)
-            self.check_capability(step, act, index, path)
+            if not _macros.needs_no_hands(step, self.states):
+                self.check_capability(step, act, index, path)
             for key, kind in _macros.REFERENCES.get(act, {}).items():
                 name = step.get(key)
                 if isinstance(name, str) and not self.world.has(name, kind):
@@ -1337,6 +1343,28 @@ class _Validator:
                              "another parallel block", index, act,
                              path.rstrip("."))
                     return
+                from pam import macros as _macros
+                if _macros.has_macro(step, self.seated):
+                    # (Phase C4b2) macros as steps of the block: checked
+                    # as the steps they stand for
+                    for i, sub in enumerate(subs):
+                        if isinstance(sub, dict) and _macros.is_macro(
+                                sub, self.seated):
+                            self.check_references(sub, sub["action"], index,
+                                                  f"{path}do[{i}].")
+                            if not _macros.needs_no_hands(sub, self.states):
+                                self.check_capability(
+                                    sub, sub["action"], index,
+                                    f"{path}do[{i}].")
+                    self.states.characters |= set(self.world.characters)
+                    step, problems, _afters = _macros.flatten_block(
+                        step, _macros.Stage(world=self.states,
+                                            seated=self.seated))
+                    for i, msg in problems:
+                        code = "not-afforded" if "cannot be" in msg \
+                            or "cannot have" in msg else "bad-macro"
+                        self.add(ERROR, code, msg, index, "parallel",
+                                 f"{path}do[{i}]")
                 self.check_timed_block(step, index, path)
                 return
             for i, sub in enumerate(subs):

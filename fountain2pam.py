@@ -407,6 +407,13 @@ Render character gallery after sync::
     with no cue (see "Choreography cues" below).  Without one, a BEAT
     note does nothing, as an unknown note key never did.
 
+``BUBBLE``  (CAMERA sub-key, Phase C4b2)
+    ``[[ CAMERA: FRAMING=medium | SUBJECT=Balak | MARGIN=0.2 | BUBBLE=0.4 ]]``
+    gives every uncued line of dialogue in the shot (project mode) a
+    ``"bubble_scale"``: a fitted shot of a small figure magnifies its
+    bubbles, and this keeps them the size they look in a wide shot.  A
+    cue's own ``say`` steps keep what they say.
+
 ``MARGIN``  (CAMERA sub-key, Milestone 5)
     ``[[ CAMERA: FRAMING=insert | SUBJECT=phone | MARGIN=0.15 ]]`` frames
     the shot from its subject's bounding box, with that fraction of the
@@ -822,6 +829,20 @@ def parse_camera_tag(raw: str) -> dict:
                       f"to below 0.5, not {val!r} — ignored", file=sys.stderr)
             else:
                 result["margin"] = m
+
+        elif key == "bubble":
+            # Phase C4b2: the size of the speech bubbles of the uncued
+            # lines of this shot ("bubble_scale"), for a fitted shot that
+            # magnifies them (project mode).  Only present when given.
+            try:
+                b = float(val)
+            except ValueError:
+                b = None
+            if b is None or not 0.0 < b <= 2.0:
+                print(f"  [CAMERA] warning: BUBBLE must be a number above 0 "
+                      f"and at most 2, not {val!r} — ignored", file=sys.stderr)
+            else:
+                result["bubble"] = b
 
         else:
             print(f"  [CAMERA] warning: unrecognised sub-key {key!r} — ignored",
@@ -4316,7 +4337,8 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
     if _project is not None:
         # where the project's cast stands (dialogue sides, filler walks)
         for cname in hg_characters:
-            spec = _project["cast"].get(cname.lower().split()[0]) or {}
+            spec = (_project["cast"].get("".join(cname.lower().split()))
+                    or _project["cast"].get(cname.lower().split()[0]) or {})
             off = spec.get("offset")
             if isinstance(off, (list, tuple)) and off:
                 char_positions[cname] = float(off[0])
@@ -4363,8 +4385,17 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
     for i, cname in enumerate(hg_characters):
         palette = _PALETTES[i % len(_PALETTES)]
         key = cname.lower().split()[0]
+        # (Phase C4b2) a CHARACTER line named with the whole name run
+        # together ("GUARD 1" -> name=guard1) keys it, so that GUARD 1
+        # and GUARD 2 are two characters, not one called "guard"
+        joined = "".join(cname.lower().split())
+        if joined != key and joined in _char_annot:
+            key = joined
         char_key[cname] = key
-        char_key[cname.split()[0]] = key
+        if joined == key:
+            char_key.setdefault(cname.split()[0], key)
+        else:
+            char_key[cname.split()[0]] = key
 
         annot = _char_annot.get(key, {})
         # Build: annotation overrides cue-token and Kind-tag
@@ -4579,6 +4610,7 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
     # ── Tracking state ───────────────────────────────────────────────────
     faded_in = set()
     _say_defaults: dict = {}     # (project mode) scenes.<id>.say of the cue file
+    _shot_bubble: list = [None]  # (project mode) the shot's BUBBLE, Phase C4b2
     prop_char_keys = set(prop_char_map.values())
     # Lowercase character name → prop key, for dogs ("ramis" → "dog").
     dog_names = {cname.lower(): ptype
@@ -4756,6 +4788,7 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
             return
         _cue_cuts.clear()
         _shot_no[0] += 1
+        _shot_bubble[0] = cam.get("bubble")
         names = _project["scenes"]
         i = _scene_idx[0]
         stem = names[i] if 0 <= i < len(names) else "opening"
@@ -4994,6 +5027,7 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
                 _scene_idx[0] += 1
                 _scene_starts.append(len(actions))
                 _shot_no[0] = 0
+                _shot_bubble[0] = None
                 _cue_cuts.clear()
                 faded_in.clear()
                 # who the scene's "before" steps bring on
@@ -5103,6 +5137,9 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
                             if key in _say_defaults:
                                 a.update(json.loads(json.dumps(
                                     _say_defaults[key])))
+                            if _project is not None and _shot_bubble[0] \
+                                    and "bubble_scale" not in a:
+                                a["bubble_scale"] = _shot_bubble[0]
                             _emit(a)
 
         # ── Dual dialogue ────────────────────────────────────────────────

@@ -23,7 +23,9 @@ the layers its display asks for, so Blender builds the same layers):
 
 Plain props: ``smoke``, ``whip``, ``ribs`` (foil-wrapped), ``sign``,
 ``tumbleweed``, ``steps``, ``hill``, ``bull``, ``ram`` and ``pen`` (a
-livestock fence).
+livestock fence).  Phase C4b2 adds ``wall``: a stone wall with a place
+to pin a notice on (``pin``) and a top to stand on (``top``): the taxi
+stand's wall, where the donkey reads her scroll, and the terrace.
 """
 from __future__ import annotations
 
@@ -617,6 +619,66 @@ def build_pen(name: str, x=0.0, y=-2.6, width=3.0, height=0.45,
                              parent=parent, attach=attach, attrs=attrs)
 
 
+def build_wall(name: str, x=0.0, y=-2.6, width=3.0, height=1.4,
+               color=None, courses=None, pin=None, label=None,
+               parent=None, attach=None, attrs=None, prop_registry=None,
+               **kwargs) -> VGroup:
+    """A stone wall standing on *y*, centered on *x*, *width* across and
+    *height* high, seen from the front: dressed stone in *courses* rows
+    (default: one every 0.3), each row's joints staggered, and a cap of
+    flat stones along its top.  Named places (``pam_point``): ``top``
+    (the middle of its top, where a figure stands on it), ``pin`` (where
+    a notice is pinned on its face: *pin* ``[dx, dy]`` from its bottom
+    middle, default a third of the way in from its left end and two
+    thirds of the way up), ``left`` and ``right`` (the top corners) and
+    ``foot`` (the middle of its bottom)."""
+    w, h = float(width), float(height)
+    c = color or "#b8a585"
+    x0, x1 = x - w / 2, x + w / 2
+    face = _poly([(x0, y), (x1, y), (x1, y + h), (x0, y + h)], "#6e6150",
+                 c, 1.0, SW)
+    cap_h = min(0.08, 0.12 * h)
+    cap = _poly([(x0 - 0.03, y + h - cap_h), (x1 + 0.03, y + h - cap_h),
+                 (x1 + 0.03, y + h), (x0 - 0.03, y + h)], "#6e6150",
+                "#cdbd9c", 1.0, SW - 0.5)
+    rows = int(courses) if courses else max(1, int(round((h - cap_h)
+                                                         / 0.3)))
+    lines = []
+    joint_c = "#8e7f66"
+    rh = (h - cap_h) / rows
+    for k in range(1, rows):
+        lines.append(_line((x0, y + k * rh), (x1, y + k * rh), joint_c,
+                           1.0))
+    blk = 0.55
+    for k in range(rows):
+        off = (blk / 2) if k % 2 else 0.0
+        bx = x0 + blk - off
+        while bx < x1 - 0.05:
+            lines.append(_line((bx, y + k * rh), (bx, y + (k + 1) * rh),
+                               joint_c, 1.0))
+            bx += blk
+    if pin is not None:
+        pdx, pdy = float(pin[0]), float(pin[1])
+    else:
+        pdx, pdy = -w / 6.0, 2.0 * h / 3.0
+    group = VGroup(face, *lines, cap)
+    _apply_attrs(group, attrs or {})
+    W, H, P = w, h, (pdx, pdy)
+
+    def point(nm, _g=group):
+        # measured on the wall as it stands now
+        c0 = _g.get_center()
+        bx, by = float(c0[0]), float(c0[1]) - H / 2
+        return {"top": (bx, by + H), "pin": (bx + P[0], by + P[1]),
+                "left": (bx - W / 2, by + H), "right": (bx + W / 2, by + H),
+                "foot": (bx, by)}.get(nm)
+
+    group.pam_point = point
+    return _attach_pam_attrs(group, name, "wall", x, y, surface_y=y + h,
+                             attachments={"floor": _p(x, y)},
+                             parent=parent, attach=attach, attrs=attrs)
+
+
 BUILDERS = {
     "taxi_meter": build_taxi_meter,
     "receipt": build_receipt,
@@ -632,4 +694,5 @@ BUILDERS = {
     "bull": build_bull,
     "ram": build_ram,
     "pen": build_pen,
+    "wall": build_wall,
 }

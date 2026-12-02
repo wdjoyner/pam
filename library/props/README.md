@@ -33,8 +33,9 @@ these files change nothing they draw. They are to props what
 | `whip.json` | `whip` | rigid | pick_up, place, give, throw | Phase C4b; its `handle` and `tip` |
 | `ribs.json` | `ribs` | rigid | pick_up, place, give, throw | Phase C4b; foil-wrapped |
 | `tumbleweed.json` | `tumbleweed` | rigid | pick_up, place, give, throw | Phase C4b |
-| `steps.json` | `steps` | support | place_on | Phase C4b; the builder measures `foot`, `step1` ... `top` exactly |
-| `sign.json` | `sign` | support, text_bearing | read | Phase C4b |
+| `steps.json` | `steps` | support | place_on, climb | Phase C4b; the builder measures `foot`, `step1` ... `top` exactly; `climb` (Phase C4b2) goes up and down them |
+| `sign.json` | `sign` | support, text_bearing | read | Phase C4b; read where it stands (Phase C4b2) |
+| `wall.json` | `wall` | support | place_on | Phase C4b2; `top` (role `surface`), `pin` (role `post`: a notice pinned on its face, read where it hangs), `left`, `right`, `foot`; the builder measures them exactly |
 
 A prop type with no file here is a plain rigid prop: it affords
 `pick_up`, `place`, `give` and `throw`, and nothing else.
@@ -49,7 +50,8 @@ renderer):
 * the macros (`pam/macros.py`): what a hand takes, where a prop is put,
   where a sitter's hips go, what is opened, drunk from, filled, what a
   hand presses (`control`, Phase C4b) and where what a prop produces
-  comes out (`outlet`);
+  comes out (`outlet`), what is climbed (`climb`, Phase C4b2) and where
+  a notice is posted (`post`);
 * the validator (`pam/validate.py`): an action a prop does not afford
   (`not-afforded`), a socket it does not have;
 * `trace2blender.py`: an empty on each socket (`socket.<prop>.<name>`).

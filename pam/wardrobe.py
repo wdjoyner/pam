@@ -1087,6 +1087,30 @@ def size_mob(mob, width):
     if isinstance(model, dict):
         model["size"] = [round(float(mob.width), 4),
                          round(float(mob.height), 4)]
+        g = spec_of((getattr(mob, "pam_garment", None) or {}).get("type"))
+        if (g or {}).get("tilt") == "head":
+            # (Phase C4b2) a hat turns with its wearer's head, its box's
+            # bottom middle on the head-top socket: the Blender build
+            # needs its outline, about the middle of its box as it is
+            # drawn before it is turned or mirrored
+            model.update(hat_frame(mob))
+
+
+def hat_frame(mob):
+    """``{"outline": [[x, y], ...]}``: the points of a hat as drawn (not
+    turned, not mirrored), relative to the middle of its bounding box
+    (Phase C4b2: the Blender build turns its model as Manim turns it)."""
+    import numpy as np
+    c = mob.get_center()
+    pts = [np.asarray(m.points)[:, :2]
+           for m in mob.family_members_with_points() if len(m.points)]
+    if not pts:
+        return {}
+    P = np.concatenate(pts) - np.array([float(c[0]), float(c[1])])
+    # (the extremes in every direction are what the build needs; every
+    # fourth point keeps the trace small)
+    return {"outline": [[round(float(x), 4), round(float(y), 4)]
+                        for x, y in P[::4]]}
 
 
 def mirror_mob(mob, sign, about):
@@ -1096,8 +1120,18 @@ def mirror_mob(mob, sign, about):
     cur = float(getattr(mob, "pam_mirror", 1.0) or 1.0)
     if cur == sign:
         return False
-    mob.flip(np.array([0.0, 1.0, 0.0]),
-             about_point=np.array([about[0], about[1], 0.0]))
+    p = np.array([about[0], about[1], 0.0])
+    # (Phase C4b2) a garment turned with its wearer's head keeps its
+    # turn: it is turned back level, mirrored, and turned again (a flip
+    # of a turned shape would turn it the other way, and the next tilt
+    # would be added to that: a cap 20 degrees askew after its wearer
+    # turned round)
+    ang = float(getattr(mob, "pam_angle", 0.0) or 0.0)
+    if ang:
+        mob.rotate(math.radians(-ang), about_point=p)
+    mob.flip(np.array([0.0, 1.0, 0.0]), about_point=p)
+    if ang:
+        mob.rotate(math.radians(ang), about_point=p)
     mob.pam_mirror = sign
     return True
 

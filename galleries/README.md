@@ -15,6 +15,8 @@ place, so that a change shows up where it is easy to see (the plan's
 | `actions/action_ride.json` | Phase C4b: `mount`, `ride_to` and `dismount`, by a small rider (scale 0.3, narrow) and a large one (scale 0.38, broad) on two placeholder donkeys (dogs) |
 | `actions/action_press_produce.json` | Phase C4b: `press` and `produce`: a taxi meter on a table pressed by small, its receipt dropping to the floor; large riding the donkey, leaning to slap the meter between her ears, its receipt flying to small's face |
 | `props/balak_gallery.json` | Phase C4b: the *Balak and Balaam* props: 21 altars on three hills appearing seven at a time (`prop_array`), a pen of bulls and rams that empties, a tumbleweed rolling through it, the taxi meter ticking, dinging and stopped, its receipt printed, the punch card punched, a whip, ribs, a sign and steps |
+| `actions/action_climb.json` | Phase C4b2: `climb`, by a small climber (scale 0.31, narrow) and a large one (scale 0.45, broad): up eight steps together (two climbs as steps of one timed block), along the top, down again backward and at a run, up a slope by its angle and back down it gliding |
+| `actions/action_read_posted.json` | Phase C4b2: a `wall` with a scroll pinned to it, read where it hangs by a placeholder donkey (`dog_read`) a large person reading it too, and a small one reading a sign; the donkey's acting poses (`dog_look_down`, `dog_lean_in`, `dog_hoof_up`) |
 
 `costume/contact_sheet.png` is the costume gallery as it rendered when
 it was made (six frames), `costume/region_contact_sheet.png` the
@@ -23,7 +25,7 @@ gallery.  `actions/contact_sheet.png` has one row of four frames for
 each clip of the action gallery, and `props/contact_sheet.png` is the
 prop gallery. `actions/c4b_contact_sheet.png` has a row for each of
 the two Phase C4b action clips, and `props/balak_contact_sheet.png` is
-the Balak and Balaam gallery (six frames).
+the Balak and Balaam gallery (six frames). `actions/c4b2_contact_sheet.png` has a row for each of the two Phase C4b2 clips.
 
 ```bash
 # from the repository root
@@ -39,4 +41,6 @@ validates and traces the action and prop galleries and builds three of
 the clips in Blender against the replay; each of the ten has a golden
 trace (`tests/golden/`). `tests/test_c4b.py` validates and traces
 the three Phase C4b clips and builds them in Blender against the replay;
-each has a golden trace too.
+each has a golden trace too. `tests/test_c4b2.py` does the same for the two
+Phase C4b2 clips, and traces and builds the five scenes of
+`projects/balak-balaam`.

@@ -379,6 +379,45 @@ ACTING_POSES = {
         "head":   ("head", -0.04, 0.08)}},
     # a step backward, still facing the way he faces: one foot reaching
     # back, the trunk leaning back a little (backing away)
+    # (Phase C4b2) climbing: a knee up for the next step, the trunk
+    # leaning a little into the climb, the arms swinging against the
+    # legs.  The climb macro puts the feet on the treads; these give the
+    # knees, the trunk and the arms.
+    "climb_l": {"base": "standing_side", "bend": 8,
+                "bends": {"lankle": 1, "rankle": 1},
+                "set": {"lankle": ("lhip", 0.30, -0.95),
+                        "rankle": ("rhip", -0.12, -1.95),
+                        "lwrist": ("lshoulder", -0.32, -1.25),
+                        "rwrist": ("rshoulder", 0.42, -1.20)}},
+    "climb_r": {"base": "standing_side", "bend": 8,
+                "bends": {"lankle": 1, "rankle": 1},
+                "set": {"rankle": ("rhip", 0.30, -0.95),
+                        "lankle": ("lhip", -0.12, -1.95),
+                        "rwrist": ("rshoulder", -0.32, -1.25),
+                        "lwrist": ("lshoulder", 0.42, -1.20)}},
+    # (Phase C4b2, Balak and Balaam) a low bow, the arms hanging
+    "bow": {"base": "standing_side", "bend": 50,
+            "set": {"lwrist": ("lshoulder", 0.30, -1.20),
+                    "rwrist": ("rshoulder", 0.40, -1.15)}},
+    # hopping on the left foot, the right knee up, the arms flung out
+    "hop_one": {"base": "standing_side", "move": {"lower": (0.0, 0.10)},
+                "bends": {"rankle": 1},
+                "set": {"rankle": ("rhip", 0.35, -0.95),
+                        "lankle": ("lhip", 0.0, -1.85),
+                        "lwrist": ("lshoulder", -0.70, 0.35),
+                        "rwrist": ("rshoulder", 0.80, 0.45)}},
+    # both hands pushing forward and down: shooing someone back
+    "shoo": {"base": "standing_side", "bend": 10,
+             "set": {"lwrist": ("lshoulder", 1.05, -0.55),
+                     "rwrist": ("rshoulder", 1.15, -0.35)}},
+    # a throwing arm cocked back over the shoulder
+    "cock_arm": {"base": "standing_side", "bend": -8,
+                 "set": {"rwrist": ("rshoulder", -0.55, 0.85),
+                         "lwrist": ("lshoulder", 0.80, 0.10)}},
+    # the throw let go: the arm flung forward
+    "throw_follow": {"base": "standing_side", "bend": 16,
+                     "set": {"rwrist": ("rshoulder", 1.25, -0.10),
+                             "lwrist": ("lshoulder", -0.50, -1.10)}},
     "back_step": {"base": "standing_side", "bend": -4,
                   "bends": {"rankle": 1},
                   "set": {"rankle": ("rhip", -0.62, -2.18)}},

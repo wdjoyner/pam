@@ -1,0 +1,42 @@
+{
+  "_comment": "A stone wall (Phase C4b2): a place on its face to pin a notice on ('pin', role 'post'; a third of the way in from its left end and two thirds of the way up, unless the prop says where with 'pin') and a top to stand or put things on ('top'). The builder measures them exactly (pam_point); these are its places as fractions of its box, for the default pin. The donkey reads the scroll pinned to the taxi stand's wall.",
+  "prop": "wall",
+  "format": 1,
+  "types": [
+    "wall"
+  ],
+  "categories": [
+    "support"
+  ],
+  "sockets": {
+    "top": {
+      "x": 0.0,
+      "y": 0.5
+    },
+    "pin": {
+      "x": -0.1667,
+      "y": 0.1667
+    },
+    "left": {
+      "x": -0.5,
+      "y": 0.5
+    },
+    "right": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "foot": {
+      "x": 0.0,
+      "y": -0.5
+    }
+  },
+  "roles": {
+    "surface": [
+      "top"
+    ],
+    "post": "pin"
+  },
+  "affordances": [
+    "place_on"
+  ]
+}

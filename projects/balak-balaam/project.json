@@ -1,0 +1,24 @@
+{
+ "project": "balak-balaam",
+ "title": "Balak and Balaam",
+ "source": {
+  "file": "source/script.fountain",
+  "copy_of": {
+   "repository": "wdjoyner/writing-guides",
+   "path": "shorts/balak-and-balaam/balak-and-balaam.fountain",
+   "commit": "fc12f0a8e79651ba00be40122dcb650895437200",
+   "sha256": "513ed0ab190e59d89131cb77eeaaab0aac9c3ba282d07f76796f5968a9c5541c",
+   "_comment": "The commit is the head of the writing-guides pull request that proposes the beat notes and staging (branch balak-balaam-pam-staging); once it is merged, nothing in the file changes."
+  },
+  "_comment": "The script in writing-guides is the authoritative literary version; this is a copy of it with the commit it was taken from.  To update it, copy the file again and record the new commit and sha256."
+ },
+ "cues": "cues/animation_cues.json",
+ "sidecar": "pam_sidecar.json",
+ "scenes": [
+  "scene1.json",
+  "scene2.json",
+  "scene3.json",
+  "scene4.json",
+  "scene5.json"
+ ]
+}

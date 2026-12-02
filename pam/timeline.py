@@ -627,7 +627,9 @@ def is_timed_parallel(step) -> bool:
                 or any(k in sub for k in TIMED_KEYS) or is_routine(sub) \
                 or is_prop_transition(sub) or is_timed_tic(sub):
             return True
-    return False
+    # (Phase C4b2) a macro is a timed block itself
+    from pam import macros as _macros
+    return _macros.has_macro(step)
 
 
 def uses_timeline(actions) -> bool:

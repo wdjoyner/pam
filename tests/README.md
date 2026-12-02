@@ -58,6 +58,11 @@ python -m pytest -k c4b      # Phase C4b: riding, press and produce,
                              # layered props, the Balak and Balaam props,
                              # the three C4b clips traced and built in
                              # Blender (about two minutes)
+python -m pytest -k c4b2     # Phase C4b2: climb, the wall and reading
+                             # what is posted, macros in a timed block,
+                             # the two C4b2 clips and the five scenes of
+                             # projects/balak-balaam traced and built in
+                             # Blender (about twenty minutes)
 python -m pytest -k golden   # golden-trace comparison only
 python -m pytest -k validate # validator only (a few seconds)
 ```

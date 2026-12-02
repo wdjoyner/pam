@@ -2714,6 +2714,24 @@ class DogGraph:
         self.pose = target_pose   # store unscaled
         self.offset = new_off
 
+    def _pose_anims(self, target, off):
+        """The ``.animate`` calls that take the dog to *target* at *off*
+        (Phase C4b2: so that a dog can ``morph`` in a timed block, as a
+        person can; the same moves as ``morph_to``)."""
+        t = self._apply_scale(target)
+        if _hooks.active():
+            _hooks.pose_target(self, target, off, local=t)
+        anims = []
+        for n in self.dots:
+            anims.append(self.dots[n].animate.move_to(
+                self._to_world(t[n], off)))
+        for (a, b), line in self.lines.items():
+            pa = self._to_world(t[a], off)
+            pb = self._to_world(t[b], off)
+            if np.linalg.norm(pa - pb) > 0.01:
+                anims.append(line.animate.put_start_and_end_on(pa, pb))
+        return anims
+
     def set_pose(self, target_pose, dx=0.0, dy=0.0):
         new_off = self.offset + np.array([dx, dy, 0.0])
         # v0.9.23 (backburner items 10-11, D1): see morph_to above.
@@ -2799,8 +2817,12 @@ class DogGraph:
             hold=1.2, font_size=18, rt_in=0.4, rt_out=0.3,
             side="right", max_bubble_w=4.5, post_wait=0.0,
             extra_anims=None, bubble_style=None, persist=False,
-            build_only=False):
+            build_only=False, bubble_scale=1.0):
         """Speech bubble above the dog's head.
+
+        ``bubble_scale`` (Phase C4b2, as HumanGraph.say's) draws the
+        bubble at that size, so that it does not loom in a shot that is
+        framed close on the dog.
 
         ``bubble_style`` is accepted for signature parity with
         HumanGraph.say() but is not rendered differently for DogGraph.
@@ -2825,8 +2847,12 @@ class DogGraph:
             head_pos = self.pose["head"] + self.offset
             hx, hy = head_pos[0], head_pos[1]
 
+        k = float(bubble_scale) if bubble_scale else 1.0
+        if k != 1.0:
+            font_size = font_size * k
+            max_bubble_w = max_bubble_w * k
         char_w = 0.113 * (font_size / 20)
-        pad = 0.28
+        pad = 0.28 * k
         usable_w = max_bubble_w - pad * 2
         chars_per_line = max(10, int(usable_w / char_w))
         wrapped = textwrap.fill(text, width=chars_per_line)
@@ -2839,11 +2865,11 @@ class DogGraph:
         x_margin = 0.3
         x_min = -7.1 + x_margin + bw / 2
         x_max =  7.1 - x_margin - bw / 2
-        by = hy + 0.50
+        by = hy + 0.50 * k
         if side == "left":
-            bx = np.clip(hx - bw / 2 - 0.25, x_min, x_max)
+            bx = np.clip(hx - bw / 2 - 0.25 * k, x_min, x_max)
         else:
-            bx = np.clip(hx + bw / 2 + 0.25, x_min, x_max)
+            bx = np.clip(hx + bw / 2 + 0.25 * k, x_min, x_max)
 
         box = RoundedRectangle(
             width=bw, height=bh, corner_radius=0.12,
@@ -2852,11 +2878,11 @@ class DogGraph:
         ).move_to(np.array([bx, by, 0]))
         txt.move_to(box.get_center())
 
-        tail_x = np.clip(hx, bx - bw / 2 + 0.25, bx + bw / 2 - 0.25)
+        tail_x = np.clip(hx, bx - bw / 2 + 0.25 * k, bx + bw / 2 - 0.25 * k)
         tail = Polygon(
-            np.array([tail_x - 0.10, by - bh / 2, 0]),
-            np.array([tail_x + 0.10, by - bh / 2, 0]),
-            np.array([tail_x,        by - bh / 2 - 0.24, 0]),
+            np.array([tail_x - 0.10 * k, by - bh / 2, 0]),
+            np.array([tail_x + 0.10 * k, by - bh / 2, 0]),
+            np.array([tail_x,        by - bh / 2 - 0.24 * k, 0]),
             color=s["head_stroke"], fill_color=s["head_color"],
             fill_opacity=0.95, stroke_width=1.5,
         )

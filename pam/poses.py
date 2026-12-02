@@ -922,6 +922,29 @@ DOG_TROT_CYCLE_LEFT = [
     DOG_TROT_A_LEFT, DOG_TROT_B_LEFT,
 ]
 
+# ── Acting poses for the placeholder donkey (Phase C4b2) ────────────────────
+# Balak and Balaam's donkey is a dog until Phase C5 brings quadruped
+# builds.  She reads a scroll pinned to a wall (head up and forward),
+# looks down at a guard's foot, leans in to whisper, and lifts a hoof
+# over his toes.  Each has a "_left" form (a dog cannot turn round, so a
+# dog facing left takes the "_left" form; morph does not mirror).
+
+DOG_READ = dog_side_pose(head_x=0.98, head_y=0.58, neck_x=0.72,
+                         neck_y=0.32, spine_front_y=0.13)
+DOG_LOOK_DOWN = dog_side_pose(head_x=0.92, head_y=-0.08, neck_x=0.70,
+                              neck_y=0.06)
+DOG_LEAN_IN = dog_side_pose(head_x=1.08, head_y=0.62, neck_x=0.80,
+                            neck_y=0.36, spine_front_x=0.50,
+                            spine_front_y=0.16)
+DOG_HOOF_UP = dog_side_pose(head_x=0.92, head_y=0.28, neck_x=0.68,
+                            neck_y=0.15,
+                            fl_knee_x=0.62, fl_knee_y=-0.12,
+                            fl_paw_x=0.72, fl_paw_y=-0.40)
+DOG_ACTING = {"dog_read": DOG_READ, "dog_look_down": DOG_LOOK_DOWN,
+              "dog_lean_in": DOG_LEAN_IN, "dog_hoof_up": DOG_HOOF_UP}
+DOG_ACTING_LEFT = {f"{k}_left": _flip_dog_pose(v)
+                   for k, v in DOG_ACTING.items()}
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  CAT POSES  (CatGraph, pam/cat.py)
@@ -1641,6 +1664,10 @@ POSES = {
     "dog_sitting":    DOG_SITTING,
     "dog_trot_a":     DOG_TROT_A,
     "dog_trot_b":     DOG_TROT_B,
+    # (Phase C4b2) the placeholder donkey's acting poses, and standing
+    # facing left to come back to
+    "dog_standing_left": DOG_STANDING_LEFT,
+    **DOG_ACTING, **DOG_ACTING_LEFT,
     # cat (CatGraph; facing right — CatGraph mirrors them when facing left)
     **CAT_POSES,
 }
