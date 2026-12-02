@@ -3,7 +3,7 @@
   "format": 1,
   "family": "quadruped",
   "classes": ["DogGraph"],
-  "figure_types": ["dog", "quadruped"],
+  "figure_types": ["dog"],
   "joints": ["head", "neck", "spine_front", "spine_mid", "spine_rear", "tail",
              "fl_hip", "fl_knee", "fl_paw", "fr_hip", "fr_knee", "fr_paw",
              "rl_hip", "rl_knee", "rl_paw", "rr_hip", "rr_knee", "rr_paw"],
@@ -42,5 +42,6 @@
     "gesture":       ["tail_tip", "ear", "head"]
   },
   "capabilities": ["trot", "sit", "speak", "hold_in_mouth", "wear",
-                   "constrain_limbs", "carry_rider"]
+                   "constrain_limbs", "carry_rider", "face", "lap",
+                   "scratch", "bark", "growl", "hoof", "press_with_paw"]
 }

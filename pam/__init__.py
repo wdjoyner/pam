@@ -11,6 +11,9 @@ HumanGraph      — 15-joint human skeleton (front-view default)
 AlienGraph      — short, wide-torso humanoid (e.g. Venusians); green palette
 DogGraph        — 19-joint four-legged skeleton (side-view default)
 CatGraph        — a DogGraph dressed as a kitten (pam/cat.py)
+QuadrupedGraph  — a quadruped build: poodle, retriever, donkey, bull, ram
+                  (pam/quadruped.py, Phase C5a)
+UprightAnimalGraph — an anthropomorphic animal on the biped rig
 GovernorGraph   — rotating dodecahedron with pulse/state/speech (no skeleton)
 
 Body-type builds
@@ -88,6 +91,8 @@ from .figure import (                     # noqa: F401
 )
 
 from .cat import CatGraph                 # noqa: F401,E402
+from .quadruped import (QuadrupedGraph,   # noqa: F401,E402
+                        UprightAnimalGraph)
 
 from .props import (                      # noqa: F401
     build_prop, PROP_TYPES, PROP_DEFAULTS,

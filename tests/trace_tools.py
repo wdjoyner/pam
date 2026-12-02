@@ -90,6 +90,11 @@ FIXTURES = (
     # scroll pinned to it, read by the placeholder donkey; a sign).
     "galleries/actions/action_climb.json",
     "galleries/actions/action_read_posted.json",
+    # Phase C5a: the land animals (quadruped builds, the face, herds and
+    # crowds, an upright animal; the dog and donkey behaviors and the
+    # macros with a mouth).
+    "galleries/animals/animal_builds.json",
+    "galleries/animals/animal_behaviors.json",
 )
 
 # Fixtures written before the timeline existed.  They must keep tracing

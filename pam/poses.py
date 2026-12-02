@@ -945,6 +945,52 @@ DOG_ACTING = {"dog_read": DOG_READ, "dog_look_down": DOG_LOOK_DOWN,
 DOG_ACTING_LEFT = {f"{k}_left": _flip_dog_pose(v)
                    for k, v in DOG_ACTING.items()}
 
+# ── Dog and donkey behaviors (Phase C5a, pam/animal_macros.py) ──────────
+# Lapping from a bowl (the mouth at the floor in front), picking a prop up
+# in the mouth and carrying it, barking (head up and forward), growling
+# (the front end low, the head level and forward), scratching an ear with
+# a back paw (sitting, the head ducked down and back toward the raised
+# hind leg, so that the paw reaches the ear).  Each has a "_left" form.
+
+DOG_LAP = dog_side_pose(head_x=0.80, head_y=-0.36, neck_x=0.64,
+                        neck_y=-0.08, spine_front_y=0.06,
+                        fl_knee_x=0.42, fl_knee_y=-0.36,
+                        fr_knee_x=0.42, fr_knee_y=-0.36)
+DOG_PICK = dog_side_pose(head_x=0.84, head_y=-0.26, neck_x=0.66,
+                         neck_y=-0.02, spine_front_y=0.07)
+DOG_CARRY = dog_side_pose(head_x=0.90, head_y=0.42, neck_x=0.68,
+                          neck_y=0.24, spine_front_y=0.12)
+DOG_BARK = dog_side_pose(head_x=0.96, head_y=0.50, neck_x=0.71,
+                         neck_y=0.30, spine_front_y=0.15,
+                         tail_x=-0.60, tail_y=0.40)
+DOG_GROWL = dog_side_pose(head_x=0.92, head_y=0.04, neck_x=0.68,
+                          neck_y=0.04, spine_front_y=0.00,
+                          fl_hip_y=-0.12, fl_knee_x=0.46, fl_knee_y=-0.38,
+                          fr_hip_y=-0.12, fr_knee_x=0.46, fr_knee_y=-0.38,
+                          tail_x=-0.68, tail_y=0.02)
+DOG_SCRATCH = dog_side_pose(
+    spine_front_x=0.38, spine_front_y=0.06,
+    spine_mid_x=0.00, spine_mid_y=-0.12,
+    spine_rear_x=-0.30, spine_rear_y=-0.34,
+    neck_x=0.30, neck_y=-0.02,
+    head_x=0.06, head_y=-0.17,
+    tail_x=-0.55, tail_y=-0.50,
+    fl_hip_x=0.36, fl_hip_y=-0.05,
+    fl_knee_x=0.36, fl_knee_y=-0.35,
+    fl_paw_x=0.36, fl_paw_y=-0.65,
+    rl_hip_x=-0.20, rl_hip_y=-0.30,
+    rl_knee_x=0.02, rl_knee_y=-0.22,
+    rl_paw_x=0.02, rl_paw_y=-0.02,
+    rr_hip_x=-0.30, rr_hip_y=-0.53,
+    rr_knee_x=-0.02, rr_knee_y=-0.57,
+    rr_paw_x=0.24, rr_paw_y=-0.65,
+)
+DOG_BEHAVIOR = {"dog_lap": DOG_LAP, "dog_pick": DOG_PICK,
+                "dog_carry": DOG_CARRY, "dog_bark": DOG_BARK,
+                "dog_growl": DOG_GROWL, "dog_scratch": DOG_SCRATCH}
+DOG_BEHAVIOR_LEFT = {f"{k}_left": _flip_dog_pose(v)
+                     for k, v in DOG_BEHAVIOR.items()}
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  CAT POSES  (CatGraph, pam/cat.py)
@@ -1668,6 +1714,7 @@ POSES = {
     # facing left to come back to
     "dog_standing_left": DOG_STANDING_LEFT,
     **DOG_ACTING, **DOG_ACTING_LEFT,
+    **DOG_BEHAVIOR, **DOG_BEHAVIOR_LEFT,
     # cat (CatGraph; facing right — CatGraph mirrors them when facing left)
     **CAT_POSES,
 }

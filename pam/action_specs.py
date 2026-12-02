@@ -56,6 +56,8 @@ PLAYER_ACTIONS = frozenset({
     "mount", "ride_to", "dismount", "press", "produce",
     # (Phase C4b2) climbing steps or a slope
     "climb",
+    # (Phase C5a, pam/animal_macros.py) what an animal does
+    "lap", "bark", "growl", "scratch_ear", "hoof_over",
     # a body that changes (Phase C3b)
     "reshape",
     # characters
@@ -136,6 +138,8 @@ def seconds_key(action):
 # asked (``_collect_anims``).
 TIMELINE_ANIMATED = frozenset({
     "morph", "turn", "scale", "slip_on_back", "fade_out",
+    # Phase C5a: the shared face (it moves no joint)
+    "face",
 })
 
 # Locomotion: the runner plays the keyframes of the walk, run or trot
@@ -201,7 +205,7 @@ ROUTINE_OPTIONAL_PHASE = {
 # names its fragment ("react" with "fragment"; Milestone 6).
 TIMELINE_TICS = frozenset({"react"})
 
-TIMELINE_POSE_WRITERS = ((TIMELINE_ANIMATED - {"fade_out"})
+TIMELINE_POSE_WRITERS = ((TIMELINE_ANIMATED - {"fade_out", "face"})
                          | TIMELINE_LOCOMOTION | TIMELINE_ROUTINES
                          | TIMELINE_TICS)
 

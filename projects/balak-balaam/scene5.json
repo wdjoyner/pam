@@ -110,6 +110,20 @@
      "to": "kemuel",
      "joint": "rwrist"
     }
+   },
+   "crowd": {
+    "type": "crowd",
+    "build": "narrow",
+    "x": -1.7,
+    "y": -2.3,
+    "count": 6,
+    "spacing": 0.22,
+    "scale": 0.25,
+    "girth": 0.6,
+    "tunic": "#9c8a6a",
+    "display": {
+     "reach": 0
+    }
    }
   }
  },
@@ -117,7 +131,7 @@
   "action": "fade_in",
   "who": "balak",
   "rt": 0.2,
-  "x": 4.3,
+  "x": 4.6,
   "pose": "standing_side_left",
   "y": 1.6
  },
@@ -133,23 +147,27 @@
   "action": "fade_in",
   "who": "guard1",
   "rt": 0.2,
-  "x": -0.82,
+  "x": -0.54,
   "pose": "standing_side_left",
-  "y": 0.4
+  "y": 0.6
  },
  {
   "action": "fade_in",
   "who": "peasant1",
   "rt": 0.2,
-  "x": -2.0,
-  "pose": "standing_side"
+  "x": -2.3,
+  "pose": "standing_side",
+  "y": 0.12,
+  "z_index": -1
  },
  {
   "action": "fade_in",
   "who": "peasant2",
   "rt": 0.2,
-  "x": -1.62,
-  "pose": "standing_side"
+  "x": -1.7,
+  "pose": "standing_side",
+  "y": 0.12,
+  "z_index": -1
  },
  {
   "action": "fade_in",
@@ -157,7 +175,8 @@
   "rt": 0.2,
   "x": -1.1,
   "pose": "standing_side",
-  "y": 0.2
+  "y": 0.12,
+  "z_index": -1
  },
  {
   "action": "fade_in",
@@ -359,13 +378,13 @@
    {
     "action": "walk_to",
     "who": "balak",
-    "x": 5.0,
+    "x": 5.3,
     "frames": 16
    },
    {
     "action": "walk_to",
     "who": "balak",
-    "x": 3.9,
+    "x": 4.25,
     "frames": 16,
     "at": 18
    },
@@ -375,11 +394,37 @@
     "pose": "standing_side_left",
     "frames": 4,
     "at": 35
+   },
+   {
+    "action": "prop_transition",
+    "prop": "crowd",
+    "display": {
+     "reach": 6
+    },
+    "frames": 10
+   },
+   {
+    "action": "prop_transition",
+    "prop": "crowd",
+    "display": {
+     "reach": 2
+    },
+    "frames": 6,
+    "at": 14
+   },
+   {
+    "action": "prop_transition",
+    "prop": "crowd",
+    "display": {
+     "reach": 6
+    },
+    "frames": 6,
+    "at": 22
    }
   ]
  },
  {
-  "_comment": "# CUE s05_climbs_steps (2 steps): Balaam walks in past the Donkey and climbs the steps, solemn and frown-f"
+  "_comment": "# CUE s05_climbs_steps (3 steps): Balaam walks in past the Donkey and climbs the steps, solemn and frown-f"
  },
  {
   "action": "parallel",
@@ -392,18 +437,43 @@
     "frames_step": 8
    },
    {
+    "action": "walk_to",
+    "who": "guard2",
+    "x": 6.3,
+    "frames": 34
+   },
+   {
+    "action": "morph",
+    "who": "guard2",
+    "pose": "standing_front",
+    "frames": 4,
+    "at": 36
+   }
+  ]
+ },
+ {
+  "action": "parallel",
+  "id": "s05_up2",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "balaam",
+    "x": 2.4,
+    "frames": 16
+   },
+   {
     "action": "climb",
     "who": "kemuel",
     "prop": "steps",
-    "frames_step": 8,
-    "at": 14
+    "frames_step": 8
    },
    {
     "action": "climb",
     "who": "zophar",
     "prop": "steps",
     "frames_step": 8,
-    "at": 30
+    "at": 16,
+    "to": "step7"
    }
   ]
  },
@@ -413,16 +483,9 @@
   "do": [
    {
     "action": "walk_to",
-    "who": "balaam",
-    "x": 2.2,
-    "frames": 16
-   },
-   {
-    "action": "walk_to",
     "who": "kemuel",
-    "x": 1.5,
-    "frames": 12,
-    "at": 4
+    "x": 1.7,
+    "frames": 12
    }
   ]
  },
@@ -702,7 +765,7 @@
   ]
  },
  {
-  "_comment": "# CUE s05_bolts (1 step): Balaam bolts down the terrace steps. Despite their bulk, Zophar and Kemu"
+  "_comment": "# CUE s05_bolts (2 steps): Balaam bolts down the terrace steps. Despite their bulk, Zophar and Kemu"
  },
  {
   "action": "parallel",
@@ -727,6 +790,24 @@
     "prop": "steps",
     "gait": "run",
     "at": 6
+   }
+  ]
+ },
+ {
+  "action": "parallel",
+  "id": "s05_spread",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "kemuel",
+    "x": -1.75,
+    "frames": 6
+   },
+   {
+    "action": "walk_to",
+    "who": "zophar",
+    "x": -1.15,
+    "frames": 4
    }
   ]
  },
@@ -1107,7 +1188,7 @@
    {
     "action": "walk_to",
     "who": "guard1",
-    "x": 3.1,
+    "x": 3.55,
     "frames": 14
    }
   ]

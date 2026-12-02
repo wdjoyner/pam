@@ -193,6 +193,8 @@ SECONDS_KEY = {
     "slip_on_back": "rt",
     "fade_out":     "rt",
     "say":          "hold",
+    # (Phase C5a) the shared face
+    "face":         "rt",
 }
 DEFAULT_SECONDS_KEY = "rt"
 
@@ -211,7 +213,7 @@ TIMED_KEYS = ("frames", "at", "frames_in", "frames_out")
 # Length of a step of a timed block that gives no duration of its own
 # and whose block gives no ``rt``: the parallel block's usual 0.4 s.
 DEFAULT_FRAMES = 6
-ACTION_DEFAULT_FRAMES = {"slip_on_back": 4, "fade_out": 15}
+ACTION_DEFAULT_FRAMES = {"slip_on_back": 4, "fade_out": 15, "face": 1}
 
 # say: the bubble's usual fades and hold (rt_in 0.4, hold 1.2, rt_out 0.3)
 SAY_SECONDS = {"rt_in": 0.4, "hold": 1.2, "rt_out": 0.3}

@@ -306,6 +306,11 @@ def _lookup_pose(name_or_none, default=None, fig=None):
     if name_or_none is None:
         return default or STANDING_FRONT
     key = name_or_none.lower().replace("-", "_").replace(" ", "_")
+    if fig is not None and getattr(fig, "build_spec", None) is not None \
+            and key in POSES and "spine_mid" in POSES[key]:
+        # (Phase C5a) a quadruped build takes a quadruped pose the way it
+        # faces; a "_left" name as it is
+        return fig.facing_pose(key)
     if fig is not None and hasattr(fig, "_bp"):
         # an acting pose (Milestone 6) is built on the figure's own base
         # pose, so that it keeps the figure's build
@@ -3473,6 +3478,30 @@ def act_detach_name_tag(fig, step, scene, name="I.G. NoreMe", *,
     return _empty
 
 
+def act_face(fig, step, scene, name="I.G. NoreMe", *,
+             props=None, cast=None):
+    """Set the shared face (Phase C5a, pam/face.py): ``mouth_open``,
+    ``blink``, ``look`` and, for an animal with moving ears, ``ears``
+    (``ear``: which one).  At once, or over ``frames`` (``rt``)."""
+    from pam import face as _face
+    from pam.quadruped import FaceAnimation
+    try:
+        want = _face.target(fig, step)
+    except ValueError as e:
+        print(f"PAMPlayer face: {name}: {e}; skipping.")
+        return [] if step.get("_collect_anims") else None
+    if step.get("_collect_anims"):
+        return [FaceAnimation(fig, want, rate_func=linear)]
+    rt = step.get("rt")
+    if rt is None and step.get("frames") is not None:
+        rt = float(step["frames"]) / 15.0
+    if not rt:
+        _face.set_face(fig, want)
+        return None
+    scene.play(FaceAnimation(fig, want, rate_func=smooth), run_time=rt)
+    return None
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 #  ACTION REGISTRY
 #  Maps every JSON "action" key to its handler function.
@@ -3484,6 +3513,8 @@ ACTION_REGISTRY: dict[str, callable] = {
     "fade_out":        act_fade_out,
     "turn":            act_turn,
     "morph":           act_morph,
+    # Phase C5a: the shared face (mouth, eyes, ears)
+    "face":            act_face,
     "scale":           act_scale,
     "walk_to":         act_walk_to,
     "run_to":          act_run_to,

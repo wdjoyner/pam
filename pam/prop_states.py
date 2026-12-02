@@ -490,6 +490,13 @@ MACHINES = {
         "states": {"standing": {}},
         "display": {"shown": 0},
     },
+    # Phase C5a (pam/props_animals.py): a crowd whose first "reach"
+    # people reach up
+    "crowd": {
+        "initial": "standing",
+        "states": {"standing": {}},
+        "display": {"reach": 0},
+    },
     # The three patterns PAM already had.
     "doors": {
         "initial": "closed",
@@ -529,6 +536,8 @@ TYPE_MACHINE = {
     # Phase C4b
     "taxi_meter": "meter", "receipt": "printout",
     "punch_card": "punch_card", "prop_array": "array",
+    # Phase C5a
+    "herd": "array", "crowd": "crowd",
 }
 
 # Garments (Phase C2, pam/wardrobe.py): a garment is a prop whose
@@ -561,10 +570,12 @@ INTERACTIVE_TYPES = frozenset({"cup", "mug", "jug", "pitcher", "box",
                                "book",
                                # Phase C4b (pam/props_balak.py)
                                "taxi_meter", "receipt", "punch_card",
-                               "prop_array"})
+                               "prop_array",
+                               # Phase C5a (pam/props_animals.py)
+                               "herd", "crowd"})
 # ... and those of them whose item's y is what they stand on
 STANDING_TYPES = frozenset({"cup", "mug", "jug", "pitcher", "box", "door",
-                            "taxi_meter", "prop_array"})
+                            "taxi_meter", "prop_array", "herd", "crowd"})
 
 # Prop types whose shape is worked out on every frame (Stage 4c).
 DEFORMABLE_TYPES = frozenset({"rope"})
@@ -2746,7 +2757,8 @@ class StateManager:
             fig = spec.get("fig")
             w.rigs[name] = (_rigs.rig_name_for(fig) if fig is not None
                             else _rigs.rig_name_for_type(
-                                spec.get("figure_type"), spec.get("build")))
+                                spec.get("figure_type"), spec.get("build"),
+                                spec.get("behavior")))
         for name, (ptype, spec) in self.declared[1].items():
             if name not in w.types:
                 w.note_prop(name, ptype, spec)

@@ -11,7 +11,7 @@ Notes: Draft 3 — animated short (beat notes and staging for PAM, proposed 2026
 [[ CHARACTER: name=kemuel type=human gender=male build=broad scale=0.95 label=Kemuel ]]
 [[ CHARACTER: name=guard1 type=human gender=male build=medium scale=0.80 label=Guard 1 ]]
 [[ CHARACTER: name=guard2 type=human gender=male build=medium scale=0.80 label=Guard 2 ]]
-[[ CHARACTER: name=donkey type=quadruped gender=female build=stocky scale=0.60 label=Donkey ]]
+[[ CHARACTER: name=donkey type=quadruped gender=female build=donkey scale=0.60 label=Donkey ]]
 
 # 1. THE DELUXE PACKAGE
 

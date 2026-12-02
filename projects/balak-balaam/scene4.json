@@ -97,7 +97,7 @@
   "action": "fade_in",
   "who": "balak",
   "rt": 0.2,
-  "x": 4.3,
+  "x": 4.6,
   "pose": "standing_side_left",
   "y": 1.6
  },
@@ -105,7 +105,7 @@
   "action": "fade_in",
   "who": "guard2",
   "rt": 0.2,
-  "x": 3.25,
+  "x": 3.95,
   "pose": "standing_front",
   "y": 1.6
  },
@@ -113,7 +113,7 @@
   "action": "fade_in",
   "who": "guard1",
   "rt": 0.2,
-  "x": 6.0,
+  "x": 6.4,
   "pose": "standing_front",
   "y": 1.6
  },
@@ -215,13 +215,13 @@
    {
     "action": "walk_to",
     "who": "balak",
-    "x": 5.0,
+    "x": 5.3,
     "frames": 10
    },
    {
     "action": "walk_to",
     "who": "balak",
-    "x": 3.9,
+    "x": 4.6,
     "frames": 10,
     "at": 12
    },
@@ -270,13 +270,13 @@
    {
     "action": "walk_to",
     "who": "balaam",
-    "x": 2.2,
+    "x": 2.8,
     "frames": 16
    },
    {
     "action": "walk_to",
     "who": "kemuel",
-    "x": 1.5,
+    "x": 1.7,
     "frames": 12,
     "at": 4
    }
@@ -694,7 +694,7 @@
    {
     "action": "walk_to",
     "who": "zophar",
-    "x": 1.65,
+    "x": 1.85,
     "frames": 12,
     "at": 6
    },

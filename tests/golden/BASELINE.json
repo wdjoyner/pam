@@ -454,6 +454,54 @@
         "pam_version": "1.0.1",
         "recorded": "2026-12-02"
       }
+    },
+    "galleries/animals/animal_builds.json": {
+      "golden": "animal_builds.trace.json",
+      "fixture_sha256": "a2034a18057188ff35df8c75de99846fd71a9f0a2ad44b5ba958c54d9b8afa6c",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 10.8,
+      "cast": [
+        "person",
+        "jenny",
+        "ferdinand",
+        "aries",
+        "randy",
+        "polly",
+        "mio",
+        "tabby",
+        "kit",
+        "professor"
+      ],
+      "plays": 74,
+      "pieces": 14,
+      "recorded_at": {
+        "commit": "27b418debb400845a8a35547f32a6e581496de86",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-02"
+      }
+    },
+    "galleries/animals/animal_behaviors.json": {
+      "golden": "animal_behaviors.trace.json",
+      "fixture_sha256": "0837c12174211b39c68be470402b953968e0df9847cab1118ff1e647457a88ab",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 18.6667,
+      "cast": [
+        "polly",
+        "randy",
+        "jenny",
+        "alice"
+      ],
+      "plays": 219,
+      "pieces": 178,
+      "recorded_at": {
+        "commit": "27b418debb400845a8a35547f32a6e581496de86",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-02"
+      }
     }
   },
   "reference": {

@@ -6,9 +6,9 @@
   "copy_of": {
    "repository": "wdjoyner/writing-guides",
    "path": "shorts/balak-and-balaam/balak-and-balaam.fountain",
-   "commit": "fc12f0a8e79651ba00be40122dcb650895437200",
-   "sha256": "513ed0ab190e59d89131cb77eeaaab0aac9c3ba282d07f76796f5968a9c5541c",
-   "_comment": "The commit is the head of the writing-guides pull request that proposes the beat notes and staging (branch balak-balaam-pam-staging); once it is merged, nothing in the file changes."
+   "commit": "6effa1a7f42b46bcbca9002c81e5f1556fb370b3",
+   "sha256": "bd988a6d158ea680891e522967c8e5dcb5eb1c0ded7b7d50a6a7a2de52559503",
+   "_comment": "The commit is the head of the writing-guides pull request that gives the Donkey her build (branch balak-balaam-real-donkey, PAM Phase C5a); once it is merged, nothing in the file changes."
   },
   "_comment": "The script in writing-guides is the authoritative literary version; this is a copy of it with the commit it was taken from.  To update it, copy the file again and record the new commit and sha256."
  },

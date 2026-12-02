@@ -34,7 +34,9 @@ def dist(p, q):
 
 def test_every_rig_description_is_well_formed():
     assert set(rigs.names()) == {"human", "alien", "dog", "cat",
-                                 "governor"}
+                                 "governor",
+                                 # Phase C5a: the quadruped builds
+                                 "quadruped"}
     for name in rigs.names():
         assert rigs.check(rigs.load(name)) == [], name
 

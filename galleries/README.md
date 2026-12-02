@@ -17,6 +17,8 @@ place, so that a change shows up where it is easy to see (the plan's
 | `props/balak_gallery.json` | Phase C4b: the *Balak and Balaam* props: 21 altars on three hills appearing seven at a time (`prop_array`), a pen of bulls and rams that empties, a tumbleweed rolling through it, the taxi meter ticking, dinging and stopped, its receipt printed, the punch card punched, a whip, ribs, a sign and steps |
 | `actions/action_climb.json` | Phase C4b2: `climb`, by a small climber (scale 0.31, narrow) and a large one (scale 0.45, broad): up eight steps together (two climbs as steps of one timed block), along the top, down again backward and at a run, up a slope by its angle and back down it gliding |
 | `actions/action_read_posted.json` | Phase C4b2: a `wall` with a scroll pinned to it, read where it hangs by a placeholder donkey (`dog_read`) a large person reading it too, and a small one reading a sign; the donkey's acting poses (`dog_look_down`, `dog_lean_in`, `dog_hoof_up`) |
+| `animals/animal_builds.json` | Phase C5a: every quadruped build (`library/builds/quadrupeds.json`) at life-size proportions next to a person; the kitten, cat and Siamese builds; an anthropomorphic retriever on the biped rig; a herd of bulls and one of rams thinning (`herd`, display `shown`) and a crowd raising its arms one after another (`crowd`, display `reach`); two animals talking, and the `face` step (blink, look, ears, mouth) |
+| `animals/animal_behaviors.json` | Phase C5a: `lap` (a poodle at a bowl), `bark`, `growl`, `scratch_ear` (a retriever's near ear ends up flopped), `pick_up` in the mouth and `give` to a person, `hoof_over` (a donkey's forefoot over the person's foot, kept while she talks, then released) |
 
 `costume/contact_sheet.png` is the costume gallery as it rendered when
 it was made (six frames), `costume/region_contact_sheet.png` the
@@ -25,7 +27,7 @@ gallery.  `actions/contact_sheet.png` has one row of four frames for
 each clip of the action gallery, and `props/contact_sheet.png` is the
 prop gallery. `actions/c4b_contact_sheet.png` has a row for each of
 the two Phase C4b action clips, and `props/balak_contact_sheet.png` is
-the Balak and Balaam gallery (six frames). `actions/c4b2_contact_sheet.png` has a row for each of the two Phase C4b2 clips.
+the Balak and Balaam gallery (six frames). `actions/c4b2_contact_sheet.png` has a row for each of the two Phase C4b2 clips, and `animals/contact_sheet.png` a row for each of the two Phase C5a clips.
 
 ```bash
 # from the repository root
@@ -43,4 +45,5 @@ trace (`tests/golden/`). `tests/test_c4b.py` validates and traces
 the three Phase C4b clips and builds them in Blender against the replay;
 each has a golden trace too. `tests/test_c4b2.py` does the same for the two
 Phase C4b2 clips, and traces and builds the five scenes of
-`projects/balak-balaam`.
+`projects/balak-balaam`; `tests/test_c5a.py` for the two Phase C5a
+clips (with the frame probe: where Manim drew each animal's parts).

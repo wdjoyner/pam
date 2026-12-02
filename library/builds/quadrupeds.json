@@ -1,0 +1,276 @@
+{
+  "format": 1,
+  "_comment": [
+    "Quadruped builds (Phase C5a of pam-characters-wardrobe-props_plan.tex).",
+    "A build is a species or a breed on the 19-joint quadruped skeleton: its proportions stretch every quadruped pose about the floor, and its parts (muzzle, ears, horns, tail, mane, hooves) are drawn over the skeleton (pam/animal_shapes.py).",
+    "'family' says which class draws it: 'cat' builds are CatGraph (pam/cat.py) with a size, a coat and markings; 'quadruped' builds are QuadrupedGraph (pam/quadruped.py).",
+    "'withers' is the height of the back at the shoulders at scale 1, in stage units (a person at scale 1 stands about 5.9 units from ankle to the top of the head), so that a cast 'scale' means the same for an animal as for a person.",
+    "See README.md in this folder for every key."
+  ],
+  "builds": {
+    "kitten": {
+      "family": "cat",
+      "withers": 0.45,
+      "style": {
+        "coat": "#e8873a",
+        "markings": "tabby",
+        "marking_color": "#b35a1f"
+      }
+    },
+    "cat": {
+      "family": "cat",
+      "withers": 0.85,
+      "style": {
+        "coat": "#9a9a9a",
+        "markings": "tabby",
+        "marking_color": "#5e5e5e"
+      }
+    },
+    "siamese": {
+      "family": "cat",
+      "withers": 0.85,
+      "style": {
+        "coat": "#efe4cf",
+        "markings": "points",
+        "marking_color": "#4a3328",
+        "eye_color": "#3f86d6",
+        "outline_color": "#fff8ec"
+      }
+    },
+    "poodle": {
+      "family": "quadruped",
+      "withers": 1.3,
+      "proportions": {
+        "length": 0.95,
+        "height": 1.2,
+        "neck": 1.15,
+        "tail": 0.8
+      },
+      "head": {
+        "radius": 0.22,
+        "muzzle": [
+          1.0,
+          0.42
+        ],
+        "droop": 8,
+        "topknot": 0.55
+      },
+      "body": {
+        "top": 0.08,
+        "belly": 0.15,
+        "round": 0.13
+      },
+      "legs": {
+        "width": 6.5,
+        "pompoms": 0.07
+      },
+      "ears": {
+        "style": "floppy",
+        "length": 1.05,
+        "width": 0.62
+      },
+      "tail": {
+        "style": "joint",
+        "pompom": 0.11
+      },
+      "standing": "dog_standing",
+      "colors": {
+        "coat": "#f6f1ea",
+        "muzzle": "#efe6da",
+        "nose": "#2a1f1f",
+        "ear": "#ece3d6",
+        "outline": "#b9ad9c"
+      }
+    },
+    "retriever": {
+      "family": "quadruped",
+      "withers": 1.85,
+      "proportions": {
+        "length": 1.05,
+        "height": 1.0,
+        "neck": 1.0,
+        "tail": 1.1
+      },
+      "head": {
+        "radius": 0.24,
+        "muzzle": [
+          1.05,
+          0.5
+        ],
+        "droop": 10
+      },
+      "body": {
+        "top": 0.1,
+        "belly": 0.19,
+        "round": 0.15
+      },
+      "legs": {
+        "width": 7.5
+      },
+      "ears": {
+        "style": "floppy",
+        "length": 0.95,
+        "width": 0.6
+      },
+      "tail": {
+        "style": "plume",
+        "width": 1.6
+      },
+      "standing": "dog_standing",
+      "colors": {
+        "coat": "#d9a44e",
+        "muzzle": "#e7bd73",
+        "nose": "#2a1f1f",
+        "ear": "#c08a38",
+        "outline": "#7a5420"
+      }
+    },
+    "donkey": {
+      "family": "quadruped",
+      "withers": 3.4,
+      "proportions": {
+        "length": 1.1,
+        "height": 1.25,
+        "neck": 1.25,
+        "tail": 1.0
+      },
+      "head": {
+        "radius": 0.25,
+        "muzzle": [
+          1.45,
+          0.9
+        ],
+        "droop": 30
+      },
+      "body": {
+        "top": 0.1,
+        "belly": 0.22,
+        "round": 0.17
+      },
+      "legs": {
+        "width": 8.0
+      },
+      "hooves": true,
+      "mane": true,
+      "ears": {
+        "style": "long",
+        "length": 2.3,
+        "width": 0.5
+      },
+      "tail": {
+        "style": "hang",
+        "length": 0.62,
+        "tuft": 0.09
+      },
+      "standing": "dog_standing",
+      "colors": {
+        "coat": "#8a8f98",
+        "muzzle": "#dcd8d0",
+        "nose": "#3a3432",
+        "ear": "#7a7f88",
+        "inner_ear": "#d9c7bf",
+        "mane": "#4a4d55",
+        "hoof": "#2f2a28",
+        "outline": "#3f434a"
+      }
+    },
+    "bull": {
+      "family": "quadruped",
+      "withers": 4.0,
+      "proportions": {
+        "length": 1.25,
+        "height": 1.05,
+        "neck": 0.8,
+        "tail": 1.0
+      },
+      "head": {
+        "radius": 0.27,
+        "muzzle": [
+          1.0,
+          0.8
+        ],
+        "droop": 32
+      },
+      "body": {
+        "top": 0.14,
+        "belly": 0.27,
+        "round": 0.2
+      },
+      "legs": {
+        "width": 9.0
+      },
+      "hooves": true,
+      "horns": "bull",
+      "ears": {
+        "style": "small",
+        "length": 0.6,
+        "width": 0.38
+      },
+      "tail": {
+        "style": "hang",
+        "length": 0.7,
+        "tuft": 0.08
+      },
+      "standing": "dog_standing",
+      "colors": {
+        "coat": "#7a4a2a",
+        "muzzle": "#c9a58a",
+        "nose": "#3a2418",
+        "ear": "#6a3e22",
+        "horn": "#efe6d0",
+        "hoof": "#2b1d14",
+        "outline": "#3a2616"
+      }
+    },
+    "ram": {
+      "family": "quadruped",
+      "withers": 2.6,
+      "proportions": {
+        "length": 1.0,
+        "height": 0.95,
+        "neck": 0.8,
+        "tail": 0.45
+      },
+      "head": {
+        "radius": 0.21,
+        "muzzle": [
+          1.05,
+          0.55
+        ],
+        "droop": 35
+      },
+      "body": {
+        "top": 0.13,
+        "belly": 0.22,
+        "round": 0.21,
+        "wool": true
+      },
+      "legs": {
+        "width": 5.5
+      },
+      "hooves": true,
+      "horns": "ram",
+      "ears": {
+        "style": "small",
+        "length": 0.55,
+        "width": 0.35
+      },
+      "tail": {
+        "style": "hang",
+        "length": 0.28
+      },
+      "standing": "dog_standing",
+      "colors": {
+        "coat": "#ece4cf",
+        "muzzle": "#4a3a2c",
+        "nose": "#2a2018",
+        "head": "#4a3a2c",
+        "ear": "#4a3a2c",
+        "horn": "#b8a37a",
+        "hoof": "#2a2018",
+        "leg": "#4a3a2c",
+        "outline": "#9c927c"
+      }
+    }
+  }
+}

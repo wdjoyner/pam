@@ -436,6 +436,28 @@ def best_native(rate, tol):
 #  Trace loading (v1 compatibility)
 # ═════════════════════════════════════════════════════════════════════════
 
+def _free_animal_holds(T):
+    """(Phase C5a) A prop in a four-legged animal's mouth or paw rides on
+    a socket worked out from the drawn muzzle or paw, not on a joint at
+    a fixed offset, so it follows its traced box (its moves) instead:
+    the hold is set apart as "_animal_holds".  A prop that follows an
+    animal (a meter between the ears) and an upright animal's hands are
+    held as before."""
+    cast = T.get("cast") or {}
+    for rec in T.get("prop_objects") or ():
+        keep, free = [], []
+        for h in rec.get("holds") or ():
+            A = (cast.get(h.get("char")) or {}).get("animal")
+            if A and A.get("family") != "upright" \
+                    and h.get("start") != "follows" and rec.get("moves"):
+                free.append(h)
+            else:
+                keep.append(h)
+        if free:
+            rec["holds"] = keep
+            rec["_animal_holds"] = free
+
+
 def load_trace(path):
     """The trace at *path* (or a trace dict, which is copied), with the
     sampled pieces kept apart (version 5) and version 1 converted."""
@@ -452,6 +474,7 @@ def load_trace(path):
                 T["sampled"][name] = sp
                 T["tracks"][name] = [p for p in tr
                                      if p.get("kind") != "sampled"]
+        _free_animal_holds(T)
         return T
     # ── version 1: snapshots at play/wait boundaries -> linear pieces ──
     S = T["samples"]
@@ -880,6 +903,12 @@ class LocoRun:
         t = np.asarray(t, float)
         X = self.raw(t)
         if not self.has_legs:
+            return X
+        if self.opt.locomotion == "exact" and not self.opt.footlock \
+                and not self.opt.bob:
+            # (Phase C5a) the walk exactly as traced: no leg is solved
+            # again, so a knee that bends backward in a held pose (an
+            # upright animal's standing_side_left) is not flipped
             return X
         ji = self.ji
         tgt, locked = self._targets(t, X)
@@ -2073,6 +2102,285 @@ def unit_cone_mesh(bpy, ratio):
     return me
 
 
+# ── animals (Phase C5a) ───────────────────────────────────────────────────
+# A cat (CatGraph) or a quadruped build (QuadrupedGraph) is drawn in Manim
+# with a body, a neck, a muzzle, ears, eyes, a mouth, a tail (and horns, a
+# mane, hooves) worked out from its joints and its face on every frame by
+# pam/animal_shapes.py.  The Blender build reads the same file (by its
+# path: it imports nothing of pam), works the same points out from the
+# replayed joints and the traced face ("faces") on every frame, keys an
+# empty on each, and hangs rigid pieces on the empties as the rest of a
+# figure is built: a capsule between two empties (body, neck, muzzle,
+# tail, horns, mane), a cone for an ear, a ball for an eye, the nose, a
+# hoof; the mouth is a dark ball scaled by mouth_open, so the muzzle
+# talks as the trace says it did.  The empties are named
+# "<name>.animal.<point>"; tests/blender_parity_probe.py reads them.
+
+_ANIMAL_SHAPES = [None]
+
+
+def animal_shapes():
+    """pam/animal_shapes.py, loaded by its path (without pam/__init__,
+    which needs Manim)."""
+    if _ANIMAL_SHAPES[0] is None:
+        import importlib.util
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "pam", "animal_shapes.py")
+        spec = importlib.util.spec_from_file_location("pam_animal_shapes",
+                                                      path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _ANIMAL_SHAPES[0] = mod
+    return _ANIMAL_SHAPES[0]
+
+
+# the dog skeleton's edges and joints that an animal's body hides (as
+# pam/cat.py and pam/quadruped.py hide them in Manim)
+ANIMAL_HIDDEN_EDGES = {
+    ("head", "neck"), ("neck", "spine_front"), ("spine_front", "spine_mid"),
+    ("spine_mid", "spine_rear"), ("spine_rear", "tail"),
+    ("spine_mid", "fl_hip"), ("spine_mid", "rl_hip"),
+    ("spine_front", "fl_hip"), ("spine_front", "fr_hip"),
+    ("spine_rear", "rl_hip"), ("spine_rear", "rr_hip"),
+}
+ANIMAL_SHOWN_JOINTS = {"head", "fl_knee", "fl_paw", "fr_knee", "fr_paw",
+                       "rl_knee", "rl_paw", "rr_knee", "rr_paw"}
+
+
+def face_at(rows, f):
+    """The traced face of frame *f* ("faces" rows: [[frame, face], ...])."""
+    cur = None
+    for fr, row in rows or ():
+        if fr > f:
+            break
+        cur = row
+    return cur or {}
+
+
+def animal_points(T, name, replay=None):
+    """``{frame: anchors}`` for animal *name* on every frame of the
+    trace, worked out from the replayed joints and its face as Manim
+    worked them out (trace_replay.Replay.animal_points)."""
+    import trace_replay as tr
+    r = replay or tr.Replay(T)
+    n = int(math.floor(float(T["duration"]) * 15 + 0.5))
+    out = {}
+    for f in range(n + 1):
+        try:
+            A = r.animal_points(name, f)
+        except KeyError:
+            A = None
+        if A:
+            out[f] = A
+    return out
+
+
+def _key_locations(ob, rows, fps):
+    """Key ob.location on Blender frame 1 + fps/15 f for every
+    ``(f, (x, z))`` of *rows*, linearly between."""
+    if not rows:
+        return
+    ob.location = (rows[0][1][0], 0.0, rows[0][1][1])
+    ob.keyframe_insert("location", frame=1)
+    for fc in _id_fcurves(ob):
+        if fc.data_path != "location":
+            continue
+        i = fc.array_index
+        if i == 1:
+            continue
+        kps = fc.keyframe_points
+        kps.clear()
+        kps.add(len(rows))
+        co = []
+        for f, xy in rows:
+            co += [1.0 + f * fps / 15.0, float(xy[0] if i == 0 else xy[1])]
+        kps.foreach_set("co", co)
+        for kp in kps:
+            kp.interpolation = "LINEAR"
+        fc.update()
+
+
+def _key_scale(ob, rows, fps):
+    """Key ob.scale (x, y, z) on the frames of *rows* (only where it
+    changes), constant in between... linear, as the face moves."""
+    last = None
+    for f, sc_ in rows:
+        if last is not None and all(abs(a - b) < 1e-5
+                                    for a, b in zip(last, sc_)):
+            continue
+        ob.scale = sc_
+        ob.keyframe_insert("scale", frame=1.0 + f * fps / 15.0)
+        last = sc_
+    if ob.animation_data and ob.animation_data.action:
+        for fc in _id_fcurves(ob):
+            if fc.data_path == "scale":
+                for kp in fc.keyframe_points:
+                    kp.interpolation = "LINEAR"
+
+
+def build_animal(bpy, col, name, T, opt, root, ball_me, bone_me, meshes,
+                 replay=None):
+    """The parts of animal *name* (a cat or a quadruped build); see the
+    comment above.  Adds every mesh to *meshes* and returns a summary."""
+    sh = animal_shapes()
+    info = T["cast"][name]
+    A = info["animal"]
+    pts = animal_points(T, name, replay)
+    if not pts:
+        return {}
+    frames = sorted(pts)
+    names = [a for a in pts[frames[0]] if not a.startswith("_")]
+    empties = {}
+    for a in names:
+        e = bpy.data.objects.new(f"{name}.animal.{a}", None)
+        e.empty_display_size = 0.03
+        e.parent = root
+        col.objects.link(e)
+        _key_locations(e, [(f, pts[f][a]) for f in frames if a in pts[f]],
+                       opt.fps)
+        empties[a] = e
+    S = pts[frames[0]]["_sizes"]
+    if A["family"] in ("quadruped", "upright"):
+        spec = A["spec"]
+        colors = spec.get("colors") or {}
+        coat = colors.get("coat", "#8a8f98")
+    else:
+        spec = {}
+        colors = {}
+        cs = A.get("style") or {}
+        coat = cs.get("coat") or "#e8873a"
+        colors = {"coat": coat,
+                  "muzzle": cs.get("marking_color") if cs.get("markings")
+                  in ("tuxedo", "points") else coat,
+                  "nose": cs.get("nose_color") or "#F2A0B6",
+                  "eye": cs.get("eye_color") or "#1B2230",
+                  "ear": cs.get("marking_color") if cs.get("markings")
+                  == "points" else coat,
+                  "tail": cs.get("marking_color") if cs.get("markings")
+                  == "points" else coat}
+    mats = {}
+
+    def mat(hx):
+        hx = hx or coat
+        if hx not in mats:
+            mats[hx] = material(bpy, f"{name} animal {hx}", hex_rgba(hx))
+        return mats[hx]
+
+    built = []
+
+    def capsule(tag, a, b, r, color, ratio=1.0):
+        if a not in empties or b not in empties or r <= 0:
+            return None
+        me = unit_cone_mesh(bpy, ratio) if abs(ratio - 1.0) > 1e-3 \
+            else bone_me
+        ob = bpy.data.objects.new(f"{name}.animal_part.{tag}", me)
+        col.objects.link(ob)
+        ob.material_slots[0].link = "OBJECT"
+        ob.material_slots[0].material = mat(color)
+        ob.scale = (r, 1.0, r)
+        c1 = ob.constraints.new("COPY_LOCATION")
+        c1.target = empties[a]
+        c2 = ob.constraints.new("STRETCH_TO")
+        c2.target = empties[b]
+        c2.rest_length = 1.0
+        c2.volume = "NO_VOLUME"
+        built.append(ob)
+        # round ends
+        for end in (a, b):
+            if ratio != 1.0 and end == b:
+                continue
+            ball(f"{tag}.{end}", end, r, color)
+        return ob
+
+    def ball(tag, a, r, color, flat=(1.0, 1.0, 1.0)):
+        if a not in empties:
+            return None
+        ob = bpy.data.objects.new(f"{name}.animal_part.{tag}", ball_me)
+        col.objects.link(ob)
+        ob.material_slots[0].link = "OBJECT"
+        ob.material_slots[0].material = mat(color)
+        ob.parent = empties[a]
+        ob.location = (0, 0, 0)
+        ob.scale = (r * flat[0], r * flat[1], r * flat[2])
+        built.append(ob)
+        return ob
+
+    # body (and a cat's haunch), neck, muzzle (an upright animal has the
+    # person's body)
+    capsule("body", "body_rear", "body_front", S.get("body", 0.1),
+            coat)
+    if "haunch" in empties:
+        ball("haunch", "haunch", S.get("body", 0.1) * 1.05, coat)
+    if "neck_base" in empties:
+        capsule("neck", "neck_base", "neck_top", S.get("neck", 0.08) * 0.9,
+                coat, 0.7)
+    if "muzzle_back" in empties:
+        capsule("muzzle", "muzzle_back", "muzzle_tip",
+                S.get("muzzle", 0.05), colors.get("muzzle", coat), 0.85)
+    else:
+        ball("muzzle", "muzzle_tip", S.get("muzzle", 0.05),
+             colors.get("muzzle", coat), (1.0, 0.8, 0.7))
+    # ears
+    ear_col = colors.get("ear", coat)
+    for side in ("near", "far"):
+        capsule(f"ear_{side}", f"ear_{side}_base", f"ear_{side}_tip",
+                S.get("ear", 0.04), ear_col, 0.25)
+    # tail
+    tw = S.get("tail") or 0.0
+    if not tw:
+        lw = float(((A.get("style") or {}).get("leg_width")) or 7.0)
+        tw = lw * float(A.get("size", 1.0)) * 1.1 / 100.0 / 2.0
+    for i in range(3):
+        capsule(f"tail_{i}", f"tail_{i}", f"tail_{i + 1}", tw,
+                colors.get("tail", coat))
+    for extra in ("tuft", "tail_pompom", "topknot"):
+        if extra in empties:
+            ball(extra, extra, S.get(extra, 0.05),
+                 colors.get("mane", "#3a3a3a") if extra == "tuft" else coat)
+    for leg in ("fl", "fr", "rl", "rr"):
+        if f"hoof_{leg}" in empties:
+            ball(f"hoof_{leg}", f"hoof_{leg}", S.get("hoof", 0.04),
+                 colors.get("hoof", "#2a2a2a"), (1.2, 1.0, 0.8))
+        if f"pompom_{leg}" in empties:
+            ball(f"pompom_{leg}", f"pompom_{leg}", S.get("pompom", 0.05),
+                 coat)
+    if "mane_0" in empties:
+        capsule("mane_0", "mane_0", "mane_1", S.get("mane", 0.03),
+                colors.get("mane", "#444444"))
+        capsule("mane_1", "mane_1", "mane_2", S.get("mane", 0.03),
+                colors.get("mane", "#444444"))
+    for side in ("near", "far"):
+        hs = [f"horn_{side}_{i}" for i in range(4) if f"horn_{side}_{i}"
+              in empties]
+        for i in range(len(hs) - 1):
+            capsule(f"horn_{side}_{i}", hs[i], hs[i + 1], S.get("horn", 0.03),
+                    colors.get("horn", "#efe6d0"),
+                    0.6 if i == len(hs) - 2 else 1.0)
+    # the face: eyes, nose, mouth (keyed by the traced face)
+    rows = (T.get("faces") or {}).get(name) or []
+    eye_col = colors.get("eye", "#1B2230")
+    for side in ("near", "far"):
+        ob = ball(f"eye_{side}", f"eye_{side}", 1.0, eye_col)
+        if ob is not None:
+            _key_scale(ob, [(f, (pts[f]["_sizes"]["eye_w"], 0.02,
+                                 pts[f]["_sizes"]["eye_h"]))
+                            for f in frames], opt.fps)
+            ob.location = (0, -0.05, 0)
+    ball("nose", "nose", S.get("nose", 0.03), colors.get("nose", "#2a1f1f"))
+    mouth = ball("mouth", "mouth", 1.0, MOUTH_COLOR)
+    if mouth is not None:
+        mouth.location = (0, -0.04, 0)
+        _key_scale(mouth, [(f, (pts[f]["_sizes"]["mouth_w"], 0.02,
+                                pts[f]["_sizes"]["mouth_h"]))
+                           for f in frames], opt.fps)
+    meshes.extend(built)
+    _ = sh
+    return {"anchors": len(empties), "parts": len(built),
+            "talking_frames": sum(1 for f in frames
+                                  if face_at(rows, f).get("mouth_open", 0)
+                                  > 0.05)}
+
+
 def narrow_hips(keys, joints, f):
     """Pull the two hip joints toward their midpoint by factor *f* in
     every key (male figures: narrower hips under wide shoulders).  The
@@ -3115,6 +3423,11 @@ def prop_keys(plan, plans, T, rates, opt, native, joints_of):
     free.append((0.0, free_vec(cur, 0.0), ("LINEAR", "AUTO")))
     for m in rec.get("moves", []):
         nat = native.get(m["rate"]) if m["t1"] > m["t0"] else None
+        if opt.exact and m["rate"] != "linear":
+            # (Phase C5a) --exact: a prop's move keeps Manim's own rate
+            # too, as a figure's does (a meter on a donkey's head follows
+            # its traced box, see _free_animal_holds)
+            nat = None
         free.append((m["t0"], free_vec(m["from"], m["t0"]),
                      (nat[0], nat[1]) if nat else ("LINEAR", "AUTO")))
         if nat is None and m["t1"] > m["t0"] and m["rate"] in rates:
@@ -5625,6 +5938,7 @@ def build(trace_path, out_path, opt=None):
     ball_me = unit_ball_mesh(bpy)
     stats = {}
     mouth_mat = [None]          # made on first use
+    animal_replay = [None]      # (Phase C5a) made on first use
     all_empties = {}
     ob_builder = OverlayBuilder(bpy, sc, T, rates, opt, tilt, all_empties) \
         if (opt.overlays or opt.labels) and opt.look != "flat" else None
@@ -5664,9 +5978,14 @@ def build(trace_path, out_path, opt=None):
         col.objects.link(root)
         keys, nbake = assemble_character(name, T, rates, opt, native)
         stats[name] = {"keys": len(keys.f), "baked": nbake}
-        # a cat is built as a dog until it has a Blender build of its own
-        # (Phase C5)
-        is_dog = info.get("class") in ("DogGraph", "CatGraph")
+        # a dog, a cat or a quadruped build; a cat and a build get their
+        # body, ears, face and tail below (Phase C5a)
+        is_dog = info.get("class") in ("DogGraph", "CatGraph",
+                                       "QuadrupedGraph")
+        animal = info.get("animal") if opt.look != "flat" else None
+        # (the skeleton an animal's body hides: a four-legged one's)
+        animal4 = animal if animal and animal.get("family") in (
+            "quadruped", "cat") else None
         chest = has_chest(joints, opt.look) and not is_dog
         female = is_female(name, info, opt) if chest else False
         if chest and not female and abs(opt.hips - 1.0) > 1e-6:
@@ -5732,9 +6051,11 @@ def build(trace_path, out_path, opt=None):
                        keys)
             if chest and (j in INNER_JOINTS or (opt.hem > 0 and j in HEM_JOINTS)):
                 continue                  # hidden inside the chest
+            if animal4 and j not in ANIMAL_SHOWN_JOINTS:
+                continue                  # inside the animal's body
             if j == "head":
                 r = (info.get("head_radius", 0.28) if opt.look == "flat"
-                     else HEAD_R * sf)
+                     or animal else HEAD_R * sf)
             else:
                 r = JOINT_R if opt.look == "flat" else jr.get(j, LIMB_R * sf)
                 if opt.look != "flat" and j in HINGES:
@@ -5753,6 +6074,14 @@ def build(trace_path, out_path, opt=None):
             ball.scale = (r, r, r)
             if j == "head":
                 head_ball, head_r = ball, r
+                if animal:
+                    # (Phase C5a) the animal's own head color
+                    _ac = ((animal.get("spec") or {}).get("colors") or {})
+                    _hx = _ac.get("head") or _ac.get("coat") or (
+                        (animal.get("style") or {}).get("coat"))
+                    if _hx:
+                        ball.material_slots[0].material = material(
+                            bpy, f"{name} head {_hx}", hex_rgba(_hx))
             else:
                 meshes.append(ball)
         if chest and keys.f:
@@ -5798,6 +6127,8 @@ def build(trace_path, out_path, opt=None):
                 continue
             if chest and is_torso_edge(a, b):
                 continue
+            if animal4 and (a, b) in ANIMAL_HIDDEN_EDGES:
+                continue                  # the animal's body replaces it
             bd = bands.get((a, b))
             if bd:
                 # clothed limb: a tapered sleeve / trouser leg in the
@@ -5839,6 +6170,13 @@ def build(trace_path, out_path, opt=None):
             c2.rest_length = 1.0
             c2.volume = "NO_VOLUME"
             meshes.append(ob)
+        if animal:
+            if animal_replay[0] is None:
+                import trace_replay as _tr
+                animal_replay[0] = _tr.Replay(T)
+            stats[name]["animal"] = build_animal(
+                bpy, col, name, T, opt, root, ball_me, bone_me, meshes,
+                animal_replay[0])
         pam_shoes = [o for o in (T.get("overlays") or [])
                      if o["kind"] == "shoe" and o["char"] == name] \
             if opt.overlays else []
@@ -5859,6 +6197,22 @@ def build(trace_path, out_path, opt=None):
         first_on = changes[0][0] if changes and changes[0][1] else None
         seq = [(0.0, False)] if first_on is None or first_on > 0 else []
         seq += changes
+        if (T["cast"][name].get("animal")
+                and (T.get("opacity") or {}).get(name)):
+            # (Phase C5a) a cat or a build fades in with FadeIn, so it is
+            # on stage a frame or two before it can be seen; show it from
+            # the first frame its traced opacity says so, as Manim does
+            if animal_replay[0] is None:
+                import trace_replay as _tr
+                animal_replay[0] = _tr.Replay(T)
+            fps_t = int(T.get("fps", 15))
+            n_t = int(math.floor(float(T["duration"]) * fps_t + 0.5))
+            seq, cur = [(0.0, False)], False
+            for f in range(n_t + 1):
+                on = animal_replay[0].figure_opacity(name, f) > 0.01
+                if on != cur:
+                    seq.append((f / fps_t, on))
+                    cur = on
         key_visibility(meshes, seq, opt.fps)
         stats[name]["vis_keys"] = len(seq)
         # the head: hidden while a face replaces it (as in Manim)
@@ -5877,7 +6231,8 @@ def build(trace_path, out_path, opt=None):
                     inst.scale = (k, k, k)
                     key_visibility([inst], head_seq, opt.fps)
                     stats[name]["label"] = label.get("text")
-            if opt.mouths and opt.look != "flat" and not is_dog:
+            if opt.mouths and opt.look != "flat" and not is_dog \
+                    and not animal:
                 if mouth_mat[0] is None:
                     mouth_mat[0] = material(bpy, "mouth",
                                             hex_rgba(MOUTH_COLOR),

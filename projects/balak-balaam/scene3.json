@@ -97,6 +97,21 @@
      "to": "guard1",
      "joint": "rwrist"
     }
+   },
+   "street_crowd": {
+    "type": "crowd",
+    "build": "narrow",
+    "x": -7.35,
+    "y": -2.36,
+    "count": 5,
+    "spacing": 0.24,
+    "scale": 0.27,
+    "girth": 0.85,
+    "tunic": "#8f7d5e",
+    "facing": "left",
+    "display": {
+     "reach": 0
+    }
    }
   }
  },
@@ -205,7 +220,7 @@
    {
     "action": "walk_to",
     "who": "guard1",
-    "x": -1.75,
+    "x": -1.5,
     "frames": 8
    }
   ]
@@ -276,7 +291,7 @@
    {
     "action": "walk_to",
     "who": "guard1",
-    "x": -3.6,
+    "x": -3.65,
     "frames": 14
    }
   ]
@@ -331,10 +346,13 @@
   "_comment": "# CUE s03_hoof (2 steps): She lifts one hoof over his toes."
  },
  {
-  "action": "morph",
+  "action": "hoof_over",
   "who": "donkey",
-  "pose": "dog_hoof_up_left",
-  "frames": 6
+  "target": "guard1",
+  "pose": "dog_lean_in",
+  "frames_lift": 6,
+  "release": false,
+  "id": "s03_hoof"
  },
  {
   "action": "wait",
@@ -363,6 +381,21 @@
     "frames": 3
    },
    {
+    "action": "release",
+    "id": "s03_hoof.hoof",
+    "at": 3
+   },
+   {
+    "action": "face",
+    "who": "donkey",
+    "look": [
+     0.0,
+     0.0
+    ],
+    "frames": 4,
+    "at": 3
+   },
+   {
     "action": "morph",
     "who": "donkey",
     "pose": "dog_standing_left",
@@ -375,7 +408,7 @@
   "action": "climb",
   "who": "guard1",
   "angle": 0,
-  "x": -4.7,
+  "x": -5.2,
   "backward": true
  },
  {

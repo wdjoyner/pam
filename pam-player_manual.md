@@ -2168,7 +2168,7 @@ A layered prop carries `"model": {"kind": "layers", "type", "base": [parts], "la
 
 ## Climbing, a wall to read, and the film (Phase C4b2)
 
-Phase C4b2 of `pam-characters-wardrobe-props_plan.tex` is the film itself, `projects/balak-balaam` (*Balak and Balaam*), compiled from the screenplay in `writing-guides` with its cues (see `projects/balak-balaam/README.md`). The film needed a figure that climbs steps, a wall with a notice on it that the donkey can read without hands, a few acting poses for the placeholder donkey, and macros that several figures do at once. The donkey is still the dog until Phase C5.
+Phase C4b2 of `pam-characters-wardrobe-props_plan.tex` is the film itself, `projects/balak-balaam` (*Balak and Balaam*), compiled from the screenplay in `writing-guides` with its cues (see `projects/balak-balaam/README.md`). The film needed a figure that climbs steps, a wall with a notice on it that the donkey can read without hands, a few acting poses for the placeholder donkey, and macros that several figures do at once. The donkey was the dog until Phase C5a, which gave her her own build.
 
 ### Climbing
 
@@ -2248,6 +2248,127 @@ A climb is root locks, contacts and morphs, and the wall is a plain prop built f
 - A hat's `"model"` in the trace now carries its `"outline"` (as drawn before it is turned or mirrored, about the middle of its box). Manim keeps the bottom middle of a worn hat's box on the head-top socket as the hat turns, so the middle of the box rises and falls with the height of the turned box; `trace2blender.py` now builds the hat the same way (before, it turned the hat about its own middle, up to 0.13 off when a guard bent down).
 
 A garment held again after its wearer turns by a morph slides to its new side over the short move Manim gives it, in Blender too. The Blender parity tolerances hold for the two clips and for the five scenes of the film, hats included.
+
+## Animals: builds, faces, herds and behaviors (Phase C5a)
+
+Phase C5a of `pam-characters-wardrobe-props_plan.tex` brings the land animals: quadruped builds in place of one-off styles, the face every figure shares, herds and crowds, what a dog or a donkey does with its mouth and paws, and animals that stand up like people. *Balak and Balaam* (`projects/balak-balaam`) now has its real donkey.
+
+### Quadruped builds
+
+A *build* is a species or a breed on the dog's 19-joint skeleton (`library/builds/quadrupeds.json`; its `README.md` lists every key):
+
+| Build | Family | Drawn by | Notes |
+|---|---|---|---|
+| `kitten`, `cat`, `siamese` | cat | `CatGraph` | a size, a coat and markings (`siamese`: the new `points` marking, a dark mask, ears, paws and tail, blue eyes) |
+| `poodle` | quadruped | `QuadrupedGraph` | long legs, floppy ears, a topknot, pompoms on its legs and tail |
+| `retriever` | quadruped | `QuadrupedGraph` | floppy ears, a plume of a tail |
+| `donkey` | quadruped | `QuadrupedGraph` | a long muzzle, long ears, a short mane, hooves, a tail with a tuft |
+| `bull` | quadruped | `QuadrupedGraph` | heavy, horns, hooves, a tufted tail |
+| `ram` | quadruped | `QuadrupedGraph` | woolly, a dark face, curled horns, hooves |
+
+```json
+"donkey": {"figure_type": "quadruped", "build": "donkey", "scale": 0.285,
+           "facing": "left", "offset": [-2.9, -1.95, 0]}
+"randy":  {"figure_type": "dog", "build": "retriever", "scale": 0.42, "ears": "rest"}
+"mio":    {"figure_type": "cat", "build": "siamese", "scale": 0.5, "talk": true}
+```
+
+- `figure_type` is `quadruped`, `dog` or `cat`; a `build` that is a quadruped build decides how it is drawn. **A cat with no build is `CatGraph` exactly as before, and a dog with no build (or with a build that is not a quadruped build, such as `stocky`) the `DogGraph` as before**: nothing changes for an existing screenplay, the kitten episodes or any golden trace.
+- `scale` means what it means for a person: 1 is life size next to a person at scale 1 (the build's `withers` is the height of its back at the shoulders at scale 1). It may be one number, or a person's `{"sx", "sy"}` (its `sy` is used). `size` gives the drawing size directly instead (1.0: the dog's size), as it does for a cat.
+- The build stretches every quadruped pose about the floor (the length of the body, of the legs and of the neck), so every dog pose (`dog_standing`, `dog_sitting`, `dog_trot_a` ...), the trot, the acting poses of Phase C4b2 and the new ones below work on every build; a quadruped build takes a pose the way it faces (a plain name is mirrored for an animal facing left, a `_left` name is taken as it is).
+- Its sockets of the head and the back are measured on its drawn parts: `mouth` (the front of a donkey's long muzzle), `nose`, `ear`, `head_top` (between the ears: the taxi meter), `saddle` and `back` (the top of the back, where a rider sits), `withers`, `chest` (`library/rigs/quadruped.json`).
+- `talk` (default `true` for a quadruped build, `false` for a cat): while the animal's speech bubble shows, its mouth opens and closes on the frame clock, also in a timed block.
+
+### The face
+
+Every figure has the same face: `mouth_open` (0 to 1), `blink` (0 to 1), `look` (`[x, y]`, the eyes' offset in head radii) and, for a quadruped build, `ears`. The `face` step sets any of them, at once, over `frames` (or `rt`), or as a step of a timed block alongside the figure's moves:
+
+```json
+{"action": "face", "who": "donkey", "ears": "back", "blink": 0.6, "frames": 4}
+{"action": "face", "who": "randy", "ears": "flop_back", "ear": "near", "frames": 3}
+{"action": "face", "who": "randy", "ears": "rest"}
+{"action": "face", "who": "polly", "mouth_open": 0.5, "look": [0.5, -0.3]}
+```
+
+`ears`: a named state (`rest`: the build's own; `up`, `down`, `back`; `flop_fwd`, `flop_back`: an ear turned inside out, sticking out to the front or the back), an angle in degrees from straight up toward the back, or `[near, far]`; `ear` (`near`, `far` or `both`, the default) says which ear. A cast entry may set `"ears"` from the start. A cat's ears and a person's do not move; on a person or the Governor, `face` is accepted and recorded, and Manim draws nothing new (a person's mouth talks in the Blender export).
+
+### Herds and crowds
+
+Many light instances of one build, drawn as one layered prop (Phase C4b1), so that a display thins them or raises their arms and Blender keys the very same layers:
+
+```json
+"bulls": {"type": "herd", "build": "bull", "x": -4.6, "y": 0.27, "count": 21,
+          "rows": 3, "size": 0.18, "facing": "mixed", "display": {"shown": 21}}
+"crowd": {"type": "crowd", "build": "narrow", "x": -1.8, "y": -2.45, "count": 6,
+          "spacing": 0.19, "scale": 0.27, "girth": 0.6, "tunic": "#9c8a6a",
+          "display": {"reach": 0}}
+
+{"action": "prop_transition", "prop": "bulls", "display": {"shown": 14}}
+{"action": "prop_transition", "prop": "crowd", "display": {"reach": 6}, "frames": 10}
+```
+
+- `herd`: `build` (a quadruped build), `count` (with `spacing` and `rows`, the rows behind a little higher and smaller) or `positions` (`[[dx, dy], ...]`, or `[dx, dy, row]`), `size`, `facing` (`right`, `left` or `mixed`), `graze` (every *n*-th head down; default 3). Display `shown`: the first *n* show.
+- `crowd`: a human `build`, `count`, `spacing`, `scale`, `facing`, `girth` (below 1: thin arms and legs), `color` (limbs), `tunic`, `head`, `poses` (the standing and the reaching pose; default `standing_side` and `point_up`). Display `reach`: the first *n* reach up, the others stand; a display that climbs over `frames` raises them one after another.
+
+### Behaviors
+
+Each is a macro: a timed block of `trot_to`, `morph`, `face`, `constrain`, `prop_transition` and `say`, worked out from where the animal and the props are when it starts (any dog, cat or quadruped build):
+
+```json
+{"action": "lap", "who": "polly", "prop": "bowl", "count": 4}
+{"action": "bark", "who": "randy", "count": 2, "text": "WOOF!"}
+{"action": "growl", "who": "randy", "frames_growl": 20}
+{"action": "scratch_ear", "who": "randy", "count": 5, "ears": "flop_back", "ear": "near"}
+{"action": "hoof_over", "who": "donkey", "target": "guard1", "pose": "dog_lean_in", "release": false}
+{"action": "release", "id": "hoof_over_donkey.hoof"}
+```
+
+- `lap` (and `drink` for an animal): trots up to the bowl, puts its mouth to its rim (`dog_lap`) and laps `count` times; a vessel's level drops by `amount`.
+- `bark`: the head comes up and forward (`dog_bark`) and the mouth opens wide, `count` times; `text` puts up a bubble for the barks (`side`, `bubble_scale`). A build's ears go up.
+- `growl`: the front end low (`dog_growl`), the ears back, the lips trembling, `frames_growl` frames.
+- `scratch_ear`: sits, ducks the head toward the raised hind leg (`dog_scratch`) and the contact solver puts the hind paw (`rl_paw`) on the ear socket, `count` strokes, eyes half shut; `ears` is where the ears end up (Randy's flopped ear).
+- `hoof_over`: the near forefoot (`fl_paw`) goes over `target`'s foot (`foot`: `lankle` or `rankle`, default the nearer; `height` above it) by the contact solver, the head in `pose` (default `dog_look_down`), the eyes down at the foot; the animal steps closer first when the foot is out of its leg's reach. It is held `frames_hold` frames, or, with `"release": false`, until a `release` of `<id>.hoof` (the id is the step's `id`, default `hoof_over_<who>`).
+- Frames: `frames_reach`, `frames_move`, `frames_back`, `frames_lap`, `frames_bark`, `frames_stroke`, `frames_lift`, `frames_hold`, `frames_growl`, `frames_walk`.
+
+The macros of Phase C4 with a mouth or a paw (`"hand": "mouth"`, the default for an animal, or `"paw"`):
+
+```json
+{"action": "pick_up", "who": "randy", "prop": "bone", "hand": "mouth"}
+{"action": "place", "who": "randy", "prop": "bone", "x": 1.0}
+{"action": "give", "who": "randy", "prop": "bone", "to": "alice"}
+{"action": "press", "who": "jenny", "prop": "meter", "hand": "paw"}
+```
+
+`pick_up` brings the mouth down to the prop (`dog_pick`) and carries it up (`dog_carry`), held on the `mouth` socket; `place` puts it down on `on` (its `top`) or on the floor at `x`; `give` brings it up to the taker, whose hand takes it; `press` puts the near forepaw on the prop's `control`. (A `pick_up` by an animal needs `"hand"`: one without it is the old two-handed action, which an animal cannot do.)
+
+New poses, each with `_left`: `dog_lap`, `dog_pick`, `dog_carry`, `dog_bark`, `dog_growl`, `dog_scratch`.
+
+### Natural and anthropomorphic
+
+`"behavior": "natural"` (the default) is an animal on four legs. `"behavior": "anthropomorphic"` stands it up on the biped rig: a person's skeleton (it walks, holds things in its hands, sits on chairs and takes every human pose and macro) with the build's head (muzzle, ears, horns, eyes, mouth) and its tail:
+
+```json
+"professor": {"figure_type": "quadruped", "build": "retriever",
+              "behavior": "anthropomorphic", "scale": 0.38, "pose": "standing_side_left"}
+```
+
+Its rig is the human's; its `face` (ears included) is the shared face.
+
+### What the validator checks
+
+- `face`: none of its keys, a value out of range, an unknown ear state, `ear` without `ears`, `ears` on a figure whose ears do not move (`bad-face`); a key it does not use (warning). A face step moves no joint, so it may share frames with a move of the same figure.
+- A cast animal: a `behavior` other than `natural` or `anthropomorphic`, an anthropomorphic animal without a quadruped build (`bad-behavior`), `behavior`, `talk` or `ears` on a person, `talk` not true or false, `ears` on a figure without moving ears (`bad-face`), a `scale` that is not a positive number (`bad-scale`); a quadruped with a build that is not a quadruped build is drawn as the plain dog (warning, `unknown-build`).
+- The behaviors and the animal macros: a figure that is not a four-legged animal, a missing `prop`, `to` or `target`, a `foot` other than `lankle` or `rankle`, a `hand` other than `mouth` or `paw`, bad frames or `count` (`bad-macro`); a target that is not a character (`missing-character`).
+
+### The galleries
+
+`galleries/animals/animal_builds.json` (every build next to a person, the cat builds, an upright retriever, a herd of bulls and one of rams that thin, a crowd whose arms go up one after another, two animals talking and the face step on the others) and `galleries/animals/animal_behaviors.json` (a poodle laps, a retriever barks, growls, scratches an ear that ends up flopped, picks a bone up in his mouth and gives it to a person, a donkey lifts a hoof over the person's foot and talks). Each has a golden trace.
+
+### In the trace and in Blender
+
+- `"faces"`: `{name: [[frame, {"mouth_open", "blink", "look", "ears"?, "k"?, "facing"?}], ...]}`, a row on every frame the face changes: an animal's from its first frame (with `"k"`, its drawing scale), anyone else's only once it is not the default face. A cast entry of an animal carries `"animal"` (its family, build and colors, size and facing).
+- `pam/animal_shapes.py` works out an animal's parts from its joints and its face; it needs neither Manim nor Blender. `trace_replay.Replay.animal_points(name, frame)` works them out from the trace, and the frame probe records where Manim drew them, so the replay test holds the two together.
+- `trace2blender.py` builds a cat, a quadruped build and an upright animal with a body, a neck, a muzzle, ears, eyes, a nose, a mouth and a tail (and horns, a mane, hooves, pompoms) as rigid pieces hung on empties keyed on every frame (`<name>.animal.<point>`); the mouth is scaled by the traced `mouth_open`, so a talking muzzle talks in Blender. The parity tolerances hold for the two gallery clips and the film: every joint within 0.002, every point of an animal's parts within 0.005; a rider stays on the saddle.
 
 ## Checking a screenplay first
 

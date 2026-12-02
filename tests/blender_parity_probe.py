@@ -17,7 +17,8 @@ them, 0 to 1 across and up the frame.  The file holds:
    "frames": [{"f",
        "camera": {"center": [x, y], "width", "tilt"},
        "figures": {name: {"vis", "op", "joints": {j: [x, y]},
-                          "screen": {j: [u, v]}}},
+                          "screen": {j: [u, v]},
+                          "animal"?: {point: [x, y]}}},  (Phase C5a)
        "props": {id: {"vis", "op", "loc": [x, y], "screen": [u, v],
                       "turn"?, "scale", "points"?: [[x, y], ...],
                       "shape"?: "rolled" | "open" | "trailing" | None}},
@@ -75,6 +76,7 @@ def main(blend, trace_path, out_path):
     res = (sc.render.resolution_x, sc.render.resolution_y)
 
     figs = {}
+    animal = {}
     for name in T.get("cast") or {}:
         col = bpy.data.collections.get(name)
         if col is None:
@@ -85,6 +87,10 @@ def main(blend, trace_path, out_path):
                   for j in T["cast"][name]["joints"]}
         figs[name] = (meshes, {j: e for j, e in joints.items() if e},
                       fade_sockets(name))
+        # (Phase C5a) the points an animal's parts hang on
+        pre = f"{name}.animal."
+        animal[name] = {o.name[len(pre):]: o for o in col.objects
+                        if o.type == "EMPTY" and o.name.startswith(pre)}
 
     props = {}
     for rec in T.get("prop_objects") or []:
@@ -163,6 +169,9 @@ def main(blend, trace_path, out_path):
                 d["joints"] = {j: xz(e) for j, e in empties.items()}
                 d["screen"] = {j: screen(e.matrix_world.translation)
                                for j, e in empties.items()}
+                if animal.get(name):
+                    d["animal"] = {a: xz(e) for a, e in
+                                   animal[name].items()}
             row["figures"][name] = d
         row["props"], row["text"], row["display"] = {}, {}, {}
         for pid, p in props.items():

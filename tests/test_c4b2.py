@@ -362,6 +362,7 @@ def test_the_film_plays_every_gag(film):
     assert max(j["fl_paw"][1] for j in don.values()) > \
         min(j["fl_paw"][1] for j in don.values()) + 0.2
     T5, log5 = film["scene5"]
+    _real_donkey(film)
     states = tt.prop_state(T5, "meter")["states"]
     assert states and states[-1][1] == "stopped"
     rec = tt.prop_object(T5, "receipt")
@@ -369,6 +370,160 @@ def test_the_film_plays_every_gag(film):
     # the donkey leaves the frame to the left
     don5 = tt.figure_frames(T5, "donkey")
     assert don5[max(don5)]["head"][0] < -7.1
+
+
+def _talk_frames(T, who):
+    rows = (T.get("faces") or {}).get(who) or []
+    out = set()
+    for i, (f, row) in enumerate(rows):
+        f1 = rows[i + 1][0] if i + 1 < len(rows) else f + 1
+        if row["mouth_open"] > 0.05:
+            out |= set(range(f, f1))
+    return out
+
+
+def _real_donkey(film):
+    """The completion test of Phase C5a (test film 2 with its real
+    donkey): she is the donkey build; she talks (her muzzle moves while
+    each of her lines shows, and only then), keeps her meter running,
+    threatens a guard's foot (her forefoot over it), reads her scroll
+    posted on the wall (her head comes up to it), takes Balaam on board
+    at a run, and peels out."""
+    import trace_replay as tr
+    for s in SCENES:
+        T, _ = film[s]
+        info = T["cast"]["donkey"]
+        assert info["class"] == "QuadrupedGraph"
+        assert info["animal"]["build"] == "donkey"
+    # she talks: in every scene with a line of hers, the mouth moves
+    # while the bubble shows, and only then
+    for s in ("scene1", "scene3", "scene5"):
+        T, _ = film[s]
+        r = tr.Replay(T)
+        talk = _talk_frames(T, "donkey")
+        shown = set()
+        for b in T["bubbles"]:
+            if b.get("owner") != "donkey":
+                continue
+            shown |= {f for f in range(int(T["duration"] * 15) + 1)
+                      if r.bubble_opacity(b["id"], f) > 0.01}
+        assert len(talk) > 10 and talk <= shown, s
+    # the meter between her ears ticks in every scene
+    for s in SCENES:
+        T, _ = film[s]
+        rows = tt.prop_state(T, "meter").get("display") or []
+        ticks = [row.get("tick", 0) for _, row in rows]
+        assert ticks and max(ticks) > min(ticks), s
+    # she reads her scroll: her mouth comes up to the notice
+    T2, _ = film["scene2"]
+    r = tr.Replay(T2)
+    note = tt.prop_object(T2, "notice")
+    n2 = int(T2["duration"] * 15)
+    box = r.prop(note, 0)["box"]
+    near = min(math.dist(r.animal_points("donkey", f)["muzzle_tip"],
+                         box[:2]) for f in range(n2))
+    assert near < 0.45
+    # she threatens Guard 1's foot: her forefoot over his toes
+    T3, _ = film["scene3"]
+    r = tr.Replay(T3)
+    n3 = int(T3["duration"] * 15)
+    over = [f for f in range(n3)
+            if min(math.dist(r.joints("donkey", f)["fl_paw"],
+                             (r.joints("guard1", f)[a][0],
+                              r.joints("guard1", f)[a][1] + 0.12))
+                   for a in ("lankle", "rankle")) < 0.08]
+    assert len(over) > 20
+    # Balaam boards at a run and she peels out: he runs to her and is
+    # locked on her saddle while she runs off to the left
+    T5, _ = film["scene5"]
+    r = tr.Replay(T5)
+    locks = [c for c in T5.get("constraints") or []
+             if c.get("type") == "root_lock" and c.get("who") == "balaam"
+             and c.get("target") == "donkey"]
+    assert locks
+    f0 = locks[-1]["f0"]
+    n5 = int(T5["duration"] * 15)
+    # he comes to her at a run (down the steps at a run, just before)
+    runs = [b for b in T5.get("blocks") or [] if b["id"] == "s05_bolt"]
+    assert runs and runs[0]["f1"] <= f0
+    # on her back from the vault to the end, and she runs off to the
+    # left, off the stage
+    xs = [r.joints("donkey", f)["head"][0] for f in range(f0, n5)]
+    assert xs[-1] < xs[0] - 4.0 and xs[-1] < -7.1
+    saddle_gap = max(
+        abs(r.joints("balaam", f)["lhip"][1]
+            - r.animal_points("donkey", f)["back"][1])
+        for f in range(f0 + 15, n5))
+    assert saddle_gap < 0.15
+
+
+def crowded(T, min_run=8, gap=0.6):
+    """Pairs of people who stand still side by side on the same level
+    (their feet within 0.03 of each other's) and in the shot, with their
+    heads closer than *gap* (a head is 0.28 across the middle), for
+    *min_run* frames or more: ``[(a, b, f0, f1), ...]``.  People on the
+    far plane (the peasants a step back) are on another level."""
+    import trace_replay as tr
+    r = tr.Replay(T)
+    n = int(math.floor(T["duration"] * 15 + 0.5))
+    people = [nm for nm, i in T["cast"].items() if "lankle"
+              in i["joints"]]
+    prev, runs = {}, {}
+    for f in range(n + 1):
+        cam = r.camera(f)
+        half = cam["width"] / 2
+        cur = {}
+        for nm in people:
+            if r.figure_opacity(nm, f) < 0.5:
+                continue
+            J = r.joints(nm, f)
+            if abs(J["head"][0] - cam["center"][0]) > half:
+                continue
+            cur[nm] = J
+        still = sorted(nm for nm, J in cur.items() if nm in prev and max(
+            math.dist(J[j], prev[nm][j]) for j in J) < 1e-3)
+        for i, a in enumerate(still):
+            for b in still[i + 1:]:
+                A, B = cur[a], cur[b]
+                fa = min(A["lankle"][1], A["rankle"][1])
+                fb = min(B["lankle"][1], B["rankle"][1])
+                if abs(fa - fb) > 0.03:
+                    continue
+                if math.dist(A["head"], B["head"]) < gap:
+                    runs.setdefault((a, b), []).append(f)
+        prev = cur
+    out = []
+    for (a, b), fs in runs.items():
+        f0 = fs[0]
+        for i in range(1, len(fs) + 1):
+            if i == len(fs) or fs[i] > fs[i - 1] + 2:
+                if fs[i - 1] - f0 + 1 >= min_run:
+                    out.append((a, b, f0, fs[i - 1]))
+                if i < len(fs):
+                    f0 = fs[i]
+    return out
+
+
+def test_nobody_crowds_anybody(film):
+    """Phase C5a: the spacing between the people of the film.  Nobody
+    standing still on the terrace, on the steps or in the street stands
+    head to head with anybody else on the same level for two seconds
+    or more (a pause at the foot of the steps on the way off is
+    shorter), but for the gags
+    that put them there: Zophar steps in front of Kemuel to hide his
+    split seam (Scene 4), and the two associates puff along together
+    behind the donkey as she peels out (Scene 5)."""
+    bad = []
+    for s in SCENES:
+        T, _ = film[s]
+        seam = [b["f0"] for b in T.get("blocks") or []
+                if b["id"] == "s04_seam"]
+        for a, b, f0, f1 in crowded(T, min_run=30):
+            if s == "scene4" and (a, b) == ("kemuel", "zophar") \
+                    and seam and f0 >= seam[0]:
+                continue            # he steps in front of the seam
+            bad.append((s, a, b, f0, f1))
+    assert bad == []
 
 
 # ── Blender ──────────────────────────────────────────────────────────────
@@ -423,6 +578,14 @@ def _parity(T, name, tmp_path):
                 assert math.dist(xy, q[j]) <= TOL["joint"], \
                     (name, f, who, j)
                 n += 1
+            if T["cast"][who].get("animal"):
+                # (Phase C5a) the donkey's body, ears, muzzle, tail,
+                # eyes and mouth hang on points keyed from the replay
+                A = r.animal_points(who, f)
+                assert d.get("animal"), (name, who)
+                for k, xy in d["animal"].items():
+                    assert math.dist(xy, A[k]) <= TOL["prop"], \
+                        (name, f, who, k)
         for pid, d in row["props"].items():
             pid = int(pid)
             rec = recs[pid]

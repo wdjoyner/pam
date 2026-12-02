@@ -185,6 +185,8 @@ from pam.props_letters import build_letter_graph
 
 # ── Balak and Balaam (Phase C4b, pam/props_balak.py) ─────────────────────────
 from pam.props_balak import BUILDERS as _BALAK_BUILDERS
+# ── herds and crowds (Phase C5a, pam/props_animals.py) ───────────────────────
+from pam.props_animals import BUILDERS as _ANIMAL_BUILDERS
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -239,6 +241,9 @@ PROP_TYPES = {
     #    meter, its receipt, a punch card, a row of props that
     #    accumulates, and the plain props of the film ────────────────────
     **_BALAK_BUILDERS,
+    # ── herds and crowds (Phase C5a, pam/props_animals.py): light
+    # instances of one build, thinned or raised by a display
+    **_ANIMAL_BUILDERS,
     # ── flora ─────────────────────────────────────────────────────────────
     "flower":              build_flower,
     "floral_arrangement":  build_floral_arrangement,

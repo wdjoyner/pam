@@ -1,0 +1,221 @@
+[
+ {
+  "_comment": "The animal gallery (Phase C5a, pam/animal_macros.py): a poodle laps from a bowl; a retriever barks, growls, scratches an ear with a back paw (his near ear ends up flopped back), picks a bone up in his mouth and gives it to a person; a donkey lifts a hoof over the person's foot and talks (her muzzle moves while her bubble shows); a donkey slaps a taxi meter's flag down with her forefoot (press with a paw); the face step sets ears, eyes and mouth. galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#d8e8d0"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "polly": {
+    "figure_type": "quadruped",
+    "build": "poodle",
+    "scale": 0.5,
+    "facing": "right",
+    "offset": [
+     -5.6,
+     -1.95,
+     0
+    ]
+   },
+   "randy": {
+    "figure_type": "quadruped",
+    "build": "retriever",
+    "scale": 0.42,
+    "facing": "right",
+    "offset": [
+     -1.6,
+     -1.95,
+     0
+    ]
+   },
+   "jenny": {
+    "figure_type": "quadruped",
+    "build": "donkey",
+    "scale": 0.285,
+    "facing": "left",
+    "offset": [
+     4.6,
+     -1.95,
+     0
+    ]
+   },
+   "alice": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "female",
+    "pose": "standing_side_left",
+    "scale": {
+     "sx": 0.38,
+     "sy": 0.38,
+     "anchor": "lankle"
+    },
+    "offset": [
+     1.9,
+     0.0,
+     0
+    ],
+    "style": {
+     "head_label": "A"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "rt": 0.2,
+  "items": {
+   "bowl": {
+    "type": "bowl",
+    "x": -4.45,
+    "y": -2.6,
+    "width": 0.36,
+    "height": 0.14
+   },
+   "bone": {
+    "type": "rock",
+    "x": -0.35,
+    "y": -2.6,
+    "width": 0.22,
+    "height": 0.08,
+    "attached": {
+     "to": null,
+     "x": -0.35,
+     "y": -2.6,
+     "by": "bottom"
+    }
+   },
+   "meter": {
+    "type": "taxi_meter",
+    "x": 3.0,
+    "y": -2.6,
+    "state": "running"
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "polly",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "randy",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "jenny",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "alice",
+  "rt": 0.2
+ },
+ {
+  "action": "lap",
+  "who": "polly",
+  "prop": "bowl",
+  "count": 3
+ },
+ {
+  "action": "bark",
+  "who": "randy",
+  "count": 2,
+  "text": "WOOF!",
+  "bubble_scale": 0.6
+ },
+ {
+  "action": "growl",
+  "who": "randy",
+  "frames_growl": 14
+ },
+ {
+  "action": "scratch_ear",
+  "who": "randy",
+  "count": 4,
+  "ear": "near",
+  "ears": "flop_back"
+ },
+ {
+  "action": "face",
+  "who": "randy",
+  "ears": "rest",
+  "frames": 4
+ },
+ {
+  "action": "morph",
+  "who": "randy",
+  "pose": "dog_standing",
+  "frames": 6
+ },
+ {
+  "action": "pick_up",
+  "who": "randy",
+  "prop": "bone",
+  "hand": "mouth"
+ },
+ {
+  "action": "give",
+  "who": "randy",
+  "prop": "bone",
+  "to": "alice"
+ },
+ {
+  "action": "hoof_over",
+  "who": "jenny",
+  "target": "alice",
+  "frames_hold": 10,
+  "release": false
+ },
+ {
+  "action": "say",
+  "who": "jenny",
+  "text": "I've been known to crush a foot.",
+  "side": "right",
+  "hold": 0.8,
+  "bubble_scale": 0.55
+ },
+ {
+  "action": "release",
+  "id": "hoof_over_jenny.hoof"
+ },
+ {
+  "action": "morph",
+  "who": "jenny",
+  "pose": "dog_standing_left",
+  "frames": 6
+ },
+ {
+  "action": "press",
+  "who": "jenny",
+  "prop": "meter",
+  "hand": "paw",
+  "to": "stopped"
+ },
+ {
+  "action": "face",
+  "who": "jenny",
+  "look": [
+   0.0,
+   0.0
+  ],
+  "ears": "back",
+  "blink": 1.0,
+  "frames": 4
+ },
+ {
+  "action": "face",
+  "who": "jenny",
+  "ears": "rest",
+  "blink": 0.0,
+  "frames": 4
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ }
+]

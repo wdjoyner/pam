@@ -154,11 +154,17 @@ class CatGraph(DogGraph):
     style  : overrides for _CAT_DEFAULT_STYLE
     facing : "right" or "left"
     size   : body scale about the floor under the origin (1.0 = dog-sized)
+    talk   : the mouth opens and closes while the speech bubble shows
+             (Phase C5a; default False, as before)
     """
 
     def __init__(self, pose=None, offset=None, style=None, facing="right",
-                 size=1.0):
+                 size=1.0, talk=False):
         cs = {**_CAT_DEFAULT_STYLE, **(style or {})}
+        # Phase C5a: a talking muzzle (the mouth moves while the bubble
+        # shows); off unless asked for, so a cat draws as before
+        self.talk = bool(talk)
+        self._talking = None
         self.cat_style = cs
         self.size = float(size)
         coat = cs["coat"]
@@ -299,6 +305,18 @@ class CatGraph(DogGraph):
                             self.body, self.ears, self.inner_ears)
         if cs["markings"] == "tuxedo":
             self.decor.add(self.bib, self.muzzle)
+        if cs["markings"] == "points":
+            # Phase C5a (the Siamese build): a dark mask, ears, paws and
+            # tail in the marking color
+            mc = cs["marking_color"]
+            self.decor.add(self.muzzle)
+            for m in self.ears:
+                m.set_fill(mc)
+            for m in self.inner_ears:
+                m.set_fill(_tint(mc, 0.3))
+            self.tail_curve.set_stroke(mc)
+            for n in ("fl_paw", "fr_paw", "rl_paw", "rr_paw"):
+                self.dots[n].set_fill(mc)
         self.face = VGroup(self.eyes, self.nose, self.mouth, self.whiskers)
         if cs["markings"] == "tabby":
             self.face.add(self.stripes)
@@ -311,6 +329,8 @@ class CatGraph(DogGraph):
         return self.dots[name].get_center()
 
     def _sync_decor(self):
+        if self._talking is not None:
+            self._talk_step()
         cs = self.cat_style
         sz = self.size * getattr(self, "depth_scale", 1.0)
         sgn = self.sign
@@ -404,3 +424,126 @@ class CatGraph(DogGraph):
     def fade_out(self, scene, rt=1.0):
         from manim import FadeOut
         scene.play(FadeOut(self.group), run_time=rt)
+
+    # ── the face and talking (Phase C5a) ────────────────────────────────────
+
+    def drawn_points(self):
+        """The points of the parts as drawn now, read off the mobjects
+        (the tracer's frame probe; pam.animal_shapes.cat_anchors works
+        out the same points from the joints)."""
+        def xy(p):
+            return [float(p[0]), float(p[1])]
+        out = {}
+        for i, nm in ((1, "near"), (0, "far")):
+            v = self.ears[i].get_vertices()
+            out[f"ear_{nm}_tip"] = xy(v[1])
+            out[f"ear_{nm}_base"] = xy((v[0] + v[2]) / 2)
+        out["eye_near"] = xy(self.eyes[0].get_center())
+        out["eye_far"] = xy(self.eyes[1].get_center())
+        v = self.nose.get_vertices()
+        n = (v[1][0] - v[0][0]) / 2
+        out["nose"] = [float((v[0][0] + v[1][0]) / 2), float(v[0][1] - 0.6 * n)]
+        out["mouth"] = xy(self.mouth.get_center())
+        p = self.tail_curve.points
+        for i, t in enumerate((0.0, 1 / 3, 2 / 3, 1.0)):
+            m = 1 - t
+            q = m ** 3 * p[0] + 3 * m * m * t * p[1] + 3 * m * t * t * p[2] \
+                + t ** 3 * p[3]
+            out[f"tail_{i}"] = xy(q)
+        return out
+
+    def face_state(self):
+        """The shared face (pam/face.py): mouth_open, blink, look."""
+        return {"mouth_open": float(self.mouth_open),
+                "blink": float(self.blink),
+                "look": [float(self.look[0]), float(self.look[1])]}
+
+    def _talk_step(self):
+        """While the talking bubble shows, the mouth follows TALK_FLAP on
+        the frame clock; when it has gone, the mouth shuts again."""
+        bubble, scene, f0, rest = self._talking
+        try:
+            t = float(scene.renderer.time)
+        except Exception:
+            return
+        f = int(np.floor(t * 15 + 0.5))
+        on_stage = any(bubble in top.get_family() for top in scene.mobjects)
+        try:
+            op = float(bubble[0].get_fill_opacity())
+        except Exception:
+            op = 0.0
+        if on_stage and op > 0.01:
+            if f0 is None:
+                f0 = f
+                self._talking = (bubble, scene, f0, rest)
+            self.mouth_open = TALK_FLAP[(f - f0) % len(TALK_FLAP)]
+        elif f0 is not None:
+            # the bubble has gone: shut the mouth and stop
+            self.mouth_open = rest
+            self._talking = None
+            try:
+                self.decor.remove_updater(self._talk_ticker)
+            except Exception:
+                pass
+
+    @staticmethod
+    def _talk_ticker(m, dt):
+        """A time-based updater: it marks the animal as one Manim must
+        redraw on every frame while it talks (a hold is otherwise drawn
+        once and repeated)."""
+
+    def _start_talking(self, bubble, scene):
+        if self._talking is not None:
+            try:
+                self.decor.remove_updater(self._talk_ticker)
+            except Exception:
+                pass
+        self._talking = (bubble, scene, None, float(self.mouth_open))
+        self.decor.add_updater(self._talk_ticker)
+
+    def say(self, text, scene, hold=1.2, font_size=18, rt_in=0.4, rt_out=0.3,
+            side="right", max_bubble_w=4.5, post_wait=0.0, extra_anims=None,
+            bubble_style=None, persist=False, build_only=False,
+            bubble_scale=1.0):
+        """DogGraph.say; with ``talk`` (Phase C5a) the mouth moves while
+        the bubble shows."""
+        if not self.talk:
+            return DogGraph.say(self, text, scene, hold=hold,
+                                font_size=font_size, rt_in=rt_in,
+                                rt_out=rt_out, side=side,
+                                max_bubble_w=max_bubble_w,
+                                post_wait=post_wait, extra_anims=extra_anims,
+                                bubble_style=bubble_style, persist=persist,
+                                build_only=build_only,
+                                bubble_scale=bubble_scale)
+        from manim import FadeIn, FadeOut
+        bubble = DogGraph.say(self, text, scene, hold=hold,
+                              font_size=font_size, rt_in=rt_in,
+                              rt_out=rt_out, side=side,
+                              max_bubble_w=max_bubble_w, post_wait=0.0,
+                              extra_anims=None, bubble_style=bubble_style,
+                              persist=False, build_only=True,
+                              bubble_scale=bubble_scale)
+        self._start_talking(bubble, scene)
+        if build_only:
+            return bubble
+        scene.play(FadeIn(bubble, scale=0.85), *(extra_anims or []),
+                   run_time=rt_in)
+        scene.wait(hold)
+        if persist:
+            bubble.pam_rt_out = rt_out
+            bx, by = bubble[0].get_center()[0], bubble[0].get_center()[1]
+            bubble.pam_follows_offset = np.array(
+                [bx - self.offset[0], by - self.offset[1], 0.0])
+            self._persistent_bubble = bubble
+            return bubble
+        scene.play(FadeOut(bubble), run_time=rt_out)
+        if post_wait > 0:
+            scene.wait(post_wait)
+        return None
+
+
+# the mouth while talking, frame by frame (opens and closes about every
+# third frame at 15 fps; the pattern does not repeat too regularly)
+TALK_FLAP = (0.15, 0.6, 0.95, 0.55, 0.2, 0.45, 0.85, 0.4, 0.1, 0.5, 0.75,
+             0.3)
