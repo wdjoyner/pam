@@ -2054,7 +2054,7 @@ The macros put nothing new in the trace: their blocks are ordinary timed blocks,
 
 ## Riding, pressing, props that produce props (Phase C4b)
 
-Phase C4b of `pam-characters-wardrobe-props_plan.tex` (its first part, C4b1) lets a character ride another, gives props a control a hand can press and an outlet that props can come out of, draws props in layers that their display shows or hides (a row of altars that grows from seven to twenty-one, a pen that empties), and adds the props of *Balak and Balaam*. Like the macros of Phase C4a, the new macros are worked out from where everybody is, so the same step works for a small figure and a large one. The film itself, `projects/balak-balaam`, is the second part (C4b2).
+Phase C4b of `pam-characters-wardrobe-props_plan.tex` (its first part, C4b1) lets a character ride another, gives props a control a hand can press and an outlet that props can come out of, draws props in layers that their display shows or hides (a row of altars that grows from seven to twenty-one, a pen that empties), and adds the props of *Balak and Balaam*. Like the macros of Phase C4a, the new macros are worked out from where everybody is, so the same step works for a small figure and a large one. The film itself, `projects/balak-balaam`, is the second part (C4b2, the next section).
 
 ### Riding
 
@@ -2165,6 +2165,84 @@ The crown, the wax tablet and its stylus were already there (Phases C2 and C3b).
 ### In the trace and in Blender
 
 A layered prop carries `"model": {"kind": "layers", "type", "base": [parts], "layers": [{"name", "rule", "parts"}], ...}`: its parts are drawn outlines (fill and stroke, Bezier control points from the prop's center), as the tracer records a cutout's geometry, and a rule is `{"field", "div"?, "mod"?, "min"?, "max"?}`. Its display fields are display rows of `prop_states`. `trace2blender.py` builds the base and each layer as a cutout and keys each layer visible on the frames its rule passes (`layer_rule_on`, the same test as `pam.props_layers.rule_on`). A rider's lock is sampled on every frame once every constraint has had its turn, so a rider's hand held on a prop is where Manim draws it. The Blender parity tolerances hold for the three gallery clips.
+
+## Climbing, a wall to read, and the film (Phase C4b2)
+
+Phase C4b2 of `pam-characters-wardrobe-props_plan.tex` is the film itself, `projects/balak-balaam` (*Balak and Balaam*), compiled from the screenplay in `writing-guides` with its cues (see `projects/balak-balaam/README.md`). The film needed a figure that climbs steps, a wall with a notice on it that the donkey can read without hands, a few acting poses for the placeholder donkey, and macros that several figures do at once. The donkey is still the dog until Phase C5.
+
+### Climbing
+
+```json
+{"action": "climb", "who": "balaam", "prop": "steps"}
+{"action": "climb", "who": "zophar", "prop": "steps", "to": "step7"}
+{"action": "climb", "who": "balaam", "prop": "steps", "backward": true}
+{"action": "climb", "who": "balaam", "prop": "steps", "gait": "run"}
+{"action": "climb", "who": "bob", "angle": 24, "x": 3.6}
+{"action": "climb", "who": "fish", "angle": 10, "x": 2.0, "glide": true}
+```
+
+- With `prop`: a flight of steps (a prop whose places are `foot`, `step1` ... `step<n>` and `top`, as the `steps` prop has; its description affords the new `climb`). The figure goes from the end it is at to the other end, or to `to` (`foot`, `top` or `step<n>`). A figure that is not at the steps walks along the level to the end it starts from: on the floor before the foot, or along the top (a terrace) to the top tread.
+- With `angle` and `x`: a slope, `angle` degrees (from -60 to 60; positive climbs in the way it goes) from where the figure stands to `x`.
+- One step at a time: a root lock carries the hips along the line of the treads, a little lower than the figure stands (its knees bent so that both feet reach), a contact puts the leading foot on the next tread by way of a point above the nose of the step, and the other foot stays planted until it leads. The poses `climb_l` and `climb_r` give the knees, the trunk and the arms. It ends standing on the last tread, where the lock leaves it, so the next `walk_to` walks along the top.
+- `gait`: `walk` (6 frames a step, the default) or `run` (3); `frames_step` sets it. `backward: true` keeps the figure facing the other way (Balaam backs down the steps, still facing the king).
+- A floating figure glides: a figure whose rig has the capability `float` or no ground joint (the Governor; the sea creatures of Phase C5), or any figure with `"glide": true`, is carried along the same line by one root lock, keeping its height above it, with no steps (`frames_glide`, or from the distance).
+- A figure needs `lankle` and `rankle` to climb on its feet: a dog glides or does not climb. A rider or a sitter cannot climb.
+
+### Several figures at once: macros in a timed block
+
+A macro (any of Phases C4a to C4b2: `climb`, `mount`, `ride_to`, `read`, `give`, ...) may now be a step of a timed `parallel` block, with `at`. Three people climb the steps together, each a few frames after the one before:
+
+```json
+{"action": "parallel", "id": "up", "do": [
+  {"action": "climb", "who": "balaam", "prop": "steps"},
+  {"action": "climb", "who": "kemuel", "prop": "steps", "at": 14},
+  {"action": "climb", "who": "zophar", "prop": "steps", "at": 30}]}
+```
+
+Every macro of the block is worked out when the block starts, from where everybody is then, in the order the block lists them (a `mount` listed before a `ride_to` is seen by it), and its steps take their place in the block, shifted by its `at`. So a macro should not start from a place another step of the same block moves its figure to first. The wardrobe macros (`put_on`, `take_off`, `hand_over`) still go before or after a block.
+
+### A wall, and reading what is posted
+
+| Type | Notes |
+|---|---|
+| `wall` | a stone wall seen from the front, `width` by `height`, standing on `y`, in courses of dressed stone with a cap along its top; places `top` (role `surface`: stand on it, put things on it), `pin` (role `post`, new: where a notice is pinned on its face; `pin: [dx, dy]` from its bottom middle, by default a third of the way in from its left end and two thirds of the way up), `left`, `right` (its top corners) and `foot` |
+
+```json
+"stand_wall": {"type": "wall", "x": -5.4, "y": -2.6, "width": 3.6, "height": 1.2, "pin": [1.0, 0.95]},
+"notice": {"type": "scroll", "state": "unrolled", "text": ["RACING FORM"],
+           "attached": {"to": "stand_wall", "socket": "pin", "mode": "on"}}
+
+{"action": "read", "who": "donkey", "prop": "notice", "frames_read": 40}
+```
+
+`read` of a prop that is pinned or set on another prop (the scroll on the wall), or of a sign that stands on its own, reads it where it is, and needs no hands: a person looks at it (down at it when it is below the head), a quadruped raises its head (`dog_read`), for `frames_read` frames, and comes back. A rider or a sitter reads it without moving. The reader must face it. `read` of anything else is as before (it must be in the reader's hand).
+
+### The placeholder donkey's poses
+
+`dog_read` (the head up and forward), `dog_look_down`, `dog_lean_in` (the head up and forward toward someone), `dog_hoof_up` (the near forefoot lifted forward over someone's toes), each with `_left`, and `dog_standing_left` to come back to. A dog cannot turn round, so a dog facing left takes the `_left` form. A dog can now `morph` in a timed block, as a person can, and a dog's speech bubble takes `bubble_scale`.
+
+### New acting poses
+
+`climb_l`, `climb_r`, `bow`, `hop_one` (hopping on one foot, the other knee up), `shoo`, `cock_arm` (a throwing arm cocked) and `throw_follow` (the throw let go), each with `_left` and `_right`.
+
+### `fade_in` with `y`
+
+`"y"` on a `fade_in` sets the height of the figure's offset, as `"x"` sets its place: a figure fades in on a terrace. Each replaces one coordinate of the cast's offset and keeps the other, so a dog faded in at an `"x"` keeps its height (before Phase C4b2 a `fade_in` with `"x"` put the offset's height to 0, which sank a dog into the floor or lifted a person set on a terrace off it).
+
+### What the validator checks
+
+- `climb`: `prop` with `angle` or `x`; a slope without `angle` or `x`, or an angle beyond 60 degrees; `to` that is not `foot`, `top` or `step<n>`, or without `prop`; a `gait` other than `walk` or `run`; a figure that rides or sits, or that has no feet to climb on (`bad-macro`); steps that do not afford `climb` (`not-afforded`). What only the stage shows (a figure that is not on the steps or beside an end of them, or that is already where it is told to go) the player reports when it plays.
+- `read`: a posted prop needs no hands, so a dog may read it.
+- A macro as a step of a timed block is checked as the steps it stands for, with what the books say when the block starts.
+- One part of a pair a figure wears (`"balak_sandals.r"`) is a known prop.
+
+### The galleries
+
+`galleries/actions/action_climb.json` (two climbers of different sizes up eight steps together, along the top, down again backward and at a run, up a slope by its angle and back down it gliding) and `galleries/actions/action_read_posted.json` (the donkey reading the scroll pinned to a wall, small reading a sign and large the scroll, and the donkey's poses). Each has a golden trace.
+
+### In the trace and in Blender
+
+Nothing new: a climb is root locks, contacts and morphs, and the wall is a plain prop built from its traced outline. The Blender parity tolerances hold for the two clips and for the five scenes of the film.
 
 ## Checking a screenplay first
 

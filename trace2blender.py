@@ -3150,11 +3150,37 @@ def prop_keys(plan, plans, T, rates, opt, native, joints_of):
     # the two: the offset changes on that frame
     starts = {round(h["t0"], 6) for h, _, _ in spans}
     ends = {round(h["t1"], 6) for h, _, ramp in spans if ramp is None}
+    ending = {round(h["t1"], 6): vec for h, vec, ramp in spans
+              if ramp is None}
     for h, vec_h, ramp in spans:
         if round(h["t0"], 6) not in ends:
             events.append((h["t0"], 1, free_at(h["t0"] - 1e-4),
                            ("CONSTANT", "AUTO")))
-        events.append((h["t0"], 2, vec_h, ("LINEAR", "AUTO")))
+        # (Phase C4b2) a garment held again after its wearer turns by a
+        # morph: Manim slides it to its new place over a short move that
+        # starts with the new hold, so the offset goes there over the
+        # move too, instead of on the frame
+        slide = None
+        at_start = [m for m in rec.get("moves", [])
+                    if abs(m["t0"] - h["t0"]) < 1e-6]
+        if not any(m["t1"] <= m["t0"] for m in at_start):
+            # (an instant flip is a move that takes no time; a slide is
+            # one eased move, not the frame-by-frame steps of a walk)
+            for m in at_start:
+                if m["t1"] > m["t0"] and m["t1"] <= h["t1"] + 1e-6 \
+                        and (m.get("rate") or "linear") != "linear":
+                    slide = m
+                    break
+        prev = ending.get(round(h["t0"], 6))
+        if round(h["t0"], 6) not in ends:
+            slide = None
+        if slide is not None and prev is not None:
+            nat = native.get(slide["rate"])
+            spec = (nat[0], nat[1]) if nat else ("SINE", "EASE_IN_OUT")
+            events.append((h["t0"], 2, prev, spec))
+            events.append((slide["t1"], 2, vec_h, ("LINEAR", "AUTO")))
+        else:
+            events.append((h["t0"], 2, vec_h, ("LINEAR", "AUTO")))
         # (a hold that ends on the time another begins, as when a
         # garment is held again after its wearer turns, Phase C2b, ends
         # before the next one starts: its end keys sort first)

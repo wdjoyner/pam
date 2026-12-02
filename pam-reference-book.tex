@@ -970,6 +970,11 @@ another figure or on a point), \texttt{press} and \texttt{produce},
 layered props (\texttt{taxi\_meter}, \texttt{receipt},
 \texttt{punch\_card}, \texttt{prop\_array}), the other \emph{Balak
 and Balaam} props, and three more gallery clips. All opt-in.
+\textbf{Phase C4b2}: \texttt{climb} (steps, or a slope; a floating
+figure glides), macros as steps of a timed block, the \texttt{wall} and
+reading what is posted, the placeholder donkey's poses,
+\texttt{fade\_in} with \texttt{y}, \texttt{CAMERA} \texttt{BUBBLE}, and
+the film \texttt{projects/balak-balaam}. All opt-in.
 See \S14. \\
 0.9.23 & Backburner items 10--11, 18, and item-6 Option C.
 \textbf{2.5D depth system} (items 10--11): optional
@@ -7002,6 +7007,94 @@ of each layer with its rule, and \texttt{trace2blender.py} builds each
 layer and keys it visible on the frames its rule passes. A rider's lock
 is sampled on every frame once every constraint has had its turn. The
 Blender parity tolerances hold for the three clips.
+
+\subsection{14.26 Climbing, a wall to read, and the film (Phase C4b2)}\label{climbing-wall-film}\index{climb@\texttt{climb}}\index{wall@\texttt{wall}}\index{glide}\index{projects/balak-balaam@\texttt{projects/balak-balaam}}
+
+The second part of Phase C4b (C4b2) is the film, \texttt{projects/balak-balaam}
+(\emph{Balak and Balaam}), compiled from the screenplay in
+\texttt{writing-guides} with its cues. It needed a figure that climbs
+steps, a wall with a notice that the donkey reads without hands, a few
+poses for the placeholder donkey (still the dog until Phase C5), and
+macros that several figures do at once.
+
+\paragraph{Climbing.} \texttt{climb} takes a figure up or down a flight
+of steps (a prop with the places \texttt{foot}, \texttt{step1} \ldots\
+and \texttt{top}, which affords the new \texttt{climb}), from the end it
+is at to the other end or to \texttt{to}; or up a slope, \texttt{angle}
+degrees, to \texttt{x}. A root lock carries the hips along the line of
+the treads, a little lower than the figure stands; a contact puts the
+leading foot on the next tread by way of a point above the step's nose;
+the other foot stays planted until it leads; the poses \texttt{climb\_l}
+and \texttt{climb\_r} give the knees, trunk and arms. It ends standing
+on the last tread, so a \texttt{walk\_to} after it walks along the top.
+\texttt{gait} is \texttt{walk} (6 frames a step) or \texttt{run} (3;
+\texttt{frames\_step}); \texttt{backward} keeps it facing the other way.
+A figure that floats (rig capability \texttt{float}, or
+\texttt{"glide": true}) glides along the line instead, at its height
+above it.
+
+\begin{verbatim}
+{"action": "climb", "who": "balaam", "prop": "steps"}
+{"action": "climb", "who": "zophar", "prop": "steps", "to": "step7"}
+{"action": "climb", "who": "balaam", "prop": "steps", "backward": true}
+{"action": "climb", "who": "bob", "angle": 24, "x": 3.6}
+{"action": "climb", "who": "fish", "angle": 10, "x": 2.0, "glide": true}
+\end{verbatim}
+
+\paragraph{Macros in a timed block.} A macro may be a step of a timed
+\texttt{parallel} block, with \texttt{at}. Every macro of the block is
+worked out when the block starts, from where everybody is then, in the
+order the block lists them, and its steps take their place in the block,
+shifted by its \texttt{at}: three people climb the steps together.
+
+\paragraph{A wall, and reading what is posted.} \texttt{wall}: dressed
+stone seen from the front, \texttt{width} by \texttt{height}, with
+places \texttt{top} (role \texttt{surface}), \texttt{pin} (role
+\texttt{post}, new: where a notice is pinned; \texttt{pin}
+\texttt{[dx, dy]} from its bottom middle), \texttt{left},
+\texttt{right} and \texttt{foot}. \texttt{read} of a prop pinned or set
+on another prop, or of a sign that stands on its own, reads it where it
+is and needs no hands: a person looks at it, a quadruped raises its head
+(\texttt{dog\_read}).
+
+\begin{verbatim}
+"notice": {"type": "scroll", "state": "unrolled", "text": ["RACING FORM"],
+           "attached": {"to": "stand_wall", "socket": "pin", "mode": "on"}}
+{"action": "read", "who": "donkey", "prop": "notice", "frames_read": 40}
+\end{verbatim}
+
+\paragraph{Poses.} For the placeholder donkey: \texttt{dog\_read},
+\texttt{dog\_look\_down}, \texttt{dog\_lean\_in},
+\texttt{dog\_hoof\_up}, each with \texttt{\_left}, and
+\texttt{dog\_standing\_left}; a dog may \texttt{morph} in a timed block,
+and its bubble takes \texttt{bubble\_scale}. Acting poses
+\texttt{climb\_l}, \texttt{climb\_r}, \texttt{bow}, \texttt{hop\_one},
+\texttt{shoo}, \texttt{cock\_arm}, \texttt{throw\_follow}.
+
+\paragraph{\texttt{fade\_in} with \texttt{y}.} \texttt{"y"} sets the
+height of the figure's offset as \texttt{"x"} sets its place; each keeps
+the cast's other coordinate (before C4b2, \texttt{"x"} put the height to
+0, so a dog faded in at an \texttt{"x"} sank into the floor).
+
+\paragraph{The compiler.} A \texttt{CAMERA} note's \texttt{BUBBLE=0.5}
+gives the uncued lines of its shot a \texttt{bubble\_scale} (project
+mode). A cue name of two words that its \texttt{CHARACTER} line runs
+together (\texttt{GUARD 1}, \texttt{name=guard1}) keys that character.
+
+\paragraph{Validation.} \texttt{climb} with both \texttt{prop} and a
+slope, a slope without \texttt{angle} or \texttt{x}, a bad \texttt{to}
+or \texttt{gait}, a rider or sitter, a figure with no feet to climb on
+(\texttt{bad-macro}); macros in a timed block checked as the steps they
+stand for; one part of a worn pair (\texttt{balak\_sandals.r}) a known
+prop.
+
+\paragraph{Galleries, the film, Blender.}
+\texttt{galleries/actions/action\_climb.json} and
+\texttt{galleries/actions/action\_read\_posted.json} have golden
+traces; every earlier golden trace is unchanged. The five scenes of the
+film validate and trace (\texttt{tests/test\_c4b2.py}, the completion
+test), and the Blender parity tolerances hold for the two clips and the
+five scenes.
 
 \chapter{Character Properties
 Reference}\label{character-properties-reference}

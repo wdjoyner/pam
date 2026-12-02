@@ -1,5 +1,5 @@
 {
-  "_comment": "A flight of stone steps (Phase C4b), climbing to the right (facing 'right'). The builder measures 'foot', 'top' and 'step1' ... exactly (pam_point); these are the places for the default five steps.",
+  "_comment": "A flight of stone steps (Phase C4b), climbing to the right (facing 'right'). The builder measures 'foot', 'top' and 'step1' ... exactly (pam_point); these are the places for the default five steps. A figure climbs it with the climb macro (Phase C4b2).",
   "prop": "steps",
   "format": 1,
   "types": [
@@ -30,6 +30,7 @@
     ]
   },
   "affordances": [
-    "place_on"
+    "place_on",
+    "climb"
   ]
 }

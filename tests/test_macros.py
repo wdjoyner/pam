@@ -302,7 +302,11 @@ def test_the_validator_checks_macros(tmp_path):
     rep = validate_file(_write(tmp_path, acts), sidecar=False)
     codes = {f.code for f in rep.findings}
     assert {"not-afforded", "bad-macro", "old-pick-up", "not-capable",
-            "missing-reference", "timeline-unsupported"} <= codes, codes
+            "missing-reference"} <= codes, codes
+    # (Phase C4b2: a macro may be a step of a timed block, checked as
+    # the steps it stands for: a drink does not take "frames")
+    assert any(f.code == "bad-macro" and "'frames'" in f.message
+               for f in rep.findings), codes
 
 
 def test_a_socket_the_constraint_names(tmp_path):
@@ -378,7 +382,9 @@ def test_each_clip_traces_only_primitives_and_every_hand_arrives(traced,
         "pick", "place", "give", "throw", "sit", "stand", "open", "close",
         "read", "drink", "put", "take", "fill", "empty",
         # (Phase C4b, tests/test_c4b.py)
-        "mount", "ride", "dismount", "press", "produce")]
+        "mount", "ride", "dismount", "press", "produce",
+        # (Phase C4b2, tests/test_c4b2.py)
+        "climb")]
     assert macro_blocks
     for b in macro_blocks:
         assert {i["action"] for i in b["items"]} <= PRIMITIVES, b["id"]

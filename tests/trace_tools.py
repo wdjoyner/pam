@@ -85,6 +85,11 @@ FIXTURES = (
     "galleries/actions/action_ride.json",
     "galleries/actions/action_press_produce.json",
     "galleries/props/balak_gallery.json",
+    # Phase C4b2: climbing (steps and a slope, a glide; macros as steps
+    # of a timed block), and reading what is posted (a wall with a
+    # scroll pinned to it, read by the placeholder donkey; a sign).
+    "galleries/actions/action_climb.json",
+    "galleries/actions/action_read_posted.json",
 )
 
 # Fixtures written before the timeline existed.  They must keep tracing

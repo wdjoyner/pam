@@ -415,6 +415,45 @@
         "pam_version": "1.0.1",
         "recorded": "2026-12-01"
       }
+    },
+    "galleries/actions/action_climb.json": {
+      "golden": "action_climb.trace.json",
+      "fixture_sha256": "64a7a722d93e50540cb1900f7711c7ee8a2767b27be71e025f075a4f2843842c",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 23.9333,
+      "cast": [
+        "small",
+        "large"
+      ],
+      "plays": 337,
+      "pieces": 601,
+      "recorded_at": {
+        "commit": "0bce8b3f29b86962dfd92df71889472b49fe5519",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-02"
+      }
+    },
+    "galleries/actions/action_read_posted.json": {
+      "golden": "action_read_posted.trace.json",
+      "fixture_sha256": "1df5e84b6ce54bc9ab6231b4b13b3d7d8b7da70798f5fa3b9f6ebf016da074d0",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 10.6667,
+      "cast": [
+        "jenny",
+        "small",
+        "large"
+      ],
+      "plays": 140,
+      "pieces": 64,
+      "recorded_at": {
+        "commit": "0bce8b3f29b86962dfd92df71889472b49fe5519",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-02"
+      }
     }
   },
   "reference": {
@@ -425,7 +464,7 @@
   },
   "environment": {
     "python": "3.13.18",
-    "platform": "Linux-6.18.44-fc-v726-x86_64-with-glibc2.39",
+    "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
     "manim": "0.22.1",
     "manimpango": "0.7.1",
     "numpy": "2.5.3",

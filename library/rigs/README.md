@@ -36,6 +36,12 @@ Who reads them (`pam/rigs.py` loads them):
 * the riding macros (`pam/macros.py`, Phase C4b): a rider is kept on
   its mount's `saddle` socket by a root lock with a target, and only a
   figure whose rig has the `carry_rider` capability can be ridden;
+* the climb macro (`pam/macros.py`, Phase C4b2): a figure climbs on its
+  feet when its rig has `lankle` and `rankle`; a figure whose rig has
+  the `float` capability or no ground joint (the Governor; the sea
+  creatures of Phase C5)
+  glides along the line instead, as any figure does with
+  `"glide": true`;
 * the tracer and `trace2blender.py`: attachments record their socket,
   and a contact constraint records the limb it moves, so the Blender
   build solves a paw as it solves a hand.

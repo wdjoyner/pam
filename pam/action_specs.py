@@ -54,6 +54,8 @@ PLAYER_ACTIONS = frozenset({
     # (Phase C4b) riding a mount; pressing a control, a prop that
     # produces a prop
     "mount", "ride_to", "dismount", "press", "produce",
+    # (Phase C4b2) climbing steps or a slope
+    "climb",
     # a body that changes (Phase C3b)
     "reshape",
     # characters

@@ -127,6 +127,7 @@ Multi-line example:
 | `.Secretary's pod` | Scene | Sub-location zone shift |
 | `[[ beat: s02_pull_attempt ]]` | Element | Names the action or line it is next to; compiles to its cue with `--cues` / `--project` *(Milestone 5)* |
 | `[[ CAMERA: FRAMING=insert \| SUBJECT=phone \| MARGIN=0.15 ]]` | Beat | Frame the shot from its subject's bounding box *(Milestone 5)* |
+| `[[ CAMERA: FRAMING=medium \| SUBJECT=Balak \| MARGIN=0.2 \| BUBBLE=0.5 ]]` | Beat | The size of the bubbles of the shot's uncued lines *(Phase C4b2)* |
 
 ---
 
@@ -638,6 +639,19 @@ shot holds:
 
 Without MARGIN, and outside project mode, a CAMERA note compiles exactly as
 before.
+
+### BUBBLE *(Phase C4b2)*
+
+`BUBBLE=0.5` gives every uncued line of dialogue in the shot a
+`"bubble_scale": 0.5` (project mode).  A fitted shot of a small figure
+magnifies its speech bubbles along with it; this keeps them the size they
+look in a wide shot.  A cue's own `say` steps keep what they say, and the
+next CAMERA note (or scene heading) ends it.  It is a number above 0 and
+at most 2.
+
+```fountain
+[[ CAMERA: FRAMING=medium | SUBJECT=Balak | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.5 ]]
+```
 
 Two rules hold in project mode only. A cue may make its own cuts (a
 `_subscene_marker` inside a timed block, on a frame of the block). A
@@ -1282,6 +1296,16 @@ python fountain2pam.py --project projects/abe-isaac            # compile
 python fountain2pam.py --project projects/abe-isaac --check    # up to date?
 ./pam-validate --project projects/abe-isaac                    # the ledger
 ```
+
+`projects/balak-balaam` (Phase C4b2) is the second project: *Balak and
+Balaam*, five scenes, every beat cued.  Two things were added for it:
+
+- a character whose cue name has two words that its `CHARACTER` line runs
+  together (`GUARD 1`, `name=guard1`) is that character: `GUARD 1` and
+  `GUARD 2` are two characters, not one called `guard` (a name that is not
+  run together is keyed by its first word, as always);
+- a cue may make a macro (`climb`, `mount`, `read`, ...) a step of a timed
+  `parallel` block, with `at` (section 14.26 of the reference book).
 
 Prompts (`prompts.json`) are not written in project mode.
 

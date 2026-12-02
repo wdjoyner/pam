@@ -2883,8 +2883,14 @@ class PAMPlayer(MovingCameraScene):
                     _spec_offset = spec.get("offset", [0, 0, 0])
                     if "offset" in step:
                         offset = step["offset"]
-                    elif "x" in step:
-                        offset = [step["x"], 0, 0]
+                    elif "x" in step or "y" in step:
+                        # (Phase C4b2) "x" and "y" each replace one
+                        # coordinate of the cast's offset: a dog keeps
+                        # its height (-1.95), and a figure can fade in
+                        # on a terrace ("y")
+                        _o = list(_spec_offset) + [0, 0, 0]
+                        offset = [step.get("x", _o[0]),
+                                  step.get("y", _o[1]), _o[2]]
                     else:
                         offset = _spec_offset
                     style        = spec.get("style", {})
@@ -6263,6 +6269,21 @@ class PAMPlayer(MovingCameraScene):
                     _pam_timeline.get(self).note_beat(
                         step["beat"], step.get("_frames"))
                 if act == "parallel":
+                    if _pam_macros.has_macro(
+                            step, getattr(self, "_pam_seated", {})):
+                        # (Phase C4b2) macros as steps of a timed block,
+                        # worked out from where everybody is now
+                        if not hasattr(self, "_pam_seated"):
+                            self._pam_seated = {}
+                        _prop_states().sync_names()
+                        step, _mprob, _ = _pam_macros.flatten_block(
+                            step, _pam_macros.Stage(
+                                get_fig=_get_fig, get_prop=_get_prop,
+                                world=_prop_states().world,
+                                seated=self._pam_seated))
+                        for _i, _msg in _mprob:
+                            print(f"PAMPlayer: parallel — step {_i + 1}: "
+                                  f"{_msg}.")
                     _tl_run(step)
                 else:
                     _tl_run({"action": "parallel",

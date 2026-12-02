@@ -1,0 +1,169 @@
+[
+ {
+  "_comment": "The action gallery (Phase C4b2): a wall (library/props/wall.json) with a scroll pinned to it, read where it hangs by a placeholder donkey (a dog: read needs no hands for a posted prop, and she raises her head, dog_read) and by a large person, and a sign read by a small one (each looks at it); the donkey's other acting poses (dog_look_down, dog_lean_in, dog_hoof_up). galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#e8d9a8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "jenny": {
+    "figure_type": "dog",
+    "build": "stocky",
+    "facing": "left",
+    "offset": [
+     -2.9,
+     -1.95,
+     0
+    ]
+   },
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side_left",
+    "scale": {
+     "sy": 0.31,
+     "sx": 0.31,
+     "anchor": "lankle"
+    },
+    "offset": [
+     3.6,
+     0.0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side_left",
+    "scale": {
+     "sy": 0.45,
+     "sx": 0.45,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -0.7,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "rt": 0.2,
+  "items": {
+   "stand_wall": {
+    "type": "wall",
+    "x": -5.4,
+    "y": -2.6,
+    "width": 3.6,
+    "height": 1.2,
+    "pin": [
+     1.0,
+     0.95
+    ]
+   },
+   "notice": {
+    "type": "scroll",
+    "state": "unrolled",
+    "text": [
+     "RACING FORM"
+    ],
+    "attached": {
+     "to": "stand_wall",
+     "socket": "pin",
+     "mode": "on"
+    }
+   },
+   "sign": {
+    "type": "sign",
+    "x": 1.9,
+    "y": -2.6,
+    "text": "NO PARKING",
+    "width": 1.1,
+    "post": 1.6
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "jenny",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "read",
+  "who": "jenny",
+  "prop": "notice",
+  "frames_read": 20
+ },
+ {
+  "action": "read",
+  "who": "small",
+  "prop": "sign",
+  "frames_read": 12
+ },
+ {
+  "action": "read",
+  "who": "large",
+  "prop": "notice",
+  "frames_read": 12
+ },
+ {
+  "action": "parallel",
+  "id": "acting",
+  "do": [
+   {
+    "action": "morph",
+    "who": "jenny",
+    "pose": "dog_look_down_left",
+    "frames": 6
+   },
+   {
+    "action": "morph",
+    "who": "jenny",
+    "pose": "dog_lean_in_left",
+    "frames": 6,
+    "at": 10
+   },
+   {
+    "action": "morph",
+    "who": "jenny",
+    "pose": "dog_hoof_up_left",
+    "frames": 6,
+    "at": 20
+   },
+   {
+    "action": "morph",
+    "who": "jenny",
+    "pose": "dog_standing_left",
+    "frames": 6,
+    "at": 32
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

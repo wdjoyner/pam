@@ -40,6 +40,7 @@
     "mount":            {"capability": "hands", "keys": ["who"]},
     "ride_to":          {"capability": "hands", "keys": ["who"]},
     "dismount":         {"capability": "hands", "keys": ["who"]},
-    "press":            {"capability": "hands", "keys": ["who"]}
+    "press":            {"capability": "hands", "keys": ["who"]},
+    "climb":            {"capability": "walk", "keys": ["who"]}
   }
 }

@@ -126,7 +126,8 @@ from pam import props_library as _plib
 
 MACROS = ("pick_up", "place", "give", "throw", "sit_on", "stand_up",
           "open", "close", "read", "drink", "put_in", "take_out", "fill",
-          "empty", "mount", "ride_to", "dismount", "press", "produce")
+          "empty", "mount", "ride_to", "dismount", "press", "produce",
+          "climb")
 # the riding macros (Phase C4b): about a character, not a prop
 RIDING = ("mount", "ride_to", "dismount")
 # keys only the pick_up macro uses: a pick_up with none of them is the
@@ -136,7 +137,8 @@ PICK_UP_KEYS = ("hand", "grip", "from", "walk", "frames_walk",
 FRAME_KEYS = {"frames_reach": 8, "frames_move": 10, "frames_back": 8,
               "frames_fly": None, "frames_read": 30, "frames_drink": 12,
               "frames_pour": 15, "frames_walk": None, "frames_vault": 12,
-              "frames_ride": None, "frames_out": 10}
+              "frames_ride": None, "frames_out": 10,
+              "frames_step": None, "frames_glide": None}
 COMMON_KEYS = ("action", "who", "prop", "hand", "walk", "id", "beat",
                "_comment")
 KEYS = {
@@ -159,13 +161,14 @@ KEYS = {
     "dismount": ("x",),
     "press":    ("to",),
     "produce":  ("from", "to", "socket", "x", "y", "arc", "spin", "angle"),
+    "climb":    ("to", "angle", "x", "gait", "backward", "glide"),
 }
 # the affordance each macro asks of its prop (and of its target)
 AFFORDANCE = {"pick_up": "pick_up", "place": "place", "give": "give",
               "throw": "throw", "sit_on": "sit_on", "open": "open",
               "close": "close", "read": "read", "drink": "drink",
               "put_in": "place", "take_out": "pick_up", "fill": "fill",
-              "empty": "empty", "press": "press"}
+              "empty": "empty", "press": "press", "climb": "climb"}
 TARGET_AFFORDANCE = {"place": ("on", "place_on"),
                      "put_in": ("into", "put_in"),
                      "take_out": ("from", "take_out"),
@@ -418,7 +421,7 @@ def expand(step, stage=None):
             problems.append(f"'{act}' does not use '{k}'")
     if not isinstance(who, str) and act != "produce":
         problems.append(f"'{act}' needs 'who'")
-    if act != "stand_up" and act not in RIDING \
+    if act != "stand_up" and act not in RIDING and act != "climb" \
             and not isinstance(prop, str):
         problems.append(f"'{act}' needs 'prop'")
     hand = step.get("hand", "rwrist")
@@ -1025,6 +1028,8 @@ def expand(step, stage=None):
             P.add({"action": "release", "id": f"{bid}.reach"},
                   at=P.f + r + m)
             back(f, P.f + r + m)
+    elif act == "read" and is_posted(world, prop):
+        _read_posted(step, st, P, problems, me, seated, fr, prop, bid)
     elif act == "read":
         h = needs_holding(prop)
         if h is not None and h[1] in HAND_SOCKET:
@@ -1237,6 +1242,8 @@ def expand(step, stage=None):
         _riding_ride_to(step, st, P, problems, seated, fr)
     elif act == "dismount":
         _riding_dismount(step, st, P, problems, after, me, seated, fr)
+    elif act == "climb":
+        _climb(step, st, P, problems, me, seated, fr, bid)
     block = {"action": "parallel", "id": bid, "do": P.do, "_macro": act}
     if "beat" in step:
         block["beat"] = step["beat"]
@@ -1535,3 +1542,420 @@ def _produce(step, st, P, problems, fr, prop, ptype):
     if spin:
         move["spin"] = spin
     P.add(move, at=out_t + (1 if has_len else 0))
+
+
+# ── climbing (Phase C4b2) ────────────────────────────────────────────
+# A figure climbs a flight of steps (a prop whose places are ``foot``,
+# ``step1`` ... ``step<n>`` and ``top``), or a slope (``angle`` degrees,
+# to ``x``), one step at a time: a root lock carries its hips along the
+# line of the treads, a little lower than it stands (its knees bent so
+# that both feet reach), a contact puts the leading foot on the next
+# tread by way of a point above the nose of the step, and the other
+# foot stays planted where it is until it leads.  The climbing poses
+# (``climb_l``, ``climb_r``) give the knees, the trunk and the arms.  It
+# ends standing on the last tread, where the lock leaves it, so the
+# next ``walk_to`` walks along the top.  A figure that floats (a rig
+# with the capability ``float``, or ``"glide": true``) glides along the
+# same line instead, keeping its height above it.
+
+CLIMB_STEP = {"walk": 6, "run": 3}      # frames a step, by gait
+CLIMB_STRIDE = 0.45                     # a flat stride, in legs
+CLIMB_SLOPE_STRIDE = 0.40               # a stride up a slope, in legs
+CLIMB_REACH = 0.97                      # of the leg: both feet reach
+CLIMB_LIFT = 0.15                       # the foot clears a nose by this
+GLIDE_SPEED = 1.6                       # stage units a second, at scale 1
+
+
+def climb_treads(st, prop):
+    """``[(x, y), ...]``: where the feet go on the steps *prop*, from the
+    ground just before its foot (index 0) to its top tread (index n),
+    and the way the steps climb (+1: to the right).  None without the
+    prop's geometry."""
+    m = st.mob(prop)
+    named = getattr(m, "pam_point", None) if m is not None else None
+    if not callable(named):
+        return None, 1
+    pts = []
+    k = 1
+    while k < 200:
+        xy = named(f"step{k}")
+        if xy is None:
+            break
+        pts.append((float(xy[0]), float(xy[1])))
+        k += 1
+    foot = named("foot")
+    if not pts or foot is None:
+        return None, 1
+    s = 1 if len(pts) < 2 or pts[1][0] >= pts[0][0] else -1
+    run = abs(pts[1][0] - pts[0][0]) if len(pts) > 1 else 0.3
+    ground = (float(foot[0]) - s * 0.5 * run, float(foot[1]))
+    return [ground] + pts, s
+
+
+def _climb_index(to, n):
+    if to in (None,):
+        return None
+    if to == "top":
+        return n
+    if to == "foot":
+        return 0
+    if isinstance(to, str) and to.startswith("step") and to[4:].isdigit():
+        return int(to[4:])
+    return None
+
+
+def _climb(step, st, P, problems, me, seated, fr, bid):
+    who = step.get("who")
+    prop, angle, x = step.get("prop"), step.get("angle"), step.get("x")
+    gait = step.get("gait", "walk")
+    if gait not in CLIMB_STEP:
+        problems.append(f"'gait' must be walk or run, got {gait!r}")
+        gait = "walk"
+    backward = step.get("backward", False)
+    glide = step.get("glide")
+    for k, v in (("backward", backward), ("glide", glide)):
+        if v is not None and not isinstance(v, bool):
+            problems.append(f"'{k}' must be true or false, got {v!r}")
+    backward = backward is True
+    if seated:
+        problems.append(f"'{who}' is "
+                        + ("riding" if _riding(seated) else "sitting on")
+                        + f" '{seated[1]}' and cannot climb; "
+                        + ("dismount" if _riding(seated) else "stand_up")
+                        + " first")
+    to = step.get("to")
+    if isinstance(prop, str):
+        if angle is not None or x is not None:
+            problems.append("'climb' takes 'prop' (and 'to'), or 'angle' "
+                            "and 'x', not both")
+        if to is not None and _climb_index(to, 1) is None:
+            problems.append(f"'to' must be foot, top or step<n>, got "
+                            f"{to!r}")
+            to = None
+    else:
+        if to is not None:
+            problems.append("'to' needs 'prop': the steps")
+        for k, v in (("angle", angle), ("x", x)):
+            if v is None:
+                problems.append(f"'climb' needs 'prop' (steps), or "
+                                f"'angle' and 'x' (a slope): no '{k}'")
+            elif isinstance(v, bool) or not isinstance(v, (int, float)):
+                problems.append(f"'{k}' must be a number, got {v!r}")
+        if isinstance(angle, (int, float)) and not isinstance(angle, bool) \
+                and not -60 <= angle <= 60:
+            problems.append(f"'angle' must be from -60 to 60 degrees, got "
+                            f"{angle!r}")
+    # does it float?
+    floats = False
+    world = st.world
+    rig = world.rig(who) if world is not None and hasattr(world, "rig") \
+        and isinstance(who, str) else None
+    if rig is not None:
+        from pam import rigs as _rigs
+        floats = "float" in _rigs.capabilities(rig) or (
+            "ground_joint" in rig and rig.get("ground_joint") is None)
+        if not floats and glide is not True and not {
+                "lankle", "rankle"} <= set(rig.get("joints") or ()):
+            problems.append(f"'{who}' is a {rig.get('rig')} and cannot "
+                            f"climb on its feet yet (it has no lankle and "
+                            f"rankle); give it \"glide\": true")
+    if glide is not None:
+        floats = glide is True
+    if problems or me is None:
+        # (the validator: one step of each kind, on frame 0)
+        P.add({"action": "morph", "who": who or "?",
+               "pose": "climb_l", "frames": 1})
+        if not floats:
+            P.add({"action": "constrain", "id": P.cid("lankle"),
+                   "type": "joint_to_point", "who": who or "?",
+                   "joint": "lankle", "point": [0.0, 0.0]}, at=1)
+            P.add({"action": "release", "id": f"{bid}.lankle"}, at=2)
+        return
+
+    # the line of treads
+    j = me["joints"]
+    hips = ((j["lhip"][0] + j["rhip"][0]) / 2,
+            (j["lhip"][1] + j["rhip"][1]) / 2) if "lhip" in j else (
+        me["x"], me["y"])
+    feet = [j[a] for a in ("lankle", "rankle") if a in j]
+    ground = (hips[0], min(p[1] for p in feet) if feet else me["ground"])
+    leg = me["leg"]
+    path = []                   # tread points, in the order walked
+    if isinstance(prop, str):
+        treads, s = climb_treads(st, prop)
+        if treads is None:
+            problems.append(f"'{prop}' has no steps to climb (a prop with "
+                            f"places foot, step1 ... and top)")
+            return
+        n = len(treads) - 1
+        # where is it now: on a tread, or on the ground beside the steps
+        def dist(p):
+            return abs(p[1] - ground[1]) * 3 + abs(p[0] - ground[0])
+        here = min(range(n + 1), key=lambda k: dist(treads[k]))
+        if abs(treads[here][1] - ground[1]) > 0.5 * abs(
+                treads[min(n, 1)][1] - treads[0][1]) + 0.02:
+            problems.append(f"'{who}' is not standing on '{prop}' or "
+                            f"beside its foot or its top")
+        dest = _climb_index(to, n)
+        if dest is None:
+            dest = 0 if here > n / 2 else n
+        if dest > n:
+            problems.append(f"'{prop}' has {n} steps: there is no {to!r}")
+            dest = n
+        if dest == here:
+            problems.append(f"'{who}' is already at {to or 'that end'} of "
+                            f"'{prop}'")
+            return
+        d = 1 if dest > here else -1
+        # first along the level to the tread it starts from
+        start = treads[here]
+        path = _level_strides(ground, start, leg)
+        path += [treads[k] for k in range(here + d, dest + d, d)]
+        travel = s * d
+    else:
+        a = math.radians(float(angle))
+        dx = float(x) - hips[0]
+        travel = 1 if dx >= 0 else -1
+        m = max(1, int(math.ceil(abs(dx) / (CLIMB_SLOPE_STRIDE * leg))))
+        dy = abs(dx) * math.tan(a)
+        path = [(ground[0] + dx * k / m, ground[1] + dy * k / m)
+                for k in range(1, m + 1)]
+    if not path:
+        return
+    f = -travel if backward else travel
+    stand = _side("standing_side", f)
+    posed = st.posed(who, stand) or {}
+    if "lhip" in posed:
+        amid = ((posed["lankle"][0] + posed["rankle"][0]) / 2,
+                min(posed["lankle"][1], posed["rankle"][1]))
+        hrel = (posed["lhip"][0] - amid[0], posed["lhip"][1] - amid[1])
+    else:
+        hrel = (0.0, 0.95 * leg)
+    lhip_off = ((j["lhip"][0] - hips[0]) if "lhip" in j else 0.0, 0.0)
+    lock = f"{bid}.hips"
+    if floats:
+        # a floating figure glides along the line, at its height above it
+        end = path[-1]
+        up = hips[1] - ground[1]
+        tgt = (end[0] + lhip_off[0], end[1] + up)
+        dist = math.hypot(end[0] - ground[0], end[1] - ground[1])
+        n = fr["frames_glide"] or max(6, int(math.ceil(
+            dist / (GLIDE_SPEED * me["scale"]) * 15)))
+        P.add({"action": "constrain", "id": lock, "type": "root_lock",
+               "who": who, "joint": "lhip" if "lhip" in j else
+               next(iter(j)), "point": _xy(tgt), "blend": n})
+        P.add({"action": "release", "id": lock}, at=n)
+        return
+    ns = fr["frames_step"] or CLIMB_STEP[gait]
+    if ns < 2:
+        problems.append("'frames_step' must be 2 or more")
+        ns = 2
+    # which foot leads first: the one behind, in the way it travels
+    lead = "lankle" if (j["lankle"][0] - j["rankle"][0]) * travel <= 0 \
+        else "rankle"
+    other = "rankle" if lead == "lankle" else "lankle"
+    t = 0
+    prev = ground
+    pos = {lead: tuple(j[lead]), other: tuple(j[other])}
+    P.add({"action": "constrain", "id": f"{bid}.{other}",
+           "type": "joint_to_point", "who": who, "joint": other,
+           "point": _xy(pos[other]), "bend": "keep"}, at=0)
+    for k, p in enumerate(path):
+        mid = ((prev[0] + p[0]) / 2, (prev[1] + p[1]) / 2)
+        rise = p[1] - prev[1]
+        half = abs(p[0] - prev[0]) / 2
+        hc = math.sqrt(max(1e-6, (CLIMB_REACH * leg) ** 2 - half * half)) \
+            - abs(rise) / 2
+        hc = min(hc, hrel[1])
+        P.add({"action": "constrain", "id": lock, "type": "root_lock",
+               "who": who, "joint": "lhip",
+               "point": _xy((mid[0] + lhip_off[0], mid[1] + hc)),
+               "blend": ns}, at=t)
+        pose = "climb_l" if lead == "lankle" else "climb_r"
+        P.add({"action": "morph", "who": who, "pose": _side(pose, f),
+               "frames": ns}, at=t)
+        lift = (mid[0], max(prev[1], p[1]) + CLIMB_LIFT * leg)
+        h1 = ns // 2
+        P.add({"action": "constrain", "id": f"{bid}.{lead}",
+               "type": "joint_to_point", "who": who, "joint": lead,
+               "point": _xy(lift), "blend": h1, "blend_in": "world",
+               "bend": "keep"}, at=t)
+        P.add({"action": "constrain", "id": f"{bid}.{lead}",
+               "type": "joint_to_point", "who": who, "joint": lead,
+               "point": _xy(p), "blend": ns - h1, "blend_in": "world",
+               "bend": "keep"}, at=t + h1)
+        t += ns
+        prev = p
+        lead, other = other, lead
+    # the last step: the other foot comes up beside it, and it stands
+    end = path[-1]
+    P.add({"action": "constrain", "id": lock, "type": "root_lock",
+           "who": who, "joint": "lhip",
+           "point": _xy((end[0] + hrel[0], end[1] + hrel[1])),
+           "blend": ns}, at=t)
+    P.add({"action": "morph", "who": who, "pose": stand, "frames": ns},
+          at=t)
+    beside = (end[0] - travel * 0.04 * leg, end[1])
+    P.add({"action": "constrain", "id": f"{bid}.{lead}",
+           "type": "joint_to_point", "who": who, "joint": lead,
+           "point": _xy(beside), "blend": ns, "blend_in": "world",
+           "bend": "keep"}, at=t)
+    t += ns
+    for jn in ("lankle", "rankle"):
+        P.add({"action": "release", "id": f"{bid}.{jn}"}, at=t)
+    P.add({"action": "release", "id": lock}, at=t)
+
+
+def _level_strides(frm, to, leg):
+    """Tread points along the level from *frm* to *to* (excluded
+    *frm*; *to* included when it is not where it stands)."""
+    dx = to[0] - frm[0]
+    if abs(dx) < 0.04 * leg and abs(to[1] - frm[1]) < 0.02:
+        return []
+    m = max(1, int(math.ceil(abs(dx) / (CLIMB_STRIDE * leg))))
+    return [(frm[0] + dx * k / m, frm[1] + (to[1] - frm[1]) * k / m)
+            for k in range(1, m + 1)]
+
+
+
+# ── reading what is posted (Phase C4b2) ──────────────────────────────
+# A prop pinned or set on another prop (a scroll on the taxi stand's
+# wall, a sign) is read where it is: the reader looks at it, and needs
+# no hands.  The placeholder donkey reads her scroll this way.
+
+READ_LOOK_DOG = "dog_read"
+
+
+def is_posted(world, prop):
+    """True when *prop* is on or pinned to another prop (not held by a
+    character, not inside a container, not lying loose on the floor):
+    it is read where it is."""
+    att = _attach(world, prop)
+    if att is None and world is not None and _record(world, prop) is None:
+        # a sign that stands on its own (a prop the books do not follow,
+        # whose description makes it a standing support with text)
+        cats = (_plib.describe(_ptype(world, prop)) or {}).get(
+            "categories") or ()
+        return "support" in cats and "text_bearing" in cats
+    if not att or not att.get("to") or att.get("mode") == "in":
+        return False
+    if att.get("kind") == "character":
+        return False
+    if world is not None and hasattr(world, "kind") \
+            and world.kind(att.get("to")) == "character":
+        return False
+    return True
+
+
+def needs_no_hands(step, world):
+    """True for a step the validator should not ask hands of: a read of
+    a posted prop, a climb that glides."""
+    act = step.get("action")
+    if act == "read":
+        return is_posted(world, step.get("prop"))
+    if act == "climb":
+        if step.get("glide") is not None:
+            return step.get("glide") is True
+        rig = world.rig(step.get("who")) if world is not None \
+            and hasattr(world, "rig") and isinstance(step.get("who"),
+                                                      str) else None
+        if rig is None:
+            return False
+        from pam import rigs as _rigs
+        return "float" in _rigs.capabilities(rig) or (
+            "ground_joint" in rig and rig.get("ground_joint") is None)
+    return False
+
+
+def _read_posted(step, st, P, problems, me, seated, fr, prop, bid):
+    """The reader looks at *prop* where it hangs for ``frames_read``
+    frames, then looks away: a person lifts or lowers the head toward it,
+    a quadruped raises its head (``dog_read``)."""
+    who = step.get("who")
+    world = st.world
+    rig = world.rig(who) if world is not None and hasattr(world, "rig") \
+        and isinstance(who, str) else None
+    family = (rig or {}).get("family")
+    target = st.socket(prop, _plib.first_role(_ptype(world, prop),
+                                              "text", "center"))
+    hold, r, b = fr["frames_read"], fr["frames_reach"], fr["frames_back"]
+    f = me["facing"] if me else 1
+    if me is not None and target is not None:
+        hd = me["joints"].get("head") or (me["x"], me["y"])
+        if (target[0] - hd[0]) * f < -0.05:
+            problems.append(f"'{who}' faces "
+                            + ("right" if f > 0 else "left")
+                            + f", away from '{prop}'")
+    if family == "quadruped" or (me is not None
+                                 and "spine_mid" in me["joints"]):
+        look = READ_LOOK_DOG + ("_left" if f < 0 else "")
+        back_pose = "dog_standing" + ("_left" if f < 0 else "")
+    else:
+        hd = me["joints"].get("head") if me else None
+        down = hd is not None and target is not None \
+            and target[1] < hd[1] - 0.3 * me["arm"]
+        look = _side("look_down", f) if down else _side("standing_side", f)
+        back_pose = _side("standing_side", f)
+    if seated:
+        # a rider or a sitter reads it from where it is, without moving
+        P.add({"action": "wait", "frames": r + hold + b})
+        return
+    P.add({"action": "morph", "who": who, "pose": look, "frames": r})
+    P.add({"action": "morph", "who": who, "pose": back_pose,
+           "frames": b}, at=r + hold)
+
+
+# ── macros as steps of a timed block (Phase C4b2) ────────────────────
+# Three people climb the steps together, each starting a few frames
+# after the one before: a macro may be a step of a timed ``parallel``
+# block, with ``at``.  Every macro of the block is worked out when the
+# block starts, from where everybody is then, in the order the block
+# lists them (so a ``mount`` listed before a ``ride_to`` is seen by
+# it), and its steps take their place in the block, shifted by its
+# ``at``.
+
+def has_macro(block, seated=()):
+    """True when the ``do`` list of *block* has a macro step."""
+    return isinstance(block, dict) and any(
+        is_macro(s, seated) for s in (block.get("do") or ())
+        if isinstance(s, dict))
+
+
+def flatten_block(block, stage):
+    """``(block, problems, afters)``: *block* with each macro step
+    replaced by the steps of the block it stands for, shifted by the
+    step's ``at``; ``problems`` is ``[(index in do, message)]``, and
+    ``afters`` the macros' ``after`` notes, in order.  *stage* (a
+    ``Stage``) gives where everybody is now; its ``seated`` is updated
+    as each macro would leave it."""
+    out = dict(block)
+    do, problems, afters = [], [], []
+    for i, sub in enumerate(block.get("do") or []):
+        if not (isinstance(sub, dict) and is_macro(sub, stage.seated)):
+            do.append(sub)
+            continue
+        at = sub.get("at", 0)
+        if isinstance(at, bool) or not isinstance(at, int) or at < 0:
+            problems.append((i, f"'at' must be a whole number of frames, "
+                                f"0 or more, got {at!r}"))
+            at = 0
+        inner = {k: v for k, v in sub.items() if k != "at"}
+        blk, probs, after = expand(inner, stage)
+        problems += [(i, m) for m in probs]
+        afters.append(after)
+        seat = after.get("seated")
+        if seat is not None:
+            if seat[1] is None:
+                stage.seated.pop(seat[0], None)
+            else:
+                stage.seated[seat[0]] = seat
+        for s in blk["do"]:
+            s2 = dict(s)
+            a = int(s.get("at", 0)) + at
+            if a:
+                s2["at"] = a
+            else:
+                s2.pop("at", None)
+            do.append(s2)
+    out["do"] = do
+    return out, problems, afters
