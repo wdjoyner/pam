@@ -24,7 +24,7 @@ python fountain2pam.py --project projects/quarantine-dogs --check  # is it up to
 ./pam-render --script projects/quarantine-dogs/scene1.json         # about four minutes of film
 ```
 
-The script has one scene heading, so the film is one scene (3,667 frames
+The script has one scene heading, so the film is one scene (3,664 frames
 at 15 fps).
 
 ## The stage: four rooms side by side

@@ -348,6 +348,22 @@ Full cast declaration example:
 [[ CHARACTER: name=ramis    type=dog          gender=male   color=#c8832a label=R ]]
 ```
 
+Sea creatures (Phase C5b): `type=swimmer`, `type=clam` and `type=octopus`
+declare the figures of `pam/sea.py`; `build` picks one from
+`library/builds/sea.json` (default `fish` for a swimmer).
+
+```fountain
+[[ CHARACTER: name=douglas type=swimmer build=dogshark label=Douglas ]]
+[[ CHARACTER: name=clam    type=clam    label=Clam ]]
+```
+
+A swimmer starts afloat and the others on the floor.  A walk the
+converter would give one of them becomes a `swim_to` (a swimmer) or a
+`crawl_to` (a clam, an octopus).  A cue of two words is matched to a
+name with an underscore (`MR. MIO` to `name=mr_mio`), and a cue with
+`(V.O.)` speaks for the character of that name without bringing it on
+stage.
+
 After conversion, run `character_gallery.py` to render a reference sheet:
 
 ```

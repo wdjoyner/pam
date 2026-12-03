@@ -27,7 +27,7 @@
  },
  {"action": "fade_in", "who": "octo", "rt": 0.4},
  {"action": "say", "who": "octo", "text": "Eight arms. No waiting.", "side": "right", "frames": 30},
- {"action": "crawl_to", "who": "octo", "x": -0.2},
+ {"action": "crawl_to", "who": "octo", "x": 0.82},
  {"action": "parallel", "id": "reach_for_pearl", "do": [
    {"action": "morph", "who": "octo", "pose": "reach", "frames": 5},
    {"action": "constrain", "id": "reach", "type": "joint_to_prop", "who": "octo", "joint": "a4_5",
