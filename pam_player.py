@@ -6547,7 +6547,9 @@ class PAMPlayer(MovingCameraScene):
                         # Phase C6b: pam/gesture_macros.py
                         "point", "beckon", "applaud", "cross_arms",
                         "salute", "trip", "stumble", "double_take",
-                        "recoil", "spit_take")
+                        "recoil", "spit_take",
+                        # Phase C6b: pam/teaching_macros.py
+                        "write_on", "deal", "demonstrate")
                     or act in _pam_macros.MACROS) \
                     and _pam_macros.is_macro(
                         step, getattr(self, "_pam_seated", {})):

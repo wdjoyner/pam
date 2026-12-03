@@ -72,6 +72,7 @@ Roles
               C4b: a taxi meter's slot)
 ``post``      where a notice is pinned or posted on the prop's face, to
               be read where it hangs (Phase C4b2: a wall's ``pin``)
+``tip``       the end a pointer points with (Phase C6b)
 
 Affordances
 -----------
@@ -106,7 +107,9 @@ ROLES = ("grip", "seat", "surface", "handle", "opening", "inside", "lip",
          # Phase C4b
          "control", "outlet",
          # Phase C4b2
-         "post")
+         "post",
+         # Phase C6b
+         "tip")
 BOX_POINTS = {"center": (0.0, 0.0), "top": (0.0, 0.5),
               "bottom": (0.0, -0.5), "left": (-0.5, 0.0),
               "right": (0.5, 0.0)}
@@ -135,6 +138,8 @@ AFFORDANCES = {
     "produce":  ("outlet", "made to produce a prop"),
     # Phase C4b2
     "climb":    ("surface", "climbed"),
+    # Phase C6b
+    "write":    ("text", "written on"),
 }
 # what a prop with no description affords: a plain rigid prop
 RIGID = ("pick_up", "place", "give", "throw")

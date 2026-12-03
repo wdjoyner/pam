@@ -63,6 +63,8 @@ PLAYER_ACTIONS = frozenset({
     # (Phase C6b, pam/gesture_macros.py) gestures and comedy routines
     "point", "beckon", "applaud", "cross_arms", "salute",
     "trip", "stumble", "double_take", "recoil", "spit_take",
+    # (Phase C6b, pam/teaching_macros.py) educational actions
+    "write_on", "deal", "demonstrate",
     # a body that changes (Phase C3b)
     "reshape",
     # characters

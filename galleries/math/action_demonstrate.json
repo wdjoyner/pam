@@ -1,0 +1,145 @@
+[
+ {
+  "_comment": "The math gallery (Phase C6b, pam/props_math.py, pam/teaching_macros.py): demonstrate.  Large picks up the pointer and shows a path in a five-cycle, vertex, edge, vertex, edge, vertex, each marked as the tip gets to it; small, with a bare arm, shows a star's center and two of its leaves (not marked), and then the whole graph.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -4.6,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     0.3,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "items": {
+   "c5": {
+    "type": "graph",
+    "x": 2.1,
+    "y": 0.9,
+    "layout": "cycle",
+    "n": 5,
+    "size": 1.0,
+    "labels": true
+   },
+   "star": {
+    "type": "graph",
+    "x": -2.6,
+    "y": -0.9,
+    "layout": "star",
+    "n": 5,
+    "size": 0.7,
+    "labels": [
+     "c",
+     "p",
+     "q",
+     "r",
+     "s"
+    ]
+   },
+   "stick": {
+    "type": "pointer",
+    "x": 1.4,
+    "y": -2.5
+   }
+  }
+ },
+ {
+  "_subscene_marker": "action_demonstrate_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large+c5+star",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "pick_up",
+  "who": "large",
+  "prop": "stick",
+  "hand": "rwrist"
+ },
+ {
+  "action": "demonstrate",
+  "who": "large",
+  "prop": "c5",
+  "points": [
+   "v4",
+   "e3",
+   "v3",
+   "e2",
+   "v2"
+  ],
+  "mark": true,
+  "frames_hold": 6
+ },
+ {
+  "action": "demonstrate",
+  "who": "small",
+  "prop": "star",
+  "points": [
+   "c",
+   "p",
+   "q"
+  ],
+  "frames_hold": 6
+ },
+ {
+  "action": "demonstrate",
+  "who": "small",
+  "prop": "star"
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

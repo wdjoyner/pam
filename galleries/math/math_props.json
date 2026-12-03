@@ -1,0 +1,368 @@
+[
+ {
+  "_comment": "The math gallery (Phase C6b, pam/props_math.py, pam/teaching_macros.py): every mathematical prop through its states, while small looks on.  A blackboard is written stroke by stroke (a line of text, a triangle, a circle and its center) and wiped; four cards turn face up one after another and a deck thins; a pointer turns; a Petersen graph, a 3 by 3 grid and a star have vertices and edges marked and a ring moved from vertex to vertex.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -6.4,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "items": {
+   "board": {
+    "type": "blackboard",
+    "x": -3.9,
+    "y": -2.6,
+    "content": [
+     {
+      "id": "thm",
+      "text": "a + b = c",
+      "x": -0.44,
+      "y": 0.3
+     },
+     {
+      "id": "tri",
+      "polyline": [
+       [
+        0.05,
+        -0.32
+       ],
+       [
+        0.4,
+        -0.32
+       ],
+       [
+        0.4,
+        0.1
+       ],
+       [
+        0.05,
+        -0.32
+       ]
+      ]
+     },
+     {
+      "id": "o",
+      "circle": [
+       -0.25,
+       -0.15,
+       0.13
+      ]
+     },
+     {
+      "id": "p",
+      "dot": [
+       -0.25,
+       -0.15
+      ]
+     }
+    ]
+   },
+   "table": {
+    "type": "table",
+    "x": 0.9,
+    "y": -2.6,
+    "width": 3.0
+   },
+   "deck": {
+    "type": "deck",
+    "x": -0.2,
+    "y": -1.91
+   },
+   "c1": {
+    "type": "card",
+    "rank": "A",
+    "suit": "spades",
+    "x": 0.5,
+    "y": -1.62
+   },
+   "c2": {
+    "type": "card",
+    "rank": "10",
+    "suit": "hearts",
+    "x": 0.95,
+    "y": -1.62
+   },
+   "c3": {
+    "type": "card",
+    "rank": "Q",
+    "suit": "diamonds",
+    "x": 1.4,
+    "y": -1.62
+   },
+   "c4": {
+    "type": "card",
+    "rank": "7",
+    "suit": "clubs",
+    "x": 1.85,
+    "y": -1.62
+   },
+   "stick": {
+    "type": "pointer",
+    "x": -0.6,
+    "y": -1.2
+   },
+   "pete": {
+    "type": "graph",
+    "x": 0.6,
+    "y": 1.6,
+    "layout": "petersen",
+    "size": 1.15,
+    "labels": true
+   },
+   "grid": {
+    "type": "graph",
+    "x": 3.6,
+    "y": 1.7,
+    "layout": "grid",
+    "n": 3,
+    "m": 3,
+    "size": 0.8
+   },
+   "star": {
+    "type": "graph",
+    "x": 4.6,
+    "y": -1.2,
+    "layout": "star",
+    "n": 6,
+    "size": 0.8,
+    "labels": [
+     "c",
+     "p",
+     "q",
+     "r",
+     "s",
+     "t"
+    ]
+   }
+  }
+ },
+ {
+  "_subscene_marker": "math_props_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+board+table+pete+grid+star",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "prop_transition",
+  "prop": "board",
+  "display": {
+   "shown": 9
+  },
+  "frames": 18
+ },
+ {
+  "action": "prop_transition",
+  "prop": "board",
+  "display": {
+   "shown": 14
+  },
+  "frames": 10
+ },
+ {
+  "action": "parallel",
+  "id": "cards_turn",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "c1",
+    "display": {
+     "face": 1
+    }
+   },
+   {
+    "action": "prop_transition",
+    "prop": "c2",
+    "display": {
+     "face": 1
+    },
+    "at": 3
+   },
+   {
+    "action": "prop_transition",
+    "prop": "c3",
+    "display": {
+     "face": 1
+    },
+    "at": 6
+   },
+   {
+    "action": "prop_transition",
+    "prop": "c4",
+    "display": {
+     "face": 1
+    },
+    "at": 9
+   },
+   {
+    "action": "prop_transition",
+    "prop": "deck",
+    "display": {
+     "count": 26
+    },
+    "at": 4
+   },
+   {
+    "action": "prop_transition",
+    "prop": "deck",
+    "display": {
+     "count": 4
+    },
+    "at": 10
+   },
+   {
+    "action": "prop_transition",
+    "prop": "stick",
+    "attached": {
+     "to": null,
+     "x": -0.6,
+     "y": -1.2,
+     "angle": 50.0
+    },
+    "frames": 10
+   }
+  ]
+ },
+ {
+  "action": "parallel",
+  "id": "graphs_marked",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "pete",
+    "display": {
+     "vertices": 1,
+     "cursor": 1
+    }
+   },
+   {
+    "action": "prop_transition",
+    "prop": "pete",
+    "display": {
+     "vertices": 3,
+     "edges": 1,
+     "cursor": 2
+    },
+    "at": 4
+   },
+   {
+    "action": "prop_transition",
+    "prop": "pete",
+    "display": {
+     "vertices": 7,
+     "edges": 3,
+     "cursor": 3
+    },
+    "at": 8
+   },
+   {
+    "action": "prop_transition",
+    "prop": "pete",
+    "display": {
+     "vertices": 15,
+     "edges": 7,
+     "cursor": 4
+    },
+    "at": 12
+   },
+   {
+    "action": "prop_transition",
+    "prop": "pete",
+    "display": {
+     "vertices": 31,
+     "edges": 31,
+     "cursor": 0
+    },
+    "at": 16
+   },
+   {
+    "action": "prop_transition",
+    "prop": "grid",
+    "display": {
+     "vertices": 273,
+     "edges": 0,
+     "cursor": 5
+    },
+    "at": 4
+   },
+   {
+    "action": "prop_transition",
+    "prop": "grid",
+    "display": {
+     "vertices": 273,
+     "edges": 2184,
+     "cursor": 0
+    },
+    "at": 12
+   },
+   {
+    "action": "prop_transition",
+    "prop": "star",
+    "display": {
+     "vertices": 1,
+     "edges": 31,
+     "cursor": 1
+    },
+    "at": 8
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 8
+ },
+ {
+  "action": "prop_transition",
+  "prop": "board",
+  "display": {
+   "shown": 0
+  }
+ },
+ {
+  "action": "prop_transition",
+  "prop": "c2",
+  "display": {
+   "face": 0
+  }
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]
