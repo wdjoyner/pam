@@ -497,6 +497,19 @@ MACHINES = {
         "states": {"standing": {}},
         "display": {"reach": 0},
     },
+    # Phase C5b (pam/props_sea.py): a school of fish that scatters
+    # (0 schooling, 1 darting apart, 2 far apart, 3 gone) and breath
+    # bubbles that rise one place for each "puff"
+    "school": {
+        "initial": "schooling",
+        "states": {"schooling": {}},
+        "display": {"scatter": 0},
+    },
+    "bubbles": {
+        "initial": "rising",
+        "states": {"rising": {}},
+        "display": {"puff": 0},
+    },
     # The three patterns PAM already had.
     "doors": {
         "initial": "closed",
@@ -538,6 +551,8 @@ TYPE_MACHINE = {
     "punch_card": "punch_card", "prop_array": "array",
     # Phase C5a
     "herd": "array", "crowd": "crowd",
+    # Phase C5b
+    "school": "school", "bubbles": "bubbles",
 }
 
 # Garments (Phase C2, pam/wardrobe.py): a garment is a prop whose
@@ -572,7 +587,9 @@ INTERACTIVE_TYPES = frozenset({"cup", "mug", "jug", "pitcher", "box",
                                "taxi_meter", "receipt", "punch_card",
                                "prop_array",
                                # Phase C5a (pam/props_animals.py)
-                               "herd", "crowd"})
+                               "herd", "crowd",
+                               # Phase C5b (pam/props_sea.py)
+                               "school", "bubbles"})
 # ... and those of them whose item's y is what they stand on
 STANDING_TYPES = frozenset({"cup", "mug", "jug", "pitcher", "box", "door",
                             "taxi_meter", "prop_array", "herd", "crowd"})

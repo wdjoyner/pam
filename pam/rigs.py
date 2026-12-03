@@ -197,6 +197,10 @@ def rig_name_for_type(figure_type, build=None, behavior=None):
     ft = (figure_type or "human").lower()
     if ft == "human" and str(build or "").lower().startswith("alien"):
         ft = "alien"
+    # (Phase C5b) a sea build names its rig, whatever the figure type
+    from pam import sea_shapes as _sea
+    if _sea.family_of(build):
+        return _sea.family_of(build)
     if ft in ("dog", "cat", "quadruped"):
         if str(behavior or "").lower() == "anthropomorphic":
             return DEFAULT_RIG
@@ -262,6 +266,17 @@ def two_bone_chains(rig):
     for end in (rig.get("chains") or {}):
         spec = chain_spec(rig, end)
         if solver_of(spec) == "two_bone":
+            out[end] = tuple(spec["joints"])
+    return out
+
+
+def fabrik_chains(rig):
+    """``{end: (root, ..., end)}`` of the chains of many segments, which
+    the FABRIK solver moves (Phase C5b: an octopus's arms)."""
+    out = {}
+    for end in (rig.get("chains") or {}):
+        spec = chain_spec(rig, end)
+        if solver_of(spec) == "fabrik":
             out[end] = tuple(spec["joints"])
     return out
 

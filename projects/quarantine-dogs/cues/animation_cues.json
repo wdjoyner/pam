@@ -1,0 +1,1908 @@
+{
+ "cue_format": 1,
+ "_comment": [
+  "Choreography cues for Quarantine Dogs (pam-characters-wardrobe-props_plan.tex, Phase C5b, test film 3).",
+  "A cue is a list of PAM steps, compiled in place of the screenplay element whose [[beat: id]] note names it; 'scenes' holds what the scene file starts and ends with, and the bubble side of each character's uncued lines.",
+  "The video-meeting grid is Phase C6. Here the four windows are four rooms side by side on one stage, each 3.55 wide, on one floor (y = -2.6): Polly's living room (x -7.1 to -3.55), Randy's room with its window and tree (-3.55 to 0), Douglas's seabed (0 to 3.55) and Mr. Mio's office (3.55 to 7.1). A room appears when its owner joins; the CEO's is a gray panel until his camera comes on. Labels, the banner's window and muting are left to the grid."
+ ],
+ "scenes": {
+  "scene1": {
+   "before": [
+    {
+     "action": "set_background",
+     "color": "#1d2026"
+    },
+    {
+     "action": "props",
+     "rt": 0.2,
+     "items": {
+      "polly_wall": {
+       "type": "backdrop",
+       "x": -5.325,
+       "y": -2.6,
+       "width": 3.55,
+       "height": 6.6,
+       "color": "#ead9be",
+       "depth": -6
+      },
+      "polly_floor": {
+       "type": "backdrop",
+       "x": -5.325,
+       "y": -4.0,
+       "width": 3.55,
+       "height": 1.4,
+       "color": "#a9825a",
+       "depth": -5.5
+      },
+      "clock": {
+       "type": "sign",
+       "x": -4.5,
+       "y": -0.2,
+       "text": "9:00 A.M.",
+       "width": 0.8,
+       "height": 0.3,
+       "post": 0.0,
+       "depth": -4
+      },
+      "armchair": {
+       "type": "chair",
+       "x": -6.75,
+       "y": -2.6,
+       "color": "#8a6b4a",
+       "depth": -1
+      },
+      "sofa_back": {
+       "type": "backdrop",
+       "x": -5.5,
+       "y": -2.6,
+       "width": 1.6,
+       "height": 1.4,
+       "color": "#5f84ad",
+       "depth": -2
+      },
+      "sofa": {
+       "type": "backdrop",
+       "x": -5.5,
+       "y": -2.6,
+       "width": 1.6,
+       "height": 0.5,
+       "color": "#7399c2",
+       "depth": -1
+      },
+      "polly_table": {
+       "type": "desk",
+       "x": -4.22,
+       "y": -2.6,
+       "width": 0.95,
+       "height": 0.5,
+       "depth": -0.5
+      },
+      "polly_laptop": {
+       "type": "laptop",
+       "x": -4.02,
+       "y": -2.1,
+       "hidden": false
+      },
+      "quarantini": {
+       "type": "bowl",
+       "x": -4.52,
+       "y": -2.1,
+       "width": 0.3,
+       "height": 0.12,
+       "color": "#9fd3e6"
+      },
+      "olive1": {
+       "type": "rock",
+       "x": -4.59,
+       "y": -2.0,
+       "width": 0.05,
+       "height": 0.04,
+       "color": "#6f8f2f"
+      },
+      "olive2": {
+       "type": "rock",
+       "x": -4.52,
+       "y": -1.995,
+       "width": 0.05,
+       "height": 0.04,
+       "color": "#6f8f2f"
+      },
+      "olive3": {
+       "type": "rock",
+       "x": -4.45,
+       "y": -2.0,
+       "width": 0.05,
+       "height": 0.04,
+       "color": "#6f8f2f"
+      }
+     }
+    },
+    {
+     "action": "fade_in",
+     "who": "polly",
+     "rt": 0.2,
+     "x": -5.6,
+     "y": -1.45,
+     "pose": "dog_sitting"
+    }
+   ],
+   "after": [
+    {
+     "action": "wait",
+     "frames": 8,
+     "beat": "s01_end_hold"
+    }
+   ],
+   "say": {
+    "polly": {
+     "side": "right",
+     "bubble_scale": 0.8
+    },
+    "randy": {
+     "side": "right",
+     "bubble_scale": 0.8
+    },
+    "douglas": {
+     "side": "left",
+     "bubble_scale": 0.8
+    },
+    "mr_mio": {
+     "side": "left",
+     "bubble_scale": 0.8
+    }
+   }
+  }
+ },
+ "cues": {
+  "s01_room": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "wait",
+     "frames": 10,
+     "beat": "the_room"
+    }
+   ],
+   "note": "Polly's living room is the scene's 'before'; the armchair's dog hair is not drawn."
+  },
+  "s01_polly": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "face",
+     "who": "polly",
+     "look": [
+      0.7,
+      -0.3
+     ],
+     "frames": 3
+    },
+    {
+     "action": "wait",
+     "frames": 6
+    },
+    {
+     "action": "face",
+     "who": "polly",
+     "blink": 1.0,
+     "frames": 2
+    },
+    {
+     "action": "face",
+     "who": "polly",
+     "blink": 0.0,
+     "frames": 2
+    }
+   ]
+  },
+  "s01_laps": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "lap",
+     "who": "polly",
+     "prop": "quarantini",
+     "count": 3
+    },
+    {
+     "action": "morph",
+     "who": "polly",
+     "pose": "dog_sitting",
+     "frames": 6
+    }
+   ],
+   "note": "lap (Phase C5a): she steps along the sofa to the bowl on the table and laps three times."
+  },
+  "s01_meeting": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "on_screen_text",
+     "text": "A VIRTUAL MEETING",
+     "hold": 1.2
+    }
+   ]
+  },
+  "s01_host": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "face",
+     "who": "polly",
+     "look": [
+      -0.9,
+      -0.5
+     ],
+     "frames": 4
+    },
+    {
+     "action": "wait",
+     "frames": 8,
+     "beat": "admires_fur"
+    },
+    {
+     "action": "face",
+     "who": "polly",
+     "blink": 1.0,
+     "frames": 2
+    },
+    {
+     "action": "face",
+     "who": "polly",
+     "blink": 0.0,
+     "look": [
+      0.0,
+      0.0
+     ],
+     "frames": 3
+    }
+   ],
+   "note": "The host window and its lower-third label are Phase C6 (the meeting grid)."
+  },
+  "s01_randy_joins": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "sound_cue",
+     "label": "BOOP!",
+     "x": -1.8,
+     "y": 0.4,
+     "font_size": 30,
+     "hold": 0.5333,
+     "rt_in": 0.0667,
+     "rt_out": 0.2
+    },
+    {
+     "action": "props",
+     "rt": 0.2,
+     "items": {
+      "randy_wall": {
+       "type": "backdrop",
+       "x": -1.775,
+       "y": -2.6,
+       "width": 3.55,
+       "height": 6.6,
+       "color": "#d3e3d6",
+       "depth": -6
+      },
+      "randy_floor": {
+       "type": "backdrop",
+       "x": -1.775,
+       "y": -4.0,
+       "width": 3.55,
+       "height": 1.4,
+       "color": "#8c7355",
+       "depth": -5.5
+      },
+      "window": {
+       "type": "backdrop",
+       "x": -2.75,
+       "y": -1.4,
+       "width": 1.2,
+       "height": 1.3,
+       "color": "#bfe4ff",
+       "depth": -5
+      },
+      "trunk": {
+       "type": "backdrop",
+       "x": -3.12,
+       "y": -1.4,
+       "width": 0.12,
+       "height": 1.3,
+       "color": "#6b4a2b",
+       "depth": -4.8
+      },
+      "branch": {
+       "type": "backdrop",
+       "x": -2.72,
+       "y": -0.96,
+       "width": 0.8,
+       "height": 0.06,
+       "color": "#6b4a2b",
+       "depth": -4.8
+      },
+      "tree": {
+       "type": "hill",
+       "x": -2.8,
+       "y": -0.6,
+       "width": 1.05,
+       "height": 0.45,
+       "color": "#4f9a4a",
+       "depth": -4.7
+      },
+      "squirrel": {
+       "type": "rock",
+       "x": -2.42,
+       "y": -0.9,
+       "width": 0.16,
+       "height": 0.11,
+       "color": "#a5672e",
+       "depth": -4.6
+      },
+      "water_bowl": {
+       "type": "bowl",
+       "x": -2.95,
+       "y": -2.6,
+       "width": 0.34,
+       "height": 0.13,
+       "color": "#c9d6dd",
+       "depth": -0.3
+      },
+      "randy_table": {
+       "type": "desk",
+       "x": -0.52,
+       "y": -2.6,
+       "width": 0.85,
+       "height": 0.42,
+       "depth": -0.5
+      },
+      "randy_laptop": {
+       "type": "laptop",
+       "x": -0.4,
+       "y": -2.18,
+       "hidden": false
+      }
+     }
+    },
+    {
+     "action": "fade_in",
+     "who": "randy",
+     "rt": 0.2,
+     "x": -1.9,
+     "y": -1.95,
+     "pose": "dog_sitting"
+    }
+   ],
+   "note": "Randy's room appears beside Polly's (C5b stages the windows as rooms side by side)."
+  },
+  "s01_randy_label": {
+   "scene": "scene1",
+   "steps": [],
+   "note": "A label is Phase C6."
+  },
+  "s01_squirrel": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01_squirrel",
+     "do": [
+      {
+       "action": "prop_transition",
+       "prop": "squirrel",
+       "attached": {
+        "to": null,
+        "x": -2.95,
+        "y": -0.9,
+        "by": "bottom"
+       },
+       "frames": 8
+      },
+      {
+       "action": "prop_transition",
+       "prop": "squirrel",
+       "attached": {
+        "to": null,
+        "x": -2.6,
+        "y": -0.9,
+        "by": "bottom"
+       },
+       "frames": 6,
+       "at": 10
+      }
+     ]
+    }
+   ]
+  },
+  "s01_bolts": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01_bolts",
+     "do": [
+      {
+       "action": "face",
+       "who": "randy",
+       "ears": "up",
+       "frames": 2
+      },
+      {
+       "action": "morph",
+       "who": "randy",
+       "pose": "dog_standing",
+       "frames": 3
+      },
+      {
+       "action": "body",
+       "who": "randy",
+       "facing": "left",
+       "at": 3
+      },
+      {
+       "action": "trot_to",
+       "who": "randy",
+       "x": -2.05,
+       "at": 4,
+       "frames": 5
+      }
+     ]
+    },
+    {
+     "action": "bark",
+     "who": "randy",
+     "count": 3,
+     "text": "WOOF! WOOF! WOOF!",
+     "side": "right",
+     "bubble_scale": 0.7
+    }
+   ],
+   "note": "He turns round (the body step's facing) and bolts to the window; with the rooms side by side there is no edge of a window to run out of (Phase C6)."
+  },
+  "s01_curtains": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "props",
+     "rt": 0.3,
+     "items": {
+      "curtains": {
+       "type": "backdrop",
+       "x": -2.75,
+       "y": -1.46,
+       "width": 1.34,
+       "height": 1.42,
+       "color": "#b65d4f",
+       "depth": -4.4
+      }
+     }
+    },
+    {
+     "action": "parallel",
+     "id": "s01_returns",
+     "do": [
+      {
+       "action": "body",
+       "who": "randy",
+       "facing": "right"
+      },
+      {
+       "action": "trot_to",
+       "who": "randy",
+       "x": -1.9,
+       "at": 1,
+       "frames": 5
+      },
+      {
+       "action": "morph",
+       "who": "randy",
+       "pose": "dog_sitting",
+       "frames": 5,
+       "at": 9
+      },
+      {
+       "action": "face",
+       "who": "randy",
+       "ears": "rest",
+       "frames": 2,
+       "at": 9
+      },
+      {
+       "action": "face",
+       "who": "randy",
+       "mouth_open": 0.5,
+       "frames": 2,
+       "at": 10
+      },
+      {
+       "action": "face",
+       "who": "randy",
+       "mouth_open": 0.25,
+       "frames": 2,
+       "at": 12
+      },
+      {
+       "action": "face",
+       "who": "randy",
+       "mouth_open": 0.5,
+       "frames": 2,
+       "at": 14
+      },
+      {
+       "action": "face",
+       "who": "randy",
+       "mouth_open": 0.25,
+       "frames": 2,
+       "at": 16
+      },
+      {
+       "action": "face",
+       "who": "randy",
+       "mouth_open": 0.5,
+       "frames": 2,
+       "at": 18
+      },
+      {
+       "action": "face",
+       "who": "randy",
+       "mouth_open": 0.0,
+       "frames": 2,
+       "at": 20
+      }
+     ]
+    }
+   ]
+  },
+  "s01_scratch": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "scratch_ear",
+     "who": "randy",
+     "count": 5,
+     "ear": "near",
+     "ears": "flop_back"
+    },
+    {
+     "action": "morph",
+     "who": "randy",
+     "pose": "dog_sitting",
+     "frames": 4
+    }
+   ]
+  },
+  "s01_boop_douglas": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "sound_cue",
+     "label": "BOOP!",
+     "x": -0.4,
+     "y": 0.6,
+     "font_size": 30,
+     "hold": 0.5333,
+     "rt_in": 0.0667,
+     "rt_out": 0.2
+    }
+   ]
+  },
+  "s01_douglas_joins": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "props",
+     "rt": 0.2,
+     "items": {
+      "water": {
+       "type": "water",
+       "x": 1.775,
+       "y": 0.7,
+       "width": 3.55,
+       "height": 6.6,
+       "depth": -6
+      },
+      "seabed": {
+       "type": "seabed",
+       "x": 1.775,
+       "y": -2.6,
+       "width": 3.55,
+       "height": 1.4,
+       "depth": -5.5
+      },
+      "sea_rock": {
+       "type": "rock",
+       "x": 0.95,
+       "y": -2.6,
+       "width": 1.2,
+       "height": 0.45,
+       "depth": -1
+      },
+      "seaweed": {
+       "type": "seaweed",
+       "x": 3.3,
+       "y": -2.6,
+       "height": 1.3,
+       "depth": -1
+      },
+      "fish": {
+       "type": "school",
+       "build": "fish",
+       "count": 9,
+       "x": 2.2,
+       "y": 1.3,
+       "size": 0.3,
+       "spread": [
+        1.5,
+        0.7
+       ],
+       "facing": "left",
+       "depth": -2,
+       "display": {
+        "scatter": 0
+       }
+      },
+      "wetsuit": {
+       "type": "wetsuit",
+       "size": 1.0,
+       "x": 1.9745,
+       "y": -0.1141,
+       "attached": {
+        "to": "douglas",
+        "socket": "mouth",
+        "grip": "grip",
+        "mode": "held"
+       }
+      },
+      "breath": {
+       "type": "bubbles",
+       "x": 1.775,
+       "y": -6.5,
+       "count": 14,
+       "spread": 0.8,
+       "rise": 1.7,
+       "size": 0.05,
+       "display": {
+        "puff": 0
+       }
+      },
+      "cloud": {
+       "type": "bubbles",
+       "x": 1.775,
+       "y": -8.5,
+       "count": 60,
+       "spread": 3.2,
+       "rise": 5.6,
+       "size": 0.11,
+       "steps": 9,
+       "display": {
+        "puff": 0
+       }
+      }
+     }
+    },
+    {
+     "action": "fade_in",
+     "who": "clam",
+     "rt": 0.1,
+     "x": 0.95,
+     "y": -2.15
+    },
+    {
+     "action": "fade_in",
+     "who": "douglas",
+     "rt": 0.2,
+     "x": 2.35,
+     "y": -0.75
+    },
+    {
+     "action": "face",
+     "who": "clam",
+     "mouth_open": 0.45,
+     "frames": 6
+    },
+    {
+     "action": "wait",
+     "frames": 6
+    }
+   ],
+   "note": "The underwater set: water, seabed, a rock with the clam on it, seaweed, a school of fish behind him."
+  },
+  "s01_douglas_label": {
+   "scene": "scene1",
+   "steps": [],
+   "note": "A label is Phase C6."
+  },
+  "s01_wetsuit": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "face",
+     "who": "douglas",
+     "look": [
+      -0.6,
+      0.2
+     ],
+     "frames": 3
+    },
+    {
+     "action": "wait",
+     "frames": 8,
+     "beat": "wetsuit_dangles"
+    }
+   ]
+  },
+  "s01_muffled": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "say",
+     "who": "douglas",
+     "text": "Morning. Sorry I'm late.",
+     "side": "left",
+     "bubble_scale": 0.85,
+     "frames": 26
+    }
+   ],
+   "note": "(muffled): he talks through the wetsuit in his teeth."
+  },
+  "s01_looks_down": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "morph",
+     "who": "douglas",
+     "pose": "upright_look_down",
+     "frames": 5
+    },
+    {
+     "action": "face",
+     "who": "douglas",
+     "look": [
+      -0.2,
+      -1.0
+     ],
+     "frames": 3
+    },
+    {
+     "action": "wait",
+     "frames": 6,
+     "beat": "looks_at_own_mouth"
+    }
+   ]
+  },
+  "s01_pulls_chunk": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01_pulls_chunk",
+     "do": [
+      {
+       "action": "morph",
+       "who": "douglas",
+       "pose": "upright_fin_up",
+       "frames": 4
+      },
+      {
+       "action": "prop_transition",
+       "prop": "wetsuit",
+       "attached": {
+        "to": "douglas",
+        "socket": "fin",
+        "mode": "held"
+       },
+       "frames": 3,
+       "at": 4
+      },
+      {
+       "action": "morph",
+       "who": "douglas",
+       "pose": "upright_fin_wave",
+       "frames": 5,
+       "at": 7
+      },
+      {
+       "action": "face",
+       "who": "douglas",
+       "look": [
+        0.0,
+        0.0
+       ],
+       "frames": 3,
+       "at": 7
+      }
+     ]
+    }
+   ],
+   "note": "A fin takes the chunk from his teeth and holds it out."
+  },
+  "s01_chuckles": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01_chuckles",
+     "do": [
+      {
+       "action": "face",
+       "who": "douglas",
+       "mouth_open": 0.6,
+       "frames": 2
+      },
+      {
+       "action": "face",
+       "who": "douglas",
+       "mouth_open": 0.2,
+       "frames": 2,
+       "at": 2
+      },
+      {
+       "action": "face",
+       "who": "douglas",
+       "mouth_open": 0.6,
+       "frames": 2,
+       "at": 4
+      },
+      {
+       "action": "face",
+       "who": "douglas",
+       "mouth_open": 0.2,
+       "frames": 2,
+       "at": 6
+      },
+      {
+       "action": "face",
+       "who": "douglas",
+       "mouth_open": 0.6,
+       "frames": 2,
+       "at": 8
+      },
+      {
+       "action": "face",
+       "who": "douglas",
+       "mouth_open": 0.0,
+       "frames": 2,
+       "at": 10
+      },
+      {
+       "action": "prop_transition",
+       "prop": "fish",
+       "display": {
+        "scatter": 1
+       },
+       "at": 3
+      },
+      {
+       "action": "prop_transition",
+       "prop": "fish",
+       "display": {
+        "scatter": 2
+       },
+       "at": 6
+      },
+      {
+       "action": "prop_transition",
+       "prop": "fish",
+       "display": {
+        "scatter": 3
+       },
+       "at": 9
+      },
+      {
+       "action": "prop_transition",
+       "prop": "fish",
+       "display": {
+        "scatter": 2
+       },
+       "at": 24
+      },
+      {
+       "action": "prop_transition",
+       "prop": "fish",
+       "display": {
+        "scatter": 1
+       },
+       "at": 28
+      },
+      {
+       "action": "prop_transition",
+       "prop": "fish",
+       "display": {
+        "scatter": 0
+       },
+       "at": 32
+      }
+     ]
+    }
+   ]
+  },
+  "s01_clam_snaps": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "wait",
+     "frames": 4
+    },
+    {
+     "action": "face",
+     "who": "clam",
+     "mouth_open": 0.0,
+     "frames": 1
+    },
+    {
+     "action": "sound_cue",
+     "label": "SNAP!",
+     "x": 0.95,
+     "y": -1.2,
+     "font_size": 22,
+     "hold": 0.3333,
+     "rt_in": 0.0667,
+     "rt_out": 0.2
+    }
+   ]
+  },
+  "s01_tucks_wetsuit": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01_tucks_wetsuit",
+     "do": [
+      {
+       "action": "morph",
+       "who": "douglas",
+       "pose": "upright_bow",
+       "frames": 7,
+       "dx": -0.15,
+       "dy": -0.4
+      },
+      {
+       "action": "prop_transition",
+       "prop": "wetsuit",
+       "attached": {
+        "to": null,
+        "x": 1.55,
+        "y": -2.15,
+        "by": "bottom"
+       },
+       "frames": 4,
+       "at": 7
+      },
+      {
+       "action": "morph",
+       "who": "douglas",
+       "pose": "upright",
+       "frames": 7,
+       "dx": 0.15,
+       "dy": 0.4,
+       "at": 11
+      },
+      {
+       "action": "face",
+       "who": "clam",
+       "mouth_open": 1.0,
+       "frames": 4,
+       "at": 18
+      },
+      {
+       "action": "prop_transition",
+       "prop": "wetsuit",
+       "attached": {
+        "to": "clam",
+        "socket": "inside",
+        "mode": "held"
+       },
+       "frames": 5,
+       "at": 22
+      },
+      {
+       "action": "face",
+       "who": "clam",
+       "mouth_open": 0.0,
+       "frames": 1,
+       "at": 28
+      },
+      {
+       "action": "sound_cue",
+       "label": "SNAP!",
+       "x": 0.95,
+       "y": -1.2,
+       "font_size": 22,
+       "frames": 9,
+       "frames_in": 1,
+       "frames_out": 3,
+       "at": 28
+      },
+      {
+       "action": "wait",
+       "at": 29,
+       "frames": 14
+      },
+      {
+       "action": "face",
+       "who": "clam",
+       "mouth_open": 0.4,
+       "frames": 8,
+       "at": 43
+      }
+     ]
+    }
+   ],
+   "note": "Behind the clam is its hinge side. The clam ends ajar again, the wetsuit inside it."
+  },
+  "s01_shakes_head": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01_shakes_head",
+     "do": [
+      {
+       "action": "face",
+       "who": "randy",
+       "look": [
+        -0.8,
+        0.0
+       ],
+       "frames": 2
+      },
+      {
+       "action": "face",
+       "who": "randy",
+       "look": [
+        0.8,
+        0.0
+       ],
+       "frames": 2,
+       "at": 2
+      },
+      {
+       "action": "face",
+       "who": "randy",
+       "look": [
+        -0.8,
+        0.0
+       ],
+       "frames": 2,
+       "at": 4
+      },
+      {
+       "action": "face",
+       "who": "randy",
+       "look": [
+        0.8,
+        0.0
+       ],
+       "frames": 2,
+       "at": 6
+      },
+      {
+       "action": "face",
+       "who": "randy",
+       "ears": "flop_fwd",
+       "frames": 3,
+       "at": 5
+      },
+      {
+       "action": "face",
+       "who": "randy",
+       "look": [
+        0.0,
+        0.0
+       ],
+       "frames": 2,
+       "at": 8
+      },
+      {
+       "action": "wait",
+       "at": 10,
+       "frames": 8
+      }
+     ]
+    }
+   ]
+  },
+  "s01_rumble": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01_rumble",
+     "do": [
+      {
+       "action": "growl",
+       "who": "douglas",
+       "frames_growl": 18
+      },
+      {
+       "action": "sound_cue",
+       "label": "rrrRRRrrr",
+       "x": 1.1,
+       "y": 0.1,
+       "font_size": 20,
+       "frames": 16,
+       "frames_in": 1,
+       "frames_out": 3,
+       "at": 3,
+       "color": "#c9e4f5"
+      },
+      {
+       "action": "face",
+       "who": "clam",
+       "mouth_open": 0.0,
+       "frames": 1,
+       "at": 8
+      },
+      {
+       "action": "sound_cue",
+       "label": "SNAP!",
+       "x": 0.95,
+       "y": -1.2,
+       "font_size": 22,
+       "frames": 9,
+       "frames_in": 1,
+       "frames_out": 3,
+       "at": 8
+      }
+     ]
+    }
+   ]
+  },
+  "s01_school_drifts": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01_school_drifts",
+     "do": [
+      {
+       "action": "face",
+       "who": "clam",
+       "mouth_open": 0.4,
+       "frames": 8
+      },
+      {
+       "action": "prop_transition",
+       "prop": "fish",
+       "attached": {
+        "to": null,
+        "x": 1.5,
+        "y": 1.0
+       },
+       "frames": 30
+      }
+     ]
+    }
+   ]
+  },
+  "s01_big_breath": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "morph",
+     "who": "douglas",
+     "pose": "upright_nod",
+     "frames": 3
+    },
+    {
+     "action": "morph",
+     "who": "douglas",
+     "pose": "upright",
+     "frames": 3
+    },
+    {
+     "action": "breathe",
+     "who": "douglas",
+     "prop": "breath",
+     "mouth_open": 0.8
+    }
+   ],
+   "note": "breathe (Phase C5b): the bubbles rise from his mouth across his face."
+  },
+  "s01_lens_bubble": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "breathe",
+     "who": "douglas",
+     "prop": "breath",
+     "puffs": 5,
+     "mouth_open": 0.3
+    },
+    {
+     "action": "props",
+     "rt": 0.2,
+     "items": {
+      "lens": {
+       "type": "lens_bubble",
+       "x": 1.85,
+       "y": -0.1,
+       "radius": 0.5
+      }
+     }
+    },
+    {
+     "action": "wait",
+     "frames": 10,
+     "beat": "one_enormous_tooth"
+    }
+   ]
+  },
+  "s01_brushes": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01_brushes",
+     "do": [
+      {
+       "action": "morph",
+       "who": "douglas",
+       "pose": "upright_fin_up",
+       "frames": 4
+      },
+      {
+       "action": "prop_transition",
+       "prop": "lens",
+       "attached": {
+        "to": null,
+        "x": 0.6,
+        "y": 2.6
+       },
+       "frames": 6,
+       "at": 4
+      },
+      {
+       "action": "morph",
+       "who": "douglas",
+       "pose": "upright_fin_wave",
+       "frames": 4,
+       "at": 4
+      },
+      {
+       "action": "morph",
+       "who": "douglas",
+       "pose": "upright",
+       "frames": 5,
+       "at": 10
+      }
+     ]
+    },
+    {
+     "action": "remove_prop",
+     "prop": "lens",
+     "rt": 0.2
+    },
+    {
+     "action": "prop_transition",
+     "prop": "breath",
+     "display": {
+      "puff": 0
+     }
+    }
+   ]
+  },
+  "s01_paw_rises": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "morph",
+     "who": "randy",
+     "pose": "dog_scratch",
+     "frames": 16
+    },
+    {
+     "action": "wait",
+     "frames": 4,
+     "beat": "paw_at_ear"
+    }
+   ]
+  },
+  "s01_paw_drops": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "morph",
+     "who": "randy",
+     "pose": "dog_sitting",
+     "frames": 3
+    }
+   ]
+  },
+  "s01_boop_ceo": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "sound_cue",
+     "label": "BOOP!",
+     "x": 3.4,
+     "y": 0.8,
+     "font_size": 30,
+     "hold": 0.5333,
+     "rt_in": 0.0667,
+     "rt_out": 0.2
+    }
+   ]
+  },
+  "s01_gray_window": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "props",
+     "rt": 0.3,
+     "items": {
+      "ceo_window": {
+       "type": "backdrop",
+       "x": 5.325,
+       "y": -4.0,
+       "width": 3.55,
+       "height": 8.0,
+       "color": "#878a8f",
+       "depth": -6
+      }
+     }
+    },
+    {
+     "action": "wait",
+     "frames": 6
+    }
+   ],
+   "note": "The gray camera-off window is a gray room; its label is Phase C6."
+  },
+  "s01_bolt_upright": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01_bolt_upright",
+     "do": [
+      {
+       "action": "face",
+       "who": "polly",
+       "ears": "up",
+       "look": [
+        0.9,
+        0.2
+       ],
+       "frames": 2
+      },
+      {
+       "action": "morph",
+       "who": "polly",
+       "pose": "cat_proud",
+       "frames": 3
+      },
+      {
+       "action": "face",
+       "who": "randy",
+       "look": [
+        0.9,
+        0.2
+       ],
+       "frames": 2,
+       "at": 2
+      }
+     ]
+    }
+   ]
+  },
+  "s01_tiny_breath": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "breathe",
+     "who": "douglas",
+     "prop": "breath",
+     "puffs": 4,
+     "mouth_open": 0.2
+    }
+   ]
+  },
+  "s01_silence": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "wait",
+     "frames": 16,
+     "beat": "silence"
+    }
+   ]
+  },
+  "s01_click": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "sound_cue",
+     "label": "CLICK",
+     "x": 5.3,
+     "y": -0.9,
+     "font_size": 22,
+     "hold": 0.3333,
+     "rt_in": 0.0667,
+     "rt_out": 0.2,
+     "color": "#ffffff"
+    }
+   ]
+  },
+  "s01_can_you_see_me": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "sound_cue",
+     "label": "\"Can you see me?\"",
+     "x": 5.3,
+     "y": -0.4,
+     "font_size": 20,
+     "hold": 1.3333,
+     "rt_in": 0.0667,
+     "rt_out": 0.2,
+     "color": "#ffffff"
+    }
+   ],
+   "note": "MR. MIO (V.O.): his words on the gray window, since he is not on stage yet."
+  },
+  "s01_red_line": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "sound_cue",
+     "label": "\"The one with the red line?\"",
+     "x": 5.3,
+     "y": -0.4,
+     "font_size": 18,
+     "hold": 1.4667,
+     "rt_in": 0.0667,
+     "rt_out": 0.2,
+     "color": "#ffffff"
+    }
+   ]
+  },
+  "s01_flickers": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "prop_color",
+     "prop": "ceo_window",
+     "color": "#c9ccd1"
+    },
+    {
+     "action": "wait",
+     "frames": 2
+    },
+    {
+     "action": "prop_color",
+     "prop": "ceo_window",
+     "color": "#878a8f"
+    },
+    {
+     "action": "wait",
+     "frames": 2
+    },
+    {
+     "action": "prop_color",
+     "prop": "ceo_window",
+     "color": "#c9ccd1"
+    },
+    {
+     "action": "wait",
+     "frames": 2
+    },
+    {
+     "action": "prop_color",
+     "prop": "ceo_window",
+     "color": "#878a8f"
+    },
+    {
+     "action": "wait",
+     "frames": 2
+    }
+   ]
+  },
+  "s01_mio_appears": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "remove_prop",
+     "prop": "ceo_window",
+     "rt": 0.1
+    },
+    {
+     "action": "props",
+     "rt": 0.1,
+     "items": {
+      "mio_wall": {
+       "type": "backdrop",
+       "x": 5.325,
+       "y": -2.6,
+       "width": 3.55,
+       "height": 6.6,
+       "color": "#dcd6ea",
+       "depth": -6
+      },
+      "mio_floor": {
+       "type": "backdrop",
+       "x": 5.325,
+       "y": -4.0,
+       "width": 3.55,
+       "height": 1.4,
+       "color": "#6d6a7a",
+       "depth": -5.5
+      },
+      "mio_desk": {
+       "type": "desk",
+       "x": 5.45,
+       "y": -2.6,
+       "width": 2.3,
+       "height": 0.9,
+       "depth": -0.5
+      },
+      "mio_laptop": {
+       "type": "laptop",
+       "x": 4.85,
+       "y": -1.7,
+       "hidden": false
+      },
+      "mouse": {
+       "type": "rock",
+       "x": 5.5,
+       "y": -1.7,
+       "width": 0.14,
+       "height": 0.07,
+       "color": "#e6e6ea"
+      }
+     }
+    },
+    {
+     "action": "fade_in",
+     "who": "mr_mio",
+     "rt": 0.2,
+     "x": 6.2,
+     "y": -1.05,
+     "pose": "cat_sitting"
+    },
+    {
+     "action": "props",
+     "rt": 0.07,
+     "items": {
+      "mr_mio_bow_tie": {
+       "type": "bow_tie",
+       "color": "#b8323a",
+       "attached": {
+        "to": "mr_mio",
+        "socket": "collar",
+        "mode": "worn"
+       }
+      }
+     }
+    },
+    {
+     "action": "wait",
+     "frames": 8,
+     "beat": "mr_mio"
+    }
+   ],
+   "note": "A Siamese cat (the siamese build), sitting on his desk. His bow tie is put on as he appears (a garment worn at his collar), not in the cast's outfit: an outfit's garment is traced flying to a figure that fades in in mid-scene (a known open item of the replay)."
+  },
+  "s01_stare": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01_stare",
+     "do": [
+      {
+       "action": "face",
+       "who": "polly",
+       "mouth_open": 0.6,
+       "look": [
+        1.0,
+        0.1
+       ],
+       "frames": 3
+      },
+      {
+       "action": "face",
+       "who": "randy",
+       "mouth_open": 0.7,
+       "look": [
+        1.0,
+        0.1
+       ],
+       "ears": "up",
+       "frames": 3
+      },
+      {
+       "action": "face",
+       "who": "mr_mio",
+       "look": [
+        -0.8,
+        0.0
+       ],
+       "frames": 3,
+       "at": 4
+      },
+      {
+       "action": "wait",
+       "at": 3,
+       "frames": 14,
+       "beat": "slack_jawed"
+      }
+     ]
+    }
+   ]
+  },
+  "s01_rumble_again": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01_rumble_again",
+     "do": [
+      {
+       "action": "growl",
+       "who": "douglas",
+       "frames_growl": 16
+      },
+      {
+       "action": "sound_cue",
+       "label": "rrrRRRrrr",
+       "x": 1.1,
+       "y": 0.1,
+       "font_size": 20,
+       "frames": 14,
+       "frames_in": 1,
+       "frames_out": 3,
+       "at": 3,
+       "color": "#c9e4f5"
+      },
+      {
+       "action": "face",
+       "who": "clam",
+       "mouth_open": 0.0,
+       "frames": 1,
+       "at": 7
+      },
+      {
+       "action": "sound_cue",
+       "label": "SNAP!",
+       "x": 0.95,
+       "y": -1.2,
+       "font_size": 22,
+       "frames": 9,
+       "frames_in": 1,
+       "frames_out": 3,
+       "at": 7
+      },
+      {
+       "action": "face",
+       "who": "polly",
+       "mouth_open": 0.0,
+       "frames": 3,
+       "at": 4
+      },
+      {
+       "action": "face",
+       "who": "randy",
+       "mouth_open": 0.0,
+       "frames": 3,
+       "at": 4
+      }
+     ]
+    }
+   ]
+  },
+  "s01_randy_barks": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "bark",
+     "who": "randy",
+     "count": 2,
+     "text": "WOOF!",
+     "side": "right",
+     "bubble_scale": 0.8
+    }
+   ]
+  },
+  "s01_polly_barks": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "bark",
+     "who": "polly",
+     "count": 2,
+     "text": "ARF! ARF!",
+     "side": "right",
+     "bubble_scale": 0.8
+    }
+   ]
+  },
+  "s01_douglas_barks": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "bark",
+     "who": "douglas",
+     "count": 1,
+     "frames_bark": 9,
+     "text": "WOOF!",
+     "side": "left"
+    },
+    {
+     "action": "parallel",
+     "id": "s01_engulfed",
+     "do": [
+      {
+       "action": "breathe",
+       "who": "douglas",
+       "prop": "cloud",
+       "pose": "upright_bark",
+       "mouth_open": 1.0,
+       "frames_puff": 2
+      },
+      {
+       "action": "prop_transition",
+       "prop": "fish",
+       "display": {
+        "scatter": 1
+       },
+       "at": 2
+      },
+      {
+       "action": "prop_transition",
+       "prop": "fish",
+       "display": {
+        "scatter": 2
+       },
+       "at": 5
+      },
+      {
+       "action": "prop_transition",
+       "prop": "fish",
+       "display": {
+        "scatter": 3
+       },
+       "at": 8
+      }
+     ]
+    }
+   ],
+   "note": "A tremendous bark, a cloud of bubbles over his whole room, and the fish gone."
+  },
+  "s01_mio_clicks": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "morph",
+     "who": "mr_mio",
+     "pose": "cat_paw_tap",
+     "frames": 4
+    },
+    {
+     "action": "sound_cue",
+     "label": "CLICK",
+     "x": 5.5,
+     "y": -1.25,
+     "font_size": 20,
+     "hold": 0.2667,
+     "rt_in": 0.0667,
+     "rt_out": 0.2,
+     "color": "#333333"
+    },
+    {
+     "action": "morph",
+     "who": "mr_mio",
+     "pose": "cat_sitting",
+     "frames": 5
+    }
+   ]
+  },
+  "s01_muted": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "wait",
+     "frames": 12,
+     "beat": "silence"
+    }
+   ]
+  },
+  "s01_banner": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "on_screen_text",
+     "text": "The host has muted all participants.",
+     "hold": 2.0
+    }
+   ]
+  },
+  "s01_bark_silently": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01_bark_silently",
+     "do": [
+      {
+       "action": "bark",
+       "who": "randy",
+       "count": 3,
+       "id": "silent_randy"
+      },
+      {
+       "action": "bark",
+       "who": "polly",
+       "count": 3,
+       "id": "silent_polly",
+       "at": 2
+      },
+      {
+       "action": "bark",
+       "who": "douglas",
+       "count": 3,
+       "id": "silent_douglas",
+       "at": 4
+      }
+     ]
+    }
+   ],
+   "note": "Barking without bubbles: muted."
+  },
+  "s01_wetsuit_floats": {
+   "scene": "scene1",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01_wetsuit_floats",
+     "do": [
+      {
+       "action": "face",
+       "who": "clam",
+       "mouth_open": 1.0,
+       "frames": 5
+      },
+      {
+       "action": "prop_transition",
+       "prop": "wetsuit",
+       "attached": {
+        "to": null,
+        "x": 1.9,
+        "y": 1.9
+       },
+       "frames": 30,
+       "at": 5
+      },
+      {
+       "action": "face",
+       "who": "douglas",
+       "look": [
+        -0.3,
+        0.9
+       ],
+       "frames": 6,
+       "at": 14
+      },
+      {
+       "action": "face",
+       "who": "clam",
+       "mouth_open": 0.3,
+       "frames": 6,
+       "at": 20
+      },
+      {
+       "action": "face",
+       "who": "douglas",
+       "look": [
+        0.0,
+        0.0
+       ],
+       "frames": 4,
+       "at": 32
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

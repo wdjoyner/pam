@@ -1,0 +1,95 @@
+{
+  "rig": "swimmer",
+  "format": 1,
+  "family": "swimmer",
+  "_comment": "SwimmerGraph (Phase C5b): a fish, a shark or a dolphin (library/builds/sea.json). A spine of eight joints from snout to tail, the tip of the dorsal fin and of the two pectoral fins; no ground joint: it floats. The sockets are measured on the drawn parts (SwimmerGraph.pam_socket_xy), so the mouth is under the snout and follows the swim wave; the joints named here are what a held prop rides on.",
+  "classes": [
+    "SwimmerGraph"
+  ],
+  "figure_types": [
+    "swimmer"
+  ],
+  "joints": [
+    "snout",
+    "head",
+    "spine_1",
+    "spine_2",
+    "spine_3",
+    "spine_4",
+    "spine_5",
+    "tail",
+    "dorsal",
+    "fin_l",
+    "fin_r"
+  ],
+  "ground_joint": null,
+  "scale": "size",
+  "chains": {
+    "tail": {
+      "joints": [
+        "head",
+        "spine_1",
+        "spine_2",
+        "spine_3",
+        "spine_4",
+        "spine_5",
+        "tail"
+      ],
+      "solver": "none"
+    }
+  },
+  "sockets": {
+    "head": {
+      "joint": "head"
+    },
+    "mouth": {
+      "joints": [
+        "snout",
+        "head"
+      ]
+    },
+    "nose": {
+      "joint": "snout"
+    },
+    "head_top": {
+      "joint": "head"
+    },
+    "eye": {
+      "joint": "head"
+    },
+    "fin": {
+      "joint": "fin_l"
+    },
+    "back": {
+      "joint": "spine_2"
+    },
+    "tail": {
+      "joint": "tail"
+    }
+  },
+  "roles": {
+    "manipulator": [
+      "mouth",
+      "fin"
+    ],
+    "speech_origin": "mouth",
+    "attention": "head",
+    "head_top": "head_top",
+    "gesture": [
+      "fin",
+      "tail",
+      "head"
+    ]
+  },
+  "capabilities": [
+    "swim",
+    "speak",
+    "hold_in_mouth",
+    "wear",
+    "face",
+    "body",
+    "bark",
+    "growl",
+    "breathe"
+  ]
+}

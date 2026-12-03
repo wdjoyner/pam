@@ -36,7 +36,8 @@ def test_every_rig_description_is_well_formed():
     assert set(rigs.names()) == {"human", "alien", "dog", "cat",
                                  "governor",
                                  # Phase C5a: the quadruped builds
-                                 "quadruped"}
+                                 "quadruped", "swimmer", "clam",
+                                 "octopus"}
     for name in rigs.names():
         assert rigs.check(rigs.load(name)) == [], name
 

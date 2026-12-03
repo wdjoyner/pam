@@ -40,3 +40,42 @@ no build, or with a build that is not here, is drawn as before.
 To add a build, add an entry here and run `pytest -k c5a`: every quadruped
 pose must keep its feet on the floor, and the build's parts are drawn in
 the gallery `galleries/animals/animal_builds.json`.
+
+# Sea builds
+
+Phase C5b. `sea.json` holds the builds of the three sea families;
+`pam/sea_shapes.py` reads it (and so do the validator, the tracer,
+`trace_replay.py` and `trace2blender.py`). A cast entry names one with
+`"build"` and `"figure_type"` `swimmer`, `clam` or `octopus`.
+
+| Build | Family | Length | Parts |
+|---|---|---|---|
+| `dogshark` | swimmer | 4.2 | white belly, tall dorsal fin, forked tail, gill slits, teeth that always show; stands `upright` |
+| `fish` | swimmer | 0.7 | round and silver, a fan tail |
+| `dolphin` | swimmer | 6.5 | rostrum, blowhole, fluke |
+| `clam` | clam | 1.5 | two ribbed shells, eyes on stalks inside |
+| `octopus` | octopus | 3.0 | mantle, eight tapering arms |
+
+## Keys
+
+| Key | Meaning |
+|---|---|
+| `family` | `swimmer` (`SwimmerGraph`), `clam` (`ClamGraph`) or `octopus` (`OctopusGraph`), all in `pam/sea.py` |
+| `length` | how long (a clam: how wide; an octopus: about its span) it is at cast `scale` 1, in stage units, so `scale` means what it does for a person |
+| `head` | `radius`, in pose units (the size of its eyes' frame and of the bubble's anchor) |
+| `standing` | the pose it takes when the cast gives none |
+| `colors` | `coat`, `outline`, `eye`, `mouth`, and by family `belly`, `fin`, `teeth`, `gill` (swimmer), `rib`, `inside`, `flesh`, `white` (clam), `far`, `white` (octopus), `bubble` (the fill of its speech bubble); a cast entry's `style` may override any of them |
+| `spine` | (swimmer) where the eight spine joints are along the body, 0 (snout) to 1 |
+| `profile` | (swimmer) the body's half-width along the body: `[[t, half-width], ...]`, both as fractions of the length |
+| `belly` | (swimmer) how much of the body's depth the pale belly covers (0: none) |
+| `dorsal`, `pectoral` | (swimmer) fins: `at` (where along the body), `height` or `length`, `base` or `width`, `sweep` |
+| `tail` | (swimmer) `style` (`forked`, `fan`, `fluke`), `upper`, `lower`, `width` |
+| `gills`, `blowhole` | (swimmer) how many gill slits; where the blowhole is |
+| `mouth` | (swimmer) `at`, `width`, `gape`, `teeth` (`always`, or true: when the mouth opens) |
+| `eye` | `at` and `up` (swimmer), `size`, `stalk` (clam) |
+| `wave` | (swimmer) the swim wave: `amp` (of the length, at the tail, for `wave` 1), `waves` (how many along the body), `rate` (cycles a second at rest), `idle` (the `wave` at rest) |
+| `shell` | (clam) `height` and `depth` of the upper and the lower shell (of its width), `open` (degrees at `mouth_open` 1), `ribs` |
+| `mantle`, `arms` | (octopus) the mantle's `height` and `width`; the arms' `length`, `width` (at the root) and `tip` |
+
+To add a build, add an entry here and run `pytest -k c5b`: every sea
+build is checked in every pose of its family.

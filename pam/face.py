@@ -23,6 +23,22 @@ of a timed block::
     {"action": "face", "who": "donkey", "mouth_open": 0.4, "blink": 1,
      "look": [0.5, -0.4], "frames": 3}
 
+A sea creature (``pam/sea.py``, Phase C5b) has the same face (a clam's
+``mouth_open`` is its shell) and, beside it, a *body state* that the
+``body`` step sets the same way, at once or over ``frames``::
+
+    {"action": "body", "who": "douglas", "wave": 1.0, "rate": 1.6,
+     "frames": 4}
+    {"action": "body", "who": "octo", "squeeze": 1.0, "frames": 2}
+    {"action": "body", "who": "douglas", "facing": "left"}
+
+``wave``     a swimmer's swim wave, 0 (still) .. 1.5 (1: a full stroke)
+``rate``     how fast the wave travels, in cycles a second (0 .. 4)
+``squeeze``  an octopus's mantle, 0 (round) .. 1 (squeezed)
+``facing``   ``left`` or ``right``: the creature turns round at once,
+             in the pose it is in (a quadruped build, a poodle or a
+             donkey, takes this key too, and trots the new way after)
+
 A talking animal (``QuadrupedGraph``) opens and closes its mouth by
 itself while its bubble shows; the tracer records every figure's face
 whenever it is not the default (``"faces"`` in the trace), and the
@@ -31,6 +47,20 @@ Blender build reads it from there.
 from __future__ import annotations
 
 FACE_KEYS = ("mouth_open", "blink", "look", "ears", "ear")
+# the body state of a sea creature (Phase C5b): key -> (low, high)
+BODY_KEYS = {"wave": (0.0, 1.5), "rate": (0.0, 4.0), "squeeze": (0.0, 1.0)}
+FACINGS = ("left", "right")
+
+
+def can_turn(fig):
+    """True for a figure the ``body`` step can turn round (a sea
+    creature, a quadruped build)."""
+    return callable(getattr(fig, "face_to", None))
+
+
+def has_body(fig):
+    """True for a figure with a body state (a sea creature)."""
+    return callable(getattr(fig, "body_state", None))
 EAR_WHICH = ("near", "far", "both")
 
 
@@ -48,6 +78,9 @@ def get_face(fig):
            "look": [float(look[0]), float(look[1])]}
     if has_ears(fig):
         out["ears"] = list(getattr(fig, "ears", [None, None]))
+    if has_body(fig):
+        for k in BODY_KEYS:
+            out[k] = float(getattr(fig, k, 0.0) or 0.0)
     return out
 
 
@@ -71,6 +104,12 @@ def set_face(fig, face):
         fig.look = (float(face["look"][0]), float(face["look"][1]))
     if "ears" in face and has_ears(fig):
         fig.ears = list(face["ears"])
+    if has_body(fig):
+        for k in BODY_KEYS:
+            if k in face:
+                setattr(fig, k, float(face[k]))
+    if face.get("facing") in FACINGS and can_turn(fig):
+        fig.face_to(face["facing"])
     sync = getattr(fig, "_sync_decor", None)
     if callable(sync) and hasattr(fig, "decor"):
         sync()
@@ -131,6 +170,12 @@ def blend(fig, a, b, t):
     *b*."""
     out = {}
     for k, v in b.items():
+        if k == "facing":
+            # a turn is not a move: it happens on the first frame
+            if a.get("_turned") is None:
+                out[k] = v
+                a["_turned"] = True
+            continue
         if k == "look":
             x0, y0 = a.get("look", [0.0, 0.0])
             out[k] = [x0 + (v[0] - x0) * t, y0 + (v[1] - y0) * t]
@@ -181,3 +226,42 @@ def check(step):
                 problems.append(f"unknown ear state {v!r} (states: rest, "
                                 f"{', '.join(_s.EAR_STATES)}, or degrees)")
     return problems
+
+
+# ── the body state (Phase C5b) ───────────────────────────────────────────
+
+def body_problems(step):
+    """Problems with a ``body`` step's keys, before a figure is known
+    (strings)."""
+    problems = []
+    if not any(k in step for k in tuple(BODY_KEYS) + ("facing",)):
+        problems.append("'body' needs at least one of wave, rate, "
+                        "squeeze, facing")
+    for k, (lo, hi) in BODY_KEYS.items():
+        if k in step:
+            v = step[k]
+            if isinstance(v, bool) or not isinstance(v, (int, float)) \
+                    or not lo <= float(v) <= hi:
+                problems.append(f"'{k}' must be a number from {lo:g} to "
+                                f"{hi:g}, got {v!r}")
+    if "facing" in step and step["facing"] not in FACINGS:
+        problems.append(f"'facing' must be left or right, got "
+                        f"{step['facing']!r}")
+    return problems
+
+
+def body_target(fig, step):
+    """The body state a ``body`` step asks of *fig*.  Raises ValueError
+    for a figure with no body state, or a bad value."""
+    if not has_body(fig) and not (can_turn(fig) and not any(
+            k in step for k in BODY_KEYS)):
+        raise ValueError("this figure has no body state ('body' is for "
+                         "a sea creature: a swimmer, an octopus, a clam; "
+                         "a quadruped build takes its 'facing')")
+    bad = body_problems(step)
+    if bad:
+        raise ValueError(bad[0])
+    out = {k: float(step[k]) for k in BODY_KEYS if k in step}
+    if "facing" in step:
+        out["facing"] = step["facing"]
+    return out

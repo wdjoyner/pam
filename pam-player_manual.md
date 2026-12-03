@@ -2370,6 +2370,155 @@ Its rig is the human's; its `face` (ears included) is the shared face.
 - `pam/animal_shapes.py` works out an animal's parts from its joints and its face; it needs neither Manim nor Blender. `trace_replay.Replay.animal_points(name, frame)` works them out from the trace, and the frame probe records where Manim drew them, so the replay test holds the two together.
 - `trace2blender.py` builds a cat, a quadruped build and an upright animal with a body, a neck, a muzzle, ears, eyes, a nose, a mouth and a tail (and horns, a mane, hooves, pompoms) as rigid pieces hung on empties keyed on every frame (`<name>.animal.<point>`); the mouth is scaled by the traced `mouth_open`, so a talking muzzle talks in Blender. The parity tolerances hold for the two gallery clips and the film: every joint within 0.002, every point of an animal's parts within 0.005; a rider stays on the saddle.
 
+## Sea creatures: swimmers, the clam and the octopus (Phase C5b)
+
+Phase C5b of `pam-characters-wardrobe-props_plan.tex` brings the sea creatures: three new skeleton families, the swim wave, a solver for limbs of many segments, their ways of getting about, and an underwater set. Test film 3, *Quarantine Dogs* (`projects/quarantine-dogs`), has Douglas the dog shark, his clam and a school of fish beside Polly, Randy and Mr. Mio.
+
+### The three families
+
+A sea creature is a cast entry whose `figure_type` is `swimmer`, `clam` or `octopus` (or whose `build` is a sea build). It registers as a dog does: `say`, `morph`, `fade_in`, `face`, attachments and constraints all take it.
+
+| Build | Family | Drawn by | Notes |
+|---|---|---|---|
+| `dogshark` | swimmer | `SwimmerGraph` | a long gray body with a white belly, a tall dorsal fin, a forked tail, gill slits, teeth that always show; stands `upright` |
+| `fish` | swimmer | `SwimmerGraph` | small, round and silver, a fan of a tail |
+| `dolphin` | swimmer | `SwimmerGraph` | a rostrum, a blowhole, a fluke |
+| `clam` | clam | `ClamGraph` | two ribbed shells on one hinge, eyes that peek out of the gap |
+| `octopus` | octopus | `OctopusGraph` | a mantle, a head with two large eyes, eight tapering arms (near arms `a1` to `a4`, back to front; far arms `a5` to `a8`, dimmer) |
+
+```json
+"douglas": {"figure_type": "swimmer", "build": "dogshark", "scale": 0.4,
+            "facing": "left", "offset": [2.35, -0.8, 0]}
+"clam":    {"figure_type": "clam", "scale": 0.55, "facing": "left",
+            "offset": [0.95, -2.15, 0]}
+"octo":    {"figure_type": "octopus", "scale": 0.55, "offset": [-4.2, -2.9, 0]}
+```
+
+`library/builds/sea.json` holds the builds (its `README.md` lists every key) and `library/rigs/swimmer.json`, `clam.json` and `octopus.json` their joints, sockets and capabilities. `scale` means what it does for a person (1: life size; the build's `length` is how long, or wide, it is at scale 1); `size` gives the drawing size directly. `offset` is the middle of a swimmer's body (it floats: there is no ground joint) and the floor under a clam or an octopus. `talk` (default true) opens and closes the mouth while the bubble shows; `style` overrides any of the build's `colors`; `wave` and `rate` set a swimmer's wave at rest.
+
+Nothing of a sea creature's skeleton is drawn. Its parts are worked out from its joints, its face and its body state on every frame by `pam/sea_shapes.py`, which needs neither Manim nor Blender (as `pam/animal_shapes.py` does for the land animals).
+
+### Poses
+
+A sea creature's poses are named, and worked out for its build and the way it faces (no `_left` names):
+
+| Family | Poses |
+|---|---|
+| swimmer | `swim`, `swim_up`, `swim_down`, `glide`, `dart`, `turn_bend`, `surface`, `dive`, `leap`, `tail_stand`; upright (floating head up): `upright`, `upright_nod`, `upright_look_down`, `upright_fin_up`, `upright_fin_wave`, `upright_fin_tuck`, `upright_bow`, `upright_bark`, `upright_growl`, `upright_breath` |
+| clam | `rest`, `tilt`, `tilt_back` |
+| octopus | `rest`, `crawl_a`, `crawl_b`, `float`, `jet`, `jet_fwd`, `wave`, `reach` |
+
+```json
+{"action": "morph", "who": "douglas", "pose": "upright_fin_up", "frames": 4}
+{"action": "morph", "who": "dolly", "pose": "leap", "dx": -1.0, "dy": 0.5, "frames": 5}
+```
+
+`pam-validate` reports a pose a family does not have (`unknown-pose`, an error: the player would stop).
+
+### The face, and the `body` step
+
+Every new family has the shared face of Phase C5a: `mouth_open`, `blink` and `look`, set by the `face` step and recorded in the trace's `"faces"` rows. None of them has ears that move. A clam's `mouth_open` is its shell: the upper shell turns on the hinge by up to the build's `open` degrees, so a clam talks, and snaps shut, by opening and closing, and its eyes show only while it is open.
+
+A sea creature also has a *body state*, set by the new `body` step, at once or over `frames`, also as a step of a timed block:
+
+```json
+{"action": "body", "who": "douglas", "wave": 1.0, "rate": 1.6, "frames": 4}
+{"action": "body", "who": "octo", "squeeze": 1.0, "frames": 2}
+{"action": "body", "who": "douglas", "facing": "left"}
+```
+
+| Key | Meaning |
+|---|---|
+| `wave` | a swimmer's swim wave, 0 (still) to 1.5 (1: a full stroke). The wave travels from head to tail along the spine, its amplitude growing toward the tail; the head does not move. It is computed on every frame from its phase, not keyframed: the joints keep their pose and the drawn spine bends. A swimmer at rest idles at the build's `wave.idle`. |
+| `rate` | how fast the wave travels, in cycles a second (0 to 4). The phase moves on with the scene's clock by the same amount on every frame. |
+| `squeeze` | an octopus's mantle, 0 (round) to 1 (squeezed, for a jet) |
+| `facing` | `left` or `right`: the creature turns round at once, in the pose it is in. **A quadruped build takes this key too** (a poodle, a retriever, a donkey): it turns round and trots the new way from then on. (A plain dog and a cat do not turn yet.) |
+
+### Getting about: `swim_to`, `jet_to`, `crawl_to`
+
+Like the macros of Phase C4, each becomes a timed block of primitives (`morph` with `dx` and `dy`, `body`), worked out from where the creature is when it starts, so the trace records only primitives.
+
+```json
+{"action": "swim_to", "who": "douglas", "x": -3.3, "y": -1.2, "then": "swim_down"}
+{"action": "jet_to", "who": "octo", "x": -4.4, "y": 0.4}
+{"action": "crawl_to", "who": "octo", "x": -0.2}
+```
+
+| Step | Who | What it does | Keys |
+|---|---|---|---|
+| `swim_to` | a swimmer (an octopus drifts) | turns to face the way it is going (`turn_bend`, then `body` `facing`), raises its wave, glides to (`x`, `y`) in `pose`, settles its wave and takes the pose `then` | `x`, `y` (either may be left out), `pose` (default `swim`; an octopus: `float`), `then` (default: the pose it was in), `wave` (1.0), `rate` (the build's, half as fast again), `speed` (stage units a second, 2.4), `turn` (false: it backs there) |
+| `jet_to` | an octopus | squeezes its mantle and shoots to (`x`, `y`) mantle first, arms trailing, then settles | `x`, `y`, `then` (default `float`), `speed` (6) |
+| `crawl_to` | an octopus | walks on its arms along the floor to `x`, the arms ahead and behind stepping by turns (`crawl_a`, `crawl_b`) | `x`, `then` (default `rest`), `stride` (0.35 times its size) |
+
+Frames: `frames_go` (the glide, the jet or the whole crawl; by default from the distance and `speed`), `frames_turn` (3), `frames_settle` (4), `frames_step` (4, one step of a crawl). A sea creature given a `trot_to` glides there in the pose it is in. `climb` glides a floating figure, as before.
+
+### Breath and voice
+
+```json
+{"action": "breathe", "who": "douglas", "prop": "breath"}
+{"action": "breathe", "who": "douglas", "prop": "breath", "puffs": 4, "mouth_open": 0.2}
+{"action": "bark", "who": "douglas", "count": 1, "text": "WOOF!"}
+{"action": "growl", "who": "douglas", "frames_growl": 18}
+```
+
+`breathe` (a swimmer): it draws itself up (`pose`; default `upright_breath` for an upright swimmer), opens its mouth (`mouth_open`, 0.55), the `bubbles` prop named by `prop` is put at its mouth, and the prop's `puff` counts up one place every `frames_puff` frames (2) until every bubble has risen out of sight; `puffs` stops the count earlier, and `"hold": true` leaves the swimmer in the pose. `bark` and `growl` are the dog's macros of Phase C5a done by a swimmer (`upright_bark`, `upright_growl`).
+
+### An arm that reaches: FABRIK
+
+The two-bone solver cannot place an arm of six joints. `pam/constraints.py` now has a many-segment solver, FABRIK (forward and backward reaching; `solve_fabrik`): the root of the limb stays where it is, the tip goes to the target, every bone keeps its length, and a target out of reach straightens the limb toward it and reports the shortfall, as the two-bone solver does. It runs a fixed number of passes from the joints as they are drawn, so the same input always gives the same limb.
+
+`constrain` uses it for any limb its rig gives the `fabrik` solver, which today is an octopus's eight arms (`a1_5` to `a8_5`; sockets `arm_1` to `arm_8`):
+
+```json
+{"action": "constrain", "id": "reach", "type": "joint_to_prop", "who": "octo",
+ "joint": "a4_5", "prop": "pearl", "point": "center", "blend": 8}
+{"action": "prop_transition", "prop": "pearl",
+ "attached": {"to": "octo", "socket": "arm_4", "mode": "held"}}
+{"action": "release", "id": "reach"}
+```
+
+`joint_to_point`, `blend` and `frames` work as they do for a hand. The trace records the arm's joints frame by frame while the constraint holds (a `sampled` piece), as it does a held hand's.
+
+### The underwater set
+
+| Prop type | What it is | Keys |
+|---|---|---|
+| `water` | a backdrop: bands of blue, lighter toward the surface, and slanting rays of light; (`x`, `y`) is its middle | `width`, `height`, `color`, `deep`, `bands`, `rays` |
+| `seabed` | a floor of sand, its top at `y`, with ripples and pebbles | `width`, `height` (how deep), `color` |
+| `seaweed` | wavy fronds growing from (`x`, `y`) | `height`, `fronds`, `color` |
+| `wetsuit` | a ragged chunk of black wetsuit with a stripe; `grip` is its top edge | `size`, `color` |
+| `lens_bubble` | a bubble stuck to the lens, one enormous tooth magnified in it | `radius`, `tooth` (false: a plain bubble) |
+| `school` | a school of small fish: light instances of one swimmer build, as a `herd` is of a quadruped build. A layered prop: its display `scatter` is 0 (schooling), 1 (darting apart), 2 (far apart), 3 (gone). It drifts when it is moved. | `build` (`fish`), `count`, `size`, `spread` (`[width, height]`), `facing` |
+| `bubbles` | breath bubbles rising from (`x`, `y`). A layered prop: each step of its display `puff` lifts every bubble one place; past the last place a bubble is gone. | `count`, `spread`, `rise`, `steps` (8), `size`, `color` |
+
+The `rock` a clam rests on is the rock PAM already had. Give a backdrop, the water, the seabed and anything else a figure stands in front of a negative `depth`, so that it never draws over anyone.
+
+### Fitted shots of animals
+
+A fitted shot (`CAMERA` with `MARGIN`; section 11) now finds a sea creature, on stage or about to fade in. It has never found a cat or a quadruped build (they come on stage as one group, which the shot did not look into), so a shot such as `SUBJECT=Donkey+Balaam` has been framed from Balaam alone. To keep existing films frame for frame, that stays so unless the animal's cast entry says `"shot_fit": true`:
+
+```json
+"polly": {"figure_type": "quadruped", "build": "poodle", "scale": 0.5, "shot_fit": true}
+```
+
+### In Fountain
+
+A `CHARACTER` line's `type` may be `swimmer`, `clam` or `octopus`, with a sea `build`. A character whose name has more than one word is named with the words joined by `_` (`name=mr_mio` for the cue `MR. MIO`; `GUARD 1` is still `name=guard1`). A cue with an extension, `MR. MIO (V.O.)`, is the character of the cue without it, and a voice-over no longer brings its speaker on stage.
+
+### What the validator checks
+
+A `swim_to`, `jet_to`, `crawl_to`, `breathe` or `body` by a character whose rig cannot (`not-capable`); a `body` step's values (`bad-body`); a pose a sea family does not have (`unknown-pose`); a sea cast entry's build, `talk`, `scale`, `wave` and `rate` (`unknown-build`, `bad-behavior`, `bad-scale`); a macro's keys and poses (`bad-macro`); a `constrain` on a joint that ends no limb of the rig.
+
+### The galleries
+
+`galleries/sea/` has four clips: `sea_shark.json` (the dog shark: talking, swimming and turning, growling, barking, carrying a wetsuit in his teeth, breathing bubbles), `sea_fish_dolphin.json` (a fish, a school that drifts, scatters and gathers, a dolphin that leaps and stands on its tail), `sea_clam.json` (a clam that talks, snaps shut and takes a wetsuit inside) and `sea_octopus.json` (an octopus that crawls, reaches for a pearl with FABRIK, jets and drifts). `galleries/sea/contact_sheet.png` has a row of four frames for each.
+
+### In the trace and in Blender
+
+A sea creature's cast entry has `"animal": {"family": "swimmer" | "clam" | "octopus", "build", "spec", "size", "facing", "talk"}`, and its `"faces"` rows carry, beside the face, `"facing"`, `"wave"`, `"rate"`, `"phase"` and `"squeeze"`. A swimmer's wave moves on by itself, so a row is written only when something else changes: the phase on a later frame is the row's `phase` plus 2π `rate` times the seconds since (`pam_trace.phase_at`; `trace_replay.Replay.face` does it). `Replay.animal_points` gives the points its parts hang on, as Manim drew them.
+
+`trace2blender.py` keys an empty on each of those points and hangs the pieces on them, as it does a land animal's: a swimmer's body is a tube of tapered segments along its drawn spine, so the swim wave runs down it, with its fins, tail, eye and mouth; a clam is two shells on its hinge, the upper one stretched to the keyed upper lip; an octopus is a mantle and eight arms of five segments each, which follow the traced joints, FABRIK's included. Nothing of the skeleton is built. `water`, `seabed` and `seaweed` stand at the back wall. `tests/test_c5b.py` holds every joint to 0.002 and every point to 0.005 against the replay, for the four clips and the film.
+
 ## Checking a screenplay first
 
 `pam-validate scene.json` checks all of the above without rendering. `pam-validate scene.json --frames` also lists every duration in the screenplay that is not a whole number of frames at 15 fps, with the value it rounds to.

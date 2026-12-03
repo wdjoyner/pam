@@ -46,6 +46,11 @@
     "bark":             {"capability": "bark", "keys": ["who"]},
     "growl":            {"capability": "growl", "keys": ["who"]},
     "scratch_ear":      {"capability": "scratch", "keys": ["who"]},
-    "hoof_over":        {"capability": "hoof", "keys": ["who"]}
+    "hoof_over":        {"capability": "hoof", "keys": ["who"]},
+    "swim_to":          {"capability": "swim", "keys": ["who"]},
+    "jet_to":           {"capability": "jet", "keys": ["who"]},
+    "crawl_to":         {"capability": "crawl", "keys": ["who"]},
+    "breathe":          {"capability": "breathe", "keys": ["who"]},
+    "body":             {"capability": "body", "keys": ["who"]}
   }
 }

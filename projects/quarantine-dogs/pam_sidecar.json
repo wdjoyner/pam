@@ -1,0 +1,87 @@
+[
+  {
+    "action": "cast",
+    "characters": {
+      "polly": {
+        "figure_type": "quadruped",
+        "build": "poodle",
+        "gender": "female",
+        "scale": 0.5,
+        "facing": "right",
+        "offset": [
+          -5.6,
+          -1.45,
+          0
+        ],
+        "talk": true,
+        "shot_fit": true
+      },
+      "randy": {
+        "figure_type": "quadruped",
+        "build": "retriever",
+        "gender": "male",
+        "scale": 0.42,
+        "facing": "right",
+        "offset": [
+          -1.9,
+          -1.95,
+          0
+        ],
+        "talk": true,
+        "shot_fit": true
+      },
+      "douglas": {
+        "figure_type": "swimmer",
+        "build": "dogshark",
+        "gender": "male",
+        "scale": 0.4,
+        "facing": "left",
+        "offset": [
+          2.35,
+          -0.75,
+          0
+        ],
+        "talk": true
+      },
+      "clam": {
+        "figure_type": "clam",
+        "build": "clam",
+        "scale": 0.55,
+        "facing": "left",
+        "offset": [
+          0.95,
+          -2.15,
+          0
+        ],
+        "talk": true
+      },
+      "mr_mio": {
+        "figure_type": "cat",
+        "build": "siamese",
+        "gender": "male",
+        "scale": 0.7,
+        "facing": "left",
+        "offset": [
+          6.2,
+          -1.05,
+          0
+        ],
+        "talk": true,
+        "shot_fit": true
+      }
+    }
+  },
+  {
+    "action": "continuity",
+    "scenes": [
+      "scene1"
+    ],
+    "props": {},
+    "ledger": {
+      "scene1": {
+        "opens_from": "initial",
+        "props": {}
+      }
+    }
+  }
+]

@@ -428,8 +428,9 @@ class _Validator:
             else:
                 end = start + d["frames"]
             if d["kind"] in ("anim", "loco", "routine", "tic") \
-                    and act != "face":
-                # (a face step, Phase C5a, moves no joint)
+                    and act not in ("face", "body"):
+                # (a face step, Phase C5a, and a body step, Phase C5b,
+                # move no joint)
                 who = sub.get("who") or sub.get("prop")
                 names = who if isinstance(who, list) else [who]
                 if act in ("cork_pop_up", "catch_by_collar",
@@ -583,6 +584,10 @@ class _Validator:
             from pam import rigs
             rig = self.states.rig(step.get("who"))
             chains = CHAINS if rig is None else rigs.two_bone_chains(rig)
+            if rig is not None:
+                # (Phase C5b) and the limbs of many segments (FABRIK):
+                # an octopus's arms
+                chains = {**chains, **rigs.fabrik_chains(rig)}
             if isinstance(joint, str) and joint in self.joints \
                     and joint not in chains:
                 of = (f" of '{step.get('who')}' (a {rig.get('rig')})"
@@ -734,6 +739,21 @@ class _Validator:
             from pam.poses import POSES
             self._poses = frozenset(POSES)
         key = pose.lower().replace("-", "_").replace(" ", "_")
+        # (Phase C5b) a sea creature has its own poses
+        from pam import sea_shapes as _sea
+        who = obj.get("who")
+        rig = self.states.rigs.get(who) if isinstance(who, str) else None
+        if rig is None and "figure_type" in obj:
+            from pam import rigs as _rigs
+            rig = _rigs.rig_name_for_type(obj.get("figure_type"),
+                                          obj.get("build"))
+        if rig in _sea.FAMILIES:
+            if key not in _sea.POSES[rig]:
+                self.add(ERROR, "unknown-pose",
+                         f"'{pose}' is not a pose of a {rig} (poses: "
+                         f"{', '.join(_sea.pose_names(rig))})", index,
+                         action, f"{path}pose")
+            return
         if key.endswith("_right") and key[:-6] + "_left" in self._poses:
             return          # the pose itself, which looks right
         if key not in self._poses:
@@ -755,7 +775,8 @@ class _Validator:
                      f"'facing' must be \"left\" or \"right\", got "
                      f"{facing!r}", index, action, f"{path}facing")
             return
-        if figure_type in ("dog", "cat", "quadruped") or not isinstance(pose, str):
+        if figure_type in ("dog", "cat", "quadruped", "swimmer", "clam",
+                           "octopus") or not isinstance(pose, str):
             return
         key = pose.lower().replace("-", "_").replace(" ", "_")
         other = {"left": "_right", "right": "_left"}[facing.lower()]
@@ -850,6 +871,40 @@ class _Validator:
             self.add(ERROR, "bad-behavior",
                      f"'behavior' must be natural or anthropomorphic, got "
                      f"{beh!r}", index, "cast", p + "behavior")
+        from pam import sea_shapes as _sea
+        if ft in _sea.FAMILIES or (isinstance(spec.get("build"), str)
+                                   and _sea.family_of(spec["build"])):
+            # (Phase C5b) a sea creature: its build (library/builds/
+            # sea.json), talk, a number for scale, wave and rate
+            build = spec.get("build")
+            fam = _sea.family_of(build) if isinstance(build, str) else None
+            want = ft if ft in _sea.FAMILIES else fam
+            if isinstance(build, str) and build != "default" \
+                    and fam != want:
+                ok = ", ".join(n for n in sorted(_sea.builds())
+                               if _sea.family_of(n) == want)
+                self.add(ERROR, "unknown-build",
+                         f"'{build}' is not a {want} build ({ok})", index,
+                         "cast", p + "build")
+            for k in ("behavior", "ears"):
+                if k in spec:
+                    self.add(ERROR, "bad-behavior",
+                             f"'{k}' is for a four-legged animal, not a "
+                             f"{want}", index, "cast", p + k)
+            if "talk" in spec and not isinstance(spec["talk"], bool):
+                self.add(ERROR, "bad-behavior",
+                         f"'talk' must be true or false, got "
+                         f"{spec['talk']!r}", index, "cast", p + "talk")
+            for k in ("scale", "size", "wave", "rate"):
+                v = spec.get(k)
+                if v is not None and (isinstance(v, bool)
+                                      or not isinstance(v, (int, float))
+                                      or v < 0 or (k in ("scale", "size")
+                                                   and v <= 0)):
+                    self.add(ERROR, "bad-scale",
+                             f"a sea creature's '{k}' must be a positive "
+                             f"number, got {v!r}", index, "cast", p + k)
+            return
         if ft not in ("dog", "cat", "quadruped"):
             for k in ("behavior", "talk", "ears"):
                 if k in spec:
@@ -936,7 +991,9 @@ class _Validator:
             self._note_rig(name, spec)
             self.check_build(name, spec, index)
             self.check_animal(name, spec, index)
-            if isinstance(spec, dict) and spec.get("figure_type") in ("dog", "cat", "quadruped"):
+            if isinstance(spec, dict) and spec.get("figure_type") in (
+                    "dog", "cat", "quadruped", "swimmer", "clam",
+                    "octopus"):
                 self.world.dogs.add(name)
             if isinstance(spec, dict):
                 p = f"characters.{name}."
@@ -1218,7 +1275,9 @@ class _Validator:
                 self._removed.discard(name)
                 self.declare_prop(name, step, act, index,
                                   path.rstrip("."), w.props)
-                if step.get("figure_type") in ("dog", "cat", "quadruped"):
+                if step.get("figure_type") in ("dog", "cat", "quadruped",
+                                               "swimmer", "clam",
+                                               "octopus"):
                     w.dogs.add(name)
                     w.characters.add(name)
                     self._note_rig(name, step)
@@ -1294,6 +1353,22 @@ class _Validator:
                              "beat", "_comment", "_hint"):
                     self.add(WARNING, "unknown-key",
                              f"'face' does not use '{k}'", index, act,
+                             f"{path}{k}")
+            return
+        if act == "body":
+            # a sea creature's body state (Phase C5b, pam/face.py)
+            from pam import face as _face
+            self.check_references(step, act, index, path)
+            for msg in _face.body_problems(step):
+                self.add(ERROR, "bad-body", msg, index, act,
+                         path.rstrip("."))
+            self.check_capability(step, act, index, path)
+            for k in step:
+                if k not in ("action", "who", "wave", "rate", "squeeze",
+                             "facing", "frames", "rt", "at", "beat",
+                             "_comment", "_hint"):
+                    self.add(WARNING, "unknown-key",
+                             f"'body' does not use '{k}'", index, act,
                              f"{path}{k}")
             return
         if act == "reshape":
