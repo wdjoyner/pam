@@ -90,13 +90,6 @@ def cell(rig, need):
     return None
 
 
-def _floats(rig):
-    """True for a rig that glides where another climbs: it has the
-    ``float`` capability or no ground joint (``pam.macros``)."""
-    return "float" in _rigs.capabilities(rig) or (
-        "ground_joint" in rig and rig.get("ground_joint") is None)
-
-
 def matrix():
     """``{action: {rig: None or (capability, [sockets])}}`` for every
     action of ``actions.json``, in its order."""
@@ -118,16 +111,6 @@ def matrix():
                         else "hold_in_mouth"
                     if c in _rigs.capabilities(table[n]):
                         out[a][n] = (c, sockets_for(table[n], c))
-            elif got is not None and got[0] not in ("hands",
-                                                    "hold_in_hand"):
-                # ... and only a four-legged animal: a fish holds things
-                # in its mouth but has no macro to put them down with
-                out[a][n] = None
-    # a figure that floats glides up a slope (pam/macros.py, climb)
-    if "climb" in out:
-        for n in out["climb"]:
-            if out["climb"][n] is None and _floats(table[n]):
-                out["climb"][n] = ("float", [])
     return out
 
 

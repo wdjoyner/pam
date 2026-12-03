@@ -2185,7 +2185,7 @@ Phase C4b2 of `pam-characters-wardrobe-props_plan.tex` is the film itself, `proj
 - With `angle` and `x`: a slope, `angle` degrees (from -60 to 60; positive climbs in the way it goes) from where the figure stands to `x`.
 - One step at a time: a root lock carries the hips along the line of the treads, a little lower than the figure stands (its knees bent so that both feet reach), a contact puts the leading foot on the next tread by way of a point above the nose of the step, and the other foot stays planted until it leads. The poses `climb_l` and `climb_r` give the knees, the trunk and the arms. It ends standing on the last tread, where the lock leaves it, so the next `walk_to` walks along the top.
 - `gait`: `walk` (6 frames a step, the default) or `run` (3); `frames_step` sets it. `backward: true` keeps the figure facing the other way (Balaam backs down the steps, still facing the king).
-- A floating figure glides: a figure whose rig has the capability `float` or no ground joint (the Governor; the sea creatures of Phase C5), or any figure with `"glide": true`, is carried along the same line by one root lock, keeping its height above it, with no steps (`frames_glide`, or from the distance).
+- A floating figure glides: a figure whose rig has the capability `float` or no ground joint (the Governor; a swimmer of Phase C5: a fish, a shark, a dolphin), or any figure with `"glide": true`, is carried along the same line by one root lock, keeping its height above it, with no steps (`frames_glide`, or from the distance).
 - A figure needs `lankle` and `rankle` to climb on its feet: a dog glides or does not climb. A rider or a sitter cannot climb.
 
 ### Several figures at once: macros in a timed block
@@ -2800,6 +2800,14 @@ python -m pam.capabilities --check    # exit 1 if the file is stale
 ```
 
 `tests/test_capabilities.py` runs the check, and holds the matrix to the validator: for every listed action and every rig, an empty cell is exactly where `pam-validate` reports `not-capable`.
+
+Holding the matrix to the validator corrected three things in what the validator reads and does:
+
+- `place` and `give` need `hands` (they listed `hold_in_mouth` too, so a fish or a clam passed that check and was refused further on with "cannot constrain"; a person giving to a dog now gets "cannot give" as well). A four-legged animal's `place` and `give` are its own macros, as before.
+- A rig with no ground joint (`swimmer`, `governor`) has the capability `float`, and `climb` needs `walk` or `float`. `"glide": true` still lets any figure glide.
+- A fish's `climb` now validates and plays: it glides up the slope by one root lock and takes no climbing or standing pose. (The validator refused it for a pose it never takes, and the player stopped on a standing pose a fish does not have.) A gliding figure without hips, a fish or a dog with `"glide": true`, ends where the line ends; it was carried by its first joint to where its middle should go.
+
+Nothing that validated before is refused now.
 
 ### The gallery
 

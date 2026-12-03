@@ -7,8 +7,11 @@ rig descriptions and library/rigs/actions.json, and is checked here.
 
 When the first test fails: python -m pam.capabilities --write
 """
+import math
 import subprocess
 import sys
+
+import pytest
 
 import trace_tools as tt
 
@@ -65,8 +68,8 @@ def test_a_cell_names_the_sockets_the_figure_uses():
     assert m["swim_to"]["swimmer"] == ("swim", [])
     assert m["swim_to"]["human"] is None
     assert m["ride_to"]["dog"] is None          # it is the rider's action
-    # a fish holds things in its mouth but cannot put them down; a
-    # figure that floats glides up a slope
+    # a fish holds things in its mouth but has no macro to put them
+    # down with; a figure that floats glides up a slope
     assert m["place"]["swimmer"] is None and m["give"]["clam"] is None
     assert m["climb"]["swimmer"] == ("float", [])
     assert m["climb"]["dog"] is None
@@ -104,10 +107,109 @@ def test_the_matrix_agrees_with_the_validator():
             rep = validate_actions([
                 {"action": "cast", "characters": {"it": dict(spec)}}, step])
             # (an animal's behavior asked of anything else is refused
-            # by the macro itself)
-            refused = any(f.code == "not-capable"
+            # by the macro itself; a refusal of a primitive the macro
+            # became, "cannot constrain", would be a disagreement)
+            refused = any((f.code == "not-capable"
+                           and f"cannot {action}" in f.message)
                           or "four-legged animal" in f.message
                           for f in rep.errors)
+            assert not any(f.code == "not-capable"
+                           and f"cannot {action}" not in f.message
+                           for f in rep.errors) or refused, (action, name)
             assert refused == (not C.can(name, action)), (action, name)
             checked += 1
     assert checked > 400
+
+
+def test_what_the_matrix_corrected_in_actions_json():
+    """The matrix first disagreed with the validator in two places, and
+    actions.json and the rigs were corrected: place and give need hands
+    (a four-legged animal's are its own macros), and a climb needs legs
+    to walk on or a figure that floats."""
+    needs = rigs.action_needs()
+    assert needs["place"]["capability"] == "hands"
+    assert needs["give"]["capability"] == "hands"
+    assert needs["climb"]["capability"] == ["walk", "float"]
+    for name in ("swimmer", "governor"):
+        r = rigs.load(name)
+        assert r["ground_joint"] is None
+        assert "float" in rigs.capabilities(r), name
+    # every rig with no ground joint says that it floats, and no other
+    for name in C.rig_names():
+        r = rigs.load(name)
+        assert ("float" in rigs.capabilities(r)) == (
+            "ground_joint" in r and r["ground_joint"] is None), name
+
+
+def _errors(*steps, **cast):
+    rep = validate_actions([{"action": "cast", "characters": cast},
+                            *steps])
+    return [(f.code, f.message) for f in rep.errors]
+
+
+def test_a_fish_is_told_plainly_and_a_dog_still_places():
+    cast = {"bob": {"figure_type": "human"},
+            "rex": {"figure_type": "dog"},
+            "fish": {"figure_type": "swimmer", "build": "dogshark"}}
+    props = {"action": "props", "items": {
+        "bone": {"type": "rock", "x": 0, "y": -2.6}}}
+    got = _errors(props, {"action": "place", "who": "fish", "prop": "bone",
+                          "x": 1}, **cast)
+    assert got[0][0] == "not-capable" and "cannot place" in got[0][1] \
+        and "'hands'" in got[0][1]
+    got = _errors(props, {"action": "give", "who": "bob", "prop": "bone",
+                          "to": "rex"}, **cast)
+    assert any(c == "not-capable" and "'rex'" in m and "cannot give" in m
+               for c, m in got)
+    # a dog's own place and give are not asked for hands
+    assert _errors(
+        props,
+        {"action": "pick_up", "who": "rex", "prop": "bone",
+         "hand": "mouth"},
+        {"action": "place", "who": "rex", "prop": "bone", "x": 1},
+        {"action": "pick_up", "who": "rex", "prop": "bone",
+         "hand": "mouth"},
+        {"action": "give", "who": "rex", "prop": "bone", "to": "bob"},
+        **cast) == []
+
+
+def test_a_fish_glides_up_a_slope(tmp_path):
+    """A figure that floats is carried by one root lock and takes no
+    climbing or standing pose (a fish has none): the validator accepts
+    it, and the player plays it (it stopped on the standing pose
+    before)."""
+    import json
+    import os
+    from pam import macros as M
+    from pam import prop_states as PS
+    w = PS.World()
+    w.rigs["fish"] = "swimmer"
+    w.characters.add("fish")
+    blk, problems, _ = M.expand({"action": "climb", "who": "fish",
+                                 "x": 2.0, "angle": 20}, M.Stage(world=w))
+    assert problems == []
+    assert [s["action"] for s in blk["do"]] == ["wait"]
+    scene = [{"action": "cast", "characters": {"fish": {
+                 "figure_type": "swimmer", "build": "dogshark",
+                 "scale": 0.4, "offset": [-3, -1, 0]}}},
+             {"action": "fade_in", "who": "fish", "rt": 0.2},
+             {"action": "climb", "who": "fish", "x": 2.0, "angle": 20}]
+    assert validate_actions(scene).errors == []
+    src = tmp_path / "fish.json"
+    src.write_text(json.dumps(scene))
+    env = tt._env()
+    env["PAM_SCRIPT"] = str(src)
+    proc = subprocess.run([sys.executable, str(tt.REPO / "pam_trace.py"),
+                           str(tmp_path / "out.json")], cwd=tmp_path,
+                          env=env, capture_output=True, text=True)
+    assert proc.returncode == 0, (proc.stdout + proc.stderr)[-2000:]
+    T = json.loads((tmp_path / "out.json").read_text())
+    import trace_replay as tr
+    r = tr.Replay(T)
+    b = [b for b in T["blocks"] if b["id"] == "climb_fish"][0]
+    assert {it["action"] for it in b["items"]} == {"constrain", "release"}
+    a, z = r.joints("fish", b["f0"]), r.joints("fish", b["f1"])
+    k = sorted(a)[0]
+    dx, dy = z[k][0] - a[k][0], z[k][1] - a[k][1]
+    assert dx == pytest.approx(5.0, abs=0.02)
+    assert dy / dx == pytest.approx(math.tan(math.radians(20)), abs=0.01)

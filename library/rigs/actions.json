@@ -1,5 +1,5 @@
 {
-  "_comment": "Which capability of a figure's rig each action needs (a list: any one of them, Phase C5a), and which keys of the step name the figures that must have it. An action not listed here is not checked. See pam/rigs.py and library/rigs/README.md.",
+  "_comment": "Which capability of a figure's rig each action needs (a list: any one of them, Phase C5a), and which keys of the step name the figures that must have it. An action not listed here is not checked. A four-legged animal's place, give, pick_up, drink and press are its own macros (pam/animal_macros.py: its mouth or a paw) and are not checked here; a climb with \"glide\": true needs neither legs nor float. See pam/rigs.py and library/rigs/README.md.",
   "actions": {
     "walk_to":          {"capability": "walk",     "keys": ["who"]},
     "walk_to_prop":     {"capability": "walk",     "keys": ["who"]},
@@ -25,8 +25,8 @@
     "put_on":           {"capability": "hands", "keys": ["who"]},
     "take_off":         {"capability": "hands", "keys": ["who"]},
     "hand_over":        {"capability": "hands", "keys": ["who", "to"]},
-    "place":            {"capability": ["hands", "hold_in_mouth"], "keys": ["who"]},
-    "give":             {"capability": ["hands", "hold_in_mouth"], "keys": ["who", "to"]},
+    "place":            {"capability": "hands", "keys": ["who"]},
+    "give":             {"capability": "hands", "keys": ["who", "to"]},
     "throw":            {"capability": "hands", "keys": ["who"]},
     "sit_on":           {"capability": "hands", "keys": ["who"]},
     "open":             {"capability": "hands", "keys": ["who"]},
@@ -41,7 +41,7 @@
     "ride_to":          {"capability": "hands", "keys": ["who"]},
     "dismount":         {"capability": "hands", "keys": ["who"]},
     "press":            {"capability": ["hands", "press_with_paw"], "keys": ["who"]},
-    "climb":            {"capability": "walk", "keys": ["who"]},
+    "climb":            {"capability": ["walk", "float"], "keys": ["who"]},
     "lap":              {"capability": "lap", "keys": ["who"]},
     "bark":             {"capability": "bark", "keys": ["who"]},
     "growl":            {"capability": "growl", "keys": ["who"]},

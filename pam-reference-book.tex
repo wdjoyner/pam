@@ -7660,6 +7660,16 @@ generates it from the rig descriptions and
 \texttt{-{}-check}). \texttt{tests/test\_capabilities.py} fails when the
 file is stale, and holds the matrix to the validator: an empty cell is
 exactly where \texttt{pam-validate} reports \texttt{not-capable}.
+Doing so corrected three things. \texttt{place} and \texttt{give}
+need \texttt{hands} (they listed \texttt{hold\_in\_mouth} too, so a
+fish passed that check and was refused further on; a four-legged
+animal's are its own macros, as before). A rig with no ground joint
+(\texttt{swimmer}, \texttt{governor}) has the capability
+\texttt{float}, and \texttt{climb} needs \texttt{walk} or
+\texttt{float}. And a fish's \texttt{climb} now validates and plays:
+it glides by one root lock and takes no climbing or standing pose; a
+gliding figure without hips ends where the line ends. Nothing that
+validated before is refused now.
 
 \paragraph{Validator.} \texttt{not-capable} (a gesture without
 \texttt{hands}, a comedy routine without \texttt{walk});

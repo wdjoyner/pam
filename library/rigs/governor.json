@@ -18,5 +18,5 @@
     "attention":     "center",
     "head_top":      "top"
   },
-  "capabilities": ["speak", "glow"]
+  "capabilities": ["speak", "glow", "float"]
 }

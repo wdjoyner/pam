@@ -15,10 +15,10 @@ validator reads too; `tests/test_capabilities.py` fails when this file is stale.
 | `dog` | quadruped | `dog` | bark, carry_rider, constrain_limbs, face, growl, hold_in_mouth, hoof, lap, press_with_paw, scratch, sit, speak, trot, wear |
 | `cat` | quadruped | `cat` | bark, carry_rider, constrain_limbs, face, growl, hold_in_mouth, hoof, lap, press_with_paw, scratch, sit, speak, trot, wear |
 | `quadruped` | quadruped | `quadruped` | bark, body, carry_rider, constrain_limbs, ears, face, growl, hold_in_mouth, hoof, lap, press_with_paw, scratch, sit, speak, trot, wear |
-| `swimmer` | swimmer | `swimmer` | bark, body, breathe, face, growl, hold_in_mouth, speak, swim, wear |
+| `swimmer` | swimmer | `swimmer` | bark, body, breathe, face, float, growl, hold_in_mouth, speak, swim, wear |
 | `octopus` | cephalopod | `octopus` | body, constrain_limbs, crawl, face, hold_in_hand, jet, speak, swim, wear |
 | `clam` | bivalve | `clam` | face, hold_in_mouth, open, snap_shut, speak, wear |
-| `governor` | artificial | `dodecahedron`, `governor` | glow, speak |
+| `governor` | artificial | `dodecahedron`, `governor` | float, glow, speak |
 
 ## Actions
 
@@ -52,8 +52,8 @@ that is not in this table is not checked: any figure may be given it.
 | `put_on` | hands | `hand_r`, `hand_l` | `hand_r`, `hand_l` |  |  |  |  |  |  |  |
 | `take_off` | hands | `hand_r`, `hand_l` | `hand_r`, `hand_l` |  |  |  |  |  |  |  |
 | `hand_over` | hands | `hand_r`, `hand_l` | `hand_r`, `hand_l` |  |  |  |  |  |  |  |
-| `place` | hands or hold_in_mouth | `hand_r`, `hand_l` | `hand_r`, `hand_l` | `mouth` | `mouth` | `mouth` |  |  |  |  |
-| `give` | hands or hold_in_mouth | `hand_r`, `hand_l` | `hand_r`, `hand_l` | `mouth` | `mouth` | `mouth` |  |  |  |  |
+| `place` | hands | `hand_r`, `hand_l` | `hand_r`, `hand_l` | `mouth` | `mouth` | `mouth` |  |  |  |  |
+| `give` | hands | `hand_r`, `hand_l` | `hand_r`, `hand_l` | `mouth` | `mouth` | `mouth` |  |  |  |  |
 | `throw` | hands | `hand_r`, `hand_l` | `hand_r`, `hand_l` |  |  |  |  |  |  |  |
 | `sit_on` | hands | `hand_r`, `hand_l` | `hand_r`, `hand_l` |  |  |  |  |  |  |  |
 | `open` | hands | `hand_r`, `hand_l` | `hand_r`, `hand_l` |  |  |  |  |  |  |  |
@@ -68,7 +68,7 @@ that is not in this table is not checked: any figure may be given it.
 | `ride_to` | hands | `hand_r`, `hand_l` | `hand_r`, `hand_l` |  |  |  |  |  |  |  |
 | `dismount` | hands | `hand_r`, `hand_l` | `hand_r`, `hand_l` |  |  |  |  |  |  |  |
 | `press` | hands or press_with_paw | `hand_r`, `hand_l` | `hand_r`, `hand_l` | `paw_fl` | `paw_fl` | `paw_fl` |  |  |  |  |
-| `climb` | walk | `foot_l`, `foot_r` | `foot_l`, `foot_r` |  |  |  | yes |  |  | yes |
+| `climb` | walk or float | `foot_l`, `foot_r` | `foot_l`, `foot_r` |  |  |  | yes |  |  | yes |
 | `lap` | lap |  |  | `mouth` | `mouth` | `mouth` |  |  |  |  |
 | `bark` | bark |  |  | `mouth` | `mouth` | `mouth` | `mouth` |  |  |  |
 | `growl` | growl |  |  | `mouth` | `mouth` | `mouth` | `mouth` |  |  |  |

@@ -1697,8 +1697,12 @@ def _climb(step, st, P, problems, me, seated, fr, bid):
         floats = glide is True
     if problems or me is None:
         # (the validator: one step of each kind, on frame 0)
-        P.add({"action": "morph", "who": who or "?",
-               "pose": "climb_l", "frames": 1})
+        if floats:
+            # (it takes no climbing pose: one root lock carries it)
+            P.add({"action": "wait", "frames": 1})
+        else:
+            P.add({"action": "morph", "who": who or "?",
+                   "pose": "climb_l", "frames": 1})
         if not floats:
             P.add({"action": "constrain", "id": P.cid("lankle"),
                    "type": "joint_to_point", "who": who or "?",
@@ -1758,7 +1762,8 @@ def _climb(step, st, P, problems, me, seated, fr, bid):
         return
     f = -travel if backward else travel
     stand = _side("standing_side", f)
-    posed = st.posed(who, stand) or {}
+    # (a figure that floats takes no standing pose: a fish has none)
+    posed = {} if floats else (st.posed(who, stand) or {})
     if "lhip" in posed:
         amid = ((posed["lankle"][0] + posed["rankle"][0]) / 2,
                 min(posed["lankle"][1], posed["rankle"][1]))
@@ -1772,6 +1777,11 @@ def _climb(step, st, P, problems, me, seated, fr, bid):
         end = path[-1]
         up = hips[1] - ground[1]
         tgt = (end[0] + lhip_off[0], end[1] + up)
+        if "lhip" not in j and j:
+            # (a fish, a dog: the lock is on its first joint, which is
+            # not where its middle is)
+            j0 = j[next(iter(j))]
+            tgt = (tgt[0] + j0[0] - hips[0], tgt[1] + j0[1] - hips[1])
         dist = math.hypot(end[0] - ground[0], end[1] - ground[1])
         n = fr["frames_glide"] or max(6, int(math.ceil(
             dist / (GLIDE_SPEED * me["scale"]) * 15)))
