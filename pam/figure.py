@@ -470,6 +470,19 @@ def profile_facing(fig, name, pose):
     return "right" if key in _ap.ACTING_POSES else None
 
 
+def _window_bubble(bounds, bw, bh, by, k):
+    """Where a speech bubble may go in a window of a meeting grid
+    (Phase C6a, pam/panels.py): *bounds* is (x0, x1, y_top) of what the
+    window shows.  Returns (x_min, x_max, by): the limits of the
+    bubble's center, and its height lowered to stay under the top."""
+    x0, x1, top = bounds
+    m = 0.12 * k
+    lo, hi = x0 + m + bw / 2, x1 - m - bw / 2
+    if lo > hi:                     # wider than the window: centered
+        lo = hi = (x0 + x1) / 2
+    return lo, hi, min(by, top - m - bh / 2)
+
+
 class HumanGraph:
     """
     A 15-vertex, 16-edge humanoid skeleton rendered in manim.
@@ -1868,6 +1881,11 @@ class HumanGraph:
         x_max =  7.1 - x_margin - bw / 2
 
         by = hy + 0.75 * k
+        _wb = getattr(self, "pam_bubble_bounds", None)
+        if _wb is not None:
+            # (Phase C6a) in a window of a meeting grid the bubble is
+            # kept inside what the window shows
+            x_min, x_max, by = _window_bubble(_wb, bw, bh, by, k)
         if side == "left":
             bx = np.clip(hx - bw / 2 - 0.3 * k, x_min, x_max)
         else:
@@ -2866,6 +2884,10 @@ class DogGraph:
         x_min = -7.1 + x_margin + bw / 2
         x_max =  7.1 - x_margin - bw / 2
         by = hy + 0.50 * k
+        _wb = getattr(self, "pam_bubble_bounds", None)
+        if _wb is not None:
+            # (Phase C6a) kept inside its window of a meeting grid
+            x_min, x_max, by = _window_bubble(_wb, bw, bh, by, k)
         if side == "left":
             bx = np.clip(hx - bw / 2 - 0.25 * k, x_min, x_max)
         else:

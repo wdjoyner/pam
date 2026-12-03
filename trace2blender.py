@@ -67,6 +67,9 @@ Options:
                        line's fades, frames_in and frames_out, play over
                        the same frames)
     --no-props         leave out props and scene objects (trace version 3)
+    --no-grid          leave out the meeting grid (Phase C6a): one scene,
+                       the stage seen by the main camera, as a trace
+                       without a grid is built
     --hips F           male hip spread, as a fraction of PAM's (default
                        0.65; 1 keeps PAM's spread).  The tops of the legs
                        move in; the feet stay where they are.
@@ -167,6 +170,11 @@ PARITY_TOLERANCES = {
     "prop_points": 0.002,   # a rope's control points
     "bubble": 0.005,        # a speech bubble's position (--parity)
     "opacity": 0.002,       # figures, props, cards, speech bubbles
+    "window": 0.002,        # (Phase C6a) a meeting grid: a window's tile
+                            # and a lens's circle on the frame (frame
+                            # units), and the stage point at its center;
+                            # a figure's joints on the screen through its
+                            # window are held to "screen", in frame units
     # and exactly, on every keyed frame: what is on screen (figures,
     # props, bubbles, cards), prop states (the scroll's shape), phone
     # displays, the scroll's text and the lines through it, the
@@ -210,6 +218,7 @@ class Options:
     parity = False          # --parity (see set_parity)
     floor_lift = True       # set props (and rope) on the floor
     bubble_nudge = True     # keep bubbles inside the camera frame
+    grid = True             # build a meeting grid's windows (--no-grid)
 
 
 def set_parity(opt):
@@ -266,6 +275,8 @@ def parse_args(argv):
             opt.bubbles = False
         elif k == "--no-mouths":
             opt.mouths = False
+        elif k == "--no-grid":
+            opt.grid = False
         elif k == "--no-props":
             opt.props = False
         elif k == "--hips":
@@ -2733,10 +2744,21 @@ def bubble_track(b, T, rates, opt):
     tail = b.get("tail") or []
     tip = min(tail, key=lambda p: p[1]) if tail else [0.0, -b["h"] / 2]
     out, changed, nudged = [], False, False
+    # (Phase C6a) a bubble in a window of a meeting grid is seen by the
+    # window's own level camera, where PAM has already sized it for the
+    # screen and kept it inside the window: it stays where PAM put it
+    G = T.get("grid") if opt.grid else None
+    in_window = G is not None and any(
+        b["id"] in (w.get("members") or {}).get("bubbles", ())
+        for w in G["windows"].values())
+    fps_t = int(T.get("fps", 15))
     for ta, tb in spans:
         ts = np.concatenate([[ta], _inner_times(ta, tb, opt.fps), [tb]])
         for t in ts:
             x, z = _move_eval(b["initial"], b.get("moves", []), rates, t)
+            if in_window and panels().is_open(G, t * fps_t + 1e-3):
+                out.append((float(t), [x, z, 1.0, 0.0]))
+                continue
             # a cut that coincides with the bubble's entrance has already
             # happened on the entrance frame
             cx, cy, W = camera_at(T, rates, t + 1e-4)
@@ -6011,6 +6033,636 @@ class OverlayBuilder:
             root.rotation_euler = (float(keys.v[0][4]), 0, 0)
 
 
+# ═════════════════════════════════════════════════════════════════════════
+#  The video-meeting grid (Phase C6a)
+# ═════════════════════════════════════════════════════════════════════════
+#
+# pam/panels.py has the geometry: a window is a camera on a strip of the
+# stage, shown in a tile of the frame.  Here every window is a small
+# scene of its own, composited into the grid:
+#
+#   "PAM.win.<id>"   what stands in the window's strip (linked, not
+#                    copied: the same objects the main scene has), its
+#                    own camera, lights and world.  The camera is a
+#                    level orthographic one, as wide as the whole frame
+#                    seen through the window's magnification and placed
+#                    so that the window's part of the stage falls on its
+#                    tile; a holdout matte with a hole the shape of that
+#                    part cuts everything else away.  A window with a
+#                    sea creature in it has water and light of its own.
+#   "PAM.lens.<n>"   a bubble on the lens: the same objects once more,
+#                    closer, through a round hole, with the bubble's rim
+#                    and glint; a second matte keeps it inside its
+#                    window's tile.
+#   "PAM.grid"       the furniture: borders, labels, muted marks, gray
+#                    panels, captions, the banner.
+#   "PAM.screen"     what is drawn on the screen and not on the stage
+#                    (a screen_fade) while the grid is open.
+#
+# The main scene's compositor lays them over one another: its own render
+# (the stage seen directly, before the grid opens), the grid's
+# background color while it is open, the windows, the lenses, the
+# furniture, the screen.  Holdout mattes need EEVEE or Cycles.
+
+GRID_PREFIX = "PAM."
+MATTE_Y = -CAM_DIST + 1.0       # just in front of a window's camera
+MATTE_FAR = 4000.0
+WATER_TINT = "#2f7fb5"
+WATER_ALPHA = 0.14
+
+
+def panels():
+    """pam/panels.py, loaded by its path (it imports nothing of pam)."""
+    if panels.mod is None:
+        import importlib.util
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "pam", "panels.py")
+        spec = importlib.util.spec_from_file_location("pam_panels", path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["pam_panels"] = mod
+        spec.loader.exec_module(mod)
+        panels.mod = mod
+    return panels.mod
+
+
+panels.mod = None
+
+
+def _mesh_object(bpy, name, verts, faces):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.update()
+    return bpy.data.objects.new(name, me)
+
+
+def _matte(bpy, name, round_hole=False, n=64):
+    """A holdout sheet in the picture plane with a hole in it: a
+    rectangle 1 wide and 9/16 high, or a circle of radius 1."""
+    F = MATTE_FAR
+    if round_hole:
+        inner = [(math.cos(2 * math.pi * k / n), math.sin(2 * math.pi * k / n))
+                 for k in range(n)]
+        outer = [(F * x, F * z) for x, z in inner]
+    else:
+        h = 0.5 * 9.0 / 16.0
+        inner = [(-0.5, -h), (0.5, -h), (0.5, h), (-0.5, h)]
+        outer = [(-F, -F), (F, -F), (F, F), (-F, F)]
+    m = len(inner)
+    verts = [(x, 0.0, z) for x, z in inner] + [(x, 0.0, z) for x, z in outer]
+    faces = [(k, (k + 1) % m, m + (k + 1) % m, m + k) for k in range(m)]
+    ob = _mesh_object(bpy, name, verts, faces)
+    ob.is_holdout = True
+    if hasattr(ob, "visible_shadow"):
+        ob.visible_shadow = False
+    return ob
+
+
+def _grid_scene(bpy, sc, name, transparent=True):
+    """A scene that renders as *sc* does."""
+    ns = bpy.data.scenes.new(name)
+    ns.render.engine = sc.render.engine
+    ns.render.resolution_x = sc.render.resolution_x
+    ns.render.resolution_y = sc.render.resolution_y
+    ns.render.resolution_percentage = sc.render.resolution_percentage
+    ns.render.fps = sc.render.fps
+    ns.frame_start, ns.frame_end = sc.frame_start, sc.frame_end
+    ns.render.film_transparent = transparent
+    ns.world = sc.world
+    try:
+        ns.view_settings.view_transform = sc.view_settings.view_transform
+    except Exception:
+        pass
+    for attr in ("taa_render_samples", "use_soft_shadows", "use_gtao",
+                 "gtao_distance", "use_shadows"):
+        if hasattr(sc.eevee, attr):
+            try:
+                setattr(ns.eevee, attr, getattr(sc.eevee, attr))
+            except Exception:
+                pass
+    for attr in ("light", "color_type", "background_type", "show_shadows",
+                 "show_cavity", "show_specular_highlight",
+                 "shadow_intensity"):
+        try:
+            setattr(ns.display.shading, attr,
+                    getattr(sc.display.shading, attr))
+        except Exception:
+            pass
+    return ns
+
+
+def _ortho_camera(bpy, scene, name):
+    cd = bpy.data.cameras.new(name)
+    cd.type = "ORTHO"
+    cd.clip_end = 1000.0
+    cam = bpy.data.objects.new(name, cd)
+    cam.rotation_euler = (math.pi / 2, 0, 0)
+    cam.location = (0.0, -CAM_DIST, 0.0)
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    return cam
+
+
+class _Series:
+    """Values of one property on every Blender frame, keyed where they
+    change (and on the frame before, so that nothing is interpolated
+    across a stretch in which nothing moved)."""
+
+    def __init__(self):
+        self.rows = []
+
+    def add(self, value):
+        self.rows.append(tuple(float(v) for v in value)
+                         if isinstance(value, (tuple, list))
+                         else float(value))
+
+    def frames(self):
+        v = self.rows
+        n = len(v)
+        return [b for b in range(n)
+                if b == 0 or v[b] != v[b - 1]
+                or (b + 1 < n and v[b] != v[b + 1])]
+
+    def key(self, setter, inserter):
+        for b in self.frames():
+            setter(self.rows[b])
+            inserter(float(b + 1))
+
+
+def _linear(idblock):
+    for fc in _id_fcurves(idblock):
+        for kp in fc.keyframe_points:
+            kp.interpolation = "LINEAR"
+
+
+def _key_object(ob, loc=None, scale=None):
+    if loc is not None:
+        loc.key(lambda v: setattr(ob, "location", v),
+                lambda f: ob.keyframe_insert("location", frame=f))
+    if scale is not None:
+        scale.key(lambda v: setattr(ob, "scale", (v, v, v)),
+                  lambda f: ob.keyframe_insert("scale", frame=f))
+    _linear(ob)
+
+
+def _grid_item_objects(bpy, col, name, item, layer, mats, font, metrics):
+    """Blender objects for one furniture item of pam/panels.py (in the
+    item's own units, in the picture plane), at depth *layer*."""
+    out = []
+    kind = item["kind"]
+    y = -0.01 * layer
+
+    def mat(hx, alpha=1.0):
+        return unlit(bpy, mats, hx, None if alpha >= 0.999 else alpha)
+
+    def add(ob, m):
+        ob.data.materials.append(m)
+        col.objects.link(ob)
+        out.append(ob)
+
+    def quad(nm, pts, m):
+        add(_mesh_object(bpy, nm, [(px, y, pz) for px, pz in pts],
+                         [tuple(range(len(pts)))]), m)
+
+    def frame(nm, cx, cz, w, h, t, m):
+        o = [(cx - w / 2 - t / 2, cz - h / 2 - t / 2),
+             (cx + w / 2 + t / 2, cz - h / 2 - t / 2),
+             (cx + w / 2 + t / 2, cz + h / 2 + t / 2),
+             (cx - w / 2 - t / 2, cz + h / 2 + t / 2)]
+        i = [(cx - w / 2 + t / 2, cz - h / 2 + t / 2),
+             (cx + w / 2 - t / 2, cz - h / 2 + t / 2),
+             (cx + w / 2 - t / 2, cz + h / 2 - t / 2),
+             (cx - w / 2 + t / 2, cz + h / 2 - t / 2)]
+        verts = [(px, y - 0.002, pz) for px, pz in o + i]
+        faces = [(k, (k + 1) % 4, 4 + (k + 1) % 4, 4 + k) for k in range(4)]
+        add(_mesh_object(bpy, nm, verts, faces), m)
+
+    if kind == "rect":
+        cx, cz, w, h = item["box"]
+        if item.get("fill"):
+            quad(name, [(cx - w / 2, cz - h / 2), (cx + w / 2, cz - h / 2),
+                        (cx + w / 2, cz + h / 2), (cx - w / 2, cz + h / 2)],
+                 mat(item["fill"], item.get("fill_opacity", 1.0)))
+        if item.get("stroke"):
+            frame(name + ".edge", cx, cz, w, h,
+                  item.get("stroke_width", 0.02), mat(item["stroke"]))
+    elif kind == "line":
+        (x0, z0), (x1, z1) = item["from"], item["to"]
+        d = math.hypot(x1 - x0, z1 - z0) or 1e-6
+        nx, nz = -(z1 - z0) / d * item["width"] / 2, \
+            (x1 - x0) / d * item["width"] / 2
+        quad(name, [(x0 - nx, z0 - nz), (x1 - nx, z1 - nz),
+                    (x1 + nx, z1 + nz), (x0 + nx, z0 + nz)],
+             mat(item["color"]))
+    elif kind == "circle":
+        cx, cz = item["center"]
+        r, n = item["radius"], 48
+        ring = [(math.cos(2 * math.pi * k / n), math.sin(2 * math.pi * k / n))
+                for k in range(n)]
+        if item.get("fill"):
+            quad(name, [(cx + r * a, cz + r * b) for a, b in ring],
+                 mat(item["fill"], item.get("fill_opacity", 1.0)))
+        if item.get("stroke"):
+            t = item.get("stroke_width", 0.02) / 2
+            verts = [(cx + (r + t) * a, y - 0.002, cz + (r + t) * b)
+                     for a, b in ring] \
+                + [(cx + (r - t) * a, y - 0.002, cz + (r - t) * b)
+                   for a, b in ring]
+            faces = [(k, (k + 1) % n, n + (k + 1) % n, n + k)
+                     for k in range(n)]
+            add(_mesh_object(bpy, name + ".edge", verts, faces),
+                mat(item["stroke"], item.get("stroke_opacity", 1.0)))
+    elif kind == "text" and (item.get("text") or "").strip():
+        adv, line_h = metrics
+        cu = bpy.data.curves.new(name, "FONT")
+        if font is not None:
+            cu.font = font
+        cu.body = item["text"]
+        # the letters are fitted into the width the label was given
+        size = item["width"] / max(adv * len(item["text"]), 1e-6)
+        size = min(size, 1.35 * item["height"] / 0.72)
+        cu.size = size
+        cu.align_x = "LEFT" if item.get("anchor") == "left" else "CENTER"
+        cu.align_y = "CENTER"
+        ob = bpy.data.objects.new(name, cu)
+        ob.rotation_euler = (math.pi / 2, 0, 0)
+        ob.location = (item["at"][0], y - 0.004, item["at"][1])
+        add(ob, mat(item["color"]))
+    return out
+
+
+def _spans_to_seq(frames_on, n, fps_trace=15):
+    """[(t, visible)] from the set of trace frames something shows on."""
+    seq, cur = [(0.0, False)], False
+    for f in range(n + 2):
+        on = f in frames_on
+        if on != cur:
+            seq.append((f / float(fps_trace), on))
+            cur = on
+    if len(seq) > 1 and seq[1][0] == 0.0:
+        seq = seq[1:]
+    return seq
+
+
+def build_grid(bpy, sc, T, rates, opt):
+    """Build the meeting grid of trace *T* (its "grid" block) around
+    the scene *sc* that has just been built.  See the comment above."""
+    import trace_replay as _tr
+    P = panels()
+    G = T["grid"]
+    r = _tr.Replay(T)
+    fps_t = int(T.get("fps", 15))
+    n_t = int(math.floor(float(T["duration"]) * fps_t + 0.5))
+    n_b = int(sc.frame_end)
+    FW = P.FRAME_W
+    stats = {"windows": [], "lenses": 0, "furniture": 0}
+    if sc.render.engine not in ENGINE_EEVEE + ("CYCLES",):
+        print("trace2blender: the meeting grid's windows are cut out "
+              "with holdout mattes, which the '%s' look does not draw; "
+              "use --look eevee." % opt.look)
+
+    def ft(b):                      # the trace frame of Blender frame b + 1
+        return b * fps_t / float(opt.fps)
+
+    # ── who is in which window ───────────────────────────────────────
+    sc.frame_set(n_b)
+    bpy.context.view_layer.update()
+    in_layer = list(sc.view_layers[0].objects)
+    top = set(sc.collection.objects)
+    fig_cols = {nm: bpy.data.collections.get(nm) for nm in T["cast"]}
+    fig_objs = {o for c in fig_cols.values() if c is not None
+                for o in c.all_objects}
+    screen_tags = tuple(f"overlay.{o['id']}." for o in T.get("overlays") or []
+                        if o.get("screen"))
+    by_window = {w: [] for w in G["order"]}
+    screen_objs = []
+    # an object is its window's by its name (the trace says which props,
+    # bubbles and cards stand in which strip; a face or a glove goes
+    # with its figure); what has no such name goes with its parent, or
+    # by where it stands (a hidden object is not evaluated, so where it
+    # stands cannot be asked of everything)
+    tags = {}
+    fig_window = {}
+    for wid in G["order"]:
+        mem = G["windows"][wid].get("members") or {}
+        for nm in mem.get("figures", ()):
+            fig_window[nm] = wid
+        for pid in mem.get("props", ()):
+            rec = next((p for p in T.get("prop_objects") or []
+                        if p["id"] == pid), None)
+            if rec is not None:
+                tags[f"prop.{rec['name']}.{pid}"] = wid
+        for bid in mem.get("bubbles", ()):
+            tags[f"bubble.{bid}"] = wid
+        for oid in mem.get("cards", ()):
+            tags[f"overlay.{oid}"] = wid
+    for o in T.get("overlays") or []:
+        if o.get("char") in fig_window:
+            tags[f"overlay.{o['id']}"] = fig_window[o["char"]]
+
+    def named(ob):
+        nm = ob.name
+        while nm:
+            if nm in tags:
+                return tags[nm]
+            cut = max(nm.rfind("."), nm.rfind(" "))
+            nm = nm[:cut] if cut > 0 else ""
+        return None
+
+    def window_of(ob):
+        cur = ob
+        while cur is not None:
+            wid = named(cur)
+            if wid is not None:
+                return wid
+            cur = cur.parent
+        return P.member_of(G, float(ob.matrix_world.translation.x))
+    for ob in in_layer:
+        if ob in top or ob in fig_objs:
+            continue
+        if screen_tags and (ob.name + ".").startswith(screen_tags):
+            screen_objs.append(ob)
+            continue
+        wid = window_of(ob)
+        if wid is not None:
+            by_window[wid].append(ob)
+    sc.frame_set(1)
+    stage_extras = [o for o in top if o.name in ("Floor", "BackWall")]
+    lights = [o for o in top if o.type == "LIGHT"]
+
+    def fill_scene(ns, wid, tag):
+        col = bpy.data.collections.new(f"{tag} members")
+        ns.collection.children.link(col)
+        for ob in by_window[wid]:
+            col.objects.link(ob)
+        mem = (G["windows"][wid].get("members") or {})
+        for nm in mem.get("figures", ()):
+            if fig_cols.get(nm) is not None:
+                ns.collection.children.link(fig_cols[nm])
+        for ob in stage_extras:
+            ns.collection.objects.link(ob)
+        st = G["windows"][wid]["strip"]
+        sea = any(((T["cast"].get(nm) or {}).get("animal") or {})
+                  .get("family") in SEA_FAMILIES
+                  for nm in mem.get("figures", ()))
+        for lo in lights:
+            ld = lo.data.copy()
+            no = bpy.data.objects.new(f"{tag} {lo.name}", ld)
+            no.rotation_euler = lo.rotation_euler
+            no.location = lo.location
+            if ld.type != "SUN":
+                # a lamp near the camera: over this window's stage
+                no.location.x = lo.location.x + (st[0] + st[1]) / 2
+            if sea:
+                ld.color = (0.55, 0.82, 1.0)
+                ld.energy = ld.energy * 0.85
+            ns.collection.objects.link(no)
+        if sea:
+            # water between the camera and the stage, and a bluer world
+            w = _mesh_object(bpy, f"{tag} water",
+                             [(st[0], -3.0, -40), (st[1], -3.0, -40),
+                              (st[1], -3.0, 40), (st[0], -3.0, 40)],
+                             [(0, 1, 2, 3)])
+            w.data.materials.append(unlit(bpy, mats, WATER_TINT,
+                                          WATER_ALPHA))
+            if hasattr(w, "visible_shadow"):
+                w.visible_shadow = False
+            ns.collection.objects.link(w)
+            wd = sc.world.copy() if sc.world is not None \
+                else bpy.data.worlds.new(f"{tag} world")
+            wd.name = f"{tag} world"
+            try:
+                bg = wd.node_tree.nodes["Background"]
+                bg.inputs["Color"].default_value = (0.10, 0.30, 0.55, 1.0)
+            except Exception:
+                pass
+            wd.color = (0.10, 0.30, 0.55)
+            ns.world = wd
+        return sea
+
+    mats = {}
+    # ── one scene per window ─────────────────────────────────────────
+    layers = []                     # (scene, name, factor series)
+    meta = {"windows": {}, "lenses": {}, "nodes": {}}
+    for wid in G["order"]:
+        tag = f"{GRID_PREFIX}win.{wid}"
+        ns = _grid_scene(bpy, sc, tag)
+        sea = fill_scene(ns, wid, tag)
+        cam = _ortho_camera(bpy, ns, f"{tag} cam")
+        matte = _matte(bpy, f"{tag} matte")
+        ns.collection.objects.link(matte)
+        cl, co, ml, ms, fac = (_Series() for _ in range(5))
+        last = None
+        for b in range(n_b):
+            f = ft(b)
+            t = P.tile(G, wid, f) if P.is_open(G, f) else None
+            c = P.camera(G, wid, f)
+            on = t is not None and P.video(G, wid, f)
+            if t is not None:
+                m = t[2] / c[2]
+                last = ((c[0] - t[0] / m, -CAM_DIST, c[1] - t[1] / m),
+                        FW / m, (c[0], MATTE_Y, c[1]), c[2])
+            elif last is None:
+                last = ((c[0], -CAM_DIST, c[1]), c[2],
+                        (c[0], MATTE_Y, c[1]), c[2])
+            cl.add(last[0])
+            co.add(last[1])
+            ml.add(last[2])
+            ms.add(last[3])
+            fac.add(1.0 if on else 0.0)
+        _key_object(cam, loc=cl)
+        co.key(lambda v: setattr(cam.data, "ortho_scale", v),
+               lambda f: cam.data.keyframe_insert("ortho_scale", frame=f))
+        _linear(cam.data)
+        _key_object(matte, loc=ml, scale=ms)
+        layers.append((ns, tag, fac))
+        meta["windows"][wid] = {"scene": tag, "camera": cam.name,
+                                "matte": matte.name, "sea": sea}
+        stats["windows"].append(wid)
+    # ── a scene per lens bubble ──────────────────────────────────────
+    for L in G.get("lenses") or []:
+        wid = L["window"]
+        tag = f"{GRID_PREFIX}lens.{L['id']}"
+        ns = _grid_scene(bpy, sc, tag)
+        fill_scene(ns, wid, tag)
+        cam = _ortho_camera(bpy, ns, f"{tag} cam")
+        matte = _matte(bpy, f"{tag} matte", round_hole=True)
+        ns.collection.objects.link(matte)
+        # the bubble's rim and glint ride on the round matte, in front
+        # of it; a second matte, nearer still, with the window's tile
+        # for a hole, cuts off what of the bubble is past the window
+        rim_col = bpy.data.collections.new(f"{tag} rim")
+        ns.collection.children.link(rim_col)
+        for k, it in enumerate(P.lens_chrome({"center": [0.0, 0.0],
+                                              "radius": 1.0})):
+            for ob in _grid_item_objects(
+                    bpy, rim_col, f"{tag}.{it['part']}", it, 20 + k,
+                    mats, None, None):
+                ob.parent = matte
+                stats["furniture"] += 1
+        edge = _matte(bpy, f"{tag} edge")
+        ns.collection.objects.link(edge)
+        el, es = _Series(), _Series()
+        cl, co, ml, ms, fac = (_Series() for _ in range(5))
+        last = ((0.0, -CAM_DIST, 0.0), FW, (0.0, MATTE_Y, 0.0), 1.0,
+                (0.0, MATTE_Y - 0.6, 0.0), 1.0)
+        for b in range(n_b):
+            f = ft(b)
+            v = None
+            if L["f0"] <= f and (L["f1"] is None or f < L["f1"]) \
+                    and P.is_open(G, f):
+                tgt = r.lens_target(L, int(math.floor(f + 1e-6)))
+                if tgt is not None:
+                    v = P.lens_view(G, L, f, tgt)
+            if v is not None:
+                s = v["scale"]
+                t = v["tile"]
+                last = ((v["at"][0] - v["center"][0] / s, -CAM_DIST,
+                         v["at"][1] - v["center"][1] / s), FW / s,
+                        (v["at"][0], MATTE_Y, v["at"][1]),
+                        v["radius"] / s,
+                        (v["at"][0] + (t[0] - v["center"][0]) / s,
+                         MATTE_Y - 0.6,
+                         v["at"][1] + (t[1] - v["center"][1]) / s),
+                        t[2] / s)
+            cl.add(last[0])
+            co.add(last[1])
+            ml.add(last[2])
+            ms.add(last[3])
+            el.add(last[4])
+            es.add(last[5])
+            fac.add(1.0 if v is not None else 0.0)
+        _key_object(edge, loc=el, scale=es)
+        _key_object(cam, loc=cl)
+        co.key(lambda v: setattr(cam.data, "ortho_scale", v),
+               lambda f: cam.data.keyframe_insert("ortho_scale", frame=f))
+        _linear(cam.data)
+        _key_object(matte, loc=ml, scale=ms)
+        layers.append((ns, tag, fac))
+        meta["lenses"][str(L["id"])] = {"scene": tag, "camera": cam.name,
+                                        "matte": matte.name,
+                                        "edge": edge.name, "window": wid}
+        stats["lenses"] += 1
+    # ── the furniture ────────────────────────────────────────────────
+    gs = _grid_scene(bpy, sc, f"{GRID_PREFIX}grid")
+    gcam = _ortho_camera(bpy, gs, f"{GRID_PREFIX}grid cam")
+    gcam.data.ortho_scale = FW
+    gcol = bpy.data.collections.new(f"{GRID_PREFIX}grid furniture")
+    gs.collection.children.link(gcol)
+    font = _font(bpy)
+    metrics = _font_metrics(bpy, font)
+
+    def furnish(prefix, per_frame, parent):
+        """Objects for every distinct item *per_frame(f)* gives over
+        the film, each shown on the frames it is among them."""
+        seen, order = {}, []
+        for f in range(n_t + 1):
+            for it in per_frame(f):
+                key = json.dumps(it, sort_keys=True)
+                if key not in seen:
+                    seen[key] = (it, set())
+                    order.append(key)
+                seen[key][1].add(f)
+        for k, key in enumerate(order):
+            it, on = seen[key]
+            obs = _grid_item_objects(
+                bpy, gcol, f"{prefix}.{it.get('part', 'item')}.{k}", it,
+                k + 1, mats, font, metrics)
+            for ob in obs:
+                ob.parent = parent
+            key_visibility(obs, _spans_to_seq(on, n_t, fps_t), opt.fps)
+            stats["furniture"] += len(obs)
+
+    for wid in G["order"]:
+        root = bpy.data.objects.new(f"{GRID_PREFIX}grid.{wid}", None)
+        gcol.objects.link(root)
+        loc, scl = _Series(), _Series()
+        last = (0.0, 0.0, 0.0)
+        for b in range(n_b):
+            f = ft(b)
+            t = P.tile(G, wid, f) if P.is_open(G, f) else None
+            if t is not None:
+                last = (t[0], 0.0, t[1])
+            loc.add(last)
+            scl.add(t[3] if t is not None else 0.0)
+        _key_object(root, loc=loc, scale=scl)
+        furnish(f"{GRID_PREFIX}grid.{wid}",
+                lambda f, w=wid: P.window_chrome(G, w, f), root)
+        meta["windows"][wid]["furniture"] = root.name
+    broot = bpy.data.objects.new(f"{GRID_PREFIX}grid.banner", None)
+    broot.location = (0.0, -1.0, 0.0)
+    gcol.objects.link(broot)
+    furnish(f"{GRID_PREFIX}grid.banner",
+            lambda f: P.banner_chrome(G, f) if P.is_open(G, f) else [],
+            broot)
+    # ── what is drawn on the screen ──────────────────────────────────
+    ss = _grid_scene(bpy, sc, f"{GRID_PREFIX}screen")
+    ss.camera = sc.camera
+    scol = bpy.data.collections.new(f"{GRID_PREFIX}screen cards")
+    ss.collection.children.link(scol)
+    for ob in screen_objs:
+        scol.objects.link(ob)
+    ss.collection.objects.link(sc.camera)
+    # ── the compositor ───────────────────────────────────────────────
+    if bpy.app.version >= (5, 0, 0):
+        tree = bpy.data.node_groups.new("PAM grid", "CompositorNodeTree")
+        tree.interface.new_socket(name="Image", in_out="OUTPUT",
+                                  socket_type="NodeSocketColor")
+        sc.compositing_node_group = tree
+        out = tree.nodes.new("NodeGroupOutput")
+    else:
+        sc.use_nodes = True
+        tree = sc.node_tree
+        for nd in list(tree.nodes):
+            tree.nodes.remove(nd)
+        out = tree.nodes.new("CompositorNodeComposite")
+    sc.render.use_compositing = True
+
+    def over(name, back, fore, series):
+        ao = tree.nodes.new("CompositorNodeAlphaOver")
+        ao.name = ao.label = name
+        colors = [i for i in ao.inputs if i.type == "RGBA"]
+        fac = next(i for i in ao.inputs if i.type == "VALUE")
+        tree.links.new(back, colors[0])
+        tree.links.new(fore, colors[1])
+        series.key(lambda v: setattr(fac, "default_value", v),
+                   lambda f: fac.keyframe_insert("default_value", frame=f))
+        meta["nodes"][name] = list(ao.inputs).index(fac)
+        return ao.outputs[0]
+
+    opened = _Series()
+    for b in range(n_b):
+        opened.add(1.0 if P.is_open(G, ft(b)) else 0.0)
+    rl = tree.nodes.new("CompositorNodeRLayers")
+    rl.scene = sc
+    rl.name = rl.label = "stage"
+    rgb = tree.nodes.new("CompositorNodeRGB")
+    rgb.outputs[0].default_value = hex_rgba(G["background"])
+    cur = over("grid background", rl.outputs["Image"], rgb.outputs[0],
+               opened)
+    for ns, tag, fac in layers:
+        nd = tree.nodes.new("CompositorNodeRLayers")
+        nd.scene = ns
+        nd.name = nd.label = tag
+        cur = over(f"{tag} over", cur, nd.outputs["Image"], fac)
+    for ns, tag in ((gs, f"{GRID_PREFIX}grid"), (ss, f"{GRID_PREFIX}screen")):
+        nd = tree.nodes.new("CompositorNodeRLayers")
+        nd.scene = ns
+        nd.name = nd.label = tag
+        cur = over(f"{tag} over", cur, nd.outputs["Image"], opened)
+    tree.links.new(cur, out.inputs[0])
+    if tree.animation_data and tree.animation_data.action:
+        for fc in _fcurves(tree.animation_data.action):
+            for kp in fc.keyframe_points:
+                kp.interpolation = "CONSTANT"
+    try:
+        bpy.context.window.scene = sc
+    except Exception:
+        pass
+    sc["pam_grid"] = json.dumps(meta)
+    return stats
+
+
+
 def hold_wide_camera(T):
     """Replace the camera track with the widest framing it uses (the
     earliest one on a tie), held for the whole film."""
@@ -6448,6 +7100,9 @@ def build(trace_path, out_path, opt=None):
     ostats = ob_builder.build() if ob_builder is not None and opt.overlays \
         else {}
     nb = build_bubbles(bpy, sc, T, rates, opt, native, tilt) if opt.bubbles else 0
+    # (Phase C6a) the meeting grid: a scene per window, composited
+    gstats = build_grid(bpy, sc, T, rates, opt) \
+        if T.get("grid") and opt.grid else None
 
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out_path))
     print(f"wrote {out_path}: {len(T['cast'])} characters, {len(pstats)} props, "
@@ -6463,6 +7118,8 @@ def build(trace_path, out_path, opt=None):
         print("prop contacts:", contacts)
     if ostats:
         print("overlays:", ostats)
+    if gstats:
+        print("grid:", gstats)
     return stats
 
 

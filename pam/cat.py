@@ -177,7 +177,10 @@ class CatGraph(DogGraph):
             node_radius=0.035 * self.size,
             edge_width=cs["leg_width"] * self.size,
             far_edge_width=cs["leg_width"] * self.size * 0.9,
-            highlight_color=_tint(coat, 0.4),
+            # (the color of its speech bubble's words; a style's own
+            # "highlight_color", Phase C6a, for a coat so pale that the
+            # usual tint cannot be read on the bubble)
+            highlight_color=cs.get("highlight_color") or _tint(coat, 0.4),
         )
         facing = (facing or "right").lower()
         if pose is None:

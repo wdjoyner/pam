@@ -177,6 +177,7 @@ import math
 
 from pam import action_specs as _specs
 from pam import hooks as _hooks
+from pam import panels as _panels
 
 FPS = 15                    # the timeline's frame rate
 _NUDGE = 1e-9               # see "Why the seconds value ..." above
@@ -205,7 +206,9 @@ DEFAULT_SECONDS_KEY = "rt"
 # below; ``constrain`` reads its own ``frames``.
 FRAME_ACTIONS = (frozenset(SECONDS_KEY) | {"constrain", "parallel",
                                            "prop_transition", "screen_fade",
-                                           "reshape"}
+                                           "reshape",
+                                           # (Phase C6a) the meeting grid
+                                           "window", "grid"}
                  | _specs.TIMELINE_ROUTINES)
 
 # Keys that only the timeline understands.  A step that carries one is
@@ -630,7 +633,8 @@ def is_timed_parallel(step) -> bool:
             continue
         if _is_marker(sub) or sub.get("action") == "sequence" \
                 or any(k in sub for k in TIMED_KEYS) or is_routine(sub) \
-                or is_prop_transition(sub) or is_timed_tic(sub):
+                or is_prop_transition(sub) or is_timed_tic(sub) \
+                or sub.get("action") in _panels.GRID_ACTIONS:
             return True
     # (Phase C4b2) a macro is a timed block itself
     from pam import macros as _macros
@@ -643,7 +647,8 @@ def uses_timeline(actions) -> bool:
         if not isinstance(s, dict):
             return False
         if s.get("action") in ("sequence", "constrain", "release",
-                               "put_on", "take_off", "hand_over") \
+                               "put_on", "take_off", "hand_over",
+                               "meeting_grid") \
                 or any(k in s for k in TIMED_KEYS) or is_routine(s) \
                 or is_perform(s) or is_timed_tic(s):
             return True     # (put_on ...: the wardrobe's macros)
@@ -664,8 +669,8 @@ def _convert_frames(step: dict) -> dict:
     """Return *step* with ``frames`` converted to its seconds key.  The
     original number is kept as ``_frames`` for the sequence report."""
     act = step.get("action")
-    if act == "constrain":
-        return step             # constrain reads its own "frames"
+    if act == "constrain" or act in _panels.GRID_ACTIONS:
+        return step             # they read their own "frames"
     if act == "parallel" and not is_timed_parallel(step):
         return step             # an ordinary parallel block
     if act == "parallel" or is_timed_say(step) or is_routine(step) \
@@ -865,6 +870,14 @@ def describe(step, block=None, meta=None) -> dict:
 
     if act in ("constrain", "release"):
         out["kind"], out["frames"] = "instant", 0
+        return out
+
+    if act in _panels.GRID_ACTIONS:
+        # (Phase C6a) the meeting grid: the change is written on the
+        # step's first frame; "frames" is how long a join's pop, a new
+        # layout's glide or a caption lasts (pam/panels.py)
+        out["kind"] = "grid"
+        out["frames"] = _panels.step_frames(step)
         return out
 
     if act == "prop_transition":

@@ -103,6 +103,9 @@ FIXTURES = (
     "galleries/sea/sea_fish_dolphin.json",
     "galleries/sea/sea_clam.json",
     "galleries/sea/sea_octopus.json",
+    # Phase C6a: a video-meeting grid (windows that join, leave, are
+    # gray or muted; a window's own camera; a lens bubble; a banner).
+    "galleries/staging/meeting_grid.json",
 )
 
 # Fixtures written before the timeline existed.  They must keep tracing

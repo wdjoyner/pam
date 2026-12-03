@@ -34,7 +34,7 @@ ON SCREEN: A VIRTUAL MEETING
 [[beat: s01_host]]
 Polly occupies the host window. Her lower-third label reads "Payroll." She admires her perfectly pampered fur.
 
-[[ CAMERA: FRAMING=medium | SUBJECT=armchair+Polly+Randy | MOVE=static | TRANSITION=cut | MARGIN=0.1 | BUBBLE=0.7 ]]
+[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut | BUBBLE=0.7 ]]
 
 [[beat: s01_randy_joins]]
 BOOP! RANDY (male retriever) joins the meeting. A water bowl sits beside him. Through a window behind him, we see a tree.
@@ -87,12 +87,12 @@ Did you get retested?
 RANDY
 Negative for coronavirus. Positive for fleas.
 
-[[ CAMERA: FRAMING=medium | SUBJECT=Randy+window | MOVE=static | TRANSITION=cut | MARGIN=0.1 | BUBBLE=0.55 ]]
+[[ CAMERA: FRAMING=medium | SUBJECT=Randy | MOVE=static | TRANSITION=cut | BUBBLE=0.9 ]]
 
 [[beat: s01_scratch]]
 Randy scratches behind his right ear with a back paw. One ear ends up flopped sideways.
 
-[[ CAMERA: FRAMING=medium | SUBJECT=armchair+Polly+Randy | MOVE=static | TRANSITION=cut | MARGIN=0.1 | BUBBLE=0.7 ]]
+[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut | BUBBLE=0.7 ]]
 
 POLLY
 Get treated. They just squirt something on the back of your neck.
@@ -103,7 +103,7 @@ That's what they said about the performance bonus.
 [[beat: s01_boop_douglas]]
 BOOP!
 
-[[ CAMERA: FRAMING=medium | SUBJECT=Douglas+Clam | MOVE=static | TRANSITION=cut | MARGIN=0.14 | BUBBLE=0.55 ]]
+[[ CAMERA: FRAMING=medium | SUBJECT=Douglas | MOVE=static | TRANSITION=cut | BUBBLE=0.9 ]]
 
 [[beat: s01_douglas_joins]]
 DOUGLAS (male dog shark, magnificently toothy) joins the video grid. He floats upright underwater in front of a rocky seabed. Small silver fish swim behind him. A large CLAM rests on a rock at the bottom of his frame.
@@ -114,7 +114,7 @@ His label reads "Security."
 [[beat: s01_wetsuit]]
 A ragged chunk of black wetsuit dangles from his mouth.
 
-[[ CAMERA: FRAMING=wide | SUBJECT=armchair+Polly+Randy+Douglas+seaweed | MOVE=static | TRANSITION=cut | MARGIN=0.03 | BUBBLE=0.85 ]]
+[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut | BUBBLE=0.7 ]]
 
 POLLY
 Hi, Douglas.
@@ -160,17 +160,17 @@ Did he get away?
 DOUGLAS
 Oh, sure. Very fast swimmer. Eventually.
 
-[[ CAMERA: FRAMING=medium | SUBJECT=Douglas+Clam | MOVE=static | TRANSITION=cut | MARGIN=0.14 | BUBBLE=0.55 ]]
+[[ CAMERA: FRAMING=medium | SUBJECT=Douglas | MOVE=static | TRANSITION=cut | BUBBLE=0.9 ]]
 
 [[beat: s01_clam_snaps]]
 The clam snaps shut.
 
-[[ CAMERA: FRAMING=wide | SUBJECT=armchair+Polly+Randy+Douglas+seaweed | MOVE=static | TRANSITION=cut | MARGIN=0.03 | BUBBLE=0.85 ]]
+[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut | BUBBLE=0.7 ]]
 
 POLLY
 Not an appropriate discussion for a meeting with the new CEO.
 
-[[ CAMERA: FRAMING=medium | SUBJECT=Douglas+Clam | MOVE=static | TRANSITION=cut | MARGIN=0.14 | BUBBLE=0.55 ]]
+[[ CAMERA: FRAMING=medium | SUBJECT=Douglas | MOVE=static | TRANSITION=cut | BUBBLE=0.9 ]]
 
 DOUGLAS
 You're right. Unprofessional.
@@ -178,7 +178,7 @@ You're right. Unprofessional.
 [[beat: s01_tucks_wetsuit]]
 He tucks the wetsuit behind the clam. The clam opens, grabs it and closes.
 
-[[ CAMERA: FRAMING=wide | SUBJECT=armchair+Polly+Randy+Douglas+seaweed | MOVE=static | TRANSITION=cut | MARGIN=0.03 | BUBBLE=0.85 ]]
+[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut | BUBBLE=0.7 ]]
 
 POLLY
 Now, before he arrives. Randy, your receiving projections?
@@ -207,7 +207,7 @@ Understood.
 POLLY
 Be extra polite. We want to make a good first impression. Randy, your ear is flopping weird.
 
-[[ CAMERA: FRAMING=medium | SUBJECT=Randy+window | MOVE=static | TRANSITION=cut | MARGIN=0.1 | BUBBLE=0.55 ]]
+[[ CAMERA: FRAMING=medium | SUBJECT=Randy | MOVE=static | TRANSITION=cut | BUBBLE=0.9 ]]
 
 [[beat: s01_shakes_head]]
 Randy shakes his head. Both ears flop the other way.
@@ -215,7 +215,7 @@ Randy shakes his head. Both ears flop the other way.
 RANDY
 How's that?
 
-[[ CAMERA: FRAMING=wide | SUBJECT=armchair+Polly+Randy+Douglas+seaweed | MOVE=static | TRANSITION=cut | MARGIN=0.03 | BUBBLE=0.85 ]]
+[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut | BUBBLE=0.7 ]]
 
 DOUGLAS
 You've gone from one problem to two.
@@ -259,12 +259,12 @@ You growl at meetings.
 DOUGLAS
 No, I don't.
 
-[[ CAMERA: FRAMING=medium | SUBJECT=Douglas+Clam | MOVE=static | TRANSITION=cut | MARGIN=0.14 | BUBBLE=0.55 ]]
+[[ CAMERA: FRAMING=medium | SUBJECT=Douglas | MOVE=static | TRANSITION=cut | BUBBLE=0.9 ]]
 
 [[beat: s01_rumble]]
 A low RUMBLE from Douglas. The clam shuts.
 
-[[ CAMERA: FRAMING=wide | SUBJECT=armchair+Polly+Randy+Douglas+seaweed | MOVE=static | TRANSITION=cut | MARGIN=0.03 | BUBBLE=0.85 ]]
+[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut | BUBBLE=0.7 ]]
 
 POLLY
 You're doing it now.
@@ -317,12 +317,12 @@ That's very relaxing.
 POLLY
 Smaller breaths.
 
-[[ CAMERA: FRAMING=medium | SUBJECT=Douglas+Clam | MOVE=static | TRANSITION=cut | MARGIN=0.14 | BUBBLE=0.55 ]]
+[[ CAMERA: FRAMING=medium | SUBJECT=Douglas | MOVE=static | TRANSITION=cut | BUBBLE=0.9 ]]
 
 [[beat: s01_lens_bubble]]
 Douglas tries again. A bubble sticks to his camera lens, magnifying one enormous tooth.
 
-[[ CAMERA: FRAMING=wide | SUBJECT=armchair+Polly+Randy+Douglas+seaweed | MOVE=static | TRANSITION=cut | MARGIN=0.03 | BUBBLE=0.85 ]]
+[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut | BUBBLE=0.7 ]]
 
 RANDY
 Less tooth, Douglas.
@@ -333,7 +333,7 @@ Douglas brushes the bubble away with a fin.
 POLLY
 Perfect. Nobody pant, growl or scratch. We are professionals.
 
-[[ CAMERA: FRAMING=medium | SUBJECT=armchair+Polly+Randy | MOVE=static | TRANSITION=cut | MARGIN=0.1 | BUBBLE=0.7 ]]
+[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut | BUBBLE=0.7 ]]
 
 [[beat: s01_paw_rises]]
 Randy's back paw slowly rises toward his ear.
@@ -347,7 +347,7 @@ The paw drops.
 [[beat: s01_boop_ceo]]
 BOOP!
 
-[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
+[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut | BUBBLE=0.7 ]]
 
 [[beat: s01_gray_window]]
 A new gray window appears in the grid. Its label reads "CEO."
@@ -396,7 +396,7 @@ That's the one.
 [[beat: s01_flickers]]
 The gray window flickers.
 
-[[ CAMERA: FRAMING=medium | SUBJECT=mr_mio | MOVE=static | TRANSITION=cut | MARGIN=0.12 | BUBBLE=0.55 ]]
+[[ CAMERA: FRAMING=medium | SUBJECT=mr_mio | MOVE=static | TRANSITION=cut | BUBBLE=0.9 ]]
 
 [[beat: s01_mio_appears]]
 MR. MIO, a magnificent Siamese CAT, appears. He wears a tiny bow tie.
@@ -404,7 +404,7 @@ MR. MIO, a magnificent Siamese CAT, appears. He wears a tiny bow tie.
 MR. MIO
 Good morning. I look forward to a productive--
 
-[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
+[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut | BUBBLE=0.7 ]]
 
 [[beat: s01_stare]]
 Polly and Randy stare, slack-jawed.
@@ -425,12 +425,12 @@ Polly BARKS.
 [[beat: s01_douglas_barks]]
 Douglas opens his jaws and lets out a tremendous underwater BARK. Bubbles engulf his entire window. The little fish flee in every direction.
 
-[[ CAMERA: FRAMING=medium | SUBJECT=mr_mio | MOVE=static | TRANSITION=cut | MARGIN=0.12 | BUBBLE=0.55 ]]
+[[ CAMERA: FRAMING=medium | SUBJECT=mr_mio | MOVE=static | TRANSITION=cut | BUBBLE=0.9 ]]
 
 [[beat: s01_mio_clicks]]
 Mr. Mio calmly clicks his mouse.
 
-[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
+[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut | BUBBLE=0.7 ]]
 
 [[beat: s01_muted]]
 Silence.
@@ -441,12 +441,12 @@ ON SCREEN: "The host has muted all participants."
 [[beat: s01_bark_silently]]
 Three furious executives bark silently.
 
-[[ CAMERA: FRAMING=medium | SUBJECT=Douglas+Clam | MOVE=static | TRANSITION=cut | MARGIN=0.14 | BUBBLE=0.55 ]]
+[[ CAMERA: FRAMING=medium | SUBJECT=Douglas | MOVE=static | TRANSITION=cut | BUBBLE=0.9 ]]
 
 [[beat: s01_wetsuit_floats]]
 Douglas's clam opens. The chunk of wetsuit floats up past his nose.
 
-[[ CAMERA: FRAMING=medium | SUBJECT=mr_mio | MOVE=static | TRANSITION=cut | MARGIN=0.12 | BUBBLE=0.55 ]]
+[[ CAMERA: FRAMING=medium | SUBJECT=mr_mio | MOVE=static | TRANSITION=cut | BUBBLE=0.9 ]]
 
 MR. MIO
 Excellent. Now, about the barking allowance.

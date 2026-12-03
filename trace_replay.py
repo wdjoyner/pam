@@ -18,6 +18,9 @@ Usage:
     r.prop(5, 120)                  # prop object 5: box, opacity, ...
     r.prop_state("knife", 120)      # {"state", "display", "text"}
     r.events_on(120)                # the semantic events of frame 120
+    r.windows_shown(120)            # (a meeting grid) the windows shown
+    r.window("douglas", 120)        # its tile, camera, video, muted ...
+    r.screen_point("douglas", 120, p)   # where it draws stage point p
 
 or from the command line, to print the event stream:
     python trace_replay.py scene6.trace.json [--frame F]
@@ -82,6 +85,24 @@ def _sea_shapes():
         _SEA[0] = mod
     return _SEA[0]
 
+_PANELS = [None]
+
+
+def _panels():
+    """pam/panels.py (Phase C6a: the meeting grid), loaded by its path
+    as pam/animal_shapes.py is."""
+    if _PANELS[0] is None:
+        import importlib.util
+        import os
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "pam", "panels.py")
+        spec = importlib.util.spec_from_file_location("pam_panels", path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["pam_panels"] = mod
+        spec.loader.exec_module(mod)
+        _PANELS[0] = mod
+    return _PANELS[0]
+
 # How closely a replay of a version 5 trace reconstructs the Manim
 # performance, frame by frame (see tests/test_replay.py and "Replay" in
 # the pam_trace.py docstring).  Distances are in Manim units (the frame
@@ -101,6 +122,11 @@ TOLERANCES = {
     # the opacity of a figure, a prop, an on-screen card or (Milestone 8)
     # a speech bubble
     "opacity": 0.002,
+    # (Phase C6a) a meeting grid: a window's tile and a lens's circle on
+    # the frame, the stage point at its center, and where a member's
+    # point falls on the screen through its window (frame units)
+    "window": 0.002,
+    "screen": 0.005,
     # discrete things must match on every frame, exactly: which figures,
     # props, bubbles and cards are on screen, every prop state, display
     # and text, the background color, the number of frames, and the
@@ -412,6 +438,100 @@ class Replay:
                              frame)
 
     # ── semantic events ─────────────────────────────────────────────────
+    # ── the meeting grid (Phase C6a, pam/panels.py) ──────────────────────
+    def grid(self):
+        """The trace's grid block, or None."""
+        return self.T.get("grid")
+
+    def grid_open(self, frame):
+        G = self.grid()
+        return G is not None and _panels().is_open(G, frame)
+
+    def windows_shown(self, frame):
+        """The windows shown on *frame*, in the grid's order."""
+        G = self.grid()
+        if G is None or not _panels().is_open(G, frame):
+            return []
+        return _panels().shown(G, frame)
+
+    def window(self, wid, frame):
+        """Window *wid* on *frame*: {"joined", "shown", "tile": [cx, cy,
+        w, h] or None, "camera": [x, y, width], "video", "muted",
+        "caption", "label"}."""
+        P, G = _panels(), self.grid()
+        W = G["windows"][wid]
+        opened = P.is_open(G, frame)
+        t = P.tile(G, wid, frame) if opened else None
+        return {"joined": wid in P.joined(G, frame), "shown": t is not None,
+                "tile": t, "camera": P.camera(G, wid, frame),
+                "video": P.video(G, wid, frame),
+                "muted": P.muted(G, wid, frame),
+                "caption": P.caption_of(G, wid, frame),
+                "label": W.get("label")}
+
+    def window_of(self, name):
+        """The window a figure is a member of (it stands in its strip),
+        or None."""
+        G = self.grid()
+        for wid in (G or {}).get("order") or ():
+            if name in (G["windows"][wid].get("members") or {}).get(
+                    "figures", ()):
+                return wid
+        return None
+
+    def lens_target(self, L, frame):
+        """The stage point lens *L* looks at on *frame*: the point of
+        the figure it follows, or its fixed point; None when the figure
+        is not there."""
+        if "at" in L:
+            return list(L["at"])
+        on = L.get("on") or {}
+        who, point = on.get("who"), on.get("point")
+        if who not in self.T.get("tracks", {}):
+            return None
+        try:
+            A = self.animal_points(who, frame) or {}
+        except Exception:
+            A = {}
+        if point in A:
+            return [float(A[point][0]), float(A[point][1])]
+        J = self.joints(who, frame) or {}
+        if point in J:
+            return [float(J[point][0]), float(J[point][1])]
+        return None
+
+    def viewports(self, frame):
+        """What the stage is drawn through on *frame* (pam/panels.py,
+        ``viewports``): the windows shown, then the lens bubbles."""
+        G = self.grid()
+        if G is None:
+            return []
+        return _panels().viewports(
+            G, frame, lambda L: self.lens_target(L, frame))
+
+    def screen_point(self, wid, frame, p):
+        """Where window *wid* draws stage point *p* on *frame*: ([x, y]
+        on the frame, inside the tile or not), or None when the window
+        is not shown."""
+        G = self.grid()
+        if G is None or not _panels().is_open(G, frame):
+            return None
+        return _panels().to_screen(G, wid, frame, p)
+
+    def banner(self, frame):
+        G = self.grid()
+        if G is None or not _panels().is_open(G, frame):
+            return None
+        return _panels().banner(G, frame)
+
+    def chrome(self, frame):
+        """The grid's furniture on *frame*, in frame units."""
+        G = self.grid()
+        if G is None:
+            return []
+        return _panels().chrome(
+            G, frame, lambda L: self.lens_target(L, frame))
+
     def events(self):
         """The trace's semantic events, in frame order.  A version 5
         trace carries them ("events"); for an older one, the events that

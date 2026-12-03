@@ -1,9 +1,10 @@
 {
  "cue_format": 1,
  "_comment": [
-  "Choreography cues for Quarantine Dogs (pam-characters-wardrobe-props_plan.tex, Phase C5b, test film 3).",
+  "Choreography cues for Quarantine Dogs (pam-characters-wardrobe-props_plan.tex, Phases C5b and C6a, test film 3).",
   "A cue is a list of PAM steps, compiled in place of the screenplay element whose [[beat: id]] note names it; 'scenes' holds what the scene file starts and ends with, and the bubble side of each character's uncued lines.",
-  "The video-meeting grid is Phase C6. Here the four windows are four rooms side by side on one stage, each 3.55 wide, on one floor (y = -2.6): Polly's living room (x -7.1 to -3.55), Randy's room with its window and tree (-3.55 to 0), Douglas's seabed (0 to 3.55) and Mr. Mio's office (3.55 to 7.1). A room appears when its owner joins; the CEO's is a gray panel until his camera comes on. Labels, the banner's window and muting are left to the grid."
+  "The film is staged on a video-meeting grid (Phase C6a, pam/panels.py). Each window is a camera on its own strip of the stage, 9 wide, on one floor (y = -2.6): Polly's living room (x -4.5 to 4.5), Randy's room with its window and tree (4.5 to 13.5), Douglas's seabed (13.5 to 22.5) and Mr. Mio's office (22.5 to 31.5). The scene's 'before' declares the grid; a window joins with a 'window' step; a CAMERA note in the screenplay chooses the windows that are shown (ensemble: all that have joined; a name: that character's window).",
+  "Inside a window, the size of a bubble or a sound word is its size on the screen."
  ],
  "scenes": {
   "scene1": {
@@ -13,30 +14,86 @@
      "color": "#1d2026"
     },
     {
+     "action": "meeting_grid",
+     "id": "meeting",
+     "windows": {
+      "polly": {
+       "label": "Payroll",
+       "strip": [
+        -4.5,
+        4.5
+       ],
+       "camera": {
+        "x": 0.05,
+        "y": -1.35,
+        "width": 5.3333
+       }
+      },
+      "randy": {
+       "label": "Receiving",
+       "strip": [
+        4.5,
+        13.5
+       ],
+       "camera": {
+        "x": 9.0,
+        "y": -1.35,
+        "width": 5.3333
+       }
+      },
+      "douglas": {
+       "label": "Security",
+       "strip": [
+        13.5,
+        22.5
+       ],
+       "camera": {
+        "x": 18.0,
+        "y": -1.05,
+        "width": 6.0
+       }
+      },
+      "mr_mio": {
+       "label": "CEO",
+       "name": "Mr. Mio",
+       "strip": [
+        22.5,
+        31.5
+       ],
+       "camera": {
+        "x": 27.2,
+        "y": -1.35,
+        "width": 5.3333
+       },
+       "video": false
+      }
+     }
+    },
+    {
      "action": "props",
      "rt": 0.2,
      "items": {
       "polly_wall": {
        "type": "backdrop",
-       "x": -5.325,
+       "x": 0,
        "y": -2.6,
-       "width": 3.55,
+       "width": 9.0,
        "height": 6.6,
        "color": "#ead9be",
        "depth": -6
       },
       "polly_floor": {
        "type": "backdrop",
-       "x": -5.325,
+       "x": 0,
        "y": -4.0,
-       "width": 3.55,
+       "width": 9.0,
        "height": 1.4,
        "color": "#a9825a",
        "depth": -5.5
       },
       "clock": {
        "type": "sign",
-       "x": -4.5,
+       "x": 1.0,
        "y": -0.2,
        "text": "9:00 A.M.",
        "width": 0.8,
@@ -46,14 +103,14 @@
       },
       "armchair": {
        "type": "chair",
-       "x": -6.75,
+       "x": -1.25,
        "y": -2.6,
        "color": "#8a6b4a",
        "depth": -1
       },
       "sofa_back": {
        "type": "backdrop",
-       "x": -5.5,
+       "x": 0.0,
        "y": -2.6,
        "width": 1.6,
        "height": 1.4,
@@ -62,7 +119,7 @@
       },
       "sofa": {
        "type": "backdrop",
-       "x": -5.5,
+       "x": 0.0,
        "y": -2.6,
        "width": 1.6,
        "height": 0.5,
@@ -71,7 +128,7 @@
       },
       "polly_table": {
        "type": "desk",
-       "x": -4.22,
+       "x": 1.28,
        "y": -2.6,
        "width": 0.95,
        "height": 0.5,
@@ -79,13 +136,13 @@
       },
       "polly_laptop": {
        "type": "laptop",
-       "x": -4.02,
+       "x": 1.48,
        "y": -2.1,
        "hidden": false
       },
       "quarantini": {
        "type": "bowl",
-       "x": -4.52,
+       "x": 0.98,
        "y": -2.1,
        "width": 0.3,
        "height": 0.12,
@@ -93,7 +150,7 @@
       },
       "olive1": {
        "type": "rock",
-       "x": -4.59,
+       "x": 0.91,
        "y": -2.0,
        "width": 0.05,
        "height": 0.04,
@@ -101,7 +158,7 @@
       },
       "olive2": {
        "type": "rock",
-       "x": -4.52,
+       "x": 0.98,
        "y": -1.995,
        "width": 0.05,
        "height": 0.04,
@@ -109,7 +166,7 @@
       },
       "olive3": {
        "type": "rock",
-       "x": -4.45,
+       "x": 1.05,
        "y": -2.0,
        "width": 0.05,
        "height": 0.04,
@@ -121,7 +178,7 @@
      "action": "fade_in",
      "who": "polly",
      "rt": 0.2,
-     "x": -5.6,
+     "x": -0.1,
      "y": -1.45,
      "pose": "dog_sitting"
     }
@@ -136,19 +193,19 @@
    "say": {
     "polly": {
      "side": "right",
-     "bubble_scale": 0.8
+     "bubble_scale": 0.7
     },
     "randy": {
      "side": "right",
-     "bubble_scale": 0.8
+     "bubble_scale": 0.7
     },
     "douglas": {
      "side": "left",
-     "bubble_scale": 0.8
+     "bubble_scale": 0.7
     },
     "mr_mio": {
      "side": "left",
-     "bubble_scale": 0.8
+     "bubble_scale": 0.7
     }
    }
   }
@@ -217,11 +274,18 @@
    "scene": "scene1",
    "steps": [
     {
+     "action": "window",
+     "id": "polly",
+     "join": true,
+     "frames": 6
+    },
+    {
      "action": "on_screen_text",
      "text": "A VIRTUAL MEETING",
      "hold": 1.2
     }
-   ]
+   ],
+   "note": "Polly's window joins and the grid opens (she is the host, alone in the frame, with her lower-third label); the card is shown over it."
   },
   "s01_host": {
    "scene": "scene1",
@@ -257,46 +321,36 @@
      "frames": 3
     }
    ],
-   "note": "The host window and its lower-third label are Phase C6 (the meeting grid)."
+   "note": "She looks back along her coat and blinks."
   },
   "s01_randy_joins": {
    "scene": "scene1",
    "steps": [
-    {
-     "action": "sound_cue",
-     "label": "BOOP!",
-     "x": -1.8,
-     "y": 0.4,
-     "font_size": 30,
-     "hold": 0.5333,
-     "rt_in": 0.0667,
-     "rt_out": 0.2
-    },
     {
      "action": "props",
      "rt": 0.2,
      "items": {
       "randy_wall": {
        "type": "backdrop",
-       "x": -1.775,
+       "x": 9,
        "y": -2.6,
-       "width": 3.55,
+       "width": 9.0,
        "height": 6.6,
        "color": "#d3e3d6",
        "depth": -6
       },
       "randy_floor": {
        "type": "backdrop",
-       "x": -1.775,
+       "x": 9,
        "y": -4.0,
-       "width": 3.55,
+       "width": 9.0,
        "height": 1.4,
        "color": "#8c7355",
        "depth": -5.5
       },
       "window": {
        "type": "backdrop",
-       "x": -2.75,
+       "x": 8.025,
        "y": -1.4,
        "width": 1.2,
        "height": 1.3,
@@ -305,7 +359,7 @@
       },
       "trunk": {
        "type": "backdrop",
-       "x": -3.12,
+       "x": 7.655,
        "y": -1.4,
        "width": 0.12,
        "height": 1.3,
@@ -314,7 +368,7 @@
       },
       "branch": {
        "type": "backdrop",
-       "x": -2.72,
+       "x": 8.055,
        "y": -0.96,
        "width": 0.8,
        "height": 0.06,
@@ -323,7 +377,7 @@
       },
       "tree": {
        "type": "hill",
-       "x": -2.8,
+       "x": 7.975,
        "y": -0.6,
        "width": 1.05,
        "height": 0.45,
@@ -332,7 +386,7 @@
       },
       "squirrel": {
        "type": "rock",
-       "x": -2.42,
+       "x": 8.355,
        "y": -0.9,
        "width": 0.16,
        "height": 0.11,
@@ -341,7 +395,7 @@
       },
       "water_bowl": {
        "type": "bowl",
-       "x": -2.95,
+       "x": 7.825,
        "y": -2.6,
        "width": 0.34,
        "height": 0.13,
@@ -350,7 +404,7 @@
       },
       "randy_table": {
        "type": "desk",
-       "x": -0.52,
+       "x": 10.255,
        "y": -2.6,
        "width": 0.85,
        "height": 0.42,
@@ -358,7 +412,7 @@
       },
       "randy_laptop": {
        "type": "laptop",
-       "x": -0.4,
+       "x": 10.375,
        "y": -2.18,
        "hidden": false
       }
@@ -368,17 +422,23 @@
      "action": "fade_in",
      "who": "randy",
      "rt": 0.2,
-     "x": -1.9,
+     "x": 8.875,
      "y": -1.95,
      "pose": "dog_sitting"
+    },
+    {
+     "action": "window",
+     "id": "randy",
+     "join": true,
+     "word": "BOOP!"
     }
    ],
-   "note": "Randy's room appears beside Polly's (C5b stages the windows as rooms side by side)."
+   "note": "Randy's room is set in his strip, and his window joins with a BOOP!"
   },
   "s01_randy_label": {
    "scene": "scene1",
    "steps": [],
-   "note": "A label is Phase C6."
+   "note": "His label is the window's (the meeting_grid step)."
   },
   "s01_squirrel": {
    "scene": "scene1",
@@ -392,7 +452,7 @@
        "prop": "squirrel",
        "attached": {
         "to": null,
-        "x": -2.95,
+        "x": 7.825,
         "y": -0.9,
         "by": "bottom"
        },
@@ -403,7 +463,7 @@
        "prop": "squirrel",
        "attached": {
         "to": null,
-        "x": -2.6,
+        "x": 8.175,
         "y": -0.9,
         "by": "bottom"
        },
@@ -442,9 +502,9 @@
       {
        "action": "trot_to",
        "who": "randy",
-       "x": -2.05,
+       "x": 4.75,
        "at": 4,
-       "frames": 5
+       "frames": 8
       }
      ]
     },
@@ -457,7 +517,7 @@
      "bubble_scale": 0.7
     }
    ],
-   "note": "He turns round (the body step's facing) and bolts to the window; with the rooms side by side there is no edge of a window to run out of (Phase C6)."
+   "note": "He turns round (the body step's facing) and bolts out of the left of his window; his barks are heard from there (the bubble stays inside the window)."
   },
   "s01_curtains": {
    "scene": "scene1",
@@ -468,7 +528,7 @@
      "items": {
       "curtains": {
        "type": "backdrop",
-       "x": -2.75,
+       "x": 8.025,
        "y": -1.46,
        "width": 1.34,
        "height": 1.42,
@@ -489,35 +549,21 @@
       {
        "action": "trot_to",
        "who": "randy",
-       "x": -1.9,
+       "x": 8.875,
        "at": 1,
-       "frames": 5
+       "frames": 8
       },
       {
        "action": "morph",
        "who": "randy",
        "pose": "dog_sitting",
        "frames": 5,
-       "at": 9
+       "at": 12
       },
       {
        "action": "face",
        "who": "randy",
        "ears": "rest",
-       "frames": 2,
-       "at": 9
-      },
-      {
-       "action": "face",
-       "who": "randy",
-       "mouth_open": 0.5,
-       "frames": 2,
-       "at": 10
-      },
-      {
-       "action": "face",
-       "who": "randy",
-       "mouth_open": 0.25,
        "frames": 2,
        "at": 12
       },
@@ -526,28 +572,42 @@
        "who": "randy",
        "mouth_open": 0.5,
        "frames": 2,
-       "at": 14
+       "at": 13
       },
       {
        "action": "face",
        "who": "randy",
        "mouth_open": 0.25,
        "frames": 2,
-       "at": 16
+       "at": 15
       },
       {
        "action": "face",
        "who": "randy",
        "mouth_open": 0.5,
        "frames": 2,
-       "at": 18
+       "at": 17
+      },
+      {
+       "action": "face",
+       "who": "randy",
+       "mouth_open": 0.25,
+       "frames": 2,
+       "at": 19
+      },
+      {
+       "action": "face",
+       "who": "randy",
+       "mouth_open": 0.5,
+       "frames": 2,
+       "at": 21
       },
       {
        "action": "face",
        "who": "randy",
        "mouth_open": 0.0,
        "frames": 2,
-       "at": 20
+       "at": 23
       }
      ]
     }
@@ -573,18 +633,8 @@
   },
   "s01_boop_douglas": {
    "scene": "scene1",
-   "steps": [
-    {
-     "action": "sound_cue",
-     "label": "BOOP!",
-     "x": -0.4,
-     "y": 0.6,
-     "font_size": 30,
-     "hold": 0.5333,
-     "rt_in": 0.0667,
-     "rt_out": 0.2
-    }
-   ]
+   "steps": [],
+   "note": "The BOOP! is his window's (s01_douglas_joins)."
   },
   "s01_douglas_joins": {
    "scene": "scene1",
@@ -595,23 +645,23 @@
      "items": {
       "water": {
        "type": "water",
-       "x": 1.775,
+       "x": 18,
        "y": 0.7,
-       "width": 3.55,
+       "width": 9.0,
        "height": 6.6,
        "depth": -6
       },
       "seabed": {
        "type": "seabed",
-       "x": 1.775,
+       "x": 18,
        "y": -2.6,
-       "width": 3.55,
+       "width": 9.0,
        "height": 1.4,
        "depth": -5.5
       },
       "sea_rock": {
        "type": "rock",
-       "x": 0.95,
+       "x": 17.175,
        "y": -2.6,
        "width": 1.2,
        "height": 0.45,
@@ -619,7 +669,7 @@
       },
       "seaweed": {
        "type": "seaweed",
-       "x": 3.3,
+       "x": 19.525,
        "y": -2.6,
        "height": 1.3,
        "depth": -1
@@ -628,8 +678,8 @@
        "type": "school",
        "build": "fish",
        "count": 9,
-       "x": 2.2,
-       "y": 1.3,
+       "x": 18.425,
+       "y": 0.1,
        "size": 0.3,
        "spread": [
         1.5,
@@ -644,7 +694,7 @@
       "wetsuit": {
        "type": "wetsuit",
        "size": 1.0,
-       "x": 1.9745,
+       "x": 18.1995,
        "y": -0.1141,
        "attached": {
         "to": "douglas",
@@ -655,7 +705,7 @@
       },
       "breath": {
        "type": "bubbles",
-       "x": 1.775,
+       "x": 18.0,
        "y": -6.5,
        "count": 14,
        "spread": 0.8,
@@ -667,16 +717,18 @@
       },
       "cloud": {
        "type": "bubbles",
-       "x": 1.775,
-       "y": -8.5,
-       "count": 60,
-       "spread": 3.2,
-       "rise": 5.6,
-       "size": 0.11,
+       "x": 18.0,
+       "y": 0.6,
+       "count": 150,
+       "spread": 6.4,
+       "rise": 4.6,
+       "size": 0.28,
        "steps": 9,
+       "opacity": 0.62,
        "display": {
         "puff": 0
-       }
+       },
+       "front": true
       }
      }
     },
@@ -684,15 +736,21 @@
      "action": "fade_in",
      "who": "clam",
      "rt": 0.1,
-     "x": 0.95,
+     "x": 17.175,
      "y": -2.15
     },
     {
      "action": "fade_in",
      "who": "douglas",
      "rt": 0.2,
-     "x": 2.35,
+     "x": 18.575,
      "y": -0.75
+    },
+    {
+     "action": "window",
+     "id": "douglas",
+     "join": true,
+     "word": "BOOP!"
     },
     {
      "action": "face",
@@ -710,7 +768,7 @@
   "s01_douglas_label": {
    "scene": "scene1",
    "steps": [],
-   "note": "A label is Phase C6."
+   "note": "His label is the window's (the meeting_grid step)."
   },
   "s01_wetsuit": {
    "scene": "scene1",
@@ -932,7 +990,7 @@
     {
      "action": "sound_cue",
      "label": "SNAP!",
-     "x": 0.95,
+     "x": 17.175,
      "y": -1.2,
      "font_size": 22,
      "hold": 0.3333,
@@ -961,7 +1019,7 @@
        "prop": "wetsuit",
        "attached": {
         "to": null,
-        "x": 1.55,
+        "x": 17.775,
         "y": -2.15,
         "by": "bottom"
        },
@@ -1005,7 +1063,7 @@
       {
        "action": "sound_cue",
        "label": "SNAP!",
-       "x": 0.95,
+       "x": 17.175,
        "y": -1.2,
        "font_size": 22,
        "frames": 9,
@@ -1117,7 +1175,7 @@
       {
        "action": "sound_cue",
        "label": "rrrRRRrrr",
-       "x": 1.1,
+       "x": 17.325,
        "y": 0.1,
        "font_size": 20,
        "frames": 16,
@@ -1136,7 +1194,7 @@
       {
        "action": "sound_cue",
        "label": "SNAP!",
-       "x": 0.95,
+       "x": 17.175,
        "y": -1.2,
        "font_size": 22,
        "frames": 9,
@@ -1166,7 +1224,7 @@
        "prop": "fish",
        "attached": {
         "to": null,
-        "x": 1.5,
+        "x": 17.725,
         "y": 1.0
        },
        "frames": 30
@@ -1210,14 +1268,16 @@
      "mouth_open": 0.3
     },
     {
-     "action": "props",
-     "rt": 0.2,
-     "items": {
-      "lens": {
-       "type": "lens_bubble",
-       "x": 1.85,
-       "y": -0.1,
-       "radius": 0.5
+     "action": "window",
+     "id": "douglas",
+     "lens": {
+      "x": -0.16,
+      "y": 0.12,
+      "radius": 0.3,
+      "zoom": 30.0,
+      "on": {
+       "who": "douglas",
+       "point": "tooth"
       }
      }
     },
@@ -1226,7 +1286,8 @@
      "frames": 10,
      "beat": "one_enormous_tooth"
     }
-   ]
+   ],
+   "note": "A bubble sticks to the lens of his window (a lens: a round window on the glass, with a camera of its own on one of his teeth)."
   },
   "s01_brushes": {
    "scene": "scene1",
@@ -1242,12 +1303,11 @@
        "frames": 4
       },
       {
-       "action": "prop_transition",
-       "prop": "lens",
-       "attached": {
-        "to": null,
-        "x": 0.6,
-        "y": 2.6
+       "action": "window",
+       "id": "douglas",
+       "lens": {
+        "x": -1.1,
+        "y": 0.9
        },
        "frames": 6,
        "at": 4
@@ -1269,9 +1329,9 @@
      ]
     },
     {
-     "action": "remove_prop",
-     "prop": "lens",
-     "rt": 0.2
+     "action": "window",
+     "id": "douglas",
+     "lens": null
     },
     {
      "action": "prop_transition",
@@ -1311,43 +1371,24 @@
   },
   "s01_boop_ceo": {
    "scene": "scene1",
-   "steps": [
-    {
-     "action": "sound_cue",
-     "label": "BOOP!",
-     "x": 3.4,
-     "y": 0.8,
-     "font_size": 30,
-     "hold": 0.5333,
-     "rt_in": 0.0667,
-     "rt_out": 0.2
-    }
-   ]
+   "steps": [],
+   "note": "The BOOP! is his window's (s01_gray_window)."
   },
   "s01_gray_window": {
    "scene": "scene1",
    "steps": [
     {
-     "action": "props",
-     "rt": 0.3,
-     "items": {
-      "ceo_window": {
-       "type": "backdrop",
-       "x": 5.325,
-       "y": -4.0,
-       "width": 3.55,
-       "height": 8.0,
-       "color": "#878a8f",
-       "depth": -6
-      }
-     }
+     "action": "window",
+     "id": "mr_mio",
+     "join": true,
+     "word": "BOOP!"
     },
     {
      "action": "wait",
      "frames": 6
     }
    ],
-   "note": "The gray camera-off window is a gray room; its label is Phase C6."
+   "note": "His window joins with its video off: a gray panel with his name, labeled CEO."
   },
   "s01_bolt_upright": {
    "scene": "scene1",
@@ -1412,15 +1453,13 @@
    "scene": "scene1",
    "steps": [
     {
-     "action": "sound_cue",
-     "label": "CLICK",
-     "x": 5.3,
-     "y": -0.9,
-     "font_size": 22,
-     "hold": 0.3333,
-     "rt_in": 0.0667,
-     "rt_out": 0.2,
-     "color": "#ffffff"
+     "action": "window",
+     "id": "mr_mio",
+     "word": "CLICK"
+    },
+    {
+     "action": "wait",
+     "frames": 8
     }
    ]
   },
@@ -1428,32 +1467,22 @@
    "scene": "scene1",
    "steps": [
     {
-     "action": "sound_cue",
-     "label": "\"Can you see me?\"",
-     "x": 5.3,
-     "y": -0.4,
-     "font_size": 20,
-     "hold": 1.3333,
-     "rt_in": 0.0667,
-     "rt_out": 0.2,
-     "color": "#ffffff"
+     "action": "window",
+     "id": "mr_mio",
+     "caption": "\"Can you see me?\"",
+     "frames": 22
     }
    ],
-   "note": "MR. MIO (V.O.): his words on the gray window, since he is not on stage yet."
+   "note": "MR. MIO (V.O.): his words as a caption on his gray window."
   },
   "s01_red_line": {
    "scene": "scene1",
    "steps": [
     {
-     "action": "sound_cue",
-     "label": "\"The one with the red line?\"",
-     "x": 5.3,
-     "y": -0.4,
-     "font_size": 18,
-     "hold": 1.4667,
-     "rt_in": 0.0667,
-     "rt_out": 0.2,
-     "color": "#ffffff"
+     "action": "window",
+     "id": "mr_mio",
+     "caption": "\"The one with the red line?\"",
+     "frames": 24
     }
    ]
   },
@@ -1461,36 +1490,36 @@
    "scene": "scene1",
    "steps": [
     {
-     "action": "prop_color",
-     "prop": "ceo_window",
-     "color": "#c9ccd1"
+     "action": "window",
+     "id": "mr_mio",
+     "video": "on"
     },
     {
      "action": "wait",
      "frames": 2
     },
     {
-     "action": "prop_color",
-     "prop": "ceo_window",
-     "color": "#878a8f"
+     "action": "window",
+     "id": "mr_mio",
+     "video": "off"
     },
     {
      "action": "wait",
      "frames": 2
     },
     {
-     "action": "prop_color",
-     "prop": "ceo_window",
-     "color": "#c9ccd1"
+     "action": "window",
+     "id": "mr_mio",
+     "video": "on"
     },
     {
      "action": "wait",
      "frames": 2
     },
     {
-     "action": "prop_color",
-     "prop": "ceo_window",
-     "color": "#878a8f"
+     "action": "window",
+     "id": "mr_mio",
+     "video": "off"
     },
     {
      "action": "wait",
@@ -1502,35 +1531,30 @@
    "scene": "scene1",
    "steps": [
     {
-     "action": "remove_prop",
-     "prop": "ceo_window",
-     "rt": 0.1
-    },
-    {
      "action": "props",
      "rt": 0.1,
      "items": {
       "mio_wall": {
        "type": "backdrop",
-       "x": 5.325,
+       "x": 27,
        "y": -2.6,
-       "width": 3.55,
+       "width": 9.0,
        "height": 6.6,
        "color": "#dcd6ea",
        "depth": -6
       },
       "mio_floor": {
        "type": "backdrop",
-       "x": 5.325,
+       "x": 27,
        "y": -4.0,
-       "width": 3.55,
+       "width": 9.0,
        "height": 1.4,
        "color": "#6d6a7a",
        "depth": -5.5
       },
       "mio_desk": {
        "type": "desk",
-       "x": 5.45,
+       "x": 27.125,
        "y": -2.6,
        "width": 2.3,
        "height": 0.9,
@@ -1538,13 +1562,13 @@
       },
       "mio_laptop": {
        "type": "laptop",
-       "x": 4.85,
+       "x": 26.525,
        "y": -1.7,
        "hidden": false
       },
       "mouse": {
        "type": "rock",
-       "x": 5.5,
+       "x": 27.175,
        "y": -1.7,
        "width": 0.14,
        "height": 0.07,
@@ -1556,7 +1580,7 @@
      "action": "fade_in",
      "who": "mr_mio",
      "rt": 0.2,
-     "x": 6.2,
+     "x": 27.875,
      "y": -1.05,
      "pose": "cat_sitting"
     },
@@ -1574,6 +1598,11 @@
        }
       }
      }
+    },
+    {
+     "action": "window",
+     "id": "mr_mio",
+     "video": "on"
     },
     {
      "action": "wait",
@@ -1646,7 +1675,7 @@
       {
        "action": "sound_cue",
        "label": "rrrRRRrrr",
-       "x": 1.1,
+       "x": 17.325,
        "y": 0.1,
        "font_size": 20,
        "frames": 14,
@@ -1665,7 +1694,7 @@
       {
        "action": "sound_cue",
        "label": "SNAP!",
-       "x": 0.95,
+       "x": 17.175,
        "y": -1.2,
        "font_size": 22,
        "frames": 9,
@@ -1733,12 +1762,17 @@
      "id": "s01_engulfed",
      "do": [
       {
-       "action": "breathe",
+       "action": "morph",
        "who": "douglas",
-       "prop": "cloud",
        "pose": "upright_bark",
+       "frames": 4
+      },
+      {
+       "action": "face",
+       "who": "douglas",
        "mouth_open": 1.0,
-       "frames_puff": 2
+       "frames": 3,
+       "at": 1
       },
       {
        "action": "prop_transition",
@@ -1750,6 +1784,14 @@
       },
       {
        "action": "prop_transition",
+       "prop": "cloud",
+       "display": {
+        "puff": 1
+       },
+       "at": 4
+      },
+      {
+       "action": "prop_transition",
        "prop": "fish",
        "display": {
         "scatter": 2
@@ -1758,16 +1800,150 @@
       },
       {
        "action": "prop_transition",
+       "prop": "cloud",
+       "display": {
+        "puff": 2
+       },
+       "at": 6
+      },
+      {
+       "action": "prop_transition",
        "prop": "fish",
        "display": {
         "scatter": 3
        },
        "at": 8
+      },
+      {
+       "action": "prop_transition",
+       "prop": "cloud",
+       "display": {
+        "puff": 3
+       },
+       "at": 8
+      },
+      {
+       "action": "prop_transition",
+       "prop": "cloud",
+       "display": {
+        "puff": 4
+       },
+       "at": 10
+      },
+      {
+       "action": "prop_transition",
+       "prop": "cloud",
+       "display": {
+        "puff": 5
+       },
+       "at": 12
+      },
+      {
+       "action": "prop_transition",
+       "prop": "cloud",
+       "display": {
+        "puff": 6
+       },
+       "at": 14
+      },
+      {
+       "action": "prop_transition",
+       "prop": "cloud",
+       "display": {
+        "puff": 7
+       },
+       "at": 16
+      },
+      {
+       "action": "prop_transition",
+       "prop": "cloud",
+       "display": {
+        "puff": 8
+       },
+       "at": 18
+      },
+      {
+       "action": "prop_transition",
+       "prop": "cloud",
+       "display": {
+        "puff": 9
+       },
+       "at": 20
+      },
+      {
+       "action": "prop_transition",
+       "prop": "cloud",
+       "display": {
+        "puff": 10
+       },
+       "at": 22
+      },
+      {
+       "action": "prop_transition",
+       "prop": "cloud",
+       "display": {
+        "puff": 11
+       },
+       "at": 24
+      },
+      {
+       "action": "prop_transition",
+       "prop": "cloud",
+       "display": {
+        "puff": 12
+       },
+       "at": 26
+      },
+      {
+       "action": "prop_transition",
+       "prop": "cloud",
+       "display": {
+        "puff": 13
+       },
+       "at": 28
+      },
+      {
+       "action": "face",
+       "who": "douglas",
+       "mouth_open": 0.0,
+       "frames": 3,
+       "at": 30
+      },
+      {
+       "action": "morph",
+       "who": "douglas",
+       "pose": "upright",
+       "frames": 4,
+       "at": 30
+      },
+      {
+       "action": "prop_transition",
+       "prop": "cloud",
+       "display": {
+        "puff": 14
+       },
+       "at": 30
+      },
+      {
+       "action": "prop_transition",
+       "prop": "cloud",
+       "display": {
+        "puff": 15
+       },
+       "at": 32
+      },
+      {
+       "action": "prop_transition",
+       "prop": "cloud",
+       "display": {
+        "puff": 16
+       },
+       "at": 34
       }
      ]
     }
    ],
-   "note": "A tremendous bark, a cloud of bubbles over his whole room, and the fish gone."
+   "note": "A tremendous bark, and a cloud of bubbles rises through his whole window and hides him (the bubbles prop, more solid, its puffs counted up); the window cuts it off, so no other window gets a bubble. The fish are gone."
   },
   "s01_mio_clicks": {
    "scene": "scene1",
@@ -1781,7 +1957,7 @@
     {
      "action": "sound_cue",
      "label": "CLICK",
-     "x": 5.5,
+     "x": 27.175,
      "y": -1.25,
      "font_size": 20,
      "hold": 0.2667,
@@ -1794,6 +1970,11 @@
      "who": "mr_mio",
      "pose": "cat_sitting",
      "frames": 5
+    },
+    {
+     "action": "grid",
+     "mute_all": true,
+     "but": "mr_mio"
     }
    ]
   },
@@ -1811,9 +1992,12 @@
    "scene": "scene1",
    "steps": [
     {
-     "action": "on_screen_text",
-     "text": "The host has muted all participants.",
-     "hold": 2.0
+     "action": "grid",
+     "banner": "The host has muted all participants."
+    },
+    {
+     "action": "wait",
+     "frames": 30
     }
    ]
   },
@@ -1847,7 +2031,7 @@
      ]
     }
    ],
-   "note": "Barking without bubbles: muted."
+   "note": "Barking without bubbles: muted (each window's label shows the muted mark)."
   },
   "s01_wetsuit_floats": {
    "scene": "scene1",
@@ -1867,7 +2051,7 @@
        "prop": "wetsuit",
        "attached": {
         "to": null,
-        "x": 1.9,
+        "x": 18.125,
         "y": 1.9
        },
        "frames": 30,

@@ -26,6 +26,7 @@ This docstring is the reference for the trace format.  Contents:
   Deformable props (Stage 4c)         a rope's control points
   Opacity (version 5, Milestone 7)    how opaque things are, frame by frame
   Events (version 5, Milestone 7)     the semantic event stream
+  The meeting grid (Phase C6a)        windows, their cameras and tiles
   Replay                              what a reader can rebuild, and how
                                       closely (trace_replay.py)
   The frame probe                     PAM_TRACE_FRAMES
@@ -39,6 +40,7 @@ Every key at the top of a trace, and the version that added it:
   fps, sequences, constraints, blocks?, routines?, prop_states?,
   prop_events?                                     (5; "?": when any)
   opacity, events                                  (5, Milestone 7)
+  grid?                              (5, Phase C6a; "?": when there is one)
 and inside a bubble (version 5, Milestone 8): "opacity", when its line
 fades in or out.
 
@@ -353,6 +355,54 @@ full opacity from its first frame, so it has no list.  A bubble's list
 ``frames_out`` frames fading out, measured by the bubble's brightest
 part; a line that neither fades in nor out has none.
 
+The meeting grid (version 5, Phase C6a)
+---------------------------------------
+A screenplay with a ``meeting_grid`` step (pam/panels.py: a window is a
+camera on a strip of the stage, shown in a tile of the frame) is traced
+as always: figures, props, bubbles and the main camera in stage
+coordinates.  The trace has one more key, "grid", which is the player's
+own block of frame-numbered rows, as the steps wrote it:
+
+  "grid": {"grid_version": 1, "id", "f0" (declared on this frame),
+           "order": [window id, ...],         # the order of the tiles
+           "windows": {id: {
+               "label", "name", "strip": [x0, x1],
+               "camera": {"initial": [x, y, width],
+                          "moves": [{"f0", "f1", "from", "to"}]},
+               "joined": [[f, bool], ...],
+               "video":  [[f, bool], ...],
+               "muted":  [[f, bool], ...],
+               "captions": [{"f0", "f1", "text"}],
+               "members": {"figures": [name], "props": [prop object id],
+                           "bubbles": [bubble id],
+                           "cards": [overlay id]}}},  # in its strip
+           "open":    [[f, bool], ...],
+           "show":    [[f, "all" | [id, ...]], ...],  # what was asked for
+           "layouts": [{"f0", "f1", "shown": [id, ...]}],
+           "banner":  [[f, text or null], ...],
+           "sounds":  [{"f0", "f1", "window", "text"}],   # BOOP!
+           "lenses":  [{"id", "window", "f0", "f1" (null: still on),
+                        "pos": {"initial": [u, v], "moves": [...]},
+                        "radius", "zoom",
+                        "on": {"who", "point"} | "at": [x, y]}],
+           "events":  [{"f", "event", ...}],
+           "background", "gap", "margin", "border", "off_color", ...}
+
+A move is eased by pam/panels.py's ``ease`` (smooth); "f0" == "f1" is a
+cut.  From a layout's "f0" to its "f1" each shown window goes from the
+tile it had to its tile in ``panels.slots(len(shown))``, a new one
+growing in place.  Nothing else is stored: ``panels.tile``,
+``panels.camera``, ``panels.viewports`` and ``panels.chrome`` work the
+tiles, the cameras and the furniture out of these rows, for the player,
+for ``trace_replay.Replay`` and for ``trace2blender.py`` alike.
+"members" is added by the tracer: what first stood in the window's
+strip.  An overlay card drawn on the screen and not on the stage (an
+on_screen_text card, a caption, a screen_fade) has "screen": true in a
+trace with a grid.  The grid's events are in "events" too:
+grid_opened, grid_closed, window_joined, window_left, video_on,
+video_off, muted, unmuted, grid_shows, banner, window_sound, lens_on,
+lens_off.
+
 Events (version 5, Milestone 7)
 -------------------------------
 "events" is the trace's meaning as one list in frame order (one frame
@@ -557,6 +607,9 @@ def step_params(step):
 
 PROP_MOVE_EPS = 2e-3        # center moves smaller than this are noise
 PROP_SIZE_EPS = 0.02        # relative size change treated as a rescale
+PROP_CURVE_EPS = 4e-3       # a riding prop further than this from the
+                            # straight move of its play is written frame
+                            # by frame (the replay tolerance is 0.005)
 GEOM_DIGITS = 3
 GEOM_MAX_PARTS = 400        # keep the trace bounded for huge props
 
@@ -887,6 +940,71 @@ class PropTracker:
         return rec
 
     # ── per-prop state ──────────────────────────────────────────────────
+    def _curved_path(self, rec, t0, t1, rate, a, b):
+        """A prop that followed something along a curve during one play
+        (a chunk of wetsuit in a mouth while the head bends: Phase C6a).
+        One move with the play's rate function says the prop went
+        straight from *a* to *b*; when the frames noted during the play
+        (``note_frame``) are further than PROP_CURVE_EPS from that
+        line, the move is written frame by frame instead, as inside a
+        timed block: a list of linear one-frame moves.  None: one move
+        says it well enough (nearly always)."""
+        samples = [(f, bx) for f, bx in rec.get("_path") or ()
+                   if t0 * FPS + 0.5 < f < t1 * FPS - 0.5]
+        if not samples:
+            return None
+        table = self.tr.rate_funcs.get(rate)
+        span = (t1 - t0) * FPS
+
+        def eased(u):
+            if not table:
+                return u
+            x = min(1.0, max(0.0, u)) * (len(table) - 1)
+            i = min(int(x), len(table) - 2)
+            return table[i] + (table[i + 1] - table[i]) * (x - i)
+        worst = 0.0
+        for f, bx in samples:
+            e = eased((f - t0 * FPS) / span)
+            worst = max(worst, math.hypot(
+                a[0] + (b[0] - a[0]) * e - bx[0],
+                a[1] + (b[1] - a[1]) * e - bx[1]))
+        if worst <= PROP_CURVE_EPS:
+            return None
+        out, cur, tc = [], a, t0
+        for f, bx in samples + [(int(round(t1 * FPS)), b)]:
+            tf = f / FPS
+            out.append({"t0": _r4(tc), "t1": _r4(tf), "rate": "linear",
+                        "from": cur, "to": bx})
+            cur, tc = bx, tf
+        return out
+
+    def note_frame(self, f, on_stage):
+        """A frame of a play is drawn: note where every prop that rides
+        on a figure is (see ``_curved_path``)."""
+        for rec in self.active.values():
+            mob = rec["_mob"]
+            if id(mob) not in on_stage or rec.get("_box_by_frame"):
+                continue
+            if not self._rides(rec):
+                continue
+            rec.setdefault("_path", []).append((f, self._box(mob)))
+
+    @staticmethod
+    def _rides(rec):
+        """True for a prop a prop_transition has put on a socket of a
+        figure (a mouth, a fin, a hand's grip).  A prop held on a plain
+        joint is left as it always was traced: the golden traces of
+        Abraham and Isaac hold such moves as one straight move each."""
+        rows = rec.get("attachments") or ()
+        att = rows[-1][1] if rows else None
+        # (a worn garment is left alone too: trace2blender.py hangs it
+        # on its joints, and Balak and Balaam's sandals are held to
+        # that by tests/test_c4b2.py)
+        kind = str((rec.get("model") or {}).get("kind") or "")
+        return isinstance(att, dict) and bool(att.get("to")) \
+            and att.get("kind") == "character" \
+            and bool(att.get("socket")) and not kind.startswith("garment")
+
     @staticmethod
     def _box(mob):
         # a prop with an anchor (a scroll: its grip) is followed by the
@@ -945,10 +1063,17 @@ class PropTracker:
                 sized = any(abs(b[i] - a[i]) > PROP_SIZE_EPS * max(a[i], 0.05)
                             for i in (2, 3))
                 if moved or sized:
-                    rec["moves"].append({"t0": _r4(t0), "t1": _r4(t1),
-                                         "rate": rate if t1 > t0 else "linear",
-                                         "from": a, "to": b})
+                    path = self._curved_path(rec, t0, t1, rate, a, b) \
+                        if moved and t1 > t0 else None
+                    if path:
+                        rec["moves"].extend(path)
+                    else:
+                        rec["moves"].append(
+                            {"t0": _r4(t0), "t1": _r4(t1),
+                             "rate": rate if t1 > t0 else "linear",
+                             "from": a, "to": b})
                     rec["_box"] = box
+            rec.pop("_path", None)
             if visible and rec["geometry"] is None and op > 0.5 \
                     and not getattr(mob, "pam_no_outline", False):
                 self._capture_geometry(rec, mob, box)
@@ -1461,6 +1586,10 @@ class OverlayTracker:
                                      "from": rec["_box"], "to": box})
                 rec["_box"] = box
             if visible and rec["shape"] is None and op > 0.5:
+                if getattr(mob, "pam_screen", False):
+                    # (Phase C6a) drawn on the screen, not on the stage:
+                    # over a meeting grid, not through a window
+                    rec["_screen"] = True
                 rec["shape"], rec["colors"] = self.shape(mob, box)
                 rec["geom_box"] = box
                 rec["camera"] = camera
@@ -1471,8 +1600,11 @@ class OverlayTracker:
 
     def result(self):
         out = []
+        grid = getattr(self.tr, "grid_stage", None) is not None
         for rec in self.overlays:
             r = {k: v for k, v in rec.items() if not k.startswith("_")}
+            if grid and rec.get("_screen"):
+                r["screen"] = True      # (only in a trace with a grid)
             if r["kind"] == "card" and r.get("shape") is None:
                 continue                  # never drawn
             if r.get("t1") is None:
@@ -1750,6 +1882,10 @@ class Tracer:
             self.scene = data["scene"]
         if event == "figure":
             self.register(data["name"], data["fig"], data.get("figure_type"))
+        elif event == "grid":
+            # (Phase C6a) a meeting grid is declared: its block is the
+            # player's own, written to as the scene plays
+            self.grid_stage = data.get("stage")
         elif event == "segment":
             name = self.name_of(data["fig"])
             if name is None:
@@ -1871,6 +2007,8 @@ class Tracer:
             op = _opacity(mob) if on else 0.0
             self._sample_op(("prop", rec["id"]), f,
                             op if op > 0.01 else 0.0, on)
+        if self._open_plays and not self._in_block and num_frames == 1:
+            self.pt.note_frame(f, on_stage)
         for rec in self.ot.overlays:
             mob = rec.get("_mob")
             if mob is None:
@@ -2326,6 +2464,39 @@ class Tracer:
                                 "from": self.cam_state, "to": cam})
         self.cam_state = cam
 
+    def _grid_block(self, out):
+        """The meeting grid of the scene (Phase C6a; "The meeting grid"
+        in the module docstring): the player's block (pam/panels.py)
+        and, for every window, its members: what stands in its strip."""
+        stage = getattr(self, "grid_stage", None)
+        if stage is None or not stage.grids:
+            return None
+        from pam import panels as _panels
+        G = json.loads(json.dumps(stage.grids[-1]))
+        mem = {w: {"figures": [], "props": [], "bubbles": [], "cards": []}
+               for w in G["order"]}
+
+        def put(kind, key, x):
+            if x is None:
+                return
+            w = _panels.member_of(G, float(x))
+            if w is not None:
+                mem[w][kind].append(key)
+        for name, fig in self.figs.items():
+            w0 = self.first_seen.get(name) or {}
+            xs = [p[0] for p in w0.values()]
+            put("figures", name, sum(xs) / len(xs) if xs else None)
+        for p in out.get("prop_objects") or []:
+            put("props", p["id"], (p.get("initial") or [None])[0])
+        for b in out.get("bubbles") or []:
+            put("bubbles", b["id"], (b.get("initial") or [None])[0])
+        for o in out.get("overlays") or []:
+            if o.get("kind") == "card" and not o.get("screen"):
+                put("cards", o["id"], (o.get("initial") or [None])[0])
+        for w in G["order"]:
+            G["windows"][w]["members"] = mem[w]
+        return G
+
     def result(self):
         tracks = {n: tr for n, tr in self.tracks.items()}
         if self.timeline:
@@ -2407,6 +2578,9 @@ class Tracer:
                 mv = self.opacity_moves(("fig", n))
                 if opacity_worth_writing(mv):
                     out["opacity"][n] = with_frames(mv)
+            grid = self._grid_block(out)
+            if grid is not None:
+                out["grid"] = grid
             out["events"] = semantic_events(out, self.steps, self.shots)
         if self.faces:
             out["faces"] = self.faces
@@ -2425,6 +2599,10 @@ EVENT_TYPES = (
     "prop_created", "prop_shown", "prop_hidden", "prop_state_changed",
     "prop_attached", "display_changed", "text_changed",
     "line", "tic", "sound", "screen_fade",
+    # (Phase C6a) the meeting grid
+    "grid_opened", "grid_closed", "window_joined", "window_left",
+    "video_on", "video_off", "muted", "unmuted", "grid_shows", "banner",
+    "window_sound", "lens_on", "lens_off",
 )
 
 
@@ -2636,6 +2814,10 @@ def semantic_events(T, steps=(), shots=()):
                            T.get("duration", t))
                 add(fr(t), "line", who=b.get("owner"), bubble=b["id"],
                     text=b.get("text"), frames=fr(off) - fr(t))
+    # (Phase C6a) the meeting grid: joins, video, muting, the banner
+    for e in (T.get("grid") or {}).get("events") or []:
+        add(e["f"], e["event"], **{k: v for k, v in e.items()
+                                   if k not in ("f", "event")})
     ev.sort(key=lambda e: (e["frame"], order.get(e["event"], 99)))
     return ev
 
@@ -2670,7 +2852,12 @@ class FrameProbe:
        "bubbles": [bubble id, ...],            # on stage
        "bubble_opacity": {bubble id: opacity}, # on stage (Milestone 8)
        "overlays": {overlay id: opacity},      # on stage
-       "background": "#rrggbb"}
+       "background": "#rrggbb",
+       "grid"?: {"id", "banner", "views": [    # (Phase C6a) while a
+           {"kind": "window", "id", "tile": [cx, cy, w, h],  # grid is
+            "at": [x, y], "scale", "video", "muted"} |       # open
+           {"kind": "lens", "id", "window", "tile", "center",
+            "radius", "at", "scale"}, ...]}}
     Figure opacity is measured as the tracer measures it (the stroke of
     the hip-to-knee line); a prop's or a card's as its brightest part.
     """
@@ -2754,11 +2941,21 @@ class FrameProbe:
             self.rows.append({"f": int(round(el)), "n": int(num_frames),
                               "error": repr(exc)})
             return
-        self.rows.append({"f": int(round(el)), "n": int(num_frames),
-                          "figures": figs, "camera": cam, "props": props,
-                          "prop_states": states, "bubbles": bubbles,
-                          "bubble_opacity": bubble_ops,
-                          "overlays": overlays, "background": bg})
+        row = {"f": int(round(el)), "n": int(num_frames),
+               "figures": figs, "camera": cam, "props": props,
+               "prop_states": states, "bubbles": bubbles,
+               "bubble_opacity": bubble_ops,
+               "overlays": overlays, "background": bg}
+        stage = getattr(tr, "grid_stage", None)
+        if stage is not None:
+            # (Phase C6a) the windows and lenses Manim draws through
+            try:
+                grid = stage.probe()
+            except Exception as exc:
+                grid = {"error": repr(exc)}
+            if grid is not None:
+                row["grid"] = grid
+        self.rows.append(row)
 
     def write(self, path):
         with open(path, "w") as f:

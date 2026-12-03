@@ -6,9 +6,9 @@
   "copy_of": {
    "repository": "wdjoyner/writing-guides",
    "path": "shorts/quarantine-dogs/quarantine-dogs.fountain",
-   "commit": "78a8ddde774d5c878b4fe1ea47c850de4c63f866",
-   "sha256": "6440dd2226cf69b07a0b5afa82f6914e20fc3902a5a1561d2da34988250d4965",
-   "_comment": "The commit is the head of the writing-guides pull request that adds the CHARACTER, CAMERA and beat notes (branch quarantine-dogs-notes, PAM Phase C5b); once it is merged, nothing in the file changes."
+   "commit": "0212c26bf7700e1004a9e67e305562cfe4e52e8c",
+   "sha256": "dd241289300f5b395e981f25886e07a1a9497e227dfacc16743583108cd357f1",
+   "_comment": "The commit is the head of the writing-guides pull request that simplifies the CAMERA notes for the video-meeting grid (branch quarantine-dogs-grid-notes, PAM Phase C6a); once it is merged, nothing in the file changes."
   },
   "_comment": "The script in writing-guides is the authoritative literary version; this is a copy of it with the commit it was taken from.  To update it, copy the file again and record the new commit and sha256."
  },
