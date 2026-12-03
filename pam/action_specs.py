@@ -64,7 +64,7 @@ PLAYER_ACTIONS = frozenset({
     "point", "beckon", "applaud", "cross_arms", "salute",
     "trip", "stumble", "double_take", "recoil", "spit_take",
     # (Phase C6b, pam/teaching_macros.py) educational actions
-    "write_on", "deal", "demonstrate",
+    "write_on", "deal", "demonstrate", "mark",
     # a body that changes (Phase C3b)
     "reshape",
     # characters

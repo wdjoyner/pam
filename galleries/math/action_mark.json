@@ -1,0 +1,30 @@
+[
+ {
+  "_comment": "The math gallery (Phase C6b, pam/teaching_macros.py): mark.  A Petersen graph's outer cycle is marked vertex by vertex and edge by edge with lists (numbers, v<k>, e<k>, pairs of vertices, labels), the ring going round with it; the spokes are added, the outer vertices removed, and everything cleared.  A triangle with labels is marked by its labels.  Small looks on.  galleries/README.md says how to render it."
+ },
+ {"action": "set_background", "color": "#9fc7e8"},
+ {"action": "cast", "characters": {"small": {"figure_type": "human", "build": "narrow", "gender": "male", "pose": "standing_side",
+   "scale": {"sy": 0.48, "sx": 0.48, "anchor": "lankle"}, "offset": [-4.6, 0, 0], "style": {"head_label": "S"}}}},
+ {"action": "props", "items": {
+   "pete": {"type": "graph", "x": -0.6, "y": 0.2, "layout": "petersen", "size": 1.9, "labels": true},
+   "tri": {"type": "graph", "x": 3.6, "y": -0.6, "vertices": [[0, 1], [-1, -0.8], [1, -0.8]], "edges": [[0, 1], [1, 2], [2, 0]], "labels": ["a", "b", "c"], "size": 0.9}}},
+ {"_subscene_marker": "action_mark_wide", "_shot_meta": {"framing": "wide", "subject": "small+pete+tri", "move": "static", "fit": "bounds"}},
+ {"action": "fade_in", "who": "small", "rt": 0.2},
+ {"action": "wait", "frames": 4},
+ {"action": "mark", "prop": "pete", "vertices": [0], "cursor": 0},
+ {"action": "wait", "frames": 4},
+ {"action": "parallel", "id": "round_the_outside", "do": [
+   {"action": "mark", "prop": "pete", "vertices": ["v1"], "edges": [[0, 1]], "cursor": 1, "add": true},
+   {"action": "mark", "prop": "pete", "vertices": [2], "edges": ["e1"], "cursor": 2, "add": true, "at": 4},
+   {"action": "mark", "prop": "pete", "vertices": ["3"], "edges": [2], "cursor": "3", "add": true, "at": 8},
+   {"action": "mark", "prop": "pete", "vertices": [4], "edges": [[3, 4], [4, 0]], "cursor": 4, "add": true, "at": 12},
+   {"action": "mark", "prop": "tri", "vertices": ["a", "c"], "edges": [["c", "a"]], "cursor": "a", "at": 6},
+   {"action": "wait", "frames": 18}]},
+ {"action": "mark", "prop": "pete", "edges": [5, 6, 7, 8, 9], "cursor": null, "add": true},
+ {"action": "wait", "frames": 6},
+ {"action": "mark", "prop": "pete", "vertices": [0, 1, 2, 3, 4], "remove": true},
+ {"action": "mark", "prop": "tri", "vertices": ["b"], "edges": [[0, 1], [1, 2]], "cursor": "b"},
+ {"action": "wait", "frames": 6},
+ {"action": "mark", "prop": "pete", "clear": true, "id": "all_clear"},
+ {"action": "wait", "frames": 6}
+]

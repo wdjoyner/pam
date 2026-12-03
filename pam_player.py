@@ -6549,7 +6549,7 @@ class PAMPlayer(MovingCameraScene):
                         "salute", "trip", "stumble", "double_take",
                         "recoil", "spit_take",
                         # Phase C6b: pam/teaching_macros.py
-                        "write_on", "deal", "demonstrate")
+                        "write_on", "deal", "demonstrate", "mark")
                     or act in _pam_macros.MACROS) \
                     and _pam_macros.is_macro(
                         step, getattr(self, "_pam_seated", {})):

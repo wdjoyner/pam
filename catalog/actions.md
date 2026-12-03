@@ -40,6 +40,7 @@ no entry there is not checked.  The player manual (`pam-player_manual.md`) has e
 | `write_on` | `human`, `alien` (needs hands) | `{"action": "write_on", "who": "small", "prop": "board_s"}` | [`action_write_on`](../galleries/math/action_write_on.json) | ![action_write_on](thumbs/action_write_on.png) |
 | `deal` | `human`, `alien` (needs hands) | `{"action": "deal", "who": "large", "deck": "deck", "to": "small"}` | [`action_deal`](../galleries/math/action_deal.json) | ![action_deal](thumbs/action_deal.png) |
 | `demonstrate` | `human`, `alien` (needs hands) | `{"action": "demonstrate", "who": "small", "prop": "star"}` | [`action_demonstrate`](../galleries/math/action_demonstrate.json) | ![action_demonstrate](thumbs/action_demonstrate.png) |
+| `mark` | nobody: it changes a prop | `{"action": "mark", "prop": "pete", "vertices": [0], "cursor": 0}` | [`action_mark`](../galleries/math/action_mark.json) | ![action_mark](thumbs/action_mark.png) |
 
 ## Animal behaviors
 

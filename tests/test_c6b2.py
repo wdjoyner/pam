@@ -456,8 +456,8 @@ def test_the_validator_on_teaching(steps, code, word):
 
 def test_the_gallery_validates():
     assert sorted(CLIPS) == ["action_deal", "action_demonstrate",
-                             "action_point_pointer", "action_write_on",
-                             "math_props"]
+                             "action_mark", "action_point_pointer",
+                             "action_write_on", "math_props"]
     for clip, path in CLIPS.items():
         rep = validate_file(str(path))
         assert not rep.errors and not rep.warnings, (clip, rep.errors,

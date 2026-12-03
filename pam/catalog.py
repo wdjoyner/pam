@@ -237,7 +237,7 @@ def action_groups():
         ("Gestures", "pam/gesture_macros.py", take(_gm.GESTURES)),
         ("Comedy routines", "pam/gesture_macros.py", take(_gm.COMEDY)),
         ("Educational actions", "pam/teaching_macros.py",
-         take(_tm.TEACHING_MACROS)),
+         take(_tm.TEACHING_MACROS + _tm.PROP_MACROS)),
         ("Animal behaviors", "pam/animal_macros.py",
          take(_am.ANIMAL_MACROS)),
         ("Sea creatures", "pam/sea_macros.py", take(_sm.SEA_MACROS)),
@@ -444,6 +444,7 @@ def page_props():
 
 
 def page_actions():
+    from pam import teaching_macros as _tm
     ex = action_examples()
     matrix = _cap.matrix()
     needs = _rigs.action_needs()
@@ -468,6 +469,8 @@ def page_actions():
                 cap = needs[a].get("capability")
                 cap = " or ".join(cap) if isinstance(cap, list) else cap
                 who += f" (needs {cap})"
+            elif a in _tm.PROP_MACROS:
+                who = "nobody: it changes a prop"
             else:
                 who = "not checked"
             if a in ex:

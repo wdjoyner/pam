@@ -136,7 +136,7 @@ MACROS = ("pick_up", "place", "give", "throw", "sit_on", "stand_up",
           "point", "beckon", "applaud", "cross_arms", "salute",
           "trip", "stumble", "double_take", "recoil", "spit_take",
           # (Phase C6b, pam/teaching_macros.py) educational actions
-          "write_on", "deal", "demonstrate",
+          "write_on", "deal", "demonstrate", "mark",
           # (Phase C6b, pam/acting.py) a walk or a run with an "acting"
           # block; without one they are the actions they always were
           "walk_to", "run_to")

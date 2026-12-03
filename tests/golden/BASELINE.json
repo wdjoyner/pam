@@ -898,6 +898,24 @@
         "pam_version": "1.0.1",
         "recorded": "2026-12-03"
       }
+    },
+    "galleries/math/action_mark.json": {
+      "golden": "action_mark.trace.json",
+      "fixture_sha256": "72c2d2d17b1c1caa15bd8423ced23d332ce797dea570880db1ef630ed06893bc",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 3.3333,
+      "cast": [
+        "small"
+      ],
+      "plays": 30,
+      "pieces": 0,
+      "recorded_at": {
+        "commit": "3a57da4c79df9a6365837b9916b12ae7bb1136da",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-03"
+      }
     }
   },
   "reference": {
@@ -908,7 +926,7 @@
   },
   "environment": {
     "python": "3.13.18",
-    "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
     "manim": "0.22.1",
     "manimpango": "0.7.1",
     "numpy": "2.5.3",
