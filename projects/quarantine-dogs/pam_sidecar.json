@@ -9,12 +9,15 @@
         "scale": 0.5,
         "facing": "right",
         "offset": [
-          -5.6,
+          -0.1,
           -1.45,
           0
         ],
         "talk": true,
-        "shot_fit": true
+        "shot_fit": true,
+        "style": {
+          "highlight_color": "#2e2a26"
+        }
       },
       "randy": {
         "figure_type": "quadruped",
@@ -23,7 +26,7 @@
         "scale": 0.42,
         "facing": "right",
         "offset": [
-          -1.9,
+          8.875,
           -1.95,
           0
         ],
@@ -37,7 +40,7 @@
         "scale": 0.4,
         "facing": "left",
         "offset": [
-          2.35,
+          18.575,
           -0.75,
           0
         ],
@@ -49,7 +52,7 @@
         "scale": 0.55,
         "facing": "left",
         "offset": [
-          0.95,
+          17.175,
           -2.15,
           0
         ],
@@ -62,12 +65,15 @@
         "scale": 0.7,
         "facing": "left",
         "offset": [
-          6.2,
+          27.875,
           -1.05,
           0
         ],
         "talk": true,
-        "shot_fit": true
+        "shot_fit": true,
+        "style": {
+          "highlight_color": "#2e2a26"
+        }
       }
     }
   },

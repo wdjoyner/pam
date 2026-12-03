@@ -46,7 +46,10 @@ own and ``trace2blender.py`` builds and keys the very same layers.
              ``puff`` 0: none; then each step of ``puff`` lifts every
              bubble one place (``steps`` places in all, default 8),
              the bubbles leaving one after another; past the last
-             place a bubble is gone.  ``breathe`` (``pam/sea_macros.py``)
+             place a bubble is gone.  ``"opacity"`` (default 0.28)
+             makes the bubbles more solid, and ``"front": true``
+             draws them over the figures, for a cloud that hides
+             somebody.  ``breathe`` (``pam/sea_macros.py``)
              puts the prop at a swimmer's mouth and counts ``puff`` up.
 """
 from __future__ import annotations
@@ -165,6 +168,9 @@ def build_school(name: str, x=0.0, y=0.0, build="fish", count=9,
 
 
 BUBBLE_DELAYS = 4       # the bubbles leave over this many puffs
+Z_FRONT = 20.0          # "front": over the figures at the same depth
+                        # (a figure's parts are at most 7 above it),
+                        # under every speech bubble
 
 
 def bubble_layout(count, spread, rise, steps, size):
@@ -191,15 +197,24 @@ def bubble_layout(count, spread, rise, steps, size):
 def build_bubbles(name: str, x=0.0, y=0.0, count=9, spread=0.5, rise=1.6,
                   steps=8, size=0.05, color=None, label=None, parent=None,
                   attach=None, attrs=None, prop_registry=None,
-                  display=None, **kwargs) -> VGroup:
+                  display=None, opacity=0.28, front=False,
+                  **kwargs) -> VGroup:
     """Breath bubbles that rise from (*x*, *y*); see the module docstring
-    for ``puff``."""
+    for ``puff``.  *opacity* (Phase C6a) is how solid each bubble is:
+    0.28 as always, more for a cloud that is to hide somebody; and
+    with *front* the bubbles are drawn over the figures at their depth
+    (they are under them otherwise, as every prop at a figure's depth
+    is)."""
     c = color or "#dff3ff"
+    try:
+        opacity = min(1.0, max(0.0, float(opacity)))
+    except (TypeError, ValueError):
+        opacity = 0.28
     layers, mobs = [], []
     for i, s, dx, dy, r, puff in bubble_layout(count, spread, rise, steps,
                                                size):
         b = Circle(radius=r, stroke_color=c, stroke_width=1.4,
-                   fill_color=c, fill_opacity=0.28).move_to(
+                   fill_color=c, fill_opacity=opacity).move_to(
             _p(x + dx, y + dy))
         layers.append((f"b{i}_{s}", [b], {"field": "puff", "min": puff,
                                           "max": puff + 1}))
@@ -213,6 +228,8 @@ def build_bubbles(name: str, x=0.0, y=0.0, count=9, spread=0.5, rise=1.6,
     disp.update(display or {})
     _layers.make_layered(group, "bubbles", [box], layers, disp,
                          extra={"count": int(count), "steps": int(steps)})
+    if front:
+        group.pam_z_lift = Z_FRONT
     group.pam_puffs = int(steps) + BUBBLE_DELAYS
     return _attach_pam_attrs(group, name, "bubbles", x, y,
                              surface_y=float(y), parent=parent,

@@ -1,7 +1,7 @@
 # Quarantine Dogs: the PAM project
 
-The short, compiled from the screenplay with choreography cues (Phase
-C5b of `pam-characters-wardrobe-props_plan.tex`, test film 3). Three
+The short, compiled from the screenplay with choreography cues (Phases
+C5b and C6a of `pam-characters-wardrobe-props_plan.tex`, test film 3). Three
 executives meet by video call before their new CEO arrives: Polly (a
 poodle, Payroll), Randy (a retriever, Receiving) and Douglas (a dog
 shark, Security), who floats beside a clam and a school of fish with a
@@ -24,88 +24,99 @@ python fountain2pam.py --project projects/quarantine-dogs --check  # is it up to
 ./pam-render --script projects/quarantine-dogs/scene1.json         # about four minutes of film
 ```
 
-The script has one scene heading, so the film is one scene (3,664 frames
+The script has one scene heading, so the film is one scene (3,597 frames
 at 15 fps).
 
-## The stage: four rooms side by side
+## The stage: a video meeting
 
-The script is a video meeting: a grid of windows, each its own set,
-joined one by one, with labels, a gray camera-off window, a banner and
-muting. That grid is Phase C6. Phase C5b stages the film without it:
-**the four windows are four rooms side by side on one stage**, each 3.55
-wide, on one floor (y = -2.6), and the camera does the work of the
-windows.
+The script is a video meeting, and since Phase C6a the film is staged as
+one: a **meeting grid** (`pam/panels.py`; "The video-meeting grid" in
+`pam-player_manual.md`). A window is a camera on its own strip of the
+stage, shown in a tile of the frame. The four sets stand on one stage,
+on one floor (y = -2.6), each in a strip 9 wide; a window's camera shows
+the middle 5.33 (Douglas's 6) of its strip, 16 to 9.
 
-| Room | x | What is in it |
-|---|---|---|
-| Polly's living room | -7.1 to -3.55 | an armchair (`armchair`), a sofa (`sofa_back`, `sofa`: its seat, top at y = -2.1) on which she sits, a low table (`polly_table`) with her laptop and the glass bowl with three olives (`quarantini`, `olive1` to `olive3`), a clock that reads 9:00 A.M. (`clock`, a sign) |
-| Randy's room | -3.55 to 0 | a window (`window`) with a tree in it (`trunk`, `branch`, `tree`) and a squirrel on the branch (`squirrel`), curtains that close over it (`curtains`), his water bowl under it (`water_bowl`), a low table with his laptop |
-| Douglas's seabed | 0 to 3.55 | `water`, `seabed`, a rock (`sea_rock`) with the clam on it, `seaweed`, a school of nine fish behind him (`fish`), the chunk of `wetsuit`, his breath (`breath`, and `cloud` for the great bark), the bubble on his lens (`lens`) |
-| Mr. Mio's office | 3.55 to 7.1 | a gray panel (`ceo_window`) until his camera comes on; then a desk (`mio_desk`) on which he sits, with his laptop and his `mouse` |
+| Window (label) | Strip, x | Its camera | What is in it |
+|---|---|---|---|
+| `polly` (Payroll) | -4.5 to 4.5 | (0.05, -1.35), 5.33 wide | an armchair (`armchair`), a sofa (`sofa_back`, `sofa`: its seat, top at y = -2.1) on which she sits, a low table (`polly_table`) with her laptop and the glass bowl with three olives (`quarantini`, `olive1` to `olive3`), a clock that reads 9:00 A.M. (`clock`, a sign) |
+| `randy` (Receiving) | 4.5 to 13.5 | (9.0, -1.35), 5.33 wide | a window (`window`) with a tree in it (`trunk`, `branch`, `tree`) and a squirrel on the branch (`squirrel`), curtains that close over it (`curtains`), his water bowl under it (`water_bowl`), a low table with his laptop |
+| `douglas` (Security) | 13.5 to 22.5 | (18.0, -1.05), 6 wide | `water`, `seabed`, a rock (`sea_rock`) with the clam on it, `seaweed`, a school of nine fish behind him (`fish`), the chunk of `wetsuit`, his breath (`breath`), the cloud of his great bark (`cloud`) |
+| `mr_mio` (CEO) | 22.5 to 31.5 | (27.2, -1.35), 5.33 wide | video off until he finds the icon: a gray panel with his name; then a desk (`mio_desk`) on which he sits, with his laptop and his `mouse` |
 
-Why rooms side by side, and not one window to a scene: the film is one
-continuous scene whose comedy is cross-talk and things happening in two
-windows at once (the clam snaps shut while Polly is talking; all three
-bark together; four of them are on screen for the ending). A scene per
-window could not overlap in time, and the script would have needed scene
-headings it does not have. On one stage the cuts are ordinary `CAMERA`
-notes, the trace is one trace, and when the grid arrives in Phase C6 the
-same rooms get windows put around them: the cues stay as they are.
+The grid is declared in the scene's `before` (`meeting_grid`). What
+C5b's four rooms side by side could not do, it does:
 
-What the staging cannot do without the grid, and how it is done here:
+- **A window appears when its owner joins**, with a BOOP! (`window`,
+  `join`, `word`), and the tiles are laid out again: Polly alone fills
+  the frame, two stand side by side, three and four make a 2 x 2.
+- **Labels** are the windows' lower thirds.
+- **The CEO's gray window** is a window whose video is off; Mr. Mio's
+  voice-over lines are captions on it, the CLICK a word, the flicker the
+  video going on and off, and he appears when it comes on.
+- **"Randy turns, bolts out of frame"**: he bolts out of the left of his
+  window's view (his strip goes on past it) and barks from there; his
+  bubble stays in the window.
+- **The bubble on Douglas's lens** is a `lens`: a round window on the
+  glass of his window, with a camera of its own on one of his teeth,
+  thirty times closer. His fin brushes it off the glass.
+- **His great bark** fills his window with bubbles (the `cloud`, drawn
+  over him, cut off at the tile) and no other.
+- **"The host has muted all participants."** is the grid's banner; the
+  three windows carry the muted mark, and the three bark without bubbles.
 
-- A window appears when its owner joins: here the room does (its props
-  are spawned by the cue of the `BOOP!`), against a dark background.
-- Labels ("Payroll", "Receiving", "Security", "CEO") and the host window
-  are left out.
-- The gray CEO window is a gray room; Mr. Mio's voice-over lines are
-  shown as words on it, since he is not on stage yet.
-- "Randy turns, bolts out of frame": a room has no edge to run out of,
-  so he turns round, bolts to his window and barks there, in the frame.
-- "The host has muted all participants." is PAM's `on_screen_text`, and
-  the three bark without bubbles.
+The film still begins in Polly's living room, seen directly, before
+there is a meeting: the grid opens when her window joins, under the card
+A VIRTUAL MEETING.
 
 ## Camera
 
-The `CAMERA` notes are in the screenplay. A medium shot frames whoever
-acts alone (fitted to the figures, with `MARGIN`); `armchair+Polly+Randy`
-holds the two rooms that have joined, `armchair+Polly+Randy+Douglas+seaweed`
-the three, and the plain wide shot all four. The cuts are placed so that
-whoever speaks is in the frame. The three land animals have
-`"shot_fit": true` in the sidecar, so that a fitted shot measures them
-(section "Fitted shots of animals" of `pam-player_manual.md`).
+The `CAMERA` notes are in the screenplay. The first frames Polly in her
+living room (fitted, with `MARGIN`). Once the grid is open a note
+chooses the windows that are shown: `SUBJECT=ensemble` is every window
+that has joined, and a character is that character's window alone in
+the frame (speaker view), which is how the film cuts to Randy's ear,
+Douglas's lens and Mr. Mio's mouse. The cuts are placed so that whoever
+speaks is in the frame. `BUBBLE` is the size of the bubbles on the
+screen: 0.7 on the grid, 0.9 in speaker view.
 
 ## Marks
 
 On the floor at y = -2.6 (a quadruped's offset is 0.65 above what it
-stands on): Polly sits on the sofa at x = -5.6 and steps along it to
-the bowl at -4.52 to lap; Randy sits at x = -1.9, bolts to -2.05 facing
-left (his head at the window) and comes back; Douglas floats upright at
-(2.35, -0.75), facing left; the clam is on the rock at (0.95, -2.15),
-facing left; Mr. Mio sits on his desk at (6.2, -1.05), facing left.
+stands on): Polly sits on the sofa at x = -0.1 and steps along it to
+the bowl at 0.98 to lap; Randy sits at x = 8.875, bolts to 4.75 facing
+left (out of his window's view, which begins at 6.33) and comes back;
+Douglas floats upright at (18.575, -0.75), facing left; the clam is on
+the rock at (17.175, -2.15), facing left; Mr. Mio sits on his desk at
+(27.875, -1.05), facing left.
 
-Spacing was checked as Phase C5a checked *Balak and Balaam*
-(`tests/test_c5b.py::test_everybody_keeps_to_their_own_room`): on no
-frame does anything drawn of a performer reach into a neighbor's room or
-touch another performer. As first staged, Randy's head went 0.16 past
-his left wall when he bolted to the window, and Douglas's snout touched
-the clam when he bowed to tuck the wetsuit away; and, by eye, the
-armchair stood half behind the sofa, Randy sat over his water bowl with
-his muzzle on his laptop, and the medium shot of Mr. Mio showed half of
-Douglas's room. The marks above are the corrected ones. Every prop a
-figure stands in front of (walls, floors, the window and its tree, the
-water, the seabed, the rock, the furniture) has a negative `depth`.
+Spacing was checked window by window
+(`tests/test_c6a.py::test_the_film_keeps_its_spacing_window_by_window`): on no frame on
+which a window is shown does anything drawn of one of its performers
+cross the window's edge (but for Randy while he is out of frame on
+purpose), Douglas and his clam never touch, and every speech bubble
+stays inside its speaker's window. By eye, on the first staging: the
+card A VIRTUAL MEETING was cut off by the top of the first shot (Polly's
+window now joins before it, and it is shown over the grid); a little of
+Randy still showed at the left of his window while he barked off screen
+(his mark moved from 5.0 to 4.75); Polly's and Mr. Mio's lines were
+white on a white bubble and could not be read (their bubble text is now
+dark: `style.highlight_color` in the sidecar); the lens showed a row of
+teeth, not one (its zoom went from 9 to 30); and the cloud of Douglas's
+bark rose from his mouth and hid nothing (it now starts at the foot of
+his window, is more solid, and is drawn over him). Every prop a figure
+stands in front of (walls, floors, the window and its tree, the water,
+the seabed, the rock, the furniture) has a negative `depth`.
 
 ## The beats
 
 | Beat | What is acted |
 |---|---|
 | `s01_room`, `s01_polly`, `s01_laps` | the living room held; Polly looks at her laptop, blinks; steps to the bowl and laps three times (`lap`), sits again |
-| `s01_meeting`, `s01_host` | the card A VIRTUAL MEETING; she looks back along her coat and blinks |
-| `s01_randy_joins` | BOOP!; his room and Randy appear |
-| `s01_squirrel`, `s01_bolts`, `s01_curtains` | the squirrel runs along the branch and back; Randy's ears go up, he stands, turns round (`body`, `facing`), bolts to the window and barks three times (`bark`); the curtains close; he turns, trots back, sits and pants |
+| `s01_meeting`, `s01_host` | her window joins and the grid opens, she alone in the frame, labeled Payroll; the card A VIRTUAL MEETING over it; she looks back along her coat and blinks |
+| `s01_randy_joins` | his room and Randy are set in his strip and his window joins with a BOOP! |
+| `s01_squirrel`, `s01_bolts`, `s01_curtains` | the squirrel runs along the branch and back; Randy's ears go up, he stands, turns round (`body`, `facing`), bolts out of the frame of his window and barks three times from there (`bark`; the bubble stays in the window); the curtains close; he turns, trots back, sits and pants |
 | `s01_scratch` | `scratch_ear`: a back paw at his near ear, which ends up flopped back |
-| `s01_boop_douglas`, `s01_douglas_joins`, `s01_wetsuit` | BOOP!; the seabed, the clam (ajar) and Douglas appear, the wetsuit in his teeth |
+| `s01_boop_douglas`, `s01_douglas_joins`, `s01_wetsuit` | the seabed, the clam (ajar) and Douglas are set in his strip and his window joins with a BOOP!, the wetsuit in his teeth |
 | `s01_muffled`, `s01_looks_down` | his first line through the wetsuit; he bends his head to look at his own mouth (`upright_look_down`) |
 | `s01_pulls_chunk`, `s01_chuckles` | a fin takes the chunk from his teeth and holds it out; he chuckles and the fish scatter, then gather |
 | `s01_clam_snaps` | the clam shuts in one frame (SNAP!) |
@@ -113,13 +124,13 @@ water, the seabed, the rock, the furniture) has a negative `depth`.
 | `s01_shakes_head` | Randy shakes his head; both ears flop forward |
 | `s01_rumble`, `s01_rumble_again` | `growl` (rrrRRRrrr); the clam shuts |
 | `s01_school_drifts` | the school drifts across behind him |
-| `s01_big_breath`, `s01_lens_bubble`, `s01_brushes`, `s01_tiny_breath` | he nods and breathes out (`breathe`: bubbles rise from his mouth across his face); again, smaller, and a bubble with one enormous tooth in it sticks to the lens; a fin brushes it away; later a tiny, careful breath |
+| `s01_big_breath`, `s01_lens_bubble`, `s01_brushes`, `s01_tiny_breath` | he nods and breathes out (`breathe`: bubbles rise from his mouth across his face); again, smaller, and a bubble sticks to the lens of his window and magnifies one tooth (a `lens`); a fin brushes it off the glass; later a tiny, careful breath |
 | `s01_paw_rises`, `s01_paw_drops` | Randy's back paw creeps toward his ear (`dog_scratch`, slowly) and drops |
-| `s01_boop_ceo`, `s01_gray_window`, `s01_bolt_upright` | BOOP!; the gray room; Polly sits bolt upright, ears up |
-| `s01_silence`, `s01_click`, `s01_can_you_see_me`, `s01_red_line`, `s01_flickers` | a hold; CLICK; his voice-over lines on the gray room; it flickers |
-| `s01_mio_appears`, `s01_stare` | the office and Mr. Mio in his bow tie; Polly and Randy stare, jaws open |
-| `s01_randy_barks`, `s01_polly_barks`, `s01_douglas_barks` | each barks; Douglas's bark fills his room with bubbles (`cloud`) and the fish flee |
-| `s01_mio_clicks`, `s01_muted`, `s01_banner`, `s01_bark_silently` | a paw taps the mouse (`cat_paw_tap`); silence; the banner; the three bark with no bubbles |
+| `s01_boop_ceo`, `s01_gray_window`, `s01_bolt_upright` | his window joins with a BOOP!, its video off: a gray panel with his name; Polly sits bolt upright, ears up |
+| `s01_silence`, `s01_click`, `s01_can_you_see_me`, `s01_red_line`, `s01_flickers` | a hold; CLICK (a word on his window); his voice-over lines as captions on the gray panel; it flickers (the video on and off) |
+| `s01_mio_appears`, `s01_stare` | his video comes on: the office and Mr. Mio in his bow tie; Polly and Randy stare, jaws open |
+| `s01_randy_barks`, `s01_polly_barks`, `s01_douglas_barks` | each barks; Douglas's bark fills his window with bubbles that hide him (`cloud`) and the fish flee |
+| `s01_mio_clicks`, `s01_muted`, `s01_banner`, `s01_bark_silently` | a paw taps the mouse (`cat_paw_tap`); the three are muted (`grid`, `mute_all`); silence; the grid's banner; the three bark with no bubbles |
 | `s01_wetsuit_floats` | the clam opens and the wetsuit floats up past Douglas's nose |
 
 Lines without a beat are spoken as the compiler writes them (`say`, the

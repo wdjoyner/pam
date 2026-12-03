@@ -669,6 +669,35 @@ at most 2.
 [[ CAMERA: FRAMING=medium | SUBJECT=Balak | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.5 ]]
 ```
 
+### CAMERA notes on a meeting grid *(Phase C6a)*
+
+The compiler does nothing new for a video-meeting grid: its steps
+(`meeting_grid`, `window`, `grid`; "The video-meeting grid" in
+`pam-player_manual.md`) are written in the cue file, as any step is, and
+a CAMERA note compiles to the marker it always did.  What changes is what
+the player does with the marker while a grid is open: the shot chooses
+the windows that are shown.
+
+```fountain
+[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut | BUBBLE=0.7 ]]
+[[ CAMERA: FRAMING=medium | SUBJECT=Douglas | MOVE=static | TRANSITION=cut | BUBBLE=0.9 ]]
+```
+
+- `SUBJECT=ensemble` shows every window that has joined.
+- `SUBJECT=Douglas` shows the window Douglas is in, alone in the frame
+  (speaker view); `SUBJECT=Polly+Randy` shows those two.  A subject may
+  be a character, a prop, or a window's own id.
+- `MOVE=static` is a cut; any other move glides the tiles over six
+  frames.
+- `FRAMING` and `MARGIN` have no meaning on a grid (no fitted shot is
+  worked out); write the framing a reader expects.
+- `BUBBLE` is, on a grid, the size of the bubbles on the screen: 0.7 is
+  0.7 of the usual bubble whatever the window's magnification.
+
+Before the grid opens (before its first window joins) a CAMERA note
+frames the stage as always, so a scene can begin in a room and become a
+meeting.
+
 Two rules hold in project mode only. A cue may make its own cuts (a
 `_subscene_marker` inside a timed block, on a frame of the block). A
 CAMERA note after the cue's beat, before the next action, whose `FRAMING`
@@ -1413,6 +1442,14 @@ repeating the full `CHARACTER` annotation.
 ---
 
 ## 15. Changelog
+
+### Phase C6a (PAM 1.0.1)
+
+Nothing changed in the compiler: its output for any screenplay, with or
+without a cue file, is what it was.  Cues may now use the player's
+`meeting_grid`, `window` and `grid` steps, and while a grid is open the
+player reads a CAMERA note as a choice of windows ("CAMERA notes on a
+meeting grid", section 5).
 
 ### Milestone 6, Stage 6c (PAM 1.0.1)
 

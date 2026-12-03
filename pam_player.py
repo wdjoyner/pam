@@ -587,6 +587,9 @@ from pam import prop_states as _pam_prop_states
 from pam import constraints as _pam_constraints
 from pam import choreography as _pam_choreography
 from pam import shot_targets as _pam_shot_targets
+from pam import panels as _pam_panels
+from pam.grid_camera import GridCamera, GridStage
+from pam.grid_camera import mark_screen as _mark_screen
 
 
 BG_COLOR    = "#0a0e1a"
@@ -1638,7 +1641,10 @@ def _build_prop_items(items: dict, registry: PropRegistry,
         if _r:
             _apply_prop_rescale(prop, _ds)   # D6/step 6
         if hasattr(prop, "set_z_index"):
-            prop.set_z_index(_d)   # D3: world layer bands by depth
+            # D3: world layer bands by depth; a prop built to be drawn
+            # over the figures at its depth (Phase C6a: a cloud of
+            # bubbles with "front") is lifted over them
+            prop.set_z_index(_d + float(getattr(prop, "pam_z_lift", 0.0)))
         registry.add(pname, prop)
         # the parts of a composite prop are props in their own right
         for _part, _pmob in (getattr(prop, "pam_parts", None) or {}).items():
@@ -2442,6 +2448,19 @@ class PAMPlayer(MovingCameraScene):
         I'm waiting for your report, Sergeant Sidel.
     """
 
+    def __init__(self, camera_class=GridCamera, **kwargs):
+        # (Phase C6a) the player's camera: Manim's MovingCamera, and
+        # the video-meeting grid while one is open (pam/grid_camera.py)
+        super().__init__(camera_class=camera_class, **kwargs)
+
+    def get_moving_mobjects(self, *animations):
+        # while a meeting grid is open the whole picture is drawn anew
+        # on every frame: a window's furniture lies over its stage
+        stage = getattr(self, "_pam_grid", None)
+        if stage is not None and stage.is_open():
+            return list(self.mobjects)
+        return super().get_moving_mobjects(*animations)
+
     def construct(self):
         self.camera.background_color = BG_COLOR
         print(f"DEBUG camera_mode={os.environ.get('PAM_CAMERA_MODE')}")
@@ -2591,6 +2610,7 @@ class PAMPlayer(MovingCameraScene):
                 .to_edge(UP, buff=td.get("y_offset", 0.3))
                 .shift(RIGHT * float(td.get("x_offset", 0.0)))
             )
+            _mark_screen(title_mob)
             parts = [FadeIn(title_mob)]
             st = td.get("subtitle", "")
             if st:
@@ -2598,6 +2618,7 @@ class PAMPlayer(MovingCameraScene):
                     st, font="Courier New",
                     font_size=16, color=LABEL_COLOR,
                 ).next_to(title_mob, DOWN, buff=0.1)
+                _mark_screen(subtitle_mob)
                 parts.append(FadeIn(subtitle_mob))
             # v0.9.23 (item 18 follow-up): the title block is popped
             # before the main loop, so it never reaches _fire_sound —
@@ -2674,6 +2695,7 @@ class PAMPlayer(MovingCameraScene):
                 if _pcap_xo or _pcap_yo:
                     pcap_mob.shift(RIGHT * _pcap_xo + UP * _pcap_yo)
                 pcap_txt.move_to(pcap_bar.get_center())
+                _mark_screen(pcap_mob)
                 self.add(pcap_mob)   # no fade-in animation — just appears
                 self.wait(0.001)         # force Manim to commit mob before first play()
 
@@ -2716,6 +2738,7 @@ class PAMPlayer(MovingCameraScene):
                 )
 
             clock_mob.add_updater(_clock_updater)
+            _mark_screen(clock_mob)
             self.add(clock_mob)
             print("PAMPlayer: render-time clock ON")
 
@@ -2863,6 +2886,144 @@ class PAMPlayer(MovingCameraScene):
                 print(f"PAMPlayer: unknown character '{who}', skipping.")
                 return []
             return [who]
+
+        # ── the video-meeting grid (Phase C6a) ───────────────────────────
+        # pam/panels.py has the geometry, pam/grid_camera.py the
+        # drawing.  Nothing here runs for a screenplay without a
+        # meeting_grid step.
+        _grid = GridStage(self, _get_fig)
+        self._pam_grid = _grid
+        self.camera.pam_grid = _grid
+
+        def _grid_tick(dt):
+            """A scene updater while a grid is open, so that Manim
+            draws every frame of a wait: tiles glide, a lens follows
+            its point, a caption goes on its frame."""
+
+        def _grid_sync(was_open: bool) -> None:
+            """After a step has written to the grid: when it has just
+            opened, the main camera goes to the full frame (the grid's
+            plane) and the background becomes the application's."""
+            now_open = _grid.is_open()
+            if now_open and not was_open:
+                _gf = getattr(self.camera, "frame", None)
+                if _gf is not None:
+                    _gf.width = _pam_panels.FRAME_W
+                    _gf.move_to(np.array([0.0, 0.0, 0.0]))
+                _pending_camera.clear()
+                self.camera.background_color = _grid.G["background"]
+                self.add_updater(_grid_tick)
+                print(f"PAMPlayer: meeting grid '{_grid.G['id']}' opens "
+                      f"on frame {_grid.frame_now()}.")
+            elif was_open and not now_open:
+                self.remove_updater(_grid_tick)
+                print(f"PAMPlayer: meeting grid '{_grid.G['id']}' closes "
+                      f"on frame {_grid.frame_now()}.")
+
+        def _grid_step(step: dict) -> int:
+            """Play a meeting_grid, window or grid step on the current
+            frame; returns the frames it takes."""
+            act = step["action"]
+            f = _grid.frame_now()
+            if act == "meeting_grid":
+                probs = _pam_panels.problems(step)
+                if probs:
+                    for msg in probs:
+                        print(f"PAMPlayer: meeting_grid — {msg}; "
+                              f"skipping the grid.")
+                    return 0
+                if _grid.is_open():
+                    _was = True
+                    _pam_panels.close(_grid.G, f)
+                    _grid_sync(_was)
+                G = _grid.declare(step)
+                if _pam_hooks.active():
+                    _pam_hooks.emit("grid", scene=self, stage=_grid,
+                                    grid=G, frame=f,
+                                    t=float(self.renderer.time))
+                print(f"PAMPlayer: meeting grid '{G['id']}' with windows "
+                      f"{', '.join(G['order'])}.")
+                return 0
+            probs = _pam_panels.step_problems(_grid.G, step)
+            if probs:
+                for msg in probs:
+                    print(f"PAMPlayer: {act} — {msg}; skipping the step.")
+                return 0
+            was_open = _grid.is_open()
+            n = _pam_panels.apply_step(_grid.G, step, f)
+            _grid_sync(was_open)
+            return n
+
+        def _grid_window_at(x: float):
+            """The window of the open grid whose strip holds stage x
+            (None: no grid is open, or x is in no strip)."""
+            if not _grid.is_open():
+                return None
+            return _pam_panels.member_of(_grid.G, float(x))
+
+        def _grid_size(x: float) -> float:
+            """What a size given for the screen is on the stage at x:
+            inside a window, things are drawn larger by the window's
+            magnification, so a size is divided by it."""
+            wid = _grid_window_at(x)
+            if wid is None:
+                return 1.0
+            m = _pam_panels.magnification(_grid.G, wid, _grid.frame_now(),
+                                          settled=True)
+            return 1.0 / m if m > 1e-6 else 1.0
+
+        def _say_scale_kw(step: dict, fig) -> dict:
+            """_bubble_scale_kw; and for a figure in a window of an
+            open grid, the bubble sized for the screen and kept inside
+            the window."""
+            kw = _bubble_scale_kw(step)
+            wid = None
+            if _grid.is_open() and fig is not None:
+                try:
+                    wid = _grid_window_at(float(fig.offset[0]))
+                except Exception:
+                    wid = None
+            if wid is None:
+                if getattr(fig, "pam_bubble_bounds", None) is not None:
+                    fig.pam_bubble_bounds = None
+                return kw
+            fig.pam_bubble_bounds = _pam_panels.bubble_bounds(
+                _grid.G, wid, _grid.frame_now())
+            return {"bubble_scale": kw.get("bubble_scale", 1.0)
+                    * _grid_size(float(fig.offset[0]))}
+
+        def _grid_shot(step: dict, meta: dict, char_x: dict):
+            """A camera marker while a grid is open: the shot chooses
+            the windows that are shown.  ``ensemble`` (or no subject)
+            shows every window that has joined; named subjects show the
+            windows they are in.  Returns the frames the new layout
+            takes (0: a cut), or None when no grid is open."""
+            if not _grid.is_open():
+                return None
+            subject = str(meta.get("subject") or "ensemble")
+            ids = []
+            if subject.lower() not in ("ensemble", "none", ""):
+                lower = {str(k).lower(): v for k, v in char_x.items()}
+                for nm in subject.split("+"):
+                    nm = nm.strip().lower()
+                    if nm in _grid.G["windows"]:
+                        wid = nm
+                    elif nm in lower:
+                        wid = _pam_panels.member_of(_grid.G,
+                                                    float(lower[nm]))
+                    else:
+                        wid = None
+                    if wid is not None and wid not in ids:
+                        ids.append(wid)
+            move = str(meta.get("move") or "static").lower()
+            n = step.get("frames")
+            if not isinstance(n, int) or isinstance(n, bool):
+                n = 0 if move == "static" else _pam_panels.LAYOUT_FRAMES
+            _pam_panels.show(_grid.G, ids or "all", _grid.frame_now(), n)
+            print(f"  CAM grid shows "
+                  f"{', '.join(_pam_panels._wanted(_grid.G, _grid.frame_now()))}"
+                  f" ({'cut' if n == 0 else f'{n} frames'})")
+            return n
 
         # ── single-action dispatcher (returns anims list or None) ────────
         def _dispatch_one(step: dict, name: str, collect_anims=False):
@@ -3267,7 +3428,7 @@ class PAMPlayer(MovingCameraScene):
                     # if supported; gracefully ignored by older builds.
                     bubble_style=bubble_style if bubble_style != "normal" else None,
                     persist=(_persist or _duration is not None),
-                    **_bubble_scale_kw(step),
+                    **_say_scale_kw(step, fig),
                 )
                 if _bubble is not None:
                     # v0.9.23 (backburner items 10-11, 2.5D step 2):
@@ -3910,6 +4071,11 @@ class PAMPlayer(MovingCameraScene):
             if not _camera_mode:
                 return {"phases": []}
             meta, char_x = _marker_context(step)
+            _gn = _grid_shot(step, meta, char_x)
+            if _gn is not None:
+                _emit_shot(step, meta, frames=_gn)
+                return {"phases": [_pam_timeline.Phase(_gn)] if _gn
+                        else []}
             if meta.get("fit"):
                 meta = _fit_meta(meta, _tl_blocks[-1].get("do", [])
                                  if _tl_blocks else [],
@@ -3975,7 +4141,7 @@ class PAMPlayer(MovingCameraScene):
                         anims.append(_cam)
                 # (bubble_scale, Stage 6c: passed only when given, so
                 # every other figure type is called as before)
-                _bkw = _bubble_scale_kw(step)
+                _bkw = _say_scale_kw(step, fig)
                 bubble = fig.say(
                     step["text"], self,
                     font_size=step.get("font_size", 20),
@@ -4122,6 +4288,7 @@ class PAMPlayer(MovingCameraScene):
                              fill_opacity=0.0 if to == "out" else 1.0)
             rect.move_to(np.array([float(c[0]), float(c[1]), 0.0]))
             rect.set_z_index(DEPTH_Z_BUBBLE + 10)
+            _mark_screen(rect)
             self.add(rect)
             return rect, rect.animate.set_fill(
                 opacity=1.0 if to == "out" else 0.0), to
@@ -4155,7 +4322,8 @@ class PAMPlayer(MovingCameraScene):
 
             def _fade_in():
                 txt = Text(step["label"], font="Courier New",
-                           font_size=step.get("font_size", 22),
+                           font_size=step.get("font_size", 22)
+                           * _grid_size(step.get("x", 0.0)),
                            color=step.get("color", "#ffdd55"), weight=BOLD)
                 txt.move_to(np.array([step.get("x", 0.0),
                                       step.get("y", 1.8), 0]))
@@ -4233,6 +4401,10 @@ class PAMPlayer(MovingCameraScene):
             if kind == "camera":
                 return _tl_camera(step)
             sa = step["action"]
+            if kind == "grid":
+                _gn = _grid_step(step)
+                return {"phases": [Phase(_gn)] if _gn else [],
+                        "end": _tl_sound(step, sa)}
             if kind == "instant":
                 if sa == "constrain":
                     _tl_constrain(step)
@@ -4373,6 +4545,15 @@ class PAMPlayer(MovingCameraScene):
             if "_subscene_marker" in step:
                 if _camera_mode:
                     meta, char_x = _marker_context(step)
+                    _gn = _grid_shot(step, meta, char_x)
+                    if _gn is not None:
+                        # (Phase C6a) on a meeting grid a shot chooses
+                        # the windows that are shown
+                        _emit_shot(step, meta, frames=_gn or None)
+                        if _gn:
+                            self.wait(_pam_timeline.frames_to_seconds(_gn),
+                                      frozen_frame=False)
+                        continue
                     meta = _fit_meta(meta, actions[_step_idx + 1:])
                     _emit_shot(step, meta)
                     # For static cuts: apply immediately (no scene time used).
@@ -5895,7 +6076,7 @@ class PAMPlayer(MovingCameraScene):
                         color=color, fill_color="#0a0e1a",
                         fill_opacity=0.92, stroke_width=1.5,
                     ).move_to(text_mobs.get_center())
-                    card = VGroup(backing, text_mobs)
+                    card = _mark_screen(VGroup(backing, text_mobs))
                     self.play(FadeIn(card, scale=0.9), run_time=rt_in)
                     self.wait(hold)
                     self.play(FadeOut(card), run_time=rt_out)
@@ -5941,7 +6122,7 @@ class PAMPlayer(MovingCameraScene):
                         fill_opacity=0.72,
                         stroke_width=0,
                     )
-                    cap_card = VGroup(bar, cap_mob)
+                    cap_card = _mark_screen(VGroup(bar, cap_mob))
 
                     # Track the current camera frame instead of assuming
                     # the default centre (y=-0.5).  This lets captions
@@ -6016,7 +6197,7 @@ class PAMPlayer(MovingCameraScene):
                         fill_opacity=0.72,
                         stroke_width=0,
                     )
-                    _oc_card = VGroup(_oc_bar, _oc_txt)
+                    _oc_card = _mark_screen(VGroup(_oc_bar, _oc_txt))
 
                     # Track current camera frame (see caption handler).
                     _frame_cx = float(self.camera.frame.get_center()[0])
@@ -6108,7 +6289,8 @@ class PAMPlayer(MovingCameraScene):
                 if cue_label:
                     cue_txt = Text(
                         cue_label, font="Courier New",
-                        font_size=step.get("font_size", 22),
+                        font_size=step.get("font_size", 22)
+                        * _grid_size(cue_x),
                         color=step.get("color", "#ffdd55"), weight=BOLD,
                     ).move_to(np.array([cue_x, cue_y, 0]))
                     self.play(FadeIn(cue_txt, scale=1.15), run_time=rt_in)
@@ -6641,6 +6823,17 @@ class PAMPlayer(MovingCameraScene):
             # the main loop (not _dispatch_one) because set_background has
             # no "who" or "prop" key: _targets() would route it to _DEFAULT
             # and _dispatch_one would silently skip it as an unknown action.
+            # ── the video-meeting grid (Phase C6a) ───────────────────────
+            # meeting_grid declares the windows; window and grid change
+            # them (pam/panels.py).  A change that takes frames (a join,
+            # a new layout, a caption) is played over them.
+            if act in ("meeting_grid", "window", "grid"):
+                _gn = _grid_step(step)
+                if _gn:
+                    self.wait(_pam_timeline.frames_to_seconds(_gn),
+                              frozen_frame=False)
+                continue
+
             if act == "set_background":
                 color = step.get("color")
                 if color:

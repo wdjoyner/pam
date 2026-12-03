@@ -990,6 +990,11 @@ Balaam}. All opt-in.
 \texttt{seabed}, \texttt{school}, \texttt{bubbles}, ...), a quadruped
 build that turns round, and the film \texttt{projects/quarantine-dogs}.
 All opt-in.
+\textbf{Phase C6a}: the video-meeting grid (\texttt{meeting\_grid},
+\texttt{window}, \texttt{grid}; \texttt{pam/panels.py}), windows
+that join, leave, are gray or muted, a window's own camera, a lens
+bubble that magnifies, a banner, shots that choose windows, and
+\emph{Quarantine Dogs} staged on it. All opt-in.
 See \S14. \\
 0.9.23 & Backburner items 10--11, 18, and item-6 Option C.
 \textbf{2.5D depth system} (items 10--11): optional
@@ -7388,6 +7393,139 @@ wave runs down it), a clam's two shells on its hinge, an octopus's
 mantle and forty arm segments. Parity, in \texttt{tests/test\_c5b.py}:
 joints 0.002, points 0.005, for the four clips of
 \texttt{galleries/sea/} and the film.
+
+\subsection{14.29 The video-meeting grid: windows, lens bubbles and banners (Phase C6a)}\label{grid-c6a}\index{meeting grid}\index{meeting_grid@\texttt{meeting\_grid}}\index{window@\texttt{window}}\index{grid@\texttt{grid}}\index{lens bubble}\index{GridCamera@\texttt{GridCamera}}\index{panels.py@\texttt{pam/panels.py}}
+
+Phase C6a is multi-panel staging: the frame divided into the windows of
+a video meeting. Test film 3, \emph{Quarantine Dogs}
+(\texttt{projects/quarantine-dogs}), is staged on it.
+
+\paragraph{The idea.} A \emph{window} is a camera on a strip of the
+stage, shown in a tile of the frame. The sets stay on one stage, in one
+coordinate system; each window has a \texttt{strip}
+(\texttt{[x0, x1]}), which is its own small stage, and whatever stands
+in a strip is a \emph{member} of the window. Each window has its own
+\texttt{camera} (\texttt{x}, \texttt{y}, \texttt{width}; 16 to 9),
+which can move. The windows that are shown are laid out as tiles: one
+fills the frame, two stand side by side, three or four make a
+$2\times 2$. Over each tile lies its furniture: a border, a lower-third
+label, a muted mark, a gray panel with a name while the video is off, a
+caption; the grid can carry a banner. All the geometry is in
+\texttt{pam/panels.py}, which needs neither Manim nor Blender;
+\texttt{pam/grid\_camera.py} draws it (\texttt{GridCamera}, the
+player's camera: Manim's \texttt{MovingCamera} exactly, until a grid
+opens).
+
+\paragraph{\texttt{meeting\_grid}.} Declares the windows and shows
+nothing; the grid opens when its first window joins.
+
+\begin{verbatim}
+{"action": "meeting_grid", "id": "meeting", "windows": {
+  "polly":  {"label": "Payroll", "strip": [-4.5, 4.5],
+             "camera": {"x": 0.05, "y": -1.35, "width": 5.3333}},
+  "mr_mio": {"label": "CEO", "name": "Mr. Mio",
+             "strip": [22.5, 31.5], "video": false}}}
+\end{verbatim}
+
+A window's keys: \texttt{strip} (required), \texttt{camera} (default:
+the whole strip), \texttt{label}, \texttt{name} (on its gray panel),
+\texttt{video} (\texttt{false}: it joins with its video off),
+\texttt{muted}. On the step: \texttt{id}, and the grid's colors and
+spacing (\texttt{background}, \texttt{border}, \texttt{off\_color},
+\texttt{label\_fill}, \texttt{label\_color}, \texttt{banner\_fill},
+\texttt{banner\_color}, \texttt{muted\_color}, \texttt{gap},
+\texttt{margin}). Until the grid opens the main camera sees the stage
+as always; when it opens the main camera goes to the full frame and
+stays there.
+
+\paragraph{\texttt{window}.} One window, by its \texttt{id}:
+\texttt{join} (its tile pops in over \texttt{frames}, default 4, and
+the others glide to their new places), \texttt{leave} (default 6
+frames), \texttt{word} (a word such as \texttt{BOOP!} flashed in the
+tile for 8 frames), \texttt{video} (\texttt{"on"} or \texttt{"off"}),
+\texttt{muted}, \texttt{camera} (the window's own camera moves over
+\texttt{frames}; 0, the default, is a cut), \texttt{caption} (words on
+the tile for \texttt{frames}, default 20), \texttt{lens}.
+
+\paragraph{\texttt{grid}.} The whole grid: \texttt{show} (one window, a
+list, or \texttt{"all"}; the tiles glide over \texttt{frames}, default
+6, or cut with 0; one window alone is speaker view), \texttt{banner}
+(until \texttt{null}, or for \texttt{hold} frames), \texttt{mute\_all}
+(with \texttt{but}), \texttt{close} and \texttt{open}. All three steps
+may be steps of a timed \texttt{parallel} block.
+
+\paragraph{Shots.} While a grid is open a \texttt{CAMERA} note chooses
+the windows instead of moving the main camera: \texttt{ensemble} shows
+every window that has joined, a subject shows the window it stands in
+(several joined with \texttt{+} show theirs), \texttt{MOVE=static} is a
+cut and any other move a glide of 6 frames.
+
+\paragraph{Inside a window.} A \texttt{say} line's
+\texttt{bubble\_scale} (a shot's \texttt{BUBBLE}) and a
+\texttt{sound\_cue}'s \texttt{font\_size} are sizes on the screen for
+whatever stands in a window of an open grid, whatever the window's
+magnification; a speech bubble is kept inside what its speaker's window
+shows. A \texttt{bark} without \texttt{text} is muted barking.
+
+\paragraph{Effects.} A \texttt{bubbles} prop is cut off at its window's
+tile; \texttt{"opacity"} makes its bubbles more solid and
+\texttt{"front": true} draws them over the figures, for a cloud that
+hides somebody. A \texttt{lens} is a bubble stuck on a window's lens: a
+round window on the glass with a camera of its own.
+
+\begin{verbatim}
+{"action": "window", "id": "douglas",
+ "lens": {"x": -0.16, "y": 0.12, "radius": 0.3, "zoom": 30,
+          "on": {"who": "douglas", "point": "tooth"}}}
+{"action": "window", "id": "douglas",
+ "lens": {"x": -1.1, "y": 0.9}, "frames": 6}
+{"action": "window", "id": "douglas", "lens": null}
+\end{verbatim}
+
+\texttt{x}, \texttt{y}: its place on the glass, as fractions of the
+tile from its center; \texttt{radius}: of the tile's height;
+\texttt{zoom}: how many times closer than the window; \texttt{on}: a
+point of a figure, followed frame by frame (a joint, or a point an
+animal's parts hang on; a swimmer has \texttt{tooth}), or \texttt{at}:
+a fixed point. A second \texttt{lens} without \texttt{on} or
+\texttt{at} moves the bubble on the glass; past the window's edge it is
+cut off. \texttt{null} takes it off.
+
+\paragraph{The validator.} \texttt{bad-grid}, \texttt{bad-window}
+(no grid declared, an unknown window, a malformed key, strips that
+overlap, a camera that sees past its strip), \texttt{missing-reference}
+(a lens on nobody), \texttt{window-state} (warnings: a second join, a
+change to a window that has not joined, a \texttt{grid} step before any
+window has joined), \texttt{unknown-key}.
+
+\paragraph{Trace and Blender.} Figures, props and bubbles are traced as
+always, in stage coordinates. A trace with a grid has the key
+\texttt{"grid"}: each window's strip, label, camera moves, the frames
+it joined, its video, muted and caption rows and its \texttt{members};
+the \texttt{layouts}, the banner rows, the lenses, and the events
+(\texttt{grid\_opened}, \texttt{window\_joined}, \texttt{video\_on},
+\texttt{muted}, \texttt{grid\_shows}, \texttt{banner},
+\texttt{lens\_on}, ...), which are in the event stream too.
+\texttt{trace\_replay.Replay} reads it (\texttt{windows\_shown},
+\texttt{window}, \texttt{viewports}, \texttt{screen\_point},
+\texttt{chrome}, \texttt{banner}), and the frame probe writes the
+viewports Manim drew through. \texttt{trace2blender.py} builds a scene
+per window (\texttt{PAM.win.<id>}: its members linked in, its own level
+orthographic camera, lights and world, and a holdout matte whose hole is
+the part of the stage the window shows; a window with a sea creature
+gets bluer light and a sheet of water), a scene per lens
+(\texttt{PAM.lens.<n>}), the furniture (\texttt{PAM.grid}) and the
+screen's cards (\texttt{PAM.screen}), and lays them over one another in
+the main scene's compositor. The mattes need EEVEE or Cycles;
+\texttt{-{}-no-grid} builds one scene as before. Parity, in
+\texttt{tests/test\_c6a.py}: tiles, window cameras and the lens 0.002,
+a figure on the screen through its window 0.005, for the clip of
+\texttt{galleries/staging/} and the film.
+
+\paragraph{A riding prop on a curved path.} A prop on a socket of a
+figure (a wetsuit in a mouth) that follows it along a curve during one
+move is traced frame by frame when one straight move would be more than
+0.004 off; a prop on a plain joint is traced as before.
 
 \chapter{Character Properties
 Reference}\label{character-properties-reference}

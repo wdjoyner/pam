@@ -23,6 +23,7 @@ place, so that a change shows up where it is easy to see (the plan's
 | `sea/sea_fish_dolphin.json` | Phase C5b: a fish; a `school` of nine (a layered prop) that drifts, scatters and gathers; a dolphin that swims in, leaps, stands on its tail, talks and breathes |
 | `sea/sea_clam.json` | Phase C5b: a clam whose `mouth_open` is its shell: it opens, looks about, talks, snaps shut, takes a chunk of wetsuit inside (its `inside` socket), rocks, and lets it float away |
 | `sea/sea_octopus.json` | Phase C5b: an octopus rests and talks, `crawl_to`, reaches for a pearl with one arm (`constrain` on `a4_5`: FABRIK), takes it, `jet_to`, drifts down (`swim_to`) and waves |
+| `staging/meeting_grid.json` | Phase C6a: a video-meeting grid (`pam/panels.py`): three windows, each a camera on its own strip of the stage, that join one by one with a BOOP!; a fourth with its video off and a caption, which leaves again; a window's own camera pushing in; a bubble on a shark's lens that magnifies one tooth and is brushed off the glass; speaker view, with a cloud of bubbles that hides the shark and stays inside his window; everybody muted under a banner |
 
 `costume/contact_sheet.png` is the costume gallery as it rendered when
 it was made (six frames), `costume/region_contact_sheet.png` the
@@ -31,7 +32,7 @@ gallery.  `actions/contact_sheet.png` has one row of four frames for
 each clip of the action gallery, and `props/contact_sheet.png` is the
 prop gallery. `actions/c4b_contact_sheet.png` has a row for each of
 the two Phase C4b action clips, and `props/balak_contact_sheet.png` is
-the Balak and Balaam gallery (six frames). `actions/c4b2_contact_sheet.png` has a row for each of the two Phase C4b2 clips, and `animals/contact_sheet.png` a row for each of the two Phase C5a clips. `sea/contact_sheet.png` has a row of four frames for each of the four Phase C5b clips.
+the Balak and Balaam gallery (six frames). `actions/c4b2_contact_sheet.png` has a row for each of the two Phase C4b2 clips, and `animals/contact_sheet.png` a row for each of the two Phase C5a clips. `sea/contact_sheet.png` has a row of four frames for each of the four Phase C5b clips. `staging/contact_sheet.png` has twelve frames of the Phase C6a clip.
 
 ```bash
 # from the repository root
@@ -51,5 +52,9 @@ each has a golden trace too. `tests/test_c4b2.py` does the same for the two
 Phase C4b2 clips, and traces and builds the five scenes of
 `projects/balak-balaam`; `tests/test_c5a.py` for the two Phase C5a
 clips (with the frame probe: where Manim drew each animal's parts). `tests/test_c5b.py` does the same for the four Phase C5b
-clips of `sea/` (each with a golden trace), and traces and builds
-`projects/quarantine-dogs`.
+clips of `sea/` (each with a golden trace). `tests/test_c6a.py` validates
+and traces the Phase C6a clip of `staging/` with the frame probe (the
+windows and the lens Manim drew through, against the replay), builds it
+in Blender (a scene per window, composited), and traces and builds
+`projects/quarantine-dogs`, which is staged on a grid; the clip has a
+golden trace.

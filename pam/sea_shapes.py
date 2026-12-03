@@ -657,6 +657,11 @@ def _swimmer_parts(J, B, sign, k, R, F):
             parts.append({"name": f"teeth_{row}", "kind": "ring",
                           "points": pts, "color": _c(B, "teeth", "#ffffff"),
                           "z": 6.08, "corners": True})
+            if row == "upper":
+                # (Phase C6a) one tooth, for a bubble on the lens to
+                # magnify: the middle of the third upper tooth
+                xt = (2 / nt - 0.5) * 1.7 * mw + 0.85 * mw / nt
+                A["tooth"] = edge + taum * xt - nmth * th_row * 0.5
         S["teeth"] = th
     # the eye
     E = B.get("eye") or {}

@@ -4,11 +4,14 @@ Phase C5b: the sea creatures.  The three families and their builds
 and the body step, FABRIK (pam/constraints.py), swim_to, jet_to,
 crawl_to and breathe (pam/sea_macros.py), the underwater set
 (pam/props_sea.py), a quadruped build that turns round, the four clips
-of the sea gallery, and test film 3 (projects/quarantine-dogs).
+of the sea gallery, and the project of test film 3
+(projects/quarantine-dogs): compiled, its script copy recorded, its
+backdrops behind the figures.  (The film itself is traced and built in
+tests/test_c6a.py, which staged it on the meeting grid.)
 
 The first tests need no renderer.  The traced ones record the four
-clips with the frame probe (in parallel) and the film; the Blender ones
-need bpy or a blender program.
+clips with the frame probe (in parallel); the Blender ones need bpy or
+a blender program.
 """
 import hashlib
 import json
@@ -1020,146 +1023,6 @@ def test_blender_builds_each_family(traced, tmp_path):
 
 
 # ── the film ─────────────────────────────────────────────────────────────
-
-@pytest.fixture(scope="module")
-def film(tmp_path_factory):
-    tmp = tmp_path_factory.mktemp("quarantine_dogs")
-    return _trace_all(tmp, {"scene1": (PROJECT / "scene1.json",
-                                       (PROJECT / "pam_sidecar.json",))})
-
-
-ROOMS = {"polly": (-7.1, -3.55), "randy": (-3.55, 0.0),
-         "douglas": (0.0, 3.55), "clam": (0.0, 3.55),
-         "mr_mio": (3.55, 7.1)}
-
-
-def test_the_film_plays_every_gag(film):
-    """The completion test, second half: Polly, Randy, Douglas, the
-    clam, the fish and Mr. Mio all perform."""
-    T, log, _ = film["scene1"]
-    r = tr.Replay(T)
-    n = _n(T)
-    assert "skipping" not in log
-    cast = T["cast"]
-    assert sorted(cast) == ["clam", "douglas", "mr_mio", "polly", "randy"]
-    assert cast["polly"]["animal"]["build"] == "poodle"
-    assert cast["randy"]["animal"]["build"] == "retriever"
-    assert cast["douglas"]["animal"]["build"] == "dogshark"
-    assert cast["clam"]["animal"]["family"] == "clam"
-    assert cast["mr_mio"]["animal"]["style"]["markings"] == "points"
-    # everybody who has lines talks, the mouth moving under the bubble
-    for who in ("polly", "randy", "douglas", "mr_mio"):
-        assert len(_talk_frames(T, who)) > 40, who
-    # Polly laps at her bowl
-    lap = _block(T, "lap_polly_quarantini")
-    bowl = tt.prop_object(T, "quarantini")
-    top = r.prop(bowl, lap["f0"])["box"]
-    near = min(math.dist(r.animal_points("polly", f)["mouth"],
-                         (top[0], top[1] + top[3] / 2))
-               for f in range(lap["f0"], lap["f1"]))
-    assert near < 0.12
-    # Randy turns round, bolts to the window and barks; comes back; and
-    # scratches: one ear flopped, then both the other way
-    bolt = _block(T, "s01_bolts")
-    assert r.face("randy", bolt["f1"])["facing"] == "left"
-    assert r.joints("randy", bolt["f1"])["head"][0] < -2.3
-    back = _block(T, "s01_returns")
-    assert r.face("randy", back["f1"])["facing"] == "right"
-    ears = [row.get("ears") for _, row in T["faces"]["randy"]]
-    assert [95.0, 170.0] in ears and [-95.0, -95.0] in ears
-    sc = _block(T, "scratch_ear_randy")
-    assert min(math.dist(r.joints("randy", f)["rl_paw"],
-                         r.animal_points("randy", f)["ear_near_base"])
-               for f in range(sc["f0"], sc["f1"])) < 0.12
-    # Douglas: the wetsuit from his teeth to his fin, behind the clam,
-    # into the clam, and up past his nose at the end
-    suit = tt.prop_object(T, "wetsuit")
-    tos = [a.get("to") for _, a in suit["attachments"]]
-    assert tos == ["douglas", "douglas", None, "clam", None]
-    assert [a.get("socket") for _, a in suit["attachments"]][:2] == [
-        "mouth", "fin"]
-    assert r.prop(suit, n - 1)["box"][1] > r.animal_points(
-        "douglas", n - 1)["snout_tip"][1]
-    # he growls twice and barks, and breathes bubbles three times and a
-    # cloud of them
-    ids = [b["id"] for b in T["blocks"]]
-    for bid in ("s01_rumble", "s01_rumble_again"):
-        g = _block(T, bid)
-        low = [r.face("douglas", f)["mouth_open"]
-               for f in range(g["f0"] + 6, g["f0"] + 17)]
-        assert 0.1 < min(low) and max(low) < 0.4, bid
-        assert any(it["params"].get("pose") == "upright_growl"
-                   for it in g["items"] if it["action"] == "morph")
-    assert "bark_douglas" in ids
-    breaths = [s for s in T["prop_states"] if s["name"] == "breath"][0]
-    assert max(d["puff"] for _, d in breaths["display"]) >= 12
-    cloud = [s for s in T["prop_states"] if s["name"] == "cloud"][0]
-    assert max(d["puff"] for _, d in cloud["display"]) >= 12
-    # the clam snaps shut at each growl, and holds the wetsuit
-    shuts = [f for f in range(1, n)
-             if r.face("clam", f - 1)["mouth_open"] > 0.3
-             and r.face("clam", f)["mouth_open"] == 0.0]
-    assert len(shuts) >= 4
-    # the fish scatter (twice) and drift
-    fish = [s for s in T["prop_states"] if s["name"] == "fish"][0]
-    sc = [d["scatter"] for _, d in fish["display"]]
-    assert sc.count(3) == 2 and sc[-1] == 3
-    # Mr. Mio comes on last, in a bow tie (worn at his collar from the
-    # frame he appears, where Manim draws it), and clicks his mouse
-    first = {who: min(f for f in range(n) if r.figure_opacity(who, f) > 0.5)
-             for who in cast}
-    assert first["polly"] < first["randy"] < first["douglas"] \
-        < first["mr_mio"]
-    tie = tt.prop_object(T, "mr_mio_bow_tie")
-    assert r.prop(tie, n - 1)["visible"]
-    assert tie["attachments"][0][1]["socket"] == "collar"
-    for f in range(first["mr_mio"] + 6, n, 40):
-        assert math.dist(r.prop(tie, f)["box"][:2],
-                         r.joints("mr_mio", f)["neck"]) < 0.25, f
-    assert any(it["params"].get("pose") == "cat_paw_tap"
-               for b in T["blocks"] for it in b["items"]
-               if it["action"] == "morph") or "cat_paw_tap" in json.dumps(
-                   T["actions"])
-
-
-def test_everybody_keeps_to_their_own_room(film):
-    """Spacing, as tests/test_c4b2.py::crowded checks it for the people
-    of Balak and Balaam: here each performer has a room 3.55 wide, and
-    on no frame does anything drawn of one of them (its joints and the
-    points its parts hang on) reach into a neighbor's room or touch
-    another performer, but for Douglas and his clam, who share a room
-    and never touch."""
-    T, _, _ = film["scene1"]
-    r = tr.Replay(T)
-    n = _n(T)
-
-    def box(who, f):
-        pts = list(r.joints(who, f).values())
-        A = r.animal_points(who, f) or {}
-        pts += [v for k, v in A.items() if not k.startswith("_")]
-        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
-        return min(xs), min(ys), max(xs), max(ys)
-
-    bad = []
-    for f in range(0, n + 1, 2):
-        boxes = {who: box(who, f) for who in T["cast"]
-                 if r.figure_opacity(who, f) > 0.5}
-        for who, b in boxes.items():
-            lo, hi = ROOMS[who]
-            if b[0] < lo + 0.02 or b[2] > hi - 0.02:
-                bad.append((f, who, "leaves its room"))
-        names = sorted(boxes)
-        for i, a in enumerate(names):
-            for c in names[i + 1:]:
-                A, B = boxes[a], boxes[c]
-                if A[0] < B[2] + 0.05 and B[0] < A[2] + 0.05 \
-                        and A[1] < B[3] + 0.05 and B[1] < A[3] + 0.05:
-                    bad.append((f, a, c))
-    assert bad == []
-
-
-def test_blender_parity_of_the_film(film, tmp_path):
-    """The film built with --parity, against the replay of its trace:
-    joints, every animal's points, every prop."""
-    from test_c4b2 import _parity
-    _parity(film["scene1"][0], "scene1", tmp_path)
+# Phase C6a restaged projects/quarantine-dogs on the video-meeting grid.
+# Its completion test, its spacing check (now window by window) and its
+# Blender parity are in tests/test_c6a.py.

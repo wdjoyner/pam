@@ -2519,6 +2519,169 @@ A sea creature's cast entry has `"animal": {"family": "swimmer" | "clam" | "octo
 
 `trace2blender.py` keys an empty on each of those points and hangs the pieces on them, as it does a land animal's: a swimmer's body is a tube of tapered segments along its drawn spine, so the swim wave runs down it, with its fins, tail, eye and mouth; a clam is two shells on its hinge, the upper one stretched to the keyed upper lip; an octopus is a mantle and eight arms of five segments each, which follow the traced joints, FABRIK's included. Nothing of the skeleton is built. `water`, `seabed` and `seaweed` stand at the back wall. `tests/test_c5b.py` holds every joint to 0.002 and every point to 0.005 against the replay, for the four clips and the film.
 
+## The video-meeting grid: windows, lens bubbles and banners (Phase C6a)
+
+Phase C6a of `pam-characters-wardrobe-props_plan.tex` is multi-panel staging: the frame divided into the windows of a video meeting. Test film 3, *Quarantine Dogs* (`projects/quarantine-dogs`), is staged on it.
+
+### The idea
+
+A **window** is a camera on a strip of the stage, shown in a tile of the frame.
+
+- The sets stay on one stage, in one coordinate system. Each window has a **strip** of it, `[x0, x1]`, which is that window's own small stage: its set, its backdrop, its performers. Strips do not overlap, and whatever stands in a strip (a figure, a prop, a speech bubble) is a *member* of the window. The stage may be as wide as the strips need; nothing ever shows two of them at once.
+- Each window has its own **camera**, `{"x", "y", "width"}`: the rectangle of the stage it shows, 16 wide to 9 high. It can move.
+- The windows that are shown are laid out as **tiles**: one fills the frame, two stand side by side, three or four make a 2 × 2 (the third centered under the first two), five or six a 3 × 2. A window draws its part of the stage in its tile, cut off at the tile's edges.
+- Over each tile lies its **furniture**: a border, a lower-third label, a muted mark; a gray panel with the participant's name when the video is off; a caption. The grid can carry a banner.
+
+`pam/panels.py` has all the geometry and needs neither Manim nor Blender; the player, `trace_replay.py` and `trace2blender.py` read the same file.
+
+### `meeting_grid`: the windows
+
+```json
+{"action": "meeting_grid", "id": "meeting", "windows": {
+  "polly":   {"label": "Payroll",   "strip": [-4.5, 4.5],
+              "camera": {"x": 0.05, "y": -1.35, "width": 5.3333}},
+  "randy":   {"label": "Receiving", "strip": [4.5, 13.5],
+              "camera": {"x": 9.0, "y": -1.35, "width": 5.3333}},
+  "douglas": {"label": "Security",  "strip": [13.5, 22.5],
+              "camera": {"x": 18.0, "y": -1.05, "width": 6.0}},
+  "mr_mio":  {"label": "CEO", "name": "Mr. Mio", "strip": [22.5, 31.5],
+              "camera": {"x": 27.2, "y": -1.35, "width": 5.3333},
+              "video": false}}}
+```
+
+It declares the windows and shows nothing: the grid opens when its first window joins. The order of the windows is the order of their tiles.
+
+| Key (of a window) | Meaning |
+|---|---|
+| `strip` | `[x0, x1]`, its part of the stage (required) |
+| `camera` | `{"x", "y", "width"}`: what it shows at first (default: the whole strip, centered on y = 0); it must not see past the strip |
+| `label` | its lower-third label |
+| `name` | the name on its gray panel while the video is off (default: the label, or the window's id) |
+| `video` | `false`: it joins with its video off |
+| `muted` | `true`: it joins muted |
+
+On the step itself: `id`, and the grid's colors and spacing (`background`, `border`, `off_color`, `label_fill`, `label_color`, `banner_fill`, `banner_color`, `muted_color`, `gap`, `margin`).
+
+Until the grid opens, the main camera sees the stage as always; a scene can begin in one of the rooms (the film's first shot is Polly's living room) and become a meeting. When the grid opens, the main camera goes to the full frame and stays there, and the background becomes the grid's.
+
+### `window`: one window
+
+```json
+{"action": "window", "id": "randy", "join": true, "word": "BOOP!"}
+{"action": "window", "id": "mr_mio", "video": "on"}
+{"action": "window", "id": "mr_mio", "caption": "\"Can you see me?\"", "frames": 22}
+{"action": "window", "id": "randy", "camera": {"x": 9.6, "y": -1.6, "width": 3.2}, "frames": 8}
+```
+
+| Key | What it does | Frames it takes |
+|---|---|---|
+| `join: true` | the window joins: its tile pops in, and the others glide to their new places | `frames`, default 4 |
+| `leave: true` | it leaves, and the others close up | `frames`, default 6 |
+| `word` | a word flashed in the middle of the tile for 8 frames (`BOOP!`, `CLICK`) | none |
+| `video` | `"on"` or `"off"`: off is a gray panel with the name | none |
+| `muted` | `true` or `false`: the muted mark in the label | none |
+| `camera` | the window's own camera goes to `{"x", "y", "width"}` (any of them) | `frames`, default 0: a cut |
+| `caption` | words on the tile (a voice from a window whose video is off) | `frames`, default 20; then it goes |
+| `lens` | a bubble on the lens, below | |
+
+A step may carry several of these. It also takes the usual sound keys (`sfx` ...), so a join can play a sound file as well as flash its word.
+
+### `grid`: the whole grid
+
+```json
+{"action": "grid", "show": "douglas", "frames": 0}
+{"action": "grid", "show": "all"}
+{"action": "grid", "mute_all": true, "but": "mr_mio"}
+{"action": "grid", "banner": "The host has muted all participants."}
+```
+
+| Key | What it does |
+|---|---|
+| `show` | which windows are shown: one, a list, or `"all"` (every window that has joined). The tiles glide to the new layout over `frames` (default 6; 0: a cut). One window shown alone fills the frame: speaker view. |
+| `banner` | a banner at the top of the frame, until `"banner": null`; with `"hold": n` it goes by itself after *n* frames |
+| `mute_all` | mutes (or unmutes) every window, `but` the ones named |
+| `close: true` | the grid closes and the frame is the main camera's again; `open: true` opens it again |
+
+All three steps can be steps of a timed `parallel` block (with `at`).
+
+### Shots on a grid
+
+While a grid is open, a `CAMERA` note of the screenplay (a `_subscene_marker`) chooses the windows instead of moving the main camera:
+
+- `SUBJECT=ensemble` (or none) shows every window that has joined;
+- a subject that is a character or a prop shows the window it stands in, and several joined with `+` show theirs (`SUBJECT=Douglas` is speaker view on Douglas);
+- `MOVE=static` is a cut, any other move glides over 6 frames; `FRAMING`, `MARGIN` and `fit` have no meaning on a grid.
+
+A subject whose window has not joined yet is remembered: the layout follows as soon as it joins.
+
+### Inside a window
+
+A window draws its stage larger than a full frame would (the tile's width over its camera's). Two sizes are therefore given **for the screen** for whatever stands in a window of an open grid:
+
+- a `say` line's `bubble_scale` (a shot's `BUBBLE`): 0.7 is 0.7 of the usual bubble on the screen, whatever the window's magnification when the line starts;
+- a `sound_cue`'s `font_size`.
+
+A speech bubble is kept inside what its speaker's window shows: moved in from the sides and down from the top. A performer who leaves the window's view (Randy bolting out of frame) is still in its strip, and his bubble stays in the window.
+
+Muted barking needs nothing new: a `bark` without `text` moves the mouth and shows no bubble, and the window's label carries the muted mark.
+
+### Effects inside a window
+
+**A cloud of bubbles** is the `bubbles` prop of Phase C5b; in a window it is cut off at the tile, so it can fill one window and no other. Two new keys of the prop make a cloud that hides somebody: `"opacity"` (how solid each bubble is; 0.28 as always by default) and `"front": true` (the bubbles are drawn over the figures at their depth; like every prop at a figure's depth they are under them otherwise). Start it at the foot of the window and count its `puff` up:
+
+```json
+"cloud": {"type": "bubbles", "x": 18.0, "y": 0.6, "count": 150, "spread": 6.4,
+          "rise": 4.6, "size": 0.28, "steps": 9, "opacity": 0.62, "front": true,
+          "display": {"puff": 0}}
+```
+
+**A bubble stuck on the lens** is a `lens`: a round window on the glass of a window, with a camera of its own that looks at one point of the stage many times closer.
+
+```json
+{"action": "window", "id": "douglas",
+ "lens": {"x": -0.16, "y": 0.12, "radius": 0.3, "zoom": 30,
+          "on": {"who": "douglas", "point": "tooth"}}}
+{"action": "window", "id": "douglas", "lens": {"x": -1.1, "y": 0.9}, "frames": 6}
+{"action": "window", "id": "douglas", "lens": null}
+```
+
+| Key | Meaning |
+|---|---|
+| `x`, `y` | where it is on the glass, as fractions of the tile from its center (the edges are at −0.5 and 0.5) |
+| `radius` | of the tile's height (default 0.22) |
+| `zoom` | how many times closer than the window (default 3) |
+| `on` | `{"who", "point"}`: a point of a figure, followed frame by frame (a joint, or a point an animal's parts hang on: `mouth`, `snout_tip`, a swimmer's `tooth`) |
+| `at` | `[x, y]`: a fixed point of the stage instead |
+
+A second `lens` without `on` or `at` moves the bubble on the glass (over `frames`); past the window's edge it is cut off, so sliding it out of the tile brushes it away. `null` takes it off. The old `lens_bubble` prop (a drawn tooth) is still there.
+
+### What the validator checks
+
+A `window` or `grid` step with no `meeting_grid` before it, a window the grid does not have, a step that changes nothing, a malformed `video`, `camera`, `lens` or `show` (`bad-window`, `bad-grid`); strips that overlap, a camera that sees past its strip (`bad-grid`); a lens on a character the scene does not have (`missing-reference`); a window that joins twice, a change to a window that has not joined, a lens taken off that is not on, a `grid` step before any window has joined (`window-state`, warnings); keys the steps do not use (`unknown-key`).
+
+### The gallery
+
+`galleries/staging/meeting_grid.json`: three windows that join one by one, a fourth with its video off and a caption that leaves again, a window's camera pushing in, a lens on a shark's tooth brushed off the glass, speaker view with a cloud of bubbles, everybody muted under a banner. `galleries/staging/contact_sheet.png` has twelve frames of it.
+
+### In the trace and in Blender
+
+Figures, props and bubbles are traced as always, in stage coordinates. A trace of a screenplay with a `meeting_grid` has one more key, `"grid"` (the block `pam/panels.py` describes): for each window its `strip`, `label`, `camera` (its first place and its moves), the frames it `joined`, its `video` and `muted` rows, its `captions`, and its `members` (the figures, prop objects, bubbles and sound words that stand in its strip); the `layouts` (which windows are shown from which frame, and how long the tiles take to get there), the `banner` rows, the `lenses`, the words, and its `events`, which are in the trace's event stream too (`grid_opened`, `window_joined`, `video_on`, `muted`, `grid_shows`, `banner`, `lens_on` ...). A card drawn on the screen and not on the stage (`on_screen_text`, a caption, a `screen_fade`) has `"screen": true`.
+
+`trace_replay.Replay` reads it: `windows_shown(frame)`, `window(id, frame)` (tile, camera, video, muted, caption), `viewports(frame)` (the windows and lenses the stage is drawn through), `screen_point(id, frame, p)` (where a point of the stage falls on the frame), `chrome(frame)` (the furniture), `banner(frame)`. The frame probe (`PAM_TRACE_FRAMES`) writes the viewports Manim drew through on each frame.
+
+`trace2blender.py` builds each window as a small scene of its own and composites them, as the plan asks:
+
+- `PAM.win.<id>`: the window's members (the same objects the main scene has, linked), its own level orthographic camera, lights and world. The camera is as wide as the whole frame seen at the window's magnification, placed so that the window's part of the stage falls on its tile; a holdout matte with a hole the shape of that part cuts the rest away. A window with a sea creature in it gets bluer light, a bluer world and a sheet of water in front of its stage.
+- `PAM.lens.<n>`: the same members once more, closer, through a round hole, with the bubble's rim; a second matte keeps it inside its window's tile.
+- `PAM.grid`: the furniture. `PAM.screen`: the cards drawn on the screen.
+- The main scene's compositor lays them over one another: its own render (the stage seen directly, before the grid opens), the grid's background while it is open, the windows, the lenses, the furniture, the screen.
+
+Rendering the main scene renders them all. The mattes need EEVEE or Cycles (the default look). `--no-grid` builds the one scene as before. `tests/test_c6a.py` holds every tile, every window camera and the lens to 0.002, and a figure's place on the screen through its window to 0.005, against the replay, on every frame.
+
+### A riding prop on a curved path
+
+A prop that a `prop_transition` put on a socket of a figure (a chunk of wetsuit in a mouth) and that follows it along a curve during one move was traced as one straight move, up to 0.05 from where Manim drew it. Such a move is now written frame by frame when the straight line would be more than 0.004 off. A prop held on a plain joint is traced as before.
+
 ## Checking a screenplay first
 
 `pam-validate scene.json` checks all of the above without rendering. `pam-validate scene.json --frames` also lists every duration in the screenplay that is not a whole number of frames at 15 fps, with the value it rounds to.

@@ -1,0 +1,558 @@
+[
+ {
+  "_comment": "The staging gallery (Phase C6a, pam/panels.py): a video-meeting grid. Three windows, each a camera on its own strip of the stage, 9 wide: a poodle's room, a retriever's, a dog shark's seabed; a fourth whose video is off. The poodle's window joins and opens the grid, alone in the frame; the others join one by one with a BOOP! and the tiles are laid out again; the fourth is a gray panel with a caption, then leaves. A window's own camera pushes in and pulls back. A bubble sticks to the shark's lens and magnifies one tooth (a lens), and is brushed off; a cloud of bubbles hides him and stays inside his window. A shot of one of them (grid show) fills the frame with that window. Everybody is muted, the banner says so, and they bark with no bubbles. galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#1d2026"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "ada": {
+    "figure_type": "quadruped",
+    "build": "poodle",
+    "scale": 0.5,
+    "facing": "right",
+    "offset": [
+     -0.3,
+     -1.45,
+     0
+    ],
+    "style": {
+     "highlight_color": "#2e2a26"
+    }
+   },
+   "rex": {
+    "figure_type": "quadruped",
+    "build": "retriever",
+    "scale": 0.42,
+    "facing": "right",
+    "offset": [
+     8.8,
+     -1.95,
+     0
+    ]
+   },
+   "finn": {
+    "figure_type": "swimmer",
+    "build": "dogshark",
+    "scale": 0.4,
+    "facing": "left",
+    "offset": [
+     18.5,
+     -0.75,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "action": "meeting_grid",
+  "id": "meeting",
+  "windows": {
+   "ada": {
+    "label": "Payroll",
+    "strip": [
+     -4.5,
+     4.5
+    ],
+    "camera": {
+     "x": 0.0,
+     "y": -1.35,
+     "width": 5.3333
+    }
+   },
+   "rex": {
+    "label": "Receiving",
+    "strip": [
+     4.5,
+     13.5
+    ],
+    "camera": {
+     "x": 9.0,
+     "y": -1.35,
+     "width": 5.3333
+    }
+   },
+   "finn": {
+    "label": "Security",
+    "strip": [
+     13.5,
+     22.5
+    ],
+    "camera": {
+     "x": 18.0,
+     "y": -1.05,
+     "width": 6.0
+    }
+   },
+   "boss": {
+    "label": "CEO",
+    "name": "The Boss",
+    "strip": [
+     22.5,
+     31.5
+    ],
+    "video": false
+   }
+  }
+ },
+ {
+  "action": "props",
+  "rt": 0.2,
+  "items": {
+   "ada_wall": {
+    "type": "backdrop",
+    "x": 0,
+    "y": -2.6,
+    "width": 9,
+    "height": 6.6,
+    "color": "#ead9be",
+    "depth": -6
+   },
+   "ada_floor": {
+    "type": "backdrop",
+    "x": 0,
+    "y": -4.0,
+    "width": 9,
+    "height": 1.4,
+    "color": "#a9825a",
+    "depth": -5.5
+   },
+   "rex_wall": {
+    "type": "backdrop",
+    "x": 9,
+    "y": -2.6,
+    "width": 9,
+    "height": 6.6,
+    "color": "#d3e3d6",
+    "depth": -6
+   },
+   "rex_floor": {
+    "type": "backdrop",
+    "x": 9,
+    "y": -4.0,
+    "width": 9,
+    "height": 1.4,
+    "color": "#8c7355",
+    "depth": -5.5
+   },
+   "water": {
+    "type": "water",
+    "x": 18,
+    "y": 0.7,
+    "width": 9,
+    "height": 6.6,
+    "depth": -6
+   },
+   "seabed": {
+    "type": "seabed",
+    "x": 18,
+    "y": -2.6,
+    "width": 9,
+    "height": 1.4,
+    "depth": -5.5
+   },
+   "weed": {
+    "type": "seaweed",
+    "x": 19.9,
+    "y": -2.6,
+    "height": 1.3,
+    "depth": -1
+   },
+   "cloud": {
+    "type": "bubbles",
+    "x": 18.0,
+    "y": 0.6,
+    "count": 150,
+    "spread": 6.4,
+    "rise": 4.6,
+    "size": 0.28,
+    "steps": 9,
+    "opacity": 0.62,
+    "display": {
+     "puff": 0
+    },
+    "front": true
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "ada",
+  "rt": 0.2,
+  "pose": "dog_sitting"
+ },
+ {
+  "action": "fade_in",
+  "who": "rex",
+  "rt": 0.2,
+  "pose": "dog_sitting"
+ },
+ {
+  "action": "fade_in",
+  "who": "finn",
+  "rt": 0.2
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ },
+ {
+  "action": "window",
+  "id": "ada",
+  "join": true,
+  "frames": 6
+ },
+ {
+  "action": "say",
+  "who": "ada",
+  "text": "Is anybody else here yet?",
+  "side": "right",
+  "bubble_scale": 0.9,
+  "frames": 24
+ },
+ {
+  "action": "window",
+  "id": "rex",
+  "join": true,
+  "word": "BOOP!"
+ },
+ {
+  "action": "say",
+  "who": "rex",
+  "text": "Just me.",
+  "side": "right",
+  "bubble_scale": 0.7,
+  "frames": 18
+ },
+ {
+  "action": "window",
+  "id": "finn",
+  "join": true,
+  "word": "BOOP!"
+ },
+ {
+  "action": "say",
+  "who": "finn",
+  "text": "Morning. Sorry I'm late.",
+  "side": "left",
+  "bubble_scale": 0.7,
+  "frames": 22
+ },
+ {
+  "action": "window",
+  "id": "boss",
+  "join": true,
+  "word": "BOOP!"
+ },
+ {
+  "action": "window",
+  "id": "boss",
+  "caption": "\"Can you see me?\"",
+  "frames": 18
+ },
+ {
+  "action": "window",
+  "id": "boss",
+  "leave": true
+ },
+ {
+  "action": "window",
+  "id": "rex",
+  "camera": {
+   "x": 9.6,
+   "y": -1.6,
+   "width": 3.2
+  },
+  "frames": 8
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ },
+ {
+  "action": "window",
+  "id": "rex",
+  "camera": {
+   "x": 9.0,
+   "y": -1.35,
+   "width": 5.3333
+  },
+  "frames": 8
+ },
+ {
+  "action": "parallel",
+  "id": "lens_gag",
+  "do": [
+   {
+    "action": "face",
+    "who": "finn",
+    "mouth_open": 0.5,
+    "frames": 3
+   },
+   {
+    "action": "window",
+    "id": "finn",
+    "lens": {
+     "x": -0.16,
+     "y": 0.12,
+     "radius": 0.3,
+     "zoom": 30.0,
+     "on": {
+      "who": "finn",
+      "point": "tooth"
+     }
+    },
+    "at": 3
+   },
+   {
+    "action": "wait",
+    "frames": 12,
+    "at": 3
+   },
+   {
+    "action": "morph",
+    "who": "finn",
+    "pose": "upright_fin_up",
+    "frames": 4,
+    "at": 15
+   },
+   {
+    "action": "window",
+    "id": "finn",
+    "lens": {
+     "x": -1.1,
+     "y": 0.9
+    },
+    "frames": 6,
+    "at": 19
+   },
+   {
+    "action": "morph",
+    "who": "finn",
+    "pose": "upright",
+    "frames": 5,
+    "at": 25
+   },
+   {
+    "action": "face",
+    "who": "finn",
+    "mouth_open": 0.0,
+    "frames": 3,
+    "at": 25
+   }
+  ]
+ },
+ {
+  "action": "window",
+  "id": "finn",
+  "lens": null
+ },
+ {
+  "action": "grid",
+  "show": "finn",
+  "frames": 0
+ },
+ {
+  "action": "parallel",
+  "id": "engulfed",
+  "do": [
+   {
+    "action": "morph",
+    "who": "finn",
+    "pose": "upright_bark",
+    "frames": 4
+   },
+   {
+    "action": "face",
+    "who": "finn",
+    "mouth_open": 1.0,
+    "frames": 3,
+    "at": 1
+   },
+   {
+    "action": "prop_transition",
+    "prop": "cloud",
+    "display": {
+     "puff": 1
+    },
+    "at": 4
+   },
+   {
+    "action": "prop_transition",
+    "prop": "cloud",
+    "display": {
+     "puff": 2
+    },
+    "at": 6
+   },
+   {
+    "action": "prop_transition",
+    "prop": "cloud",
+    "display": {
+     "puff": 3
+    },
+    "at": 8
+   },
+   {
+    "action": "prop_transition",
+    "prop": "cloud",
+    "display": {
+     "puff": 4
+    },
+    "at": 10
+   },
+   {
+    "action": "prop_transition",
+    "prop": "cloud",
+    "display": {
+     "puff": 5
+    },
+    "at": 12
+   },
+   {
+    "action": "prop_transition",
+    "prop": "cloud",
+    "display": {
+     "puff": 6
+    },
+    "at": 14
+   },
+   {
+    "action": "prop_transition",
+    "prop": "cloud",
+    "display": {
+     "puff": 7
+    },
+    "at": 16
+   },
+   {
+    "action": "prop_transition",
+    "prop": "cloud",
+    "display": {
+     "puff": 8
+    },
+    "at": 18
+   },
+   {
+    "action": "prop_transition",
+    "prop": "cloud",
+    "display": {
+     "puff": 9
+    },
+    "at": 20
+   },
+   {
+    "action": "prop_transition",
+    "prop": "cloud",
+    "display": {
+     "puff": 10
+    },
+    "at": 22
+   },
+   {
+    "action": "prop_transition",
+    "prop": "cloud",
+    "display": {
+     "puff": 11
+    },
+    "at": 24
+   },
+   {
+    "action": "prop_transition",
+    "prop": "cloud",
+    "display": {
+     "puff": 12
+    },
+    "at": 26
+   },
+   {
+    "action": "prop_transition",
+    "prop": "cloud",
+    "display": {
+     "puff": 13
+    },
+    "at": 28
+   },
+   {
+    "action": "face",
+    "who": "finn",
+    "mouth_open": 0.0,
+    "frames": 3,
+    "at": 30
+   },
+   {
+    "action": "morph",
+    "who": "finn",
+    "pose": "upright",
+    "frames": 4,
+    "at": 30
+   },
+   {
+    "action": "prop_transition",
+    "prop": "cloud",
+    "display": {
+     "puff": 14
+    },
+    "at": 30
+   },
+   {
+    "action": "prop_transition",
+    "prop": "cloud",
+    "display": {
+     "puff": 15
+    },
+    "at": 32
+   },
+   {
+    "action": "prop_transition",
+    "prop": "cloud",
+    "display": {
+     "puff": 16
+    },
+    "at": 34
+   }
+  ]
+ },
+ {
+  "action": "grid",
+  "show": "all"
+ },
+ {
+  "action": "grid",
+  "mute_all": true
+ },
+ {
+  "action": "grid",
+  "banner": "The host has muted all participants."
+ },
+ {
+  "action": "parallel",
+  "id": "silent_barks",
+  "do": [
+   {
+    "action": "bark",
+    "who": "rex",
+    "count": 2,
+    "id": "silent_rex"
+   },
+   {
+    "action": "bark",
+    "who": "ada",
+    "count": 2,
+    "id": "silent_ada",
+    "at": 2
+   }
+  ]
+ },
+ {
+  "action": "grid",
+  "banner": null
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

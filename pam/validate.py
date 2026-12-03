@@ -105,6 +105,7 @@ import os
 from dataclasses import dataclass, field, asdict
 
 from pam import action_specs as specs
+from pam import panels as _panels
 from pam import wardrobe
 
 ERROR = "error"
@@ -243,6 +244,86 @@ class _Validator:
             Finding(level, code, message, index, action, path))
 
     # ── outfits (Phase C2) ───────────────────────────────────────────
+    # ── the video-meeting grid (Phase C6a, pam/panels.py) ────────────
+    _GRID_STEP_KEYS = {
+        "meeting_grid": ("id", "windows") + tuple(_panels.DEFAULTS),
+        "window": ("id", "frames", "at", "beat") + _panels.WINDOW_KEYS,
+        "grid": ("frames", "at", "beat", "but", "hold")
+        + _panels.GRID_KEYS,
+    }
+    _GRID_WINDOW_KEYS = ("label", "name", "strip", "camera", "video",
+                         "muted")
+
+    def check_grid(self, step, act, index, path):
+        """meeting_grid, window, grid: the grid is declared before it
+        is used, a step names a window the grid has, and what it asks
+        for is well formed.  The steps are played on a copy of the
+        grid, so that a later step is checked against what the earlier
+        ones did."""
+        here = path.rstrip(".")
+        sfx = ("sfx", "sfx_delay", "sfx_duration", "sfx_gain",
+               "sfx_trigger", "_comment", "_hint", "action")
+        for k in step:
+            if k not in self._GRID_STEP_KEYS[act] and k not in sfx:
+                self.add(WARNING, "unknown-key",
+                         f"'{act}' does not use '{k}'", index, act,
+                         f"{path}{k}")
+        if act == "meeting_grid":
+            probs = _panels.problems(step)
+            for msg in probs:
+                self.add(ERROR, "bad-grid", msg, index, act, here)
+            wins = step.get("windows")
+            for wid, wspec in (wins.items() if isinstance(wins, dict)
+                               else ()):
+                for k in (wspec if isinstance(wspec, dict) else ()):
+                    if k not in self._GRID_WINDOW_KEYS:
+                        self.add(WARNING, "unknown-key",
+                                 f"a window does not use '{k}'", index,
+                                 act, f"{path}windows.{wid}.{k}")
+            self.grid = None if probs else _panels.new_grid(step, 0)
+            self._grid_clock = 0
+            return
+        G = getattr(self, "grid", None)
+        probs = _panels.step_problems(G, step)
+        for msg in probs:
+            self.add(ERROR, "bad-window" if act == "window" else
+                     "bad-grid", msg, index, act, here)
+        if probs or G is None:
+            return
+        lens = step.get("lens")
+        if isinstance(lens, dict) and isinstance(lens.get("on"), dict):
+            who = lens["on"].get("who")
+            if isinstance(who, str) and not self.world.has(who, "any"):
+                self.add(ERROR, "missing-reference",
+                         f"a lens's 'on' names {who!r}, which is not a "
+                         f"character of the scene", index, act,
+                         f"{path}lens.on.who")
+        wid = step.get("id")
+        f = self._grid_clock
+        if act == "window":
+            on = wid in _panels.joined(G, f)
+            if step.get("join") and on:
+                self.add(WARNING, "window-state",
+                         f"window '{wid}' has joined already", index, act,
+                         here)
+            if not step.get("join") and not on:
+                self.add(WARNING, "window-state",
+                         f"window '{wid}' has not joined yet, so nothing "
+                         f"of this shows", index, act, here)
+            if step.get("lens") is None and "lens" in step \
+                    and _panels.lens_of(G, wid, f) is None:
+                self.add(WARNING, "window-state",
+                         f"window '{wid}' has no bubble on its lens to "
+                         f"take off", index, act, here)
+        elif not _panels.is_open(G, f) and not step.get("open"):
+            self.add(WARNING, "window-state",
+                     "the grid is not open (no window has joined), so "
+                     "nothing of this shows", index, act, here)
+        # (the validator has no clock: each step is played a little
+        # after the one before, which is all the checks above need)
+        self._grid_clock += 100
+        _panels.apply_step(G, step, self._grid_clock)
+
     def check_outfits(self, step, index, path):
         """An ``outfits`` block: named lists of garment items."""
         outs = step.get("outfits")
@@ -1249,6 +1330,9 @@ class _Validator:
                      path.rstrip("."))
 
         w = self.world
+        if act in _panels.GRID_ACTIONS:
+            self.check_grid(step, act, index, path)
+            return
         if act == "outfits":
             self.check_outfits(step, index, path)
             return

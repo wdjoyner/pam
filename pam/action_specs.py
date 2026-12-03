@@ -74,6 +74,8 @@ PLAYER_ACTIONS = frozenset({
     # bubbles, text, sound
     "caption", "clear_all_bubbles", "clear_bubble", "clear_prop_bubble",
     "on_screen_text", "overlay_caption", "sound_cue",
+    # (Phase C6a, pam/panels.py) the video-meeting grid
+    "meeting_grid", "window", "grid",
     # staging and timing
     "end_scene", "focus", "focus_reset", "group_translate", "parallel",
     "set_background", "wait",
@@ -161,6 +163,9 @@ TIMELINE_PLAYER = frozenset({
     "sound_cue",
     # the whole frame fades to a color, or back (Stage 6c)
     "screen_fade",
+    # (Phase C6a) a window joins, leaves, is muted ...; the grid shows
+    # other windows, carries a banner
+    "window", "grid",
 })
 
 
