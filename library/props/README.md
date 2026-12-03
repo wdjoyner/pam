@@ -36,6 +36,11 @@ these files change nothing they draw. They are to props what
 | `steps.json` | `steps` | support | place_on, climb | Phase C4b; the builder measures `foot`, `step1` ... `top` exactly; `climb` (Phase C4b2) goes up and down them |
 | `sign.json` | `sign` | support, text_bearing | read | Phase C4b; read where it stands (Phase C4b2) |
 | `wall.json` | `wall` | support | place_on | Phase C4b2; `top` (role `surface`), `pin` (role `post`: a notice pinned on its face, read where it hangs), `left`, `right`, `foot`; the builder measures them exactly |
+| `blackboard.json` | `blackboard`, `chalkboard` | support, text_bearing | read, write, place_on | Phase C6b; machine `blackboard` (display `shown`: strokes on it); the builder gives exact places for its items' ids, `stroke<k>`, `chalk` and `board`; `write_on` writes it |
+| `pointer.json` | `pointer` | rigid | pick_up, place, give, throw | Phase C6b; its `handle` (role `grip`) and `tip` (role `tip`); `point` aims it |
+| `card.json` | `card`, `playing_card` | rigid, text_bearing | pick_up, place, give, throw, read | Phase C6b; machine `card` (display `face`) |
+| `deck.json` | `deck` | rigid, container | pick_up, place, give, produce | Phase C6b; machine `deck` (display `count`); the cards wait in it, hidden, and leave by its `top` (role `outlet`); `deal` deals them |
+| `graph.json` | `graph` | rigid, text_bearing | read, pick_up, place | Phase C6b; machine `graph` (display `vertices`, `edges`, `cursor`); the builder gives exact places `v<k>`, `e<k>` and its labels |
 
 A prop type with no file here is a plain rigid prop: it affords
 `pick_up`, `place`, `give` and `throw`, and nothing else.

@@ -2817,6 +2817,105 @@ Nothing that validated before is refused now.
 
 Nothing new. A trace records the primitives a macro became; the spray is a layered prop, built in Blender from the same layers and keyed from the same display rows. `tests/test_c6b.py` builds the eleven clips with `--parity` and holds every joint to 0.002 and every prop to 0.005 against the replay.
 
+## Mathematical props, educational actions and the catalog (Phase C6b, second half)
+
+`pam/props_math.py`, `pam/math_shapes.py`, `pam/teaching_macros.py`, `pam/catalog.py`. Everything here is new syntax; nothing that existed is changed.
+
+### The props
+
+Four of the five are layered props, like the taxi meter: drawn once, whole, with a display that shows or hides layers. The pointer is a plain rigid prop.
+
+**`blackboard`** (also `chalkboard`): a board on two legs, standing on `y`. What is to be written on it is declared with it:
+
+```json
+"board": {"type": "blackboard", "x": 0.0, "y": -2.6, "content": [
+  {"id": "thm", "text": "a + b = c", "x": -0.44, "y": 0.3},
+  {"id": "tri", "polyline": [[0.05, -0.32], [0.4, -0.32], [0.4, 0.1], [0.05, -0.32]]},
+  {"id": "o", "circle": [-0.25, -0.15, 0.13]},
+  {"id": "p", "dot": [-0.25, -0.15]}]}
+```
+
+Places on the board are fractions of its width and height from its center (`x` to the right, `y` up, each from -0.5 to 0.5), as a prop description's sockets are. An item is a `text` (its left end at `x`, `y`; `size`: the height of its letters as a fraction of the board's, default 0.13), a `line` (two places), a `polyline` (several), a `circle` (`x`, `y` and a radius as a fraction of the board's height) or a `dot`; `color` on an item. Each item is made of *strokes* (a letter, a segment, a circle, a dot), and the display's **`shown`** is how many strokes, in the order declared, are on the board: 0 is a clean board. So `{"action": "prop_transition", "prop": "board", "display": {"shown": 0}}` wipes it, and a number with `frames` writes or wipes it stroke by stroke with nobody at it. Other keys: `width` (4.2), `height` (2.2), `raise` (how far its bottom edge is above `y`: 1.6), `color`, `chalk`, `"legs": false` (hung on a wall).
+
+**`pointer`**: a stick lying along x, a `handle` (its grip) on the left and a `tip` on the right; `length` (1.2), `color`. Picked up, given and put down as any rigid prop.
+
+**`card`** (also `playing_card`): `rank` (`A`, `2` ... `10`, `J`, `Q`, `K`, or any short text) and `suit` (`hearts`, `diamonds`, `clubs`, `spades`, or none). The display's **`face`** is 1 face up, 0 face down (the default). `size` (1: 0.30 by 0.42), `color` (of its back). The suit marks are drawn shapes, not letters of a font.
+
+**`deck`**: a deck lying on `y`. The display's **`count`** is how many cards are left (`cards`: how many it starts with, 52); it is drawn as a thinner stack. The cards it deals are `card` props that wait in it, out of sight:
+
+```json
+"deck": {"type": "deck", "x": 0.0, "y": -1.91, "cards": 3, "display": {"count": 3}},
+"ace":  {"type": "card", "rank": "A", "suit": "spades",
+         "attached": {"to": "deck", "mode": "in", "hidden": true}}
+```
+
+**`graph`**: vertices and edges.
+
+```json
+"g": {"type": "graph", "x": 2.0, "y": 0.0, "layout": "petersen", "size": 1.2, "labels": true}
+"h": {"type": "graph", "x": 2.0, "y": 0.0, "vertices": [[0, 1], [-1, -1], [1, -1]],
+      "edges": [[0, 1], [1, 2], [2, 0]], "labels": ["a", "b", "c"]}
+```
+
+`layout` is `cycle`, `path`, `star`, `complete`, `grid` (`n` by `m`) or `petersen` (with `n`, default 5); or give `vertices` (places in units of `size` from the middle) and `edges` (pairs of vertex numbers, from 0). `labels`: `true` (the numbers) or a list. (`x`, `y`) is the middle of the graph's box. The display marks it:
+
+| Field | Meaning |
+|---|---|
+| `vertices` | the set of marked vertices, written as the sum of 2^k over them: vertices 0, 2 and 5 are 1 + 4 + 32 = 37 |
+| `edges` | the set of marked edges, the same way, numbered as in `edges` |
+| `cursor` | a ring round vertex `cursor - 1`; 0: none |
+
+At most 30 vertices and 30 edges. From Python, `pam.math_shapes.mask([0, 2, 5])` is 37. `radius` (0.11), `color`, `mark` (the color of what is marked).
+
+**Named places.** A `socket` (of a `point`, an attachment, a constraint's `point`) may name: a blackboard's item ids, `stroke<k>`, `chalk` (the last stroke shown) and `board`; a graph's `v<k>`, `e<k>` (the middle of edge *k*) and its labels; a pointer's `handle` and `tip`; a deck's `top`.
+
+### Educational actions
+
+Macros, like the gestures: each is the timed block of primitives it stands for. A biped's (rig capability `hands`).
+
+```json
+{"action": "write_on", "who": "ada", "prop": "board"}
+{"action": "write_on", "who": "ada", "prop": "board", "item": "tri"}
+{"action": "write_on", "who": "ada", "prop": "board", "item": "all"}
+{"action": "deal", "who": "ada", "deck": "deck", "to": "bob"}
+{"action": "deal", "who": "ada", "deck": "deck", "prop": "ace", "x": 1.2, "y": -1.7, "face_up": true}
+{"action": "demonstrate", "who": "ada", "prop": "g", "points": ["v0", "e0", "v1"], "mark": true}
+```
+
+| Action | What it does |
+|---|---|
+| `write_on` | The writer walks to the board, turns to it, and writes `item`: an id of the board's content; default the next item not yet written; `"all"`: everything that is left. The hand goes from stroke to stroke (`frames_stroke` each, 2) and the board's `shown` counts up as it gets to each; the writer steps sideways when the next stroke is out of its arm's reach. Items are written in the order the board declares them, so writing a later one writes those before it too. It ends facing the board, the hand down (`then`: another pose). |
+| `deal` | The dealer reaches to `deck` (stepping up to it, and bending to a low one), and the card `prop` (default: the next card that waits in the deck) comes out of its top and flies `to` a character (to its `socket`, default a hand) or a prop (its `socket`, default its first surface), or to (`x`, `y`). `"face_up": true` turns it over on the way; the deck's `count` goes down by one. `spin` (degrees) and `arc` as for a `throw`. |
+| `demonstrate` | The demonstrator points at each of `points` (named places of `prop`; default its center) in turn, with the pointer if one is in the hand, holding `frames_hold` (10) on each. With `"mark": true` a graph's vertex or edge is marked as it is pointed at, and the ring goes round the vertex. `view`, `turn` as for `point`. |
+
+Pointing at a diagram is `point` (above): a figure that holds a `pointer` in the pointing hand aims it. The wrist goes where arm and stick are in one line to the target, and the stick is turned along it, so the tip is exactly on the target when that is within reach of arm and stick together; further off, the stick is on the line to it. Sideways, the right arm points, so the pointer counts only in the right hand; facing the audience, the hand that has the pointer points. With `"stay": true` the hand is held by a constraint with the id `<id>.point`, for a `release` later.
+
+Keys they share: `who`, `prop`; `hand` (`rwrist`, default, or `lwrist`); `"walk": false`; `then`; `acting`; `id`, `beat`. Frames: `frames_walk`, `frames_reach` (5), `frames_stroke` (2), `frames_hold` (10), `frames_back` (6), `frames_out` (3: the card leaving the deck), `frames_fly`.
+
+### What the validator checks
+
+A writer, a dealer or a demonstrator whose rig has no `hands` (`not-capable`); a board, a deck or a card that does not exist (`missing-reference`, `missing-prop`); a display field a prop does not have, or one that is not a whole number (`bad-display`); and, as `bad-macro`: a `prop` that is not a blackboard, an `item` the board does not have, an item (or everything) already written, a `deck` that is not a deck, no card waiting in it, a `prop` that is not a card, no `to` or `x`, a vertex or an edge a graph does not have, `mark` on a prop that is not a graph, a malformed `points`, a seated actor.
+
+### The gallery
+
+`galleries/math/`: `math_props` (every prop through its states), `action_write_on`, `action_point_pointer`, `action_deal`, `action_demonstrate`, each action done by a small actor and a large one. `galleries/math/contact_sheet.png` has a row for each.
+
+### In the trace and in Blender
+
+Nothing new. A layered prop's model and display rows are in the trace as a taxi meter's are, and `trace2blender.py` builds the same layers and keys them from the same rows; a pointer's turn is an attachment's `angle`. `tests/test_c6b2.py` builds the five clips with `--parity` and holds every joint to 0.002 and every prop to 0.005 (where it is, how it is turned, when it shows) against the replay.
+
+### The catalog
+
+`catalog/` is a static catalog of what PAM can put on stage: [characters](catalog/characters.md), [wardrobe](catalog/wardrobe.md), [props](catalog/props.md) and [actions](catalog/actions.md), each thing with a thumbnail and a JSON example. It is generated, never written by hand:
+
+```bash
+python -m pam.catalog --write     # the pages
+python -m pam.catalog --thumbs    # the thumbnails (needs Manim and ffmpeg)
+python -m pam.catalog --check     # exit 1 if a page is stale or a thumbnail is missing
+```
+
+The pages are worked out from the rig descriptions, the builds, the outfits, the prop descriptions and their machines, the capability matrix, and the gallery screenplays. Every example is a step or an item copied from a gallery screenplay (for the choreography routines, from the fixtures of *Abraham and Isaac*), each of which the tests validate and trace, so an example in the catalog plays. A thumbnail is one frame of the gallery clip named beside it. `tests/test_catalog.py` runs the check. After adding a prop description, an outfit, an action or a gallery clip: `--write`, and `--thumbs` for a new clip.
+
 ## Checking a screenplay first
 
 `pam-validate scene.json` checks all of the above without rendering. `pam-validate scene.json --frames` also lists every duration in the screenplay that is not a whole number of frames at 15 fps, with the value it rounds to.

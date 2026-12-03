@@ -1002,6 +1002,12 @@ bubble that magnifies, a banner, shots that choose windows, and
 \texttt{spit\_take}) as macros, the optional \texttt{acting} block,
 the \texttt{spray} prop, and the generated capability matrix
 (\texttt{library/rigs/CAPABILITIES.md}). All opt-in.
+\textbf{Phase C6b} (second half): the mathematical props
+(\texttt{blackboard}, \texttt{pointer}, \texttt{card},
+\texttt{deck}, \texttt{graph}), the educational actions
+(\texttt{write\_on}, \texttt{deal}, \texttt{demonstrate}, and
+\texttt{point} with a pointer), and the generated catalog
+(\texttt{catalog/}). All opt-in.
 See \S14. \\
 0.9.23 & Backburner items 10--11, 18, and item-6 Option C.
 \textbf{2.5D depth system} (items 10--11): optional
@@ -7685,6 +7691,127 @@ modifiers, each with a golden trace. The trace records the primitives
 only, and the Blender build needs nothing new: \texttt{tests/test\_c6b.py}
 builds the eleven clips with \texttt{-{}-parity} and holds every joint
 to 0.002 and every prop to 0.005 against the replay.
+
+\subsection{14.31 Mathematical props, educational actions and the catalog (Phase C6b, second half)}\label{math-c6b}\index{blackboard@\texttt{blackboard}}\index{pointer@\texttt{pointer}}\index{card@\texttt{card}}\index{deck@\texttt{deck}}\index{graph@\texttt{graph}}\index{write_on@\texttt{write\_on}}\index{deal@\texttt{deal}}\index{demonstrate@\texttt{demonstrate}}\index{educational actions}\index{catalog}\index{props_math.py@\texttt{pam/props\_math.py}}\index{teaching_macros.py@\texttt{pam/teaching\_macros.py}}\index{catalog.py@\texttt{pam/catalog.py}}\index{math_shapes.py@\texttt{pam/math\_shapes.py}}
+
+The second half of Phase C6b: the general-purpose mathematical props,
+the row ``Educational'' of the plan's priority table, and the catalog.
+Everything is new syntax, and every golden trace recorded before it
+matches.
+
+\paragraph{The props} (\texttt{pam/props\_math.py}; what they are made
+of is worked out without a renderer in \texttt{pam/math\_shapes.py}).
+Four are layered props (\S14.25); the pointer is a plain rigid prop.
+
+\begin{longtable}[]{@{}p{0.17\linewidth}p{0.77\linewidth}@{}}
+\toprule\noalign{}
+Type & What it is \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{blackboard} (\texttt{chalkboard}) & A board on two legs,
+standing on \texttt{y}. Its \texttt{content} is a list of items placed
+by fractions of the board's width and height from its center: a
+\texttt{text} (\texttt{x}, \texttt{y}, \texttt{size}), a
+\texttt{line}, a \texttt{polyline}, a \texttt{circle} or a
+\texttt{dot}, each with an \texttt{id}. Each item is made of strokes
+(a letter, a segment, a circle, a dot), and the display's
+\texttt{shown} is how many strokes, in the order declared, are on the
+board; 0 is a clean board. \texttt{width} (4.2), \texttt{height}
+(2.2), \texttt{raise} (1.6), \texttt{color}, \texttt{chalk},
+\texttt{legs}. \\
+\texttt{pointer} & A stick with a \texttt{handle} (its grip) and a
+\texttt{tip}; \texttt{length} (1.2). \\
+\texttt{card} (\texttt{playing\_card}) & \texttt{rank} and
+\texttt{suit} (\texttt{hearts}, \texttt{diamonds}, \texttt{clubs},
+\texttt{spades}). The display's \texttt{face} is 1 face up, 0 face
+down. The suit marks are drawn shapes. \texttt{size}. \\
+\texttt{deck} & A deck lying on \texttt{y}; the display's
+\texttt{count} is how many cards are left (\texttt{cards} to begin
+with). The cards it deals are \texttt{card} props that wait in it,
+hidden (\texttt{"attached": \{"to": "deck", "mode": "in", "hidden":
+true\}}). \\
+\texttt{graph} & Vertices and edges: a \texttt{layout}
+(\texttt{cycle}, \texttt{path}, \texttt{star}, \texttt{complete},
+\texttt{grid}, \texttt{petersen}; \texttt{n}, \texttt{m}) or
+\texttt{vertices} and \texttt{edges}; \texttt{labels}; \texttt{size}.
+The display's \texttt{vertices} and \texttt{edges} are the sets of
+those marked, written as the sum of $2^k$ over them
+(\texttt{pam.math\_shapes.mask}); \texttt{cursor} puts a ring round
+vertex \texttt{cursor}~$-$~1. At most 30 vertices and 30 edges. \\
+\end{longtable}
+
+Named places, for a \texttt{socket}: a blackboard's item ids,
+\texttt{stroke<k>}, \texttt{chalk} (the last stroke shown) and
+\texttt{board}; a graph's \texttt{v<k>}, \texttt{e<k>} and its labels;
+a pointer's \texttt{handle} and \texttt{tip}; a deck's \texttt{top}.
+Each has a description in \texttt{library/props/}; the affordance
+\texttt{write} and the role \texttt{tip} are new.
+
+\paragraph{Educational actions} (\texttt{pam/teaching\_macros.py}),
+macros like those of \S14.30; rig capability \texttt{hands}.
+
+\begin{longtable}[]{@{}p{0.2\linewidth}p{0.74\linewidth}@{}}
+\toprule\noalign{}
+Action & What it does \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{write\_on} & The writer walks to the board \texttt{prop},
+turns to it, and writes \texttt{item} (an id; default the next item not
+yet written; \texttt{"all"}: everything left): the hand goes from
+stroke to stroke (\texttt{frames\_stroke}, 2) by a chain of contact
+constraints and \texttt{shown} counts up as it gets to each; the writer
+steps sideways when the next stroke is out of reach. Items are written
+in the order declared. \\
+\texttt{deal} & The dealer reaches to \texttt{deck}; the card
+\texttt{prop} (default the next that waits in it) comes out of its top
+(the \texttt{produce} macro) and flies \texttt{to} a character's hand
+or a prop, or to (\texttt{x}, \texttt{y}); \texttt{"face\_up": true}
+turns it over; the deck's \texttt{count} goes down. \texttt{spin},
+\texttt{arc}. \\
+\texttt{demonstrate} & Points at each of \texttt{points} (named places
+of \texttt{prop}) in turn, with the pointer if one is in the hand,
+holding \texttt{frames\_hold} (10) on each; \texttt{"mark": true} marks
+a graph's vertex or edge as it is pointed at. \\
+\texttt{point} with a pointer & A figure with a \texttt{pointer} in
+the pointing hand aims it: the wrist goes where arm and stick are in
+one line to the target and the stick is turned along it, so its tip is
+on the target when that is within reach of both. \\
+\end{longtable}
+
+Keys: \texttt{who}, \texttt{prop}; \texttt{hand}; \texttt{"walk":
+false}; \texttt{then}; \texttt{acting}; \texttt{frames\_walk},
+\texttt{frames\_reach} (5), \texttt{frames\_stroke} (2),
+\texttt{frames\_hold} (10), \texttt{frames\_back} (6),
+\texttt{frames\_out} (3), \texttt{frames\_fly}.
+
+\paragraph{Validator.} \texttt{not-capable}; \texttt{missing-reference},
+\texttt{missing-prop}; \texttt{bad-display}; and \texttt{bad-macro}: a
+prop that is not a blackboard, an item the board does not have or that
+is already written, a deck that is not a deck or has no card waiting, no
+\texttt{to} or \texttt{x}, a vertex or edge a graph does not have,
+\texttt{mark} on a prop that is not a graph.
+
+\paragraph{The catalog.} \texttt{catalog/} lists characters, wardrobe,
+props and actions, each with a thumbnail and a JSON example.
+\texttt{pam/catalog.py} generates it (\texttt{python -m pam.catalog},
+with \texttt{-{}-write}, \texttt{-{}-thumbs} or \texttt{-{}-check})
+from the rig descriptions, the builds, the outfits, the prop
+descriptions and their machines, the capability matrix and the gallery
+screenplays. Every example is a step or an item copied from a
+screenplay the tests validate and trace; a thumbnail is one frame of
+the gallery clip named beside it. \texttt{tests/test\_catalog.py} fails
+when a page is stale or a thumbnail is missing.
+
+\paragraph{Gallery, trace and Blender.} \texttt{galleries/math/} has
+five clips, each with a golden trace. Nothing is new in the trace or in
+\texttt{trace2blender.py}: \texttt{tests/test\_c6b2.py} builds the five
+clips with \texttt{-{}-parity} and holds every joint to 0.002 and every
+prop to 0.005 (where it is, how it is turned, when it shows) against
+the replay.
 
 \chapter{Character Properties
 Reference}\label{character-properties-reference}
@@ -16686,7 +16813,9 @@ each with a description in \texttt{library/props/}; and (\S14.25)
 \texttt{bull}, \texttt{ram} and \texttt{pen} (in
 \texttt{props\_balak.py}). The states of every stateful prop, old
 and new, are kept by \texttt{pam/prop\_states.py}. Phase C6b
-(\S14.30) adds \texttt{spray} (in \texttt{props\_acting.py}).
+(\S14.30) adds \texttt{spray} (in \texttt{props\_acting.py}). Its second half
+(\S14.31) adds \texttt{blackboard}, \texttt{pointer}, \texttt{card},
+\texttt{deck} and \texttt{graph} (in \texttt{props\_math.py}).
 
 \subsection{\texorpdfstring{6.1 Furniture
 (\texttt{props\_furniture.py})}{6.1 Furniture (props\_furniture.py)}}\label{furniture-props_furniture.py}

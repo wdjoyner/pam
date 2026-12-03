@@ -1,0 +1,30 @@
+{
+  "_comment": "A playing card (Phase C6b): face down (display 'face' 0) or face up (1). Machine 'card'.",
+  "prop": "card",
+  "format": 1,
+  "types": [
+    "card",
+    "playing_card"
+  ],
+  "categories": [
+    "rigid",
+    "text_bearing"
+  ],
+  "sockets": {
+    "edge": {
+      "x": 0.0,
+      "y": -0.4
+    }
+  },
+  "roles": {
+    "grip": "edge",
+    "text": "center"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "throw",
+    "read"
+  ]
+}

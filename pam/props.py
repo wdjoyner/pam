@@ -191,6 +191,8 @@ from pam.props_animals import BUILDERS as _ANIMAL_BUILDERS
 from pam.props_sea import BUILDERS as _SEA_BUILDERS
 # ── acting props (Phase C6b, pam/props_acting.py) ───────────────────────────
 from pam.props_acting import BUILDERS as _ACTING_BUILDERS
+# ── mathematical props (Phase C6b, pam/props_math.py) ───────────────────────
+from pam.props_math import BUILDERS as _MATH_BUILDERS
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -255,6 +257,9 @@ PROP_TYPES = {
     # ── acting props (Phase C6b, pam/props_acting.py): the spray of a
     # spit take (layered)
     **_ACTING_BUILDERS,
+    # ── mathematical props (Phase C6b, pam/props_math.py): a
+    # blackboard, a pointer, playing cards and a deck, a graph
+    **_MATH_BUILDERS,
     # ── flora ─────────────────────────────────────────────────────────────
     "flower":              build_flower,
     "floral_arrangement":  build_floral_arrangement,

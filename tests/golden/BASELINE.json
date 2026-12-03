@@ -804,6 +804,100 @@
         "pam_version": "1.0.1",
         "recorded": "2026-12-03"
       }
+    },
+    "galleries/math/action_deal.json": {
+      "golden": "action_deal.trace.json",
+      "fixture_sha256": "b41ddb12cce1b307856b62b92db7bd6f3f80edf36f22b552feeeab1f8802ca48",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 7.6,
+      "cast": [
+        "small",
+        "large"
+      ],
+      "plays": 95,
+      "pieces": 70,
+      "recorded_at": {
+        "commit": "35967f68d3d0ab2e2f89de1211c7f96390992877",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-03"
+      }
+    },
+    "galleries/math/action_demonstrate.json": {
+      "golden": "action_demonstrate.trace.json",
+      "fixture_sha256": "77deb4cf2880119e18f924a752ca709bcca82ac76ebaab4e5dda850b59db1ab1",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 11.5333,
+      "cast": [
+        "small",
+        "large"
+      ],
+      "plays": 154,
+      "pieces": 88,
+      "recorded_at": {
+        "commit": "35967f68d3d0ab2e2f89de1211c7f96390992877",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-03"
+      }
+    },
+    "galleries/math/action_point_pointer.json": {
+      "golden": "action_point_pointer.trace.json",
+      "fixture_sha256": "ca789f15209321e6d0edee30c42264400b382f34b949850421bcc91685c5e7ab",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 12.2667,
+      "cast": [
+        "small",
+        "large"
+      ],
+      "plays": 162,
+      "pieces": 108,
+      "recorded_at": {
+        "commit": "35967f68d3d0ab2e2f89de1211c7f96390992877",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-03"
+      }
+    },
+    "galleries/math/action_write_on.json": {
+      "golden": "action_write_on.trace.json",
+      "fixture_sha256": "acc6f1cd7c8fb890c6a6b1ed46bd894fecfeaa249ba852efb3df98149578099d",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 15.0,
+      "cast": [
+        "small",
+        "large"
+      ],
+      "plays": 213,
+      "pieces": 220,
+      "recorded_at": {
+        "commit": "35967f68d3d0ab2e2f89de1211c7f96390992877",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-03"
+      }
+    },
+    "galleries/math/math_props.json": {
+      "golden": "math_props.trace.json",
+      "fixture_sha256": "cb31d5938acd3474a1e629efb6e23493e08e2732aee14b18d8c20575bd62df6a",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 6.2667,
+      "cast": [
+        "small"
+      ],
+      "plays": 64,
+      "pieces": 0,
+      "recorded_at": {
+        "commit": "35967f68d3d0ab2e2f89de1211c7f96390992877",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-03"
+      }
     }
   },
   "reference": {

@@ -1,0 +1,31 @@
+{
+  "_comment": "A pointer (Phase C6b): held by the handle on the left, it points with the tip on the right.",
+  "prop": "pointer",
+  "format": 1,
+  "types": [
+    "pointer"
+  ],
+  "categories": [
+    "rigid"
+  ],
+  "sockets": {
+    "handle": {
+      "x": -0.44,
+      "y": 0.0
+    },
+    "tip": {
+      "x": 0.5,
+      "y": 0.0
+    }
+  },
+  "roles": {
+    "grip": "handle",
+    "tip": "tip"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "throw"
+  ]
+}

@@ -1,0 +1,187 @@
+[
+ {
+  "_comment": "The math gallery (Phase C6b, pam/props_math.py, pam/teaching_macros.py): write_on.  Small writes a line on its own low board; large writes the next item of its board (a line of text), then a later one by name (the triangle, and the circle before it on the way), then everything that is left; a prop_transition wipes small's board.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -5.6,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side_left",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     4.6,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "items": {
+   "board_s": {
+    "type": "blackboard",
+    "x": -3.6,
+    "y": -2.6,
+    "width": 2.4,
+    "height": 1.2,
+    "raise": 0.75,
+    "content": [
+     {
+      "id": "sum",
+      "text": "2 + 2 = 4",
+      "x": -0.42,
+      "y": 0.05,
+      "size": 0.2
+     }
+    ]
+   },
+   "board_l": {
+    "type": "blackboard",
+    "x": 1.4,
+    "y": -2.6,
+    "content": [
+     {
+      "id": "thm",
+      "text": "a + b = c",
+      "x": -0.44,
+      "y": 0.28
+     },
+     {
+      "id": "o",
+      "circle": [
+       -0.28,
+       -0.18,
+       0.12
+      ]
+     },
+     {
+      "id": "tri",
+      "polyline": [
+       [
+        0.0,
+        -0.32
+       ],
+       [
+        0.36,
+        -0.32
+       ],
+       [
+        0.36,
+        0.02
+       ],
+       [
+        0.0,
+        -0.32
+       ]
+      ]
+     },
+     {
+      "id": "qed",
+      "text": "QED",
+      "x": 0.18,
+      "y": 0.28
+     }
+    ]
+   }
+  }
+ },
+ {
+  "_subscene_marker": "action_write_on_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large+board_s+board_l",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "write_on",
+  "who": "small",
+  "prop": "board_s"
+ },
+ {
+  "action": "write_on",
+  "who": "large",
+  "prop": "board_l"
+ },
+ {
+  "action": "write_on",
+  "who": "large",
+  "prop": "board_l",
+  "item": "tri"
+ },
+ {
+  "action": "write_on",
+  "who": "large",
+  "prop": "board_l",
+  "item": "all"
+ },
+ {
+  "action": "parallel",
+  "id": "step_aside",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "large",
+    "x": 4.6,
+    "frames": 14
+   },
+   {
+    "action": "prop_transition",
+    "prop": "board_s",
+    "display": {
+     "shown": 0
+    },
+    "at": 8
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

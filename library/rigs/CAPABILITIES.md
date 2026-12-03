@@ -89,6 +89,9 @@ that is not in this table is not checked: any figure may be given it.
 | `double_take` | walk | `foot_l`, `foot_r` | `foot_l`, `foot_r` |  |  |  |  |  |  |  |
 | `recoil` | walk | `foot_l`, `foot_r` | `foot_l`, `foot_r` |  |  |  |  |  |  |  |
 | `spit_take` | hands | `hand_r`, `hand_l` | `hand_r`, `hand_l` |  |  |  |  |  |  |  |
+| `write_on` | hands | `hand_r`, `hand_l` | `hand_r`, `hand_l` |  |  |  |  |  |  |  |
+| `deal` | hands | `hand_r`, `hand_l` | `hand_r`, `hand_l` |  |  |  |  |  |  |  |
+| `demonstrate` | hands | `hand_r`, `hand_l` | `hand_r`, `hand_l` |  |  |  |  |  |  |  |
 
 ## Roles
 

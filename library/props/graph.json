@@ -1,0 +1,21 @@
+{
+  "_comment": "A graph (Phase C6b): vertices and edges that the display marks ('vertices' and 'edges' are sets written as sums of 2^k; 'cursor' rings one vertex). Machine 'graph'. The builder gives exact places 'v<k>' and 'e<k>' and its labels.",
+  "prop": "graph",
+  "format": 1,
+  "types": [
+    "graph"
+  ],
+  "categories": [
+    "rigid",
+    "text_bearing"
+  ],
+  "sockets": {},
+  "roles": {
+    "text": "center"
+  },
+  "affordances": [
+    "read",
+    "pick_up",
+    "place"
+  ]
+}

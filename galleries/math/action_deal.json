@@ -1,0 +1,190 @@
+[
+ {
+  "_comment": "The math gallery (Phase C6b, pam/props_math.py, pam/teaching_macros.py): deal.  Large deals the next card of the deck to small's hand, the next face up onto the table and a third face up beside it with a spin; small, at its own deck on a box, deals one by name to large's hand.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -4.6,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -1.2,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "items": {
+   "table": {
+    "type": "table",
+    "x": 0.8,
+    "y": -2.6,
+    "width": 2.6
+   },
+   "deck": {
+    "type": "deck",
+    "x": 0.0,
+    "y": -1.91,
+    "cards": 3,
+    "display": {
+     "count": 3
+    }
+   },
+   "ace": {
+    "type": "card",
+    "rank": "A",
+    "suit": "spades",
+    "attached": {
+     "to": "deck",
+     "mode": "in",
+     "hidden": true
+    }
+   },
+   "ten": {
+    "type": "card",
+    "rank": "10",
+    "suit": "hearts",
+    "attached": {
+     "to": "deck",
+     "mode": "in",
+     "hidden": true
+    }
+   },
+   "seven": {
+    "type": "card",
+    "rank": "7",
+    "suit": "clubs",
+    "attached": {
+     "to": "deck",
+     "mode": "in",
+     "hidden": true
+    }
+   },
+   "box": {
+    "type": "box",
+    "x": -3.6,
+    "y": -2.6
+   },
+   "deck2": {
+    "type": "deck",
+    "x": -3.6,
+    "y": -2.0,
+    "cards": 2,
+    "display": {
+     "count": 2
+    }
+   },
+   "queen": {
+    "type": "card",
+    "rank": "Q",
+    "suit": "diamonds",
+    "attached": {
+     "to": "deck2",
+     "mode": "in",
+     "hidden": true
+    }
+   },
+   "king": {
+    "type": "card",
+    "rank": "K",
+    "suit": "spades",
+    "attached": {
+     "to": "deck2",
+     "mode": "in",
+     "hidden": true
+    }
+   }
+  }
+ },
+ {
+  "_subscene_marker": "action_deal_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large+table",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "deal",
+  "who": "large",
+  "deck": "deck",
+  "to": "small"
+ },
+ {
+  "action": "deal",
+  "who": "large",
+  "deck": "deck",
+  "x": 1.0,
+  "y": -1.69,
+  "face_up": true
+ },
+ {
+  "action": "deal",
+  "who": "large",
+  "deck": "deck",
+  "x": 1.5,
+  "y": -1.69,
+  "face_up": true,
+  "spin": 360
+ },
+ {
+  "action": "deal",
+  "who": "small",
+  "deck": "deck2",
+  "prop": "king",
+  "to": "large",
+  "face_up": true
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

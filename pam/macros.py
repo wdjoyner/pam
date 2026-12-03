@@ -135,6 +135,8 @@ MACROS = ("pick_up", "place", "give", "throw", "sit_on", "stand_up",
           # (Phase C6b, pam/gesture_macros.py) gestures and comedy
           "point", "beckon", "applaud", "cross_arms", "salute",
           "trip", "stumble", "double_take", "recoil", "spit_take",
+          # (Phase C6b, pam/teaching_macros.py) educational actions
+          "write_on", "deal", "demonstrate",
           # (Phase C6b, pam/acting.py) a walk or a run with an "acting"
           # block; without one they are the actions they always were
           "walk_to", "run_to")
@@ -200,6 +202,7 @@ REFERENCES = {
     "hoof_over": {"target": "character"},
     # (Phase C6b)
     "spit_take": {"spray": "prop"},
+    "deal": {"deck": "prop", "to": "any"},
 }
 HAND_SOCKET = {"rwrist": "hand_r", "lwrist": "hand_l"}
 WALK_SPEED = 2.2        # stage units a second, at scale 1
@@ -432,6 +435,10 @@ def expand(step, stage=None):
     if _gm.handles(step, st):
         # (Phase C6b) a gesture or a comedy routine
         return _gm.expand(step, st)
+    from pam import teaching_macros as _tm
+    if _tm.handles(step, st):
+        # (Phase C6b) an educational action
+        return _tm.expand(step, st)
     from pam import acting as _acting
     if _acting.is_acted(step):
         # (Phase C6b) a walk or a run with an "acting" block

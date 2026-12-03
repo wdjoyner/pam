@@ -121,6 +121,15 @@ FIXTURES = (
     "galleries/acting/comedy_recoil.json",
     "galleries/acting/comedy_spit_take.json",
     "galleries/acting/acting_modifiers.json",
+    # Phase C6b, second half: the mathematical props (a blackboard, a
+    # pointer, playing cards and a deck, graphs) through their states,
+    # and the educational actions (write_on, point with a pointer,
+    # deal, demonstrate), each done by two actors of different sizes.
+    "galleries/math/math_props.json",
+    "galleries/math/action_write_on.json",
+    "galleries/math/action_point_pointer.json",
+    "galleries/math/action_deal.json",
+    "galleries/math/action_demonstrate.json",
 )
 
 # Fixtures written before the timeline existed.  They must keep tracing

@@ -61,6 +61,9 @@
     "stumble":          {"capability": "walk", "keys": ["who"]},
     "double_take":      {"capability": "walk", "keys": ["who"]},
     "recoil":           {"capability": "walk", "keys": ["who"]},
-    "spit_take":        {"capability": "hands", "keys": ["who"]}
+    "spit_take":        {"capability": "hands", "keys": ["who"]},
+    "write_on":         {"capability": "hands", "keys": ["who"]},
+    "deal":             {"capability": "hands", "keys": ["who"]},
+    "demonstrate":      {"capability": "hands", "keys": ["who"]}
   }
 }

@@ -1,0 +1,30 @@
+{
+  "_comment": "A deck of cards (Phase C6b): the cards it deals wait in it, hidden, and come out of its top; the display's 'count' is how many are left. Machine 'deck'.",
+  "prop": "deck",
+  "format": 1,
+  "types": [
+    "deck"
+  ],
+  "categories": [
+    "rigid",
+    "container"
+  ],
+  "sockets": {
+    "top": {
+      "point": "top"
+    }
+  },
+  "roles": {
+    "grip": "center",
+    "outlet": "top"
+  },
+  "affordances": [
+    "pick_up",
+    "place",
+    "give",
+    "produce"
+  ],
+  "container": {
+    "hides_contents": true
+  }
+}

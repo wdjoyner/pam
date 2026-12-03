@@ -37,6 +37,13 @@ Comedy::
                  frames.  A figure standing sideways turns to face the
                  target; one facing the audience stays so and points
                  with the arm on the target's side.
+                 A figure with a ``pointer`` (``pam/props_math.py``) in
+                 the pointing hand aims it: the wrist goes where arm
+                 and stick are in one line to the target and the stick
+                 is turned along it, so that its tip is on the target
+                 when that is within reach of both (a ``constrain``,
+                 released when the arm comes down; with ``"stay":
+                 true`` it is ``<id>.point``, to ``release`` later).
 ``beckon``       turned to ``target``, the hand curls toward the face
                  ``count`` times (2).
 ``applaud``      ``count`` claps (4), in front of the chest; facing the
@@ -145,6 +152,27 @@ def target_xy(st, target, socket=None):
     except (KeyError, ValueError, TypeError):
         p = None
     return (float(p[0]), float(p[1])) if p is not None else None
+
+
+def held_pointer(world, who):
+    """``(name, joint, attachment)`` of the pointer figure *who* holds
+    in a hand, by the books; None when it holds none (Phase C6b,
+    ``pam/props_math.py``)."""
+    if world is None or not isinstance(who, str):
+        return None
+    for name, rec in world.props.items():
+        att = rec.get("attached") or {}
+        if world.types.get(name) == "pointer" and att.get("to") == who \
+                and att.get("kind") == "character" \
+                and att.get("mode") in ("held", None) \
+                and att.get("joint") in ("rwrist", "lwrist"):
+            keep = {k: v for k, v in att.items()
+                    if k in ("to", "socket", "grip", "angle")}
+            if "socket" not in keep:
+                keep["socket"] = "hand_r" if att["joint"] == "rwrist" \
+                    else "hand_l"
+            return name, att["joint"], keep
+    return None
 
 
 def view_of(fig):
@@ -316,9 +344,15 @@ def expand(step, st):
         v = view or view0
         angle = 0.0
         arm = "r"
+        ptr = held_pointer(world, who)
+        if ptr is not None and v != "front" and ptr[1] != "rwrist":
+            ptr = None      # (sideways, the right arm is the one that points)
+        sh = None
         if tgt is not None and me is not None:
             if v == "front":
                 arm = "r" if tgt[0] >= me["x"] else "l"
+                if ptr is not None:
+                    arm = ptr[1][0]     # the hand that has the pointer
                 sh = me["joints"][f"{arm}shoulder"]
                 angle = math.degrees(math.atan2(
                     tgt[1] - sh[1], abs(tgt[0] - sh[0])))
@@ -339,9 +373,62 @@ def expand(step, st):
             pose = _side(_ap.point_name(angle), ff)
             back = _stand(ff)
         morph(pose, r)
+        cid = None
+        rest = 0.0
+        if ptr is not None and sh is not None:
+            # (Phase C6b) a pointer in the hand: the wrist goes where
+            # arm and stick are in one line to the target, and the
+            # stick is turned along it, so that its tip is on the
+            # target when that is within reach of both
+            name, joint, att = ptr
+            rest = float(att.get("angle", 0.0) or 0.0)
+            a_, b_ = st.socket(name, "handle"), st.socket(name, "tip")
+            L = math.dist(a_, b_) if a_ and b_ else 1.0
+            d = math.dist(sh, tgt)
+            ux, uy = ((tgt[0] - sh[0]) / d, (tgt[1] - sh[1]) / d) \
+                if d > 1e-6 else (1.0, 0.0)
+            far = 0.98 * me["arm"]
+            low = max(0.15 * me["arm"], L - d + 1e-3)
+            if d - L >= low or low > far:
+                # in one line: the tip is on the target when it is not
+                # further than arm and stick together
+                w = min(far, max(low, d - L))
+                wrist = (sh[0] + ux * w, sh[1] + uy * w)
+            else:
+                # the target is nearer than the stick is long (or
+                # nearly): the hand drops below the line, as far from
+                # the shoulder as it has to be for the tip to reach
+                w = low
+                along = (w * w - L * L + d * d) / (2 * d)
+                off = math.sqrt(max(w * w - along * along, 0.0))
+                c1 = (sh[0] + ux * along - uy * off,
+                      sh[1] + uy * along + ux * off)
+                c2 = (sh[0] + ux * along + uy * off,
+                      sh[1] + uy * along - ux * off)
+                wrist = c1 if c1[1] <= c2[1] else c2
+            turn_to = math.degrees(math.atan2(tgt[1] - wrist[1],
+                                              tgt[0] - wrist[0]))
+            cid = f"{bid}.point"
+            P.add({"action": "constrain", "id": cid,
+                   "type": "joint_to_point", "who": who, "joint": joint,
+                   "point": [_r(wrist[0]), _r(wrist[1])], "blend": r})
+            P.add({"action": "prop_transition", "prop": name,
+                   "attached": {**att, "angle": _r(turn_to)}, "frames": r})
+        elif ptr is not None and me is None:
+            # (the validator: one step of each kind)
+            cid = f"{bid}.point"
+            P.add({"action": "constrain", "id": cid,
+                   "type": "joint_to_point", "who": who, "joint": ptr[1],
+                   "point": [0.0, 0.0], "blend": r})
         P.f += r
         if not stay:
             held(h)
+            if cid is not None:
+                P.add({"action": "release", "id": cid})
+                if ptr is not None and me is not None and sh is not None:
+                    P.add({"action": "prop_transition", "prop": ptr[0],
+                           "attached": {**ptr[2], "angle": _r(rest)},
+                           "frames": b})
             finish(back)
 
     elif act == "beckon":

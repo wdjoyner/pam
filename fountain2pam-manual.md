@@ -1278,6 +1278,19 @@ block on any of them or on a walk:
    "acting": {"emotion": "sad"}}]
 ```
 
+The educational actions (Phase C6b, second half) go in the same way.
+The board and what is to be written on it are props of the scene's
+setup, and a cue writes it:
+
+```json
+"scenes": {"scene1": {"before": [
+  {"action": "props", "items": {"board": {"type": "blackboard",
+     "x": 0.0, "y": -2.6, "content": [
+       {"id": "thm", "text": "a + b = c", "x": -0.44, "y": 0.3}]}}}]}},
+"cues": {"s01_writes_theorem": [
+  {"action": "write_on", "who": "ada", "prop": "board", "item": "thm"}]}
+```
+
 The compiler copies them and does not look inside: `pam-validate` on the
 compiled scene checks them.  An uncued action line ("Bob trips.") still
 compiles as it did; the action interpreter has not been taught the new
@@ -1467,6 +1480,16 @@ repeating the full `CHARACTER` annotation.
 ---
 
 ## 15. Changelog
+
+### Phase C6b, second half (PAM 1.0.1)
+
+Nothing changed in the compiler: its output for any screenplay, with or
+without a cue file, is what it was.  Cues may now use the player's
+educational actions (`write_on`, `deal`, `demonstrate`, and `point` with
+a pointer in the hand), and a cue file's `props` may declare a
+`blackboard`, a `pointer`, a `card`, a `deck` or a `graph` ("Gestures,
+comedy routines and acting in cues", section 13).  `catalog/` lists
+every action and prop with a JSON example to copy into a cue.
 
 ### Phase C6b, first half (PAM 1.0.1)
 

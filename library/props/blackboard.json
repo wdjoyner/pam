@@ -1,0 +1,32 @@
+{
+  "_comment": "A blackboard on two legs (Phase C6b): what is to be written on it is declared with it, and the display's 'shown' is how many strokes are on it. Machine 'blackboard'. The builder gives exact places for its items (their ids), 'stroke<k>', 'chalk' (the last stroke shown) and 'board'.",
+  "prop": "blackboard",
+  "format": 1,
+  "types": [
+    "blackboard",
+    "chalkboard"
+  ],
+  "categories": [
+    "support",
+    "text_bearing"
+  ],
+  "sockets": {
+    "face": {
+      "x": 0.0,
+      "y": 0.21
+    },
+    "tray": {
+      "x": 0.0,
+      "y": -0.08
+    }
+  },
+  "roles": {
+    "text": "face",
+    "surface": "tray"
+  },
+  "affordances": [
+    "read",
+    "write",
+    "place_on"
+  ]
+}

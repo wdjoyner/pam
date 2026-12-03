@@ -2325,6 +2325,8 @@ Recommended documentation set for the repository:
 | `CHARACTER_PROPERTIES.md` | Character creation fields, actions, faces, wardrobe, styles, tics |
 | `PROP_PROPERTIES.md` | Prop creation fields, metadata, registry behavior, prop actions, prop catalog |
 | `fountain2pam-manual.md` | Fountain+ syntax and conversion workflow |
+| `catalog/` | A generated catalog of characters, wardrobe, props and actions, each with a thumbnail and a JSON example (`python -m pam.catalog --write`) |
+| `library/rigs/CAPABILITIES.md` | The generated capability matrix: which kind of figure can do which action |
 | `examples/` | Working JSON and Fountain+ scenes |
 | `tests/` | Smoke tests and regression checks |
 

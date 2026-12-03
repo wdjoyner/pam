@@ -517,6 +517,31 @@ MACHINES = {
         "states": {"flying": {}},
         "display": {"puff": 0, "puff_left": 0},
     },
+    # Phase C6b (pam/props_math.py): a blackboard with "shown" strokes
+    # on it (0: clean), a playing card face down (0) or up (1), a deck
+    # with "count" cards left, and a graph whose marked vertices and
+    # edges are sets written as sums of 2^k, with a ring round vertex
+    # "cursor" - 1
+    "blackboard": {
+        "initial": "standing",
+        "states": {"standing": {}},
+        "display": {"shown": 0},
+    },
+    "card": {
+        "initial": "dealt",
+        "states": {"dealt": {}},
+        "display": {"face": 0},
+    },
+    "deck": {
+        "initial": "stacked",
+        "states": {"stacked": {}},
+        "display": {"count": 52},
+    },
+    "graph": {
+        "initial": "drawn",
+        "states": {"drawn": {}},
+        "display": {"vertices": 0, "edges": 0, "cursor": 0},
+    },
     # The three patterns PAM already had.
     "doors": {
         "initial": "closed",
@@ -562,6 +587,9 @@ TYPE_MACHINE = {
     "school": "school", "bubbles": "bubbles",
     # Phase C6b
     "spray": "spray",
+    "blackboard": "blackboard", "chalkboard": "blackboard",
+    "card": "card", "playing_card": "card", "deck": "deck",
+    "graph": "graph",
 }
 
 # Garments (Phase C2, pam/wardrobe.py): a garment is a prop whose
@@ -599,11 +627,15 @@ INTERACTIVE_TYPES = frozenset({"cup", "mug", "jug", "pitcher", "box",
                                "herd", "crowd",
                                # Phase C5b (pam/props_sea.py)
                                "school", "bubbles",
-                               # Phase C6b (pam/props_acting.py)
-                               "spray"})
+                               # Phase C6b (pam/props_acting.py,
+                               # pam/props_math.py)
+                               "spray", "blackboard", "chalkboard",
+                               "card", "playing_card", "deck", "graph"})
 # ... and those of them whose item's y is what they stand on
 STANDING_TYPES = frozenset({"cup", "mug", "jug", "pitcher", "box", "door",
-                            "taxi_meter", "prop_array", "herd", "crowd"})
+                            "taxi_meter", "prop_array", "herd", "crowd",
+                            # Phase C6b (pam/props_math.py)
+                            "blackboard", "chalkboard", "deck"})
 
 # Prop types whose shape is worked out on every frame (Stage 4c).
 DEFORMABLE_TYPES = frozenset({"rope"})
