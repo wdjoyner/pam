@@ -646,6 +646,7 @@
   "action": "scratch_ear",
   "who": "randy",
   "count": 5,
+  "ear": "near",
   "ears": "flop_back"
  },
  {
@@ -2325,7 +2326,7 @@
   }
  },
  {
-  "_comment": "# CUE s01_mio_appears (4 steps): MR. MIO, a magnificent Siamese CAT, appears. He wears a tiny bow tie."
+  "_comment": "# CUE s01_mio_appears (5 steps): MR. MIO, a magnificent Siamese CAT, appears. He wears a tiny bow tie."
  },
  {
   "action": "remove_prop",
@@ -2385,6 +2386,21 @@
   "x": 6.2,
   "y": -1.05,
   "pose": "cat_sitting"
+ },
+ {
+  "action": "props",
+  "rt": 0.07,
+  "items": {
+   "mr_mio_bow_tie": {
+    "type": "bow_tie",
+    "color": "#b8323a",
+    "attached": {
+     "to": "mr_mio",
+     "socket": "collar",
+     "mode": "worn"
+    }
+   }
+  }
  },
  {
   "action": "wait",

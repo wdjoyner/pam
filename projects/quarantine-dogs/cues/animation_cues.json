@@ -560,6 +560,7 @@
      "action": "scratch_ear",
      "who": "randy",
      "count": 5,
+     "ear": "near",
      "ears": "flop_back"
     },
     {
@@ -1558,12 +1559,27 @@
      "pose": "cat_sitting"
     },
     {
+     "action": "props",
+     "rt": 0.07,
+     "items": {
+      "mr_mio_bow_tie": {
+       "type": "bow_tie",
+       "color": "#b8323a",
+       "attached": {
+        "to": "mr_mio",
+        "socket": "collar",
+        "mode": "worn"
+       }
+      }
+     }
+    },
+    {
      "action": "wait",
      "frames": 8,
      "beat": "mr_mio"
     }
    ],
-   "note": "A Siamese cat (the siamese build) in a bow tie, sitting on his desk."
+   "note": "A Siamese cat (the siamese build), sitting on his desk. His bow tie is put on as he appears (a garment worn at his collar), not in the cast's outfit: an outfit's garment is traced flying to a figure that fades in in mid-scene (a known open item of the replay)."
   },
   "s01_stare": {
    "scene": "scene1",

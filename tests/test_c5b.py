@@ -1080,7 +1080,13 @@ def test_the_film_plays_every_gag(film):
     # he growls twice and barks, and breathes bubbles three times and a
     # cloud of them
     ids = [b["id"] for b in T["blocks"]]
-    assert ids.count("growl_douglas") == 2
+    for bid in ("s01_rumble", "s01_rumble_again"):
+        g = _block(T, bid)
+        low = [r.face("douglas", f)["mouth_open"]
+               for f in range(g["f0"] + 5, g["f0"] + 14)]
+        assert 0.1 < min(low) and max(low) < 0.4, bid
+        assert any(it["params"].get("pose") == "upright_growl"
+                   for it in g["items"] if it["action"] == "morph")
     assert "bark_douglas" in ids
     breaths = [s for s in T["prop_states"] if s["name"] == "breath"][0]
     assert max(d["puff"] for _, d in breaths["display"]) >= 12
@@ -1095,13 +1101,18 @@ def test_the_film_plays_every_gag(film):
     fish = [s for s in T["prop_states"] if s["name"] == "fish"][0]
     sc = [d["scatter"] for _, d in fish["display"]]
     assert sc.count(3) == 2 and sc[-1] == 3
-    # Mr. Mio comes on last, in a bow tie, and clicks his mouse
+    # Mr. Mio comes on last, in a bow tie (worn at his collar from the
+    # frame he appears, where Manim draws it), and clicks his mouse
     first = {who: min(f for f in range(n) if r.figure_opacity(who, f) > 0.5)
              for who in cast}
     assert first["polly"] < first["randy"] < first["douglas"] \
         < first["mr_mio"]
     tie = tt.prop_object(T, "mr_mio_bow_tie")
     assert r.prop(tie, n - 1)["visible"]
+    assert tie["attachments"][0][1]["socket"] == "collar"
+    for f in range(first["mr_mio"] + 6, n, 40):
+        assert math.dist(r.prop(tie, f)["box"][:2],
+                         r.joints("mr_mio", f)["neck"]) < 0.25, f
     assert any(it["params"].get("pose") == "cat_paw_tap"
                for b in T["blocks"] for it in b["items"]
                if it["action"] == "morph") or "cat_paw_tap" in json.dumps(
