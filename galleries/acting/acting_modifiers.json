@@ -1,0 +1,150 @@
+[
+ {
+  "_comment": "The acting gallery (Phase C6b, pam/gesture_macros.py): acting modifiers (pam/acting.py).  Large crosses to stage left and back four times: with no acting block (as always), nervous, exhausted and confident; small points at large plain, angry and sad, and recoils with the exaggeration at 0.5 and at 2.  Two actors of different sizes (small: scale 0.48, narrow; large: scale 0.8, broad) do the same thing with no coordinates tuned by hand.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -4.2,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side_left",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     3.4,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "_subscene_marker": "acting_modifiers_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "walk_to",
+  "who": "large",
+  "x": 0.2
+ },
+ {
+  "action": "walk_to",
+  "who": "large",
+  "x": 3.4,
+  "acting": {
+   "emotion": "nervous",
+   "attention": "small"
+  }
+ },
+ {
+  "action": "walk_to",
+  "who": "large",
+  "x": 0.2,
+  "acting": {
+   "emotion": "exhausted"
+  }
+ },
+ {
+  "action": "walk_to",
+  "who": "large",
+  "x": 3.4,
+  "acting": {
+   "emotion": "confident"
+  }
+ },
+ {
+  "action": "morph",
+  "who": "large",
+  "pose": "standing_side_left",
+  "frames": 4
+ },
+ {
+  "action": "point",
+  "who": "small",
+  "target": "large"
+ },
+ {
+  "action": "point",
+  "who": "small",
+  "target": "large",
+  "acting": {
+   "emotion": "angry",
+   "attention": "large"
+  }
+ },
+ {
+  "action": "point",
+  "who": "small",
+  "target": "large",
+  "acting": {
+   "emotion": "sad"
+  }
+ },
+ {
+  "action": "recoil",
+  "who": "small",
+  "target": "large",
+  "acting": {
+   "exaggeration": 0.5
+  }
+ },
+ {
+  "action": "recoil",
+  "who": "small",
+  "target": "large",
+  "acting": {
+   "exaggeration": 2.0,
+   "energy": 1.5
+  }
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

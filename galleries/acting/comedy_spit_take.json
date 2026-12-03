@@ -1,0 +1,152 @@
+[
+ {
+  "_comment": "The acting gallery (Phase C6b, pam/gesture_macros.py): spit_take.  Small picks up its cup, sips, and sprays toward large (who recoils); large sprays without a sip, toward small.  Two actors of different sizes (small: scale 0.48, narrow; large: scale 0.8, broad) do the same thing with no coordinates tuned by hand.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -3.2,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side_left",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     0.6,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "items": {
+   "table": {
+    "type": "table",
+    "x": -2.2,
+    "y": -2.6,
+    "width": 0.9
+   },
+   "cup_s": {
+    "type": "cup",
+    "x": -2.35,
+    "y": -1.91,
+    "state": "filled",
+    "display": {
+     "level": 90
+    }
+   },
+   "spray_s": {
+    "type": "spray",
+    "x": 0.0,
+    "y": -6.5,
+    "count": 14,
+    "reach": 1.3,
+    "size": 0.03
+   },
+   "spray_l": {
+    "type": "spray",
+    "x": 0.0,
+    "y": -6.5,
+    "count": 18,
+    "reach": 1.8,
+    "size": 0.04
+   }
+  }
+ },
+ {
+  "_subscene_marker": "comedy_spit_take_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large+table",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "pick_up",
+  "who": "small",
+  "prop": "cup_s",
+  "hand": "rwrist"
+ },
+ {
+  "action": "parallel",
+  "id": "the_news",
+  "do": [
+   {
+    "action": "spit_take",
+    "who": "small",
+    "prop": "cup_s",
+    "spray": "spray_s",
+    "target": "large"
+   },
+   {
+    "action": "say",
+    "who": "large",
+    "text": "You're fired.",
+    "side": "left",
+    "at": 14,
+    "frames": 14,
+    "frames_in": 2,
+    "frames_out": 2
+   },
+   {
+    "action": "recoil",
+    "who": "large",
+    "target": "small",
+    "at": 36
+   }
+  ]
+ },
+ {
+  "action": "spit_take",
+  "who": "large",
+  "spray": "spray_l",
+  "target": "small"
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

@@ -482,7 +482,123 @@ ACTING_POSES = {
         "lwrist": ("lhip", -0.40, 0.20),
         "rwrist": ("head", 0.22, 0.12),
         "head":   ("head", 0.0, 0.06)}},
+
+    # ── Phase C6b: gestures (pam/gesture_macros.py) ──────────────────
+    # the arm out toward somebody, the hand up: the start of a beckon
+    "beckon_out": {"base": "standing_side", "set": {
+        "rwrist": ("rshoulder", 1.45, 0.40)}},
+    # ... and the hand curled back toward the face: "come here"
+    "beckon_in": {"base": "standing_side", "set": {
+        "rwrist": ("rshoulder", 0.42, 0.78),
+        "head":   ("head", -0.05, 0.02)}},
+    # the hands apart in front of the chest, about to clap
+    "clap_open": {"base": "standing_side", "set": {
+        "lwrist": ("lshoulder", 0.78, -0.72),
+        "rwrist": ("rshoulder", 0.80, 0.10)}},
+    # ... and together
+    "clap_shut": {"base": "standing_side", "set": {
+        "lwrist": ("lshoulder", 0.95, -0.36),
+        "rwrist": ("rshoulder", 0.67, -0.30)}},
+    "clap_open_front": {"base": "standing_front", "set": {
+        "lwrist": ("neck", -0.78, -1.30),
+        "rwrist": ("neck", 0.78, -1.30)}},
+    "clap_shut_front": {"base": "standing_front", "set": {
+        "lwrist": ("neck", -0.05, -1.22),
+        "rwrist": ("neck", 0.05, -1.22)}},
+    # the forearms folded over the chest
+    "arms_crossed": {"base": "standing_side", "set": {
+        "lwrist": ("lshoulder", 0.64, -0.86),
+        "rwrist": ("rshoulder", 0.40, -0.70),
+        "head":   ("head", -0.03, 0.03)}},
+    "arms_crossed_front": {"base": "standing_front", "set": {
+        "lwrist": ("rshoulder", -0.32, -0.92),
+        "rwrist": ("lshoulder", 0.32, -0.74),
+        "head":   ("head", 0.0, 0.03)}},
+    # the right hand at the brow
+    "salute": {"base": "standing_side", "set": {
+        "rwrist": ("head", 0.34, 0.14),
+        "head":   ("head", 0.0, 0.05)}},
+    "salute_front": {"base": "standing_front", "set": {
+        "rwrist": ("head", 0.40, 0.16),
+        "head":   ("head", 0.0, 0.05)}},
+
+    # ── Phase C6b: comedy (pam/gesture_macros.py) ────────────────────
+    # the three poses of a fall (each build's own stumble, fall_catch
+    # and on_hands_knees), named so that each has a _left mirror
+    "trip_pitch": {"base": "stumble"},
+    "trip_catch": {"base": "fall_catch"},
+    "trip_down":  {"base": "on_hands_knees"},
+    # a foot caught, the arms wheeling for balance, still upright
+    # (the right foot is the one that leaves the floor here and in
+    # "recoil": the left is the anchor a scaled figure is scaled about,
+    # and a pose that moved it would drag the figure along)
+    "wobble_fwd": {"base": "standing_side", "bend": 24,
+                   "bends": {"rankle": 1},
+                   "set": {"lwrist": ("lshoulder", -0.85, 0.55),
+                           "rwrist": ("rshoulder", 1.00, 0.35),
+                           "rankle": ("rhip", -0.80, -1.95)}},
+    # ... thrown the other way, leaning back, a foot out in front
+    "wobble_back": {"base": "standing_side", "bend": -20,
+                    "bends": {"rankle": 1},
+                    "set": {"lwrist": ("lshoulder", -0.70, 0.80),
+                            "rwrist": ("rshoulder", 0.75, 0.95),
+                            "rankle": ("rhip", 0.85, -1.95)}},
+    # the second look of a double take: the head thrust forward, the
+    # arms out from the sides
+    "take_snap": {"base": "standing_side", "bend": 16, "set": {
+        "head":   ("head", 0.22, 0.0),
+        "lwrist": ("lshoulder", -0.60, -1.62),
+        "rwrist": ("rshoulder", -0.42, -1.70)}},
+    # pulled back from something, the hands up in front, a foot behind
+    "recoil": {"base": "standing_side", "bend": -18,
+               "bends": {"rankle": 1},
+               "set": {"lwrist": ("lshoulder", 0.55, 0.50),
+                       "rwrist": ("rshoulder", 0.75, 0.30),
+                       "rankle": ("rhip", -0.70, -2.17),
+                       "head":   ("head", -0.08, 0.04)}},
+    # the head thrown forward, the mouth emptied: a spit take
+    "spit_fwd": {"base": "standing_side", "bend": 20, "set": {
+        "head":   ("head", 0.16, -0.02),
+        "lwrist": ("lshoulder", -0.45, -1.20)}},
+    # the head turned toward something: the first look of a double take
+    "glance": {"base": "standing_side", "set": {
+        "head": ("head", 0.17, -0.03),
+        "neck": ("neck", 0.04, 0.0)}},
 }
+
+
+# (Phase C6b) an arm pointing: a straight arm every 15 degrees from 75
+# below level to straight up.  The wrist is set far out of reach, so
+# the arm is straight on any build.  Side poses point the right arm
+# the way the figure faces; front poses point the right arm to stage
+# right (``point_front_r_...``) or the left arm to stage left
+# (``point_front_l_...``).
+POINT_ANGLES = tuple(range(-75, 91, 15))
+
+
+def point_name(angle, view="side", arm="r"):
+    """The name of the pointing pose nearest *angle* (degrees above
+    level, -75 .. 90)."""
+    a = min(POINT_ANGLES, key=lambda v: abs(v - float(angle)))
+    tail = "level" if a == 0 else f"{'up' if a > 0 else 'dn'}{abs(a)}"
+    return f"point_{tail}" if view == "side" else f"point_front_{arm}_{tail}"
+
+
+def _point_poses():
+    out = {}
+    for a in POINT_ANGLES:
+        c = round(3.0 * math.cos(math.radians(a)), 4)
+        s = round(3.0 * math.sin(math.radians(a)), 4)
+        out[point_name(a)] = {"base": "standing_side", "set": {
+            "rwrist": ("rshoulder", c, s)}}
+        out[point_name(a, "front", "r")] = {"base": "standing_front", "set": {
+            "rwrist": ("rshoulder", c, s)}}
+        out[point_name(a, "front", "l")] = {"base": "standing_front", "set": {
+            "lwrist": ("lshoulder", -c, s)}}
+    return out
+
+
+ACTING_POSES.update(_point_poses())
 
 
 # ── building a pose on a base ─────────────────────────────────────────────
@@ -606,11 +722,16 @@ def resolve(key, base_of):
         try:
             got = base_of(base)
         except KeyError:
-            if base != "lying_flat_right":
+            # (the same for every build: pam/poses.py passes it through;
+            # Phase C6b: the poses of a fall, for code that has no
+            # figure and gives only the standing and sitting bases)
+            from pam import poses as _poses
+            fixed = {"lying_flat_right": "LYING_FLAT_RIGHT",
+                     "stumble": "STUMBLE", "fall_catch": "FALL_CATCH",
+                     "on_hands_knees": "ON_HANDS_KNEES"}
+            if base not in fixed:
                 raise
-            # (the same for every build: pam/poses.py passes it through)
-            from pam.poses import LYING_FLAT_RIGHT
-            got = LYING_FLAT_RIGHT
+            got = getattr(_poses, fixed[base])
         pose = build(name, got)
     else:
         return None

@@ -189,6 +189,8 @@ from pam.props_balak import BUILDERS as _BALAK_BUILDERS
 from pam.props_animals import BUILDERS as _ANIMAL_BUILDERS
 # ── the underwater set (Phase C5b, pam/props_sea.py) ─────────────────────────
 from pam.props_sea import BUILDERS as _SEA_BUILDERS
+# ── acting props (Phase C6b, pam/props_acting.py) ───────────────────────────
+from pam.props_acting import BUILDERS as _ACTING_BUILDERS
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -250,6 +252,9 @@ PROP_TYPES = {
     # fish and breath bubbles (layered), water, a seabed, seaweed, a
     # chunk of wetsuit, a bubble on the lens
     **_SEA_BUILDERS,
+    # ── acting props (Phase C6b, pam/props_acting.py): the spray of a
+    # spit take (layered)
+    **_ACTING_BUILDERS,
     # ── flora ─────────────────────────────────────────────────────────────
     "flower":              build_flower,
     "floral_arrangement":  build_floral_arrangement,

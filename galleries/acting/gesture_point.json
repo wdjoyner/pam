@@ -1,0 +1,139 @@
+[
+ {
+  "_comment": "The acting gallery (Phase C6b, pam/gesture_macros.py): point.  Small points up at large's head and large down at small's; large turns to the audience and points at a sign beside it with the arm on that side, then at the rock on the floor with the other; small points at a place in the air and keeps the arm up (stay) until a morph lowers it.  Two actors of different sizes (small: scale 0.48, narrow; large: scale 0.8, broad) do the same thing with no coordinates tuned by hand.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -3.0,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side_left",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     1.8,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "items": {
+   "sign": {
+    "type": "sign",
+    "x": 4.2,
+    "y": -2.6,
+    "text": "EXIT"
+   },
+   "rock": {
+    "type": "rock",
+    "x": 0.2,
+    "y": -2.6,
+    "width": 0.4,
+    "height": 0.26
+   }
+  }
+ },
+ {
+  "_subscene_marker": "gesture_point_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large+sign+rock",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "point",
+  "who": "small",
+  "target": "large"
+ },
+ {
+  "action": "point",
+  "who": "large",
+  "target": "small"
+ },
+ {
+  "action": "morph",
+  "who": "large",
+  "pose": "standing_front",
+  "frames": 4
+ },
+ {
+  "action": "point",
+  "who": "large",
+  "target": "sign",
+  "socket": "top"
+ },
+ {
+  "action": "point",
+  "who": "large",
+  "target": "rock"
+ },
+ {
+  "action": "point",
+  "who": "small",
+  "target": [
+   -1.2,
+   0.6
+  ],
+  "stay": true
+ },
+ {
+  "action": "wait",
+  "frames": 8
+ },
+ {
+  "action": "morph",
+  "who": "small",
+  "pose": "standing_side",
+  "frames": 5
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

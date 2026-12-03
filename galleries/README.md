@@ -24,6 +24,9 @@ place, so that a change shows up where it is easy to see (the plan's
 | `sea/sea_clam.json` | Phase C5b: a clam whose `mouth_open` is its shell: it opens, looks about, talks, snaps shut, takes a chunk of wetsuit inside (its `inside` socket), rocks, and lets it float away |
 | `sea/sea_octopus.json` | Phase C5b: an octopus rests and talks, `crawl_to`, reaches for a pearl with one arm (`constrain` on `a4_5`: FABRIK), takes it, `jet_to`, drifts down (`swim_to`) and waves |
 | `staging/meeting_grid.json` | Phase C6a: a video-meeting grid (`pam/panels.py`): three windows, each a camera on its own strip of the stage, that join one by one with a BOOP!; a fourth with its video off and a caption, which leaves again; a window's own camera pushing in; a bubble on a shark's lens that magnifies one tooth and is brushed off the glass; speaker view, with a cloud of bubbles that hides the shark and stays inside his window; everybody muted under a banner |
+| `acting/gesture_*.json` | Phase C6b: each gesture (`pam/gesture_macros.py`) done by a small actor (scale 0.48, narrow) and a large one (scale 0.8, broad) with no coordinates tuned by hand: `gesture_point` (at each other's heads; facing the audience, at a sign and at a rock with the arm on that side; at a place in the air, with `stay`), `gesture_beckon`, `gesture_applaud` (sideways and facing the audience), `gesture_cross_arms`, `gesture_salute` (to each other, and together as two macros of one timed block) |
+| `acting/comedy_*.json` | Phase C6b: each comedy routine: `comedy_trip` (over a rock and up again; on the spot and down), `comedy_stumble`, `comedy_double_take`, `comedy_recoil`, `comedy_spit_take` (a sip, the news, the spray, in one timed block with a line and a recoil; a `spray` prop) |
+| `acting/acting_modifiers.json` | Phase C6b: the optional `acting` block (`pam/acting.py`): the same walk plain, nervous, exhausted and confident; the same point plain, angry and sad; the same recoil at half and at twice the size |
 
 `costume/contact_sheet.png` is the costume gallery as it rendered when
 it was made (six frames), `costume/region_contact_sheet.png` the
@@ -32,7 +35,7 @@ gallery.  `actions/contact_sheet.png` has one row of four frames for
 each clip of the action gallery, and `props/contact_sheet.png` is the
 prop gallery. `actions/c4b_contact_sheet.png` has a row for each of
 the two Phase C4b action clips, and `props/balak_contact_sheet.png` is
-the Balak and Balaam gallery (six frames). `actions/c4b2_contact_sheet.png` has a row for each of the two Phase C4b2 clips, and `animals/contact_sheet.png` a row for each of the two Phase C5a clips. `sea/contact_sheet.png` has a row of four frames for each of the four Phase C5b clips. `staging/contact_sheet.png` has twelve frames of the Phase C6a clip.
+the Balak and Balaam gallery (six frames). `actions/c4b2_contact_sheet.png` has a row for each of the two Phase C4b2 clips, and `animals/contact_sheet.png` a row for each of the two Phase C5a clips. `sea/contact_sheet.png` has a row of four frames for each of the four Phase C5b clips. `staging/contact_sheet.png` has twelve frames of the Phase C6a clip. `acting/contact_sheet.png` has a row of five frames for each of the eleven Phase C6b clips.
 
 ```bash
 # from the repository root
@@ -57,4 +60,6 @@ and traces the Phase C6a clip of `staging/` with the frame probe (the
 windows and the lens Manim drew through, against the replay), builds it
 in Blender (a scene per window, composited), and traces and builds
 `projects/quarantine-dogs`, which is staged on a grid; the clip has a
-golden trace.
+golden trace. `tests/test_c6b.py` validates and
+traces the eleven Phase C6b clips of `acting/` (each with a golden
+trace) and builds each in Blender against the replay.

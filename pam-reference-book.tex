@@ -995,6 +995,13 @@ All opt-in.
 that join, leave, are gray or muted, a window's own camera, a lens
 bubble that magnifies, a banner, shots that choose windows, and
 \emph{Quarantine Dogs} staged on it. All opt-in.
+\textbf{Phase C6b} (first half): gestures (\texttt{point},
+\texttt{beckon}, \texttt{applaud}, \texttt{cross\_arms},
+\texttt{salute}) and comedy routines (\texttt{trip},
+\texttt{stumble}, \texttt{double\_take}, \texttt{recoil},
+\texttt{spit\_take}) as macros, the optional \texttt{acting} block,
+the \texttt{spray} prop, and the generated capability matrix
+(\texttt{library/rigs/CAPABILITIES.md}). All opt-in.
 See \S14. \\
 0.9.23 & Backburner items 10--11, 18, and item-6 Option C.
 \textbf{2.5D depth system} (items 10--11): optional
@@ -7527,6 +7534,157 @@ figure (a wetsuit in a mouth) that follows it along a curve during one
 move is traced frame by frame when one straight move would be more than
 0.004 off; a prop on a plain joint and a worn garment are traced as
 before.
+
+\subsection{14.30 Gestures, comedy routines and acting modifiers (Phase C6b)}\label{gestures-c6b}\index{gestures}\index{comedy routines}\index{acting modifiers}\index{point@\texttt{point}}\index{beckon@\texttt{beckon}}\index{applaud@\texttt{applaud}}\index{cross_arms@\texttt{cross\_arms}}\index{salute@\texttt{salute}}\index{trip@\texttt{trip}}\index{stumble@\texttt{stumble}}\index{double_take@\texttt{double\_take}}\index{recoil@\texttt{recoil}}\index{spit_take@\texttt{spit\_take}}\index{acting@\texttt{acting}}\index{spray@\texttt{spray}}\index{capability matrix}\index{gesture_macros.py@\texttt{pam/gesture\_macros.py}}\index{acting.py@\texttt{pam/acting.py}}\index{capabilities.py@\texttt{pam/capabilities.py}}
+
+The first half of Phase C6b: the rows ``Gestures'' and ``Comedy'' of
+the plan's priority table, the optional acting modifiers, and the
+capability matrix. Everything is new syntax. \texttt{point\_at},
+\texttt{wave}, \texttt{fall\_down}, \texttt{react}, \texttt{walk\_to}
+and \texttt{run\_to} are played exactly as before, and every golden
+trace recorded before the phase matches.
+
+\paragraph{Gestures and comedy routines.} Each is a macro
+(\texttt{pam/gesture\_macros.py}), like the generic macros of \S14.24:
+worked out from where the actor and its target are when it starts, and
+played as the timed \texttt{parallel} block of primitives it stands for
+(\texttt{morph}, \texttt{walk\_to}, \texttt{face}, \texttt{wait},
+\texttt{react}, \texttt{prop\_transition}). It may be a step of a
+timed block. None starts a constraint.
+
+\begin{longtable}[]{@{}p{0.22\linewidth}p{0.72\linewidth}@{}}
+\toprule\noalign{}
+Action & What it does \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{point} & The arm straight toward \texttt{target} (a
+character's \texttt{socket}, default \texttt{head}; a prop's, default
+its center; or \texttt{[x, y]}), in the pointing pose nearest the
+direction (every 15 degrees, so within 8). A figure standing sideways
+turns to face the target; one facing the audience points with the arm
+on the target's side. \\
+\texttt{beckon} & Turned to \texttt{target}, the hand curls toward
+the face \texttt{count} times (2). \\
+\texttt{applaud} & \texttt{count} claps (4), facing the audience or
+sideways, as the figure stands. \\
+\texttt{cross\_arms} & The forearms folded over the chest and held. \\
+\texttt{salute} & The right hand snapped to the brow and held. \\
+\texttt{trip} & Walks to \texttt{x} (default: just short of
+\texttt{prop}), pitches forward and lands on hands and knees;
+\texttt{"then": "up"} gets it up again. \\
+\texttt{stumble} & The arms wheel, forward and back, \texttt{count}
+times (2); the figure ends upright \texttt{dx} further on. \\
+\texttt{double\_take} & A glance at \texttt{target}, a look away, a
+beat, and the head snaps back with a start. \\
+\texttt{recoil} & A jump back from \texttt{target} (\texttt{dx}), the
+hands up, held, then upright again. \\
+\texttt{spit\_take} & A sip from \texttt{prop} (the \texttt{drink}
+macro), a beat, then the head goes forward and the drops of
+\texttt{spray} fly out of the mouth, toward \texttt{target}. \\
+\end{longtable}
+
+Shared keys: \texttt{who}; \texttt{target}; \texttt{socket};
+\texttt{"turn": false}; \texttt{view} (\texttt{side} or
+\texttt{front}); \texttt{"stay": true} (\texttt{point},
+\texttt{cross\_arms}, \texttt{salute}, \texttt{recoil}: stay in the
+pose); \texttt{then} (the pose it ends in); \texttt{count};
+\texttt{frames\_reach} (5; a salute 3), \texttt{frames\_hold} (12),
+\texttt{frames\_back} (6), \texttt{frames\_beat} (4; 6 for a double
+take or a spit take), \texttt{frames\_walk}, \texttt{frames\_fall} (9),
+\texttt{frames\_drink} (8); \texttt{acting}; \texttt{id},
+\texttt{beat}. Gestures and \texttt{spit\_take} need the rig capability
+\texttt{hands}; the other comedy routines need \texttt{walk}.
+
+\paragraph{New poses} (\texttt{pam/acting\_poses.py}, each with its
+\texttt{\_left} mirror): \texttt{beckon\_out}, \texttt{beckon\_in},
+\texttt{clap\_open}, \texttt{clap\_shut}, \texttt{arms\_crossed},
+\texttt{salute} (and \texttt{...\_front} forms of the last four),
+\texttt{trip\_pitch}, \texttt{trip\_catch}, \texttt{trip\_down} (each
+build's own \texttt{stumble}, \texttt{fall\_catch} and
+\texttt{on\_hands\_knees}, under names that have a mirror),
+\texttt{wobble\_fwd}, \texttt{wobble\_back}, \texttt{take\_snap},
+\texttt{recoil}, \texttt{spit\_fwd}, \texttt{glance}, and the pointing
+poses \texttt{point\_dn75} \ldots{} \texttt{point\_level} \ldots{}
+\texttt{point\_up90}, \texttt{point\_front\_r\_...} and
+\texttt{point\_front\_l\_...}.
+
+\paragraph{The spray.} \texttt{spray} (\texttt{pam/props\_acting.py})
+is a layered prop (\S14.25), like the breath \texttt{bubbles}: the
+display's \texttt{puff} (drops flying to stage right) or
+\texttt{puff\_left} shows one place of each drop, one place further for
+each count; at 0 and past the last place nothing shows. Keys:
+\texttt{count} (14), \texttt{reach} (1.5), \texttt{steps} (6),
+\texttt{size} (0.035), \texttt{color}, \texttt{opacity} (0.85).
+
+\paragraph{Acting modifiers.} An optional \texttt{acting} block
+(\texttt{pam/acting.py}) on a gesture, a comedy routine, a
+\texttt{walk\_to} or a \texttt{run\_to}; a step without it is played
+exactly as before. \texttt{emotion} is a preset (\texttt{neutral},
+\texttt{nervous}, \texttt{confident}, \texttt{exhausted},
+\texttt{angry}, \texttt{happy}, \texttt{sad}); \texttt{energy} (0.25
+to 3) is tempo: every moving phase takes its frames divided by it;
+\texttt{exaggeration} (0.25 to 3) is size: holds last that much longer
+and distances traveled are that much longer; \texttt{attention} (a
+character, a prop or \texttt{[x, y]}) is where the eyes look. It
+resolves to primitives in the four phases of \texttt{perform}
+(\S14.16): anticipation (a \texttt{face} step and the preset's tic),
+action (the move at the tempo), reaction (the preset's settle pose,
+held, with its tic as \texttt{react} steps), recovery (back to
+standing, the face at rest). A walk with the block is a timed block
+with the id \texttt{walk\_to\_<who>}.
+
+\begin{longtable}[]{@{}llllll@{}}
+\toprule\noalign{}
+Emotion & Energy & Exagg. & Face & Before & After a walk \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{neutral} & 1 & 1 & & & \\
+\texttt{nervous} & 1.25 & 0.8 & blink 0.15 & \texttt{hand\_twitch\_r} & tic \texttt{tremble} \\
+\texttt{confident} & 1 & 1.2 & & & \texttt{proud} \\
+\texttt{exhausted} & 0.6 & 0.8 & blink 0.5, mouth 0.3 & & \texttt{catch\_breath}, tic \texttt{pant} \\
+\texttt{angry} & 1.4 & 1.3 & blink 0.3 & \texttt{foot\_tap\_r} & \texttt{wag\_finger} \\
+\texttt{happy} & 1.15 & 1.15 & mouth 0.25 & & \texttt{palms\_up} \\
+\texttt{sad} & 0.7 & 0.7 & blink 0.35 & & \texttt{look\_down} \\
+\end{longtable}
+
+\paragraph{The capability matrix.}
+\texttt{library/rigs/CAPABILITIES.md} lists which kind of figure can do
+which action, and with which socket. \texttt{pam/capabilities.py}
+generates it from the rig descriptions and
+\texttt{library/rigs/actions.json}, which the validator reads too
+(\texttt{python -m pam.capabilities}, with \texttt{-{}-write} or
+\texttt{-{}-check}). \texttt{tests/test\_capabilities.py} fails when the
+file is stale, and holds the matrix to the validator: an empty cell is
+exactly where \texttt{pam-validate} reports \texttt{not-capable}.
+Doing so corrected three things. \texttt{place} and \texttt{give}
+need \texttt{hands} (they listed \texttt{hold\_in\_mouth} too, so a
+fish passed that check and was refused further on; a four-legged
+animal's are its own macros, as before). A rig with no ground joint
+(\texttt{swimmer}, \texttt{governor}) has the capability
+\texttt{float}, and \texttt{climb} needs \texttt{walk} or
+\texttt{float}. And a fish's \texttt{climb} now validates and plays:
+it glides by one root lock and takes no climbing or standing pose; a
+gliding figure without hips ends where the line ends. Nothing that
+validated before is refused now.
+
+\paragraph{Validator.} \texttt{not-capable} (a gesture without
+\texttt{hands}, a comedy routine without \texttt{walk});
+\texttt{missing-reference}, \texttt{missing-prop}; \texttt{bad-macro}
+(no \texttt{target} where one is needed, a figure that is its own
+target, a key the action does not use, a malformed key, a spray that is
+not a spray prop, a seated actor, an unknown \texttt{emotion}, an
+\texttt{energy} or \texttt{exaggeration} out of range).
+
+\paragraph{Gallery, trace and Blender.} \texttt{galleries/acting/} has
+a clip for each gesture and each comedy routine and one for the acting
+modifiers, each with a golden trace. The trace records the primitives
+only, and the Blender build needs nothing new: \texttt{tests/test\_c6b.py}
+builds the eleven clips with \texttt{-{}-parity} and holds every joint
+to 0.002 and every prop to 0.005 against the replay.
 
 \chapter{Character Properties
 Reference}\label{character-properties-reference}
@@ -16527,7 +16685,8 @@ each with a description in \texttt{library/props/}; and (\S14.25)
 \texttt{sign}, \texttt{tumbleweed}, \texttt{steps}, \texttt{hill},
 \texttt{bull}, \texttt{ram} and \texttt{pen} (in
 \texttt{props\_balak.py}). The states of every stateful prop, old
-and new, are kept by \texttt{pam/prop\_states.py}.
+and new, are kept by \texttt{pam/prop\_states.py}. Phase C6b
+(\S14.30) adds \texttt{spray} (in \texttt{props\_acting.py}).
 
 \subsection{\texorpdfstring{6.1 Furniture
 (\texttt{props\_furniture.py})}{6.1 Furniture (props\_furniture.py)}}\label{furniture-props_furniture.py}

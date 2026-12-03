@@ -1258,6 +1258,31 @@ choreography.
   A value must be an object for each character; otherwise the cue file
   is rejected.  Without `say`, uncued lines compile as before.
 
+### Gestures, comedy routines and acting in cues
+
+*Phase C6b.*  A cue is a list of player steps, so the gestures and
+comedy routines of the player manual ("Gestures, comedy routines and
+acting modifiers") go in a cue as they are, and so does an `acting`
+block on any of them or on a walk:
+
+```json
+"s03_hears_the_news": [
+  {"action": "parallel", "id": "s03_news", "do": [
+     {"action": "spit_take", "who": "bob", "prop": "mug",
+      "spray": "spray", "target": "alice"},
+     {"action": "say", "who": "alice", "text": "You're fired.",
+      "at": 14, "frames": 14},
+     {"action": "recoil", "who": "alice", "target": "bob", "at": 36}]}],
+"s03_slinks_off": [
+  {"action": "walk_to", "who": "bob", "x": -5.0,
+   "acting": {"emotion": "sad"}}]
+```
+
+The compiler copies them and does not look inside: `pam-validate` on the
+compiled scene checks them.  An uncued action line ("Bob trips.") still
+compiles as it did; the action interpreter has not been taught the new
+names, so that no existing screenplay compiles differently.
+
 ### How an element compiles
 
 | The element has | It compiles to |
@@ -1442,6 +1467,16 @@ repeating the full `CHARACTER` annotation.
 ---
 
 ## 15. Changelog
+
+### Phase C6b, first half (PAM 1.0.1)
+
+Nothing changed in the compiler: its output for any screenplay, with or
+without a cue file, is what it was.  Cues may now use the player's
+gestures (`point`, `beckon`, `applaud`, `cross_arms`, `salute`) and
+comedy routines (`trip`, `stumble`, `double_take`, `recoil`,
+`spit_take`), and may give any of them, or a `walk_to` or `run_to`, an
+`acting` block ("Gestures, comedy routines and acting in cues",
+section 13).  A cue file's `props` may declare a `spray`.
 
 ### Phase C6a (PAM 1.0.1)
 

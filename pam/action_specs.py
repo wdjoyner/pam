@@ -60,6 +60,9 @@ PLAYER_ACTIONS = frozenset({
     "lap", "bark", "growl", "scratch_ear", "hoof_over",
     # (Phase C5b, pam/sea_macros.py) how a sea creature gets about
     "swim_to", "jet_to", "crawl_to", "breathe",
+    # (Phase C6b, pam/gesture_macros.py) gestures and comedy routines
+    "point", "beckon", "applaud", "cross_arms", "salute",
+    "trip", "stumble", "double_take", "recoil", "spit_take",
     # a body that changes (Phase C3b)
     "reshape",
     # characters

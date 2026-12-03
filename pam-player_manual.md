@@ -2185,7 +2185,7 @@ Phase C4b2 of `pam-characters-wardrobe-props_plan.tex` is the film itself, `proj
 - With `angle` and `x`: a slope, `angle` degrees (from -60 to 60; positive climbs in the way it goes) from where the figure stands to `x`.
 - One step at a time: a root lock carries the hips along the line of the treads, a little lower than the figure stands (its knees bent so that both feet reach), a contact puts the leading foot on the next tread by way of a point above the nose of the step, and the other foot stays planted until it leads. The poses `climb_l` and `climb_r` give the knees, the trunk and the arms. It ends standing on the last tread, where the lock leaves it, so the next `walk_to` walks along the top.
 - `gait`: `walk` (6 frames a step, the default) or `run` (3); `frames_step` sets it. `backward: true` keeps the figure facing the other way (Balaam backs down the steps, still facing the king).
-- A floating figure glides: a figure whose rig has the capability `float` or no ground joint (the Governor; the sea creatures of Phase C5), or any figure with `"glide": true`, is carried along the same line by one root lock, keeping its height above it, with no steps (`frames_glide`, or from the distance).
+- A floating figure glides: a figure whose rig has the capability `float` or no ground joint (the Governor; a swimmer of Phase C5: a fish, a shark, a dolphin), or any figure with `"glide": true`, is carried along the same line by one root lock, keeping its height above it, with no steps (`frames_glide`, or from the distance).
 - A figure needs `lankle` and `rankle` to climb on its feet: a dog glides or does not climb. A rider or a sitter cannot climb.
 
 ### Several figures at once: macros in a timed block
@@ -2681,6 +2681,141 @@ Rendering the main scene renders them all. The mattes need EEVEE or Cycles (the 
 ### A riding prop on a curved path
 
 A prop that a `prop_transition` put on a socket of a figure (a chunk of wetsuit in a mouth) and that follows it along a curve during one move was traced as one straight move, up to 0.05 from where Manim drew it. Such a move is now written frame by frame when the straight line would be more than 0.004 off. A prop held on a plain joint, and a worn garment, are traced as before.
+
+## Gestures, comedy routines and acting modifiers (Phase C6b)
+
+`pam/gesture_macros.py`, `pam/acting.py`, `pam/props_acting.py`, `pam/capabilities.py`. Everything here is new syntax; nothing that existed is changed. `point_at`, `wave`, `fall_down`, `react`, `walk_to` and `run_to` are played exactly as before.
+
+### Gestures
+
+Each is a macro, like `pick_up` or `give`: it is worked out from where the actor and its target are when it starts and played as the timed `parallel` block of primitives it stands for (`morph`, `walk_to`, `face`, `wait`, `react`, `prop_transition`), so it can also be a step of a timed block (with `at`). They are a biped's (rig capability `hands`).
+
+```json
+{"action": "point", "who": "alice", "target": "bob"}
+{"action": "point", "who": "alice", "target": "sign", "socket": "top"}
+{"action": "point", "who": "alice", "target": [3.0, 1.5], "stay": true}
+{"action": "beckon", "who": "alice", "target": "bob", "count": 2}
+{"action": "applaud", "who": "bob", "count": 5, "view": "front"}
+{"action": "cross_arms", "who": "bob", "frames_hold": 20}
+{"action": "salute", "who": "bob", "target": "alice"}
+```
+
+| Action | What it does |
+|---|---|
+| `point` | The arm straight toward `target`: a character (its `socket`, default `head`), a prop (its `socket`, default its center) or `[x, y]`. The arm takes the pointing pose nearest the direction (`point_dn75` ... `point_level` ... `point_up90`, every 15 degrees, so within 8). A figure standing sideways turns to face the target; one facing the audience stays so and points with the arm on the target's side (`point_front_r_...`, `point_front_l_...`). |
+| `beckon` | Turned to `target`, the hand curls toward the face `count` times (default 2). |
+| `applaud` | `count` claps (default 4) in front of the chest, facing the audience or sideways, as the figure stands. |
+| `cross_arms` | The forearms folded over the chest and held. |
+| `salute` | The right hand snapped to the brow (3 frames) and held; turned to `target` if there is one. |
+
+### Comedy routines
+
+Rig capability `walk` (`spit_take`: `hands`).
+
+```json
+{"action": "trip", "who": "bob", "prop": "rock", "then": "up"}
+{"action": "stumble", "who": "bob", "count": 3, "dx": 0.8}
+{"action": "double_take", "who": "bob", "target": "shark"}
+{"action": "recoil", "who": "bob", "target": "shark"}
+{"action": "spit_take", "who": "bob", "prop": "mug", "spray": "spray", "target": "alice"}
+```
+
+| Action | What it does |
+|---|---|
+| `trip` | The figure walks to `x` (default: just short of `prop`, the thing it trips over; else it trips where it stands), pitches forward and lands on its hands and knees (`frames_fall`, 9). `"then": "up"` gets it back on its feet; the default, `"down"`, leaves it there. |
+| `stumble` | A foot caught: the arms wheel, forward and back, `count` times (default 2), and the figure ends upright `dx` further on (default 0.6 of a leg). With `x` it walks there first. |
+| `double_take` | A glance at `target`, a look away, a beat (`frames_beat`, 6), and the head snaps back with a start. |
+| `recoil` | A jump back from `target` (`dx`, default 0.45 of a leg), the hands up, held, then upright again. |
+| `spit_take` | A sip from `prop` (a cup the figure holds: the `drink` macro), a beat (`frames_beat`, 6: where the news lands), then the head goes forward, the mouth opens, and the drops of `spray` fly out of it, toward `target` if there is one. Without `prop` there is no sip; without `spray`, no drops. |
+
+### Keys they share
+
+| Key | Meaning |
+|---|---|
+| `who` | the actor |
+| `target` | a character, a prop or `[x, y]` (`point`, `double_take` and `recoil` need one) |
+| `socket` | the socket of the target that is meant |
+| `"turn": false` | do not turn to the target |
+| `view` | `"side"` or `"front"` for `point`, `applaud`, `cross_arms`, `salute`; default: as the figure stands |
+| `"stay": true` | `point`, `cross_arms`, `salute`, `recoil`: stay in the pose; a later `morph` ends it |
+| `then` | the pose it ends in (default: standing as it stood, or sideways toward its target); for a `trip`, `"up"` or `"down"` |
+| `count` | claps, curls of the hand, wobbles |
+| `frames_reach` (5; a salute 3), `frames_hold` (12), `frames_back` (6), `frames_beat` (4; 6 for a double take or a spit take), `frames_walk`, `frames_fall` (9), `frames_drink` (8) | the lengths of the phases, in frames |
+| `acting` | an acting block (below) |
+| `id`, `beat` | as on any step; the block's id is `<action>_<who>` by default |
+
+A seated figure (after `sit_on`) cannot do them. They start no constraint, so there is none to release.
+
+### The spray
+
+```json
+"spray": {"type": "spray", "x": 0.0, "y": -6.5, "count": 14, "reach": 1.5, "size": 0.035}
+```
+
+A `spray` prop is a layered prop, like the breath `bubbles`: every place of every drop is drawn once, and the display's `puff` (drops flying to stage right) or `puff_left` shows one place of each; at 0 and past the last place (`steps`, default 6) nothing shows. Declare it anywhere off stage; `spit_take` puts it at the mouth and counts up. `color`, `opacity` (0.85) as for any prop.
+
+### Acting modifiers
+
+```json
+{"action": "walk_to", "who": "bob", "x": 2.0, "acting": {"emotion": "nervous"}}
+{"action": "point", "who": "alice", "target": "bob",
+ "acting": {"emotion": "angry", "energy": 1.5, "exaggeration": 1.4, "attention": "bob"}}
+```
+
+An optional `acting` block on a gesture, a comedy routine, a `walk_to` or a `run_to`. **It is off by default**: a step without it is played exactly as before.
+
+| Key | Meaning |
+|---|---|
+| `emotion` | a preset: `neutral`, `nervous`, `confident`, `exhausted`, `angry`, `happy`, `sad` |
+| `energy` | tempo, 0.25 to 3 (1: as written): every moving phase takes its frames divided by it |
+| `exaggeration` | size, 0.25 to 3: holds last that much longer, and distances traveled (a recoil, a stumble, a trip) are that much longer |
+| `attention` | a character, a prop or `[x, y]`: where the eyes look (the face's `look`) while the step lasts |
+
+`energy` and `exaggeration` multiply the preset's own:
+
+| Emotion | Energy | Exaggeration | Face | Before the move | After a walk |
+|---|---|---|---|---|---|
+| `neutral` | 1 | 1 | | | |
+| `nervous` | 1.25 | 0.8 | `blink` 0.15 | tic `hand_twitch_r` | tic `tremble` |
+| `confident` | 1 | 1.2 | | | pose `proud` |
+| `exhausted` | 0.6 | 0.8 | `blink` 0.5, `mouth_open` 0.3 | | pose `catch_breath`, tic `pant` |
+| `angry` | 1.4 | 1.3 | `blink` 0.3 | tic `foot_tap_r` | pose `wag_finger` |
+| `happy` | 1.15 | 1.15 | `mouth_open` 0.25 | | pose `palms_up` |
+| `sad` | 0.7 | 0.7 | `blink` 0.35 | | pose `look_down` |
+
+It resolves to primitives only, in the four phases of `perform`: anticipation (a `face` step, and the preset's tic before the move), action (the move at the tempo: `walk_to` with `frames`), reaction (the settle pose, held, with the preset's tic as `react` steps), recovery (back to standing, the face at rest). A walk with an `acting` block is a timed block (id `walk_to_<who>`); its length is the walk's frames (given with `frames`, or from the distance at 2.2 stage units a second, 4.4 for a run) divided by the energy, plus the business around it. Manim draws no mouth or eyes on a person, so a person's face shows in the trace and in the Blender build; an upright animal's shows in both.
+
+### What the validator checks
+
+A gesture by a figure whose rig has no `hands`, a comedy routine by one that cannot `walk` (`not-capable`); a target that does not exist (`missing-reference`), a spray that does not exist (`missing-prop`); and, as `bad-macro`: no `target` where one is needed, a figure that is its own target, a key the action does not use, a `count`, `view`, `stay`, `turn`, `dx` or frames key of the wrong kind, a `spray` that is not a spray prop, a seated actor, an unknown `emotion`, an `energy` or `exaggeration` out of range, a malformed `attention`.
+
+### The capability matrix
+
+`library/rigs/CAPABILITIES.md` lists which kind of figure can do which action and with which socket. It is generated from the rig descriptions and `library/rigs/actions.json` (what the validator reads), never written by hand:
+
+```bash
+python -m pam.capabilities            # print it
+python -m pam.capabilities --write    # write library/rigs/CAPABILITIES.md
+python -m pam.capabilities --check    # exit 1 if the file is stale
+```
+
+`tests/test_capabilities.py` runs the check, and holds the matrix to the validator: for every listed action and every rig, an empty cell is exactly where `pam-validate` reports `not-capable`.
+
+Holding the matrix to the validator corrected three things in what the validator reads and does:
+
+- `place` and `give` need `hands` (they listed `hold_in_mouth` too, so a fish or a clam passed that check and was refused further on with "cannot constrain"; a person giving to a dog now gets "cannot give" as well). A four-legged animal's `place` and `give` are its own macros, as before.
+- A rig with no ground joint (`swimmer`, `governor`) has the capability `float`, and `climb` needs `walk` or `float`. `"glide": true` still lets any figure glide.
+- A fish's `climb` now validates and plays: it glides up the slope by one root lock and takes no climbing or standing pose. (The validator refused it for a pose it never takes, and the player stopped on a standing pose a fish does not have.) A gliding figure without hips, a fish or a dog with `"glide": true`, ends where the line ends; it was carried by its first joint to where its middle should go.
+
+Nothing that validated before is refused now.
+
+### The gallery
+
+`galleries/acting/`: one clip for each gesture (`gesture_point`, `gesture_beckon`, `gesture_applaud`, `gesture_cross_arms`, `gesture_salute`), one for each comedy routine (`comedy_trip`, `comedy_stumble`, `comedy_double_take`, `comedy_recoil`, `comedy_spit_take`) and `acting_modifiers`, each done by a small actor and a large one with no coordinates tuned by hand. `galleries/acting/contact_sheet.png` has a row for each.
+
+### In the trace and in Blender
+
+Nothing new. A trace records the primitives a macro became; the spray is a layered prop, built in Blender from the same layers and keyed from the same display rows. `tests/test_c6b.py` builds the eleven clips with `--parity` and holds every joint to 0.002 and every prop to 0.005 against the replay.
 
 ## Checking a screenplay first
 

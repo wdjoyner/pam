@@ -1,0 +1,122 @@
+[
+ {
+  "_comment": "The acting gallery (Phase C6b, pam/gesture_macros.py): salute.  Small salutes large; large returns it; both salute the audience together (two macros in one timed block).  Two actors of different sizes (small: scale 0.48, narrow; large: scale 0.8, broad) do the same thing with no coordinates tuned by hand.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -3.0,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side_left",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     1.8,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "_subscene_marker": "gesture_salute_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "salute",
+  "who": "small",
+  "target": "large"
+ },
+ {
+  "action": "salute",
+  "who": "large",
+  "target": "small"
+ },
+ {
+  "action": "parallel",
+  "id": "both_salute",
+  "do": [
+   {
+    "action": "salute",
+    "who": "small",
+    "view": "front",
+    "frames_hold": 14
+   },
+   {
+    "action": "salute",
+    "who": "large",
+    "view": "front",
+    "frames_hold": 14,
+    "at": 2
+   }
+  ]
+ },
+ {
+  "action": "parallel",
+  "id": "at_ease",
+  "do": [
+   {
+    "action": "morph",
+    "who": "small",
+    "pose": "standing_side",
+    "frames": 4
+   },
+   {
+    "action": "morph",
+    "who": "large",
+    "pose": "standing_side_left",
+    "frames": 4
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

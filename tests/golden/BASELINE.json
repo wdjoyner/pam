@@ -595,6 +595,215 @@
         "pam_version": "1.0.1",
         "recorded": "2026-12-03"
       }
+    },
+    "galleries/acting/acting_modifiers.json": {
+      "golden": "acting_modifiers.trace.json",
+      "fixture_sha256": "e4f9d889b8d376151ff1b7cfaa122ced24b135724bbe482f39af7a4b194929d6",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 22.1333,
+      "cast": [
+        "small",
+        "large"
+      ],
+      "plays": 281,
+      "pieces": 193,
+      "recorded_at": {
+        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-03"
+      }
+    },
+    "galleries/acting/comedy_double_take.json": {
+      "golden": "comedy_double_take.trace.json",
+      "fixture_sha256": "09cd84ef1e2daa35db5b3814b6ce24c18b8d8a76eb5f7f24e91172024cc06839",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 6.2667,
+      "cast": [
+        "small",
+        "large"
+      ],
+      "plays": 75,
+      "pieces": 28,
+      "recorded_at": {
+        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-03"
+      }
+    },
+    "galleries/acting/comedy_recoil.json": {
+      "golden": "comedy_recoil.trace.json",
+      "fixture_sha256": "cdf9c825e9ddabcd4020a42070216fe6f83597ba3c8de712cc702e27877bc272",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 5.9333,
+      "cast": [
+        "small",
+        "large"
+      ],
+      "plays": 66,
+      "pieces": 40,
+      "recorded_at": {
+        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-03"
+      }
+    },
+    "galleries/acting/comedy_spit_take.json": {
+      "golden": "comedy_spit_take.trace.json",
+      "fixture_sha256": "3506f51e89186948406dd0ca209451f62bf060f3178dec8d8c7db71956ccb8e7",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 9.0,
+      "cast": [
+        "small",
+        "large"
+      ],
+      "plays": 116,
+      "pieces": 54,
+      "recorded_at": {
+        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-03"
+      }
+    },
+    "galleries/acting/comedy_stumble.json": {
+      "golden": "comedy_stumble.trace.json",
+      "fixture_sha256": "aa2e7c1fbbc1b284fda6018fefecfd19e5d2fa8073edf30d8f453448a30fe490",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 3.8667,
+      "cast": [
+        "small",
+        "large"
+      ],
+      "plays": 46,
+      "pieces": 40,
+      "recorded_at": {
+        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-03"
+      }
+    },
+    "galleries/acting/comedy_trip.json": {
+      "golden": "comedy_trip.trace.json",
+      "fixture_sha256": "7de7f6c9f527c79623a5347b17d2156cbea6b314c0b11299c054753d94f0340a",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 6.0,
+      "cast": [
+        "small",
+        "large"
+      ],
+      "plays": 71,
+      "pieces": 52,
+      "recorded_at": {
+        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-03"
+      }
+    },
+    "galleries/acting/gesture_applaud.json": {
+      "golden": "gesture_applaud.trace.json",
+      "fixture_sha256": "1e06f567fc750aec8c7285aba0924e9bb217d05e393debc7025af15366261d00",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 5.2,
+      "cast": [
+        "small",
+        "large"
+      ],
+      "plays": 63,
+      "pieces": 57,
+      "recorded_at": {
+        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-03"
+      }
+    },
+    "galleries/acting/gesture_beckon.json": {
+      "golden": "gesture_beckon.trace.json",
+      "fixture_sha256": "fee5b87383bbdea951f037cfe37a83d2d900d4c776186b1c8613b38878c37fe2",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 4.8667,
+      "cast": [
+        "small",
+        "large"
+      ],
+      "plays": 61,
+      "pieces": 55,
+      "recorded_at": {
+        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-03"
+      }
+    },
+    "galleries/acting/gesture_cross_arms.json": {
+      "golden": "gesture_cross_arms.trace.json",
+      "fixture_sha256": "b23f66024113928fc75e4df2eea09ba16e46180f1098c08ff55538a1137d2851",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 3.7333,
+      "cast": [
+        "small",
+        "large"
+      ],
+      "plays": 39,
+      "pieces": 17,
+      "recorded_at": {
+        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-03"
+      }
+    },
+    "galleries/acting/gesture_point.json": {
+      "golden": "gesture_point.trace.json",
+      "fixture_sha256": "672f8ff55dea3acd75f81e3ec621820879367804212a5c31207c88c237c5296b",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 9.8667,
+      "cast": [
+        "small",
+        "large"
+      ],
+      "plays": 109,
+      "pieces": 51,
+      "recorded_at": {
+        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-03"
+      }
+    },
+    "galleries/acting/gesture_salute.json": {
+      "golden": "gesture_salute.trace.json",
+      "fixture_sha256": "6eaffb363449a333f3eb82277d78e3fa26782a4006961a8e79c43d31d2af1506",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 5.9333,
+      "cast": [
+        "small",
+        "large"
+      ],
+      "plays": 77,
+      "pieces": 44,
+      "recorded_at": {
+        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-03"
+      }
     }
   },
   "reference": {

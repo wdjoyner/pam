@@ -131,7 +131,13 @@ MACROS = ("pick_up", "place", "give", "throw", "sit_on", "stand_up",
           # (Phase C5a, pam/animal_macros.py) an animal's behaviors
           "lap", "bark", "growl", "scratch_ear", "hoof_over",
           # (Phase C5b, pam/sea_macros.py) how a sea creature gets about
-          "swim_to", "jet_to", "crawl_to", "breathe")
+          "swim_to", "jet_to", "crawl_to", "breathe",
+          # (Phase C6b, pam/gesture_macros.py) gestures and comedy
+          "point", "beckon", "applaud", "cross_arms", "salute",
+          "trip", "stumble", "double_take", "recoil", "spit_take",
+          # (Phase C6b, pam/acting.py) a walk or a run with an "acting"
+          # block; without one they are the actions they always were
+          "walk_to", "run_to")
 # the riding macros (Phase C4b): about a character, not a prop
 RIDING = ("mount", "ride_to", "dismount")
 # keys only the pick_up macro uses: a pick_up with none of them is the
@@ -192,6 +198,8 @@ REFERENCES = {
     # (Phase C5a)
     "lap": {"prop": "prop"},
     "hoof_over": {"target": "character"},
+    # (Phase C6b)
+    "spit_take": {"spray": "prop"},
 }
 HAND_SOCKET = {"rwrist": "hand_r", "lwrist": "hand_l"}
 WALK_SPEED = 2.2        # stage units a second, at scale 1
@@ -215,6 +223,8 @@ def is_macro(step, seated=()):
         return any(k in step for k in PICK_UP_KEYS)
     if act == "stand_up":
         return step.get("who") in seated
+    if act in ("walk_to", "run_to"):
+        return "acting" in step
     return True
 
 
@@ -418,6 +428,14 @@ def expand(step, stage=None):
     the books should note once it has played (``{"seated": (who, seat
     or None, dy)}``, or ``{}``)."""
     st = stage or Stage()
+    from pam import gesture_macros as _gm
+    if _gm.handles(step, st):
+        # (Phase C6b) a gesture or a comedy routine
+        return _gm.expand(step, st)
+    from pam import acting as _acting
+    if _acting.is_acted(step):
+        # (Phase C6b) a walk or a run with an "acting" block
+        return _acting.expand_walk(step, st)
     from pam import sea_macros as _sm
     if _sm.handles(step, st):
         # (Phase C5b) a sea creature's locomotion, breath and voice
@@ -1679,8 +1697,12 @@ def _climb(step, st, P, problems, me, seated, fr, bid):
         floats = glide is True
     if problems or me is None:
         # (the validator: one step of each kind, on frame 0)
-        P.add({"action": "morph", "who": who or "?",
-               "pose": "climb_l", "frames": 1})
+        if floats:
+            # (it takes no climbing pose: one root lock carries it)
+            P.add({"action": "wait", "frames": 1})
+        else:
+            P.add({"action": "morph", "who": who or "?",
+                   "pose": "climb_l", "frames": 1})
         if not floats:
             P.add({"action": "constrain", "id": P.cid("lankle"),
                    "type": "joint_to_point", "who": who or "?",
@@ -1740,7 +1762,8 @@ def _climb(step, st, P, problems, me, seated, fr, bid):
         return
     f = -travel if backward else travel
     stand = _side("standing_side", f)
-    posed = st.posed(who, stand) or {}
+    # (a figure that floats takes no standing pose: a fish has none)
+    posed = {} if floats else (st.posed(who, stand) or {})
     if "lhip" in posed:
         amid = ((posed["lankle"][0] + posed["rankle"][0]) / 2,
                 min(posed["lankle"][1], posed["rankle"][1]))
@@ -1754,6 +1777,11 @@ def _climb(step, st, P, problems, me, seated, fr, bid):
         end = path[-1]
         up = hips[1] - ground[1]
         tgt = (end[0] + lhip_off[0], end[1] + up)
+        if "lhip" not in j and j:
+            # (a fish, a dog: the lock is on its first joint, which is
+            # not where its middle is)
+            j0 = j[next(iter(j))]
+            tgt = (tgt[0] + j0[0] - hips[0], tgt[1] + j0[1] - hips[1])
         dist = math.hypot(end[0] - ground[0], end[1] - ground[1])
         n = fr["frames_glide"] or max(6, int(math.ceil(
             dist / (GLIDE_SPEED * me["scale"]) * 15)))
