@@ -644,6 +644,8 @@
       "wetsuit": {
        "type": "wetsuit",
        "size": 1.0,
+       "x": 1.9745,
+       "y": -0.1141,
        "attached": {
         "to": "douglas",
         "socket": "mouth",

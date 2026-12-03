@@ -1083,7 +1083,7 @@ def test_the_film_plays_every_gag(film):
     for bid in ("s01_rumble", "s01_rumble_again"):
         g = _block(T, bid)
         low = [r.face("douglas", f)["mouth_open"]
-               for f in range(g["f0"] + 5, g["f0"] + 14)]
+               for f in range(g["f0"] + 6, g["f0"] + 17)]
         assert 0.1 < min(low) and max(low) < 0.4, bid
         assert any(it["params"].get("pose") == "upright_growl"
                    for it in g["items"] if it["action"] == "morph")
