@@ -2101,7 +2101,10 @@ def _acting_defaults():
     from pam import acting_poses as _ap
     base = {"standing_side": STANDING_SIDE, "standing_front": STANDING_FRONT,
             "sitting_down": SITTING_DOWN,
-            "lying_flat_right": LYING_FLAT_RIGHT}
+            "lying_flat_right": LYING_FLAT_RIGHT,
+            # (Phase C6b) the poses of a fall, as bases
+            "stumble": STUMBLE, "fall_catch": FALL_CATCH,
+            "on_hands_knees": ON_HANDS_KNEES}
     return {n: _ap.resolve(n, base.__getitem__) for n in sorted(_ap.names())
             if n not in POSES}
 

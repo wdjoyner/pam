@@ -6543,7 +6543,11 @@ class PAMPlayer(MovingCameraScene):
                         "lap", "bark", "growl", "scratch_ear",
                         "hoof_over",
                         # Phase C5b: pam/sea_macros.py
-                        "swim_to", "jet_to", "crawl_to", "breathe")
+                        "swim_to", "jet_to", "crawl_to", "breathe",
+                        # Phase C6b: pam/gesture_macros.py
+                        "point", "beckon", "applaud", "cross_arms",
+                        "salute", "trip", "stumble", "double_take",
+                        "recoil", "spit_take")
                     or act in _pam_macros.MACROS) \
                     and _pam_macros.is_macro(
                         step, getattr(self, "_pam_seated", {})):

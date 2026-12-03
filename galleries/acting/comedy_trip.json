@@ -1,0 +1,97 @@
+[
+ {
+  "_comment": "The acting gallery (Phase C6b, pam/gesture_macros.py): trip.  Small walks to a rock, trips over it and gets up again; large trips where it stands and stays down on its hands and knees.  Two actors of different sizes (small: scale 0.48, narrow; large: scale 0.8, broad) do the same thing with no coordinates tuned by hand.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -3.6,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side_left",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     3.2,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "action": "props",
+  "items": {
+   "rock": {
+    "type": "rock",
+    "x": -1.4,
+    "y": -2.6,
+    "width": 0.3,
+    "height": 0.16
+   }
+  }
+ },
+ {
+  "_subscene_marker": "comedy_trip_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large+rock",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "trip",
+  "who": "small",
+  "prop": "rock",
+  "then": "up"
+ },
+ {
+  "action": "trip",
+  "who": "large"
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

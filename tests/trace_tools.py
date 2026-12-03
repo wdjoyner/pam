@@ -106,6 +106,21 @@ FIXTURES = (
     # Phase C6a: a video-meeting grid (windows that join, leave, are
     # gray or muted; a window's own camera; a lens bubble; a banner).
     "galleries/staging/meeting_grid.json",
+    # Phase C6b: the gestures (point, beckon, applaud, cross_arms,
+    # salute), the comedy routines (trip, stumble, double_take, recoil,
+    # spit_take with its spray) and the acting modifiers, each done by
+    # two actors of different sizes.
+    "galleries/acting/gesture_point.json",
+    "galleries/acting/gesture_beckon.json",
+    "galleries/acting/gesture_applaud.json",
+    "galleries/acting/gesture_cross_arms.json",
+    "galleries/acting/gesture_salute.json",
+    "galleries/acting/comedy_trip.json",
+    "galleries/acting/comedy_stumble.json",
+    "galleries/acting/comedy_double_take.json",
+    "galleries/acting/comedy_recoil.json",
+    "galleries/acting/comedy_spit_take.json",
+    "galleries/acting/acting_modifiers.json",
 )
 
 # Fixtures written before the timeline existed.  They must keep tracing

@@ -1,0 +1,92 @@
+[
+ {
+  "_comment": "The acting gallery (Phase C6b, pam/gesture_macros.py): cross_arms.  Large folds its arms facing the audience and keeps them folded (stay) while small folds and unfolds its own sideways; a morph unfolds large's.  Two actors of different sizes (small: scale 0.48, narrow; large: scale 0.8, broad) do the same thing with no coordinates tuned by hand.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -3.0,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side_left",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     1.8,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "_subscene_marker": "gesture_cross_arms_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "cross_arms",
+  "who": "large",
+  "view": "front",
+  "stay": true
+ },
+ {
+  "action": "cross_arms",
+  "who": "small",
+  "frames_hold": 16
+ },
+ {
+  "action": "morph",
+  "who": "large",
+  "pose": "standing_side_left",
+  "frames": 6
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

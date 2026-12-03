@@ -510,6 +510,13 @@ MACHINES = {
         "states": {"rising": {}},
         "display": {"puff": 0},
     },
+    # Phase C6b (pam/props_acting.py): the drops of a spit take, one
+    # place further for each "puff" (to stage right) or "puff_left"
+    "spray": {
+        "initial": "flying",
+        "states": {"flying": {}},
+        "display": {"puff": 0, "puff_left": 0},
+    },
     # The three patterns PAM already had.
     "doors": {
         "initial": "closed",
@@ -553,6 +560,8 @@ TYPE_MACHINE = {
     "herd": "array", "crowd": "crowd",
     # Phase C5b
     "school": "school", "bubbles": "bubbles",
+    # Phase C6b
+    "spray": "spray",
 }
 
 # Garments (Phase C2, pam/wardrobe.py): a garment is a prop whose
@@ -589,7 +598,9 @@ INTERACTIVE_TYPES = frozenset({"cup", "mug", "jug", "pitcher", "box",
                                # Phase C5a (pam/props_animals.py)
                                "herd", "crowd",
                                # Phase C5b (pam/props_sea.py)
-                               "school", "bubbles"})
+                               "school", "bubbles",
+                               # Phase C6b (pam/props_acting.py)
+                               "spray"})
 # ... and those of them whose item's y is what they stand on
 STANDING_TYPES = frozenset({"cup", "mug", "jug", "pitcher", "box", "door",
                             "taxi_meter", "prop_array", "herd", "crowd"})

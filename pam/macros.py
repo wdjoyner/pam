@@ -131,7 +131,13 @@ MACROS = ("pick_up", "place", "give", "throw", "sit_on", "stand_up",
           # (Phase C5a, pam/animal_macros.py) an animal's behaviors
           "lap", "bark", "growl", "scratch_ear", "hoof_over",
           # (Phase C5b, pam/sea_macros.py) how a sea creature gets about
-          "swim_to", "jet_to", "crawl_to", "breathe")
+          "swim_to", "jet_to", "crawl_to", "breathe",
+          # (Phase C6b, pam/gesture_macros.py) gestures and comedy
+          "point", "beckon", "applaud", "cross_arms", "salute",
+          "trip", "stumble", "double_take", "recoil", "spit_take",
+          # (Phase C6b, pam/acting.py) a walk or a run with an "acting"
+          # block; without one they are the actions they always were
+          "walk_to", "run_to")
 # the riding macros (Phase C4b): about a character, not a prop
 RIDING = ("mount", "ride_to", "dismount")
 # keys only the pick_up macro uses: a pick_up with none of them is the
@@ -192,6 +198,8 @@ REFERENCES = {
     # (Phase C5a)
     "lap": {"prop": "prop"},
     "hoof_over": {"target": "character"},
+    # (Phase C6b)
+    "spit_take": {"spray": "prop"},
 }
 HAND_SOCKET = {"rwrist": "hand_r", "lwrist": "hand_l"}
 WALK_SPEED = 2.2        # stage units a second, at scale 1
@@ -215,6 +223,8 @@ def is_macro(step, seated=()):
         return any(k in step for k in PICK_UP_KEYS)
     if act == "stand_up":
         return step.get("who") in seated
+    if act in ("walk_to", "run_to"):
+        return "acting" in step
     return True
 
 
@@ -418,6 +428,14 @@ def expand(step, stage=None):
     the books should note once it has played (``{"seated": (who, seat
     or None, dy)}``, or ``{}``)."""
     st = stage or Stage()
+    from pam import gesture_macros as _gm
+    if _gm.handles(step, st):
+        # (Phase C6b) a gesture or a comedy routine
+        return _gm.expand(step, st)
+    from pam import acting as _acting
+    if _acting.is_acted(step):
+        # (Phase C6b) a walk or a run with an "acting" block
+        return _acting.expand_walk(step, st)
     from pam import sea_macros as _sm
     if _sm.handles(step, st):
         # (Phase C5b) a sea creature's locomotion, breath and voice

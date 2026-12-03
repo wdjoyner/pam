@@ -1,0 +1,115 @@
+[
+ {
+  "_comment": "The acting gallery (Phase C6b, pam/gesture_macros.py): recoil.  Large takes a step toward small, who jumps back with its hands up and recovers; small points at large, who recoils further and stays that way (stay) until a morph stands it up.  Two actors of different sizes (small: scale 0.48, narrow; large: scale 0.8, broad) do the same thing with no coordinates tuned by hand.  galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#9fc7e8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.48,
+     "sx": 0.48,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -3.0,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side_left",
+    "scale": {
+     "sy": 0.8,
+     "sx": 0.8,
+     "anchor": "lankle"
+    },
+    "offset": [
+     1.8,
+     0,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   }
+  }
+ },
+ {
+  "_subscene_marker": "comedy_recoil_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "small+large",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "parallel",
+  "id": "large_steps_in",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "large",
+    "x": -1.6,
+    "frames": 18
+   }
+  ]
+ },
+ {
+  "action": "recoil",
+  "who": "small",
+  "target": "large"
+ },
+ {
+  "action": "point",
+  "who": "small",
+  "target": "large",
+  "frames_hold": 6
+ },
+ {
+  "action": "recoil",
+  "who": "large",
+  "target": "small",
+  "dx": 0.9,
+  "stay": true
+ },
+ {
+  "action": "wait",
+  "frames": 8
+ },
+ {
+  "action": "morph",
+  "who": "large",
+  "pose": "standing_side_left",
+  "frames": 6
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

@@ -19,6 +19,7 @@ changed by them.
 | `clam.json` | `ClamGraph` | bivalve | Phase C5b: two shells on one hinge (`hinges.shell`); sockets `mouth`, `inside`, `top`, `head_top`, `behind`; capabilities `speak`, `hold_in_mouth`, `wear`, `face`, `open`, `snap_shut` |
 | `octopus.json` | `OctopusGraph` | cephalopod | Phase C5b: a mantle, a head and eight arms of six joints, each a chain with the `fabrik` solver (`a1_5` ... `a8_5`); sockets `mouth`, `head_top`, `arm_1` ... `arm_8`; capabilities `crawl`, `jet`, `swim`, `speak`, `hold_in_hand`, `wear`, `face`, `body`, `constrain_limbs` |
 | `actions.json` | | | which capability each action needs (a list: any one of them, Phase C5a) |
+| `CAPABILITIES.md` | | | Phase C6b: the capability matrix (which rig can do which action, and with which socket), **generated** by `python -m pam.capabilities --write` from the files above; `tests/test_capabilities.py` fails when it is stale |
 
 Who reads them (`pam/rigs.py` loads them):
 
