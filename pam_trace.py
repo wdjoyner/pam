@@ -997,8 +997,13 @@ class PropTracker:
         Abraham and Isaac hold such moves as one straight move each."""
         rows = rec.get("attachments") or ()
         att = rows[-1][1] if rows else None
+        # (a worn garment is left alone too: trace2blender.py hangs it
+        # on its joints, and Balak and Balaam's sandals are held to
+        # that by tests/test_c4b2.py)
+        kind = str((rec.get("model") or {}).get("kind") or "")
         return isinstance(att, dict) and bool(att.get("to")) \
-            and att.get("kind") == "character" and bool(att.get("socket"))
+            and att.get("kind") == "character" \
+            and bool(att.get("socket")) and not kind.startswith("garment")
 
     @staticmethod
     def _box(mob):

@@ -2680,7 +2680,7 @@ Rendering the main scene renders them all. The mattes need EEVEE or Cycles (the 
 
 ### A riding prop on a curved path
 
-A prop that a `prop_transition` put on a socket of a figure (a chunk of wetsuit in a mouth) and that follows it along a curve during one move was traced as one straight move, up to 0.05 from where Manim drew it. Such a move is now written frame by frame when the straight line would be more than 0.004 off. A prop held on a plain joint is traced as before.
+A prop that a `prop_transition` put on a socket of a figure (a chunk of wetsuit in a mouth) and that follows it along a curve during one move was traced as one straight move, up to 0.05 from where Manim drew it. Such a move is now written frame by frame when the straight line would be more than 0.004 off. A prop held on a plain joint, and a worn garment, are traced as before.
 
 ## Checking a screenplay first
 
