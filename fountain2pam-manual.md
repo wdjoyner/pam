@@ -1491,6 +1491,11 @@ a pointer in the hand), and a cue file's `props` may declare a
 comedy routines and acting in cues", section 13).  `catalog/` lists
 every action and prop with a JSON example to copy into a cue.
 
+Added after it, again with no change to the compiler: a cue may use the
+player's `mark` step, which marks a `graph` by lists of vertices and
+edges (`{"action": "mark", "prop": "g", "vertices": [0, 2, 5]}`) in
+place of the sums of 2^k its display holds.
+
 ### Phase C6b, first half (PAM 1.0.1)
 
 Nothing changed in the compiler: its output for any screenplay, with or

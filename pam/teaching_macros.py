@@ -45,6 +45,25 @@ prop's named places are when it starts.  The props are those of
                  graph's vertex or edge is marked as it is pointed at
                  and the ring goes round the vertex.
 
+``mark`` needs nobody: it marks a graph (``pam/props_math.py``) by
+lists, in place of the sums of 2^k its display holds::
+
+    {"action": "mark", "prop": "g", "vertices": [0, 2, 5]}
+    {"action": "mark", "prop": "g", "edges": [[0, 1], "e4", 7],
+     "cursor": 2}
+    {"action": "mark", "prop": "g", "vertices": ["a"], "add": true}
+    {"action": "mark", "prop": "g", "clear": true}
+
+``vertices`` are numbers, ``v<k>`` or labels; ``edges`` are numbers,
+``e<k>`` or pairs of vertices.  The set given replaces what was marked
+(a set not given is left as it is); with ``"add": true`` it is added
+to it, with ``"remove": true`` taken from it.  ``cursor`` puts the
+ring round a vertex (``null``: no ring).  ``"clear": true`` unmarks
+everything and takes the ring off, before anything else the step
+gives.  It is one ``prop_transition``, at once.  As steps of one timed
+block (with ``at``), list them in the order they happen: an ``add``
+adds to what the marks listed before it leave.
+
 Pointing at a diagram is the ``point`` of ``pam/gesture_macros.py``: a
 figure that holds a ``pointer`` in the pointing hand aims it, and its
 tip is put exactly on the target when that is within reach of arm and
@@ -65,6 +84,10 @@ from pam import acting as _acting
 from pam import math_shapes as _ms
 
 TEACHING_MACROS = ("write_on", "deal", "demonstrate")
+# a step that changes a prop and needs nobody to do it
+PROP_MACROS = ("mark",)
+MARK_KEYS = ("action", "prop", "vertices", "edges", "cursor", "add",
+             "remove", "clear", "id", "beat", "_comment")
 FRAMES = {"frames_walk": None, "frames_reach": 5, "frames_stroke": 2,
           "frames_hold": 10, "frames_back": 6, "frames_out": 3,
           "frames_fly": None}
@@ -83,7 +106,146 @@ WALK_SPEED = 2.2
 
 def handles(step, st=None):
     """True when this module expands *step*."""
-    return isinstance(step, dict) and step.get("action") in TEACHING_MACROS
+    return isinstance(step, dict) and step.get("action") in (
+        TEACHING_MACROS + PROP_MACROS)
+
+
+def _vertex(ref, n, labels):
+    """The number of the vertex *ref* names (a number, ``v<k>`` or a
+    label), or None."""
+    if isinstance(ref, bool):
+        return None
+    if isinstance(ref, int):
+        return ref if 0 <= ref < n else None
+    if isinstance(ref, str):
+        if ref in labels:
+            return labels.index(ref)
+        if len(ref) > 1 and ref[0] == "v" and ref[1:].isdigit():
+            return _vertex(int(ref[1:]), n, labels)
+    return None
+
+
+def expand_mark(step, st):
+    """``(block, problems, after)`` for a ``mark`` step: the one
+    ``prop_transition`` that sets a graph's display."""
+    from pam import macros as M
+    prop = step.get("prop")
+    problems = []
+    for k in step:
+        if k not in MARK_KEYS and not str(k).startswith("_"):
+            problems.append(f"'mark' does not use '{k}'")
+    for k in ("add", "remove", "clear"):
+        if k in step and not isinstance(step[k], bool):
+            problems.append(f"'{k}' must be true or false, got {step[k]!r}")
+    add, remove = step.get("add") is True, step.get("remove") is True
+    if add and remove:
+        problems.append("'add' and 'remove' cannot both be true")
+    bid = str(step.get("id") or f"mark_{prop}").replace(".", "_")
+    block = {"action": "parallel", "id": bid, "do": [], "_macro": "mark"}
+    if "beat" in step:
+        block["beat"] = step["beat"]
+    if not isinstance(prop, str):
+        problems.append("'mark' needs 'prop': the graph")
+        return block, problems, {}
+    world = st.world
+    ptype = M._ptype(world, prop)
+    if ptype is not None and ptype != "graph":
+        problems.append(f"'{prop}' (a {ptype}) is not a graph")
+        return block, problems, {}
+    if not any(k in step for k in ("vertices", "edges", "cursor", "clear")):
+        problems.append("'mark' needs 'vertices', 'edges', 'cursor' or "
+                        "'clear'")
+    spec = (getattr(world, "specs", None) or {}).get(prop) \
+        if world is not None else None
+    V = E = None
+    labels = []
+    if isinstance(spec, dict):
+        V, E, _ = _ms.graph_spec(spec.get("layout"), spec.get("n"),
+                                 spec.get("m"), spec.get("vertices"),
+                                 spec.get("edges"))
+        lab = spec.get("labels")
+        labels = [str(x) for x in lab] if isinstance(lab, (list, tuple)) \
+            else ([str(k) for k in range(len(V))] if lab else [])
+    nv = len(V) if V is not None else _ms.GRAPH_MAX
+    ne = len(E) if E is not None else _ms.GRAPH_MAX
+    rec = M._record(world, prop) or {}
+    now = dict(rec.get("display") or {})
+    # (the macros of one timed block are all worked out when the block
+    # starts, in the order it lists them: a mark that adds to what an
+    # earlier mark of the block marked finds it here, not in the books)
+    earlier = st.__dict__.setdefault("_marked", {})
+    now.update(earlier.get(prop) or {})
+    new = {}
+
+    def combine(field, bits):
+        old = int(now.get(field, 0) or 0)
+        if step.get("clear") is True and not (add or remove):
+            old = 0
+        if add:
+            return old | bits
+        if remove:
+            return old & ~bits
+        return bits
+
+    if step.get("clear") is True:
+        new.update({"vertices": 0, "edges": 0, "cursor": 0})
+    if "vertices" in step:
+        refs = step["vertices"]
+        bits = 0
+        if not isinstance(refs, list):
+            problems.append(f"'vertices' must be a list, got {refs!r}")
+            refs = []
+        for ref in refs:
+            k = _vertex(ref, nv, labels)
+            if k is None:
+                problems.append(f"'{prop}' has no vertex {ref!r}")
+            else:
+                bits |= 1 << k
+        new["vertices"] = combine("vertices", bits)
+    if "edges" in step:
+        refs = step["edges"]
+        bits = 0
+        if not isinstance(refs, list):
+            problems.append(f"'edges' must be a list, got {refs!r}")
+            refs = []
+        for ref in refs:
+            k = None
+            if isinstance(ref, int) and not isinstance(ref, bool):
+                k = ref if 0 <= ref < ne else None
+            elif isinstance(ref, str) and len(ref) > 1 and ref[0] == "e" \
+                    and ref[1:].isdigit():
+                k = int(ref[1:]) if int(ref[1:]) < ne else None
+            elif isinstance(ref, (list, tuple)) and len(ref) == 2:
+                a, b = (_vertex(x, nv, labels) for x in ref)
+                if E is not None and a is not None and b is not None:
+                    for q, (i, j) in enumerate(E):
+                        if {i, j} == {a, b}:
+                            k = q
+                elif E is None:
+                    problems.append("an edge given by its two vertices "
+                                    "needs the graph's own edges")
+                    continue
+            if k is None:
+                problems.append(f"'{prop}' has no edge {ref!r}")
+            else:
+                bits |= 1 << k
+        new["edges"] = combine("edges", bits)
+    if "cursor" in step:
+        ref = step["cursor"]
+        if ref is None:
+            new["cursor"] = 0
+        else:
+            k = _vertex(ref, nv, labels)
+            if k is None:
+                problems.append(f"'{prop}' has no vertex {ref!r} (for "
+                                f"'cursor'; null takes the ring off)")
+            else:
+                new["cursor"] = k + 1
+    if new:
+        block["do"].append({"action": "prop_transition", "prop": prop,
+                            "display": new})
+        earlier[prop] = {**(earlier.get(prop) or {}), **new}
+    return block, problems, {}
 
 
 def _r(v):
@@ -121,6 +283,8 @@ def expand(step, st):
     module docstring); *st* is a ``pam.macros.Stage``."""
     from pam import macros as M
     act = step.get("action")
+    if act == "mark":
+        return expand_mark(step, st)
     who, prop = step.get("who"), step.get("prop")
     problems = []
     allowed = set(COMMON) | set(FRAMES) | set(KEYS.get(act, ()))

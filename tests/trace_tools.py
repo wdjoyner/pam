@@ -130,6 +130,8 @@ FIXTURES = (
     "galleries/math/action_point_pointer.json",
     "galleries/math/action_deal.json",
     "galleries/math/action_demonstrate.json",
+    # ... and the mark step: a graph marked by lists.
+    "galleries/math/action_mark.json",
 )
 
 # Fixtures written before the timeline existed.  They must keep tracing

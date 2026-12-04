@@ -767,6 +767,8 @@ Not done in C6b1, and left for a script that needs them: a left-handed salute or
 \end{itemize}
 Not done in C6b2, and left for a script that needs them: chalk that writes text given in the step; an eraser; a hand of cards fanned out; cards for four-legged dealers (the kittens of the blackjack episodes will want a paw on a card); a graph whose vertices move, or whose edges are directed or weighted; a portrait thumbnail of each prop and each outfit.
 
+\noindent\textbf{Added after C6b2: the \file{mark} step.} Marking a graph in a script meant writing the sum of $2^k$ by hand (vertices 0, 2 and 5 are 37). \file{mark} takes lists: vertices by number, name or label, edges by number, name or pair of vertices, the ring's vertex, and \file{add}, \file{remove} and \file{clear}. It is a macro with no actor, one \file{prop_transition}; the display field and the plain form are unchanged. One thing the code taught: the macros of a timed block are all expanded when the block starts, so a \file{mark} that adds could not read what an earlier \file{mark} of the same block had marked from the prop's record. The expansion keeps what the block's earlier marks leave and adds to that.
+
 \section{Three short films as integration tests}\label{sec:films}
 
 Rather than developing the libraries in isolation, each group of phases is tested on one of David's own shorts. The films double as regression tests and as public demonstrations. Their scripts live in the \file{writing-guides} repository under \file{shorts/}, and their \pam{} projects under \file{projects/}. (Revision~1 proposed three invented premises, and Revision~2 a scene in the Ocean City Hilton lobby. These are dropped.)

@@ -2888,6 +2888,26 @@ Macros, like the gestures: each is the timed block of primitives it stands for. 
 | `deal` | The dealer reaches to `deck` (stepping up to it, and bending to a low one), and the card `prop` (default: the next card that waits in the deck) comes out of its top and flies `to` a character (to its `socket`, default a hand) or a prop (its `socket`, default its first surface), or to (`x`, `y`). `"face_up": true` turns it over on the way; the deck's `count` goes down by one. `spin` (degrees) and `arc` as for a `throw`. |
 | `demonstrate` | The demonstrator points at each of `points` (named places of `prop`; default its center) in turn, with the pointer if one is in the hand, holding `frames_hold` (10) on each. With `"mark": true` a graph's vertex or edge is marked as it is pointed at, and the ring goes round the vertex. `view`, `turn` as for `point`. |
 
+`mark` marks a graph and needs nobody to do it (it has no `who`). It takes lists in place of the sums of 2^k the graph's display holds:
+
+```json
+{"action": "mark", "prop": "g", "vertices": [0, 2, 5]}
+{"action": "mark", "prop": "g", "edges": [[0, 1], "e4", 7], "cursor": 2, "add": true}
+{"action": "mark", "prop": "g", "clear": true}
+```
+
+| Key | Meaning |
+|---|---|
+| `prop` | the graph |
+| `vertices` | a list of vertices, each a number, `"v<k>"` or a label of the graph. The list replaces the marked vertices; an empty list unmarks them all. |
+| `edges` | a list of edges, each a number, `"e<k>"`, or a pair of vertices `[i, j]` (in either order) |
+| `cursor` | the vertex the ring goes round; `null` takes the ring off |
+| `"add": true` | the lists are added to what is marked, in place of replacing it |
+| `"remove": true` | the lists are taken from what is marked |
+| `"clear": true` | unmarks everything and takes the ring off, before anything else the step gives |
+
+A set the step does not give is left as it is. The step is played as one `prop_transition` that sets the display, at once, so the plain form (`"display": {"vertices": 37}`) and `mark` can be mixed. As steps of one timed block (with `at`), list the marks in the order they happen: an `add` adds to what the marks listed before it leave. The validator reports, as `bad-macro`, a `prop` that is not a graph, a vertex or an edge the graph does not have, and `add` together with `remove`.
+
 Pointing at a diagram is `point` (above): a figure that holds a `pointer` in the pointing hand aims it. The wrist goes where arm and stick are in one line to the target, and the stick is turned along it, so the tip is exactly on the target when that is within reach of arm and stick together; further off, the stick is on the line to it. Sideways, the right arm points, so the pointer counts only in the right hand; facing the audience, the hand that has the pointer points. With `"stay": true` the hand is held by a constraint with the id `<id>.point`, for a `release` later.
 
 Keys they share: `who`, `prop`; `hand` (`rwrist`, default, or `lwrist`); `"walk": false`; `then`; `acting`; `id`, `beat`. Frames: `frames_walk`, `frames_reach` (5), `frames_stroke` (2), `frames_hold` (10), `frames_back` (6), `frames_out` (3: the card leaving the deck), `frames_fly`.
@@ -2898,7 +2918,7 @@ A writer, a dealer or a demonstrator whose rig has no `hands` (`not-capable`); a
 
 ### The gallery
 
-`galleries/math/`: `math_props` (every prop through its states), `action_write_on`, `action_point_pointer`, `action_deal`, `action_demonstrate`, each action done by a small actor and a large one. `galleries/math/contact_sheet.png` has a row for each.
+`galleries/math/`: `math_props` (every prop through its states), `action_write_on`, `action_point_pointer`, `action_deal`, `action_demonstrate`, each action done by a small actor and a large one, and `action_mark` (a graph marked by lists). `galleries/math/contact_sheet.png` has a row for each.
 
 ### In the trace and in Blender
 

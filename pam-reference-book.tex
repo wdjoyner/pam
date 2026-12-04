@@ -7788,6 +7788,27 @@ false}; \texttt{then}; \texttt{acting}; \texttt{frames\_walk},
 \texttt{frames\_hold} (10), \texttt{frames\_back} (6),
 \texttt{frames\_out} (3), \texttt{frames\_fly}.
 
+\paragraph{Marking a graph by lists.}\index{mark@\texttt{mark}}
+\texttt{mark} marks a graph and needs nobody to do it (it has no
+\texttt{who}); it takes lists in place of the sums of $2^k$:
+\begin{verbatim}
+{"action": "mark", "prop": "g", "vertices": [0, 2, 5]}
+{"action": "mark", "prop": "g", "edges": [[0, 1], "e4", 7],
+ "cursor": 2, "add": true}
+{"action": "mark", "prop": "g", "clear": true}
+\end{verbatim}
+A vertex is a number, \texttt{"v<k>"} or a label; an edge is a number,
+\texttt{"e<k>"} or a pair of vertices. A list replaces what was marked
+(a set not given is left as it is); \texttt{"add": true} adds it,
+\texttt{"remove": true} takes it away. \texttt{cursor} is the vertex
+the ring goes round (\texttt{null}: no ring). \texttt{"clear": true}
+unmarks everything first. The step is one \texttt{prop\_transition},
+at once. As steps of one timed block, list the marks in the order they
+happen: an \texttt{add} adds to what the marks listed before it leave.
+The validator reports as \texttt{bad-macro} a prop that is not a graph,
+a vertex or edge it does not have, and \texttt{add} with
+\texttt{remove}.
+
 \paragraph{Validator.} \texttt{not-capable}; \texttt{missing-reference},
 \texttt{missing-prop}; \texttt{bad-display}; and \texttt{bad-macro}: a
 prop that is not a blackboard, an item the board does not have or that
