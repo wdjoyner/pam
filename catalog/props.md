@@ -290,7 +290,7 @@ Example, from [`action_demonstrate`](../galleries/math/action_demonstrate.json):
 
 ## `punch_card`
 
-A loyalty card (Phase C4b): ten icons, a hole punched in the first few. Machine 'punch_card' (display punched).
+A loyalty card (Phase C4b): ten icons, a hole punched in the first few. Machine 'punch_card' (display punched). Optional keys (Dec 2026): free (the words under the tenth, e.g. FREE CURSE!: the card drawn for a close insert, bigger bolts and holes) and front (drawn over the figures, so that a hand or a robe does not cover it).
 
 - **Types:** `punch_card`
 - **Categories:** rigid, text_bearing

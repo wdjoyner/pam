@@ -321,28 +321,28 @@
      "action": "fade_in",
      "who": "donkey",
      "rt": 0.2,
-     "x": -2.9,
-     "facing": "left"
+     "x": -9.0,
+     "facing": "right"
     },
     {
      "action": "fade_in",
      "who": "balaam",
      "rt": 0.2,
-     "x": -7.6,
+     "x": -9.6,
      "pose": "standing_side"
     },
     {
      "action": "fade_in",
      "who": "kemuel",
      "rt": 0.2,
-     "x": -8.3,
+     "x": -8.4,
      "pose": "standing_side"
     },
     {
      "action": "fade_in",
      "who": "zophar",
      "rt": 0.2,
-     "x": -9.0,
+     "x": -9.2,
      "pose": "standing_side"
     },
     {
@@ -377,6 +377,12 @@
      "who": "kemuel",
      "girth": 1.25,
      "frames": 1
+    },
+    {
+     "action": "mount",
+     "who": "balaam",
+     "on": "donkey",
+     "frames_vault": 4
     }
    ],
    "after": [
@@ -522,18 +528,55 @@
     },
     {
      "action": "fade_in",
-     "who": "donkey",
+     "who": "balak",
      "rt": 0.2,
-     "x": -2.9,
-     "facing": "left"
+     "x": 4.6,
+     "pose": "standing_side_left",
+     "y": 1.6
+    },
+    {
+     "action": "fade_in",
+     "who": "guard2",
+     "rt": 0.2,
+     "x": 3.95,
+     "pose": "standing_front",
+     "y": 1.6
     },
     {
      "action": "fade_in",
      "who": "guard1",
      "rt": 0.2,
-     "x": 1.3,
-     "pose": "standing_side_left",
+     "x": 6.4,
+     "pose": "standing_front",
      "y": 1.6
+    },
+    {
+     "action": "fade_in",
+     "who": "donkey",
+     "rt": 0.2,
+     "x": -9.0,
+     "facing": "right"
+    },
+    {
+     "action": "fade_in",
+     "who": "balaam",
+     "rt": 0.2,
+     "x": -9.6,
+     "pose": "standing_side"
+    },
+    {
+     "action": "fade_in",
+     "who": "kemuel",
+     "rt": 0.2,
+     "x": -8.4,
+     "pose": "standing_side"
+    },
+    {
+     "action": "fade_in",
+     "who": "zophar",
+     "rt": 0.2,
+     "x": -9.2,
+     "pose": "standing_side"
     },
     {
      "action": "fade_in",
@@ -552,6 +595,51 @@
      "pose": "standing_side",
      "y": 0.12,
      "z_index": -1
+    },
+    {
+     "action": "prop_transition",
+     "prop": "altars",
+     "display": {
+      "shown": 14
+     }
+    },
+    {
+     "action": "prop_transition",
+     "prop": "bulls",
+     "display": {
+      "shown": 7
+     }
+    },
+    {
+     "action": "prop_transition",
+     "prop": "rams",
+     "display": {
+      "shown": 7
+     }
+    },
+    {
+     "action": "prop_transition",
+     "prop": "balak_crown",
+     "to": "crooked",
+     "frames": 2
+    },
+    {
+     "action": "reshape",
+     "who": "zophar",
+     "girth": 1.5,
+     "frames": 1
+    },
+    {
+     "action": "reshape",
+     "who": "kemuel",
+     "girth": 1.5,
+     "frames": 1
+    },
+    {
+     "action": "mount",
+     "who": "balaam",
+     "on": "donkey",
+     "frames_vault": 4
     }
    ],
    "after": [
@@ -696,49 +784,25 @@
      "action": "fade_in",
      "who": "balaam",
      "rt": 0.2,
-     "x": -7.6,
-     "pose": "standing_side"
+     "x": 1.3,
+     "pose": "standing_side",
+     "y": 1.6
     },
     {
      "action": "fade_in",
      "who": "kemuel",
      "rt": 0.2,
-     "x": -8.3,
-     "pose": "standing_side"
+     "x": 0.86,
+     "pose": "standing_side",
+     "y": 1.6
     },
     {
      "action": "fade_in",
      "who": "zophar",
      "rt": 0.2,
-     "x": -9.0,
-     "pose": "standing_side"
-    },
-    {
-     "action": "prop_transition",
-     "prop": "altars",
-     "display": {
-      "shown": 14
-     }
-    },
-    {
-     "action": "prop_transition",
-     "prop": "bulls",
-     "display": {
-      "shown": 7
-     }
-    },
-    {
-     "action": "prop_transition",
-     "prop": "rams",
-     "display": {
-      "shown": 7
-     }
-    },
-    {
-     "action": "prop_transition",
-     "prop": "balak_crown",
-     "to": "crooked",
-     "frames": 2
+     "x": 0.58,
+     "pose": "standing_side",
+     "y": 1.4
     },
     {
      "action": "reshape",
@@ -961,28 +1025,28 @@
      "action": "fade_in",
      "who": "donkey",
      "rt": 0.2,
-     "x": -2.9,
-     "facing": "left"
+     "x": -9.0,
+     "facing": "right"
     },
     {
      "action": "fade_in",
      "who": "balaam",
      "rt": 0.2,
-     "x": -7.6,
+     "x": -9.6,
      "pose": "standing_side"
     },
     {
      "action": "fade_in",
      "who": "kemuel",
      "rt": 0.2,
-     "x": -8.3,
+     "x": -8.4,
      "pose": "standing_side"
     },
     {
      "action": "fade_in",
      "who": "zophar",
      "rt": 0.2,
-     "x": -9.0,
+     "x": -9.2,
      "pose": "standing_side"
     },
     {
@@ -1037,6 +1101,12 @@
       "to": "kemuel_tunic",
       "point": "seam"
      }
+    },
+    {
+     "action": "mount",
+     "who": "balaam",
+     "on": "donkey",
+     "frames_vault": 4
     }
    ],
    "after": [
@@ -1356,6 +1426,11 @@
    "scene": "scene1",
    "steps": [
     {
+     "action": "body",
+     "who": "donkey",
+     "facing": "left"
+    },
+    {
      "action": "parallel",
      "id": "s01_napkin",
      "do": [
@@ -1405,7 +1480,7 @@
      ]
     }
    ],
-   "note": "Zophar's hand to his mouth; Kemuel takes his napkin from his sash and ties it on (put_on); Balaam jabs an elbow back at him."
+   "note": "Zophar's hand to his mouth; Kemuel takes his napkin from his sash and ties it on (put_on); Balaam jabs an elbow back at him. (Off camera, the donkey turns round to face the street: body facing left.)"
   },
   "s01_napkin_away": {
    "scene": "scene1",
@@ -1500,32 +1575,56 @@
     },
     {
      "action": "parallel",
-     "id": "s01_off",
+     "id": "s01_ahead",
      "do": [
       {
        "action": "walk_to",
        "who": "zophar",
-       "x": -8.0,
-       "frames": 40
+       "x": -4.8,
+       "frames": 22
       },
       {
        "action": "walk_to",
        "who": "kemuel",
-       "x": -8.6,
-       "frames": 40,
-       "at": 6
+       "x": -4.2,
+       "frames": 18,
+       "at": 4
+      }
+     ]
+    },
+    {
+     "action": "mount",
+     "who": "balaam",
+     "on": "donkey",
+     "frames_vault": 8
+    },
+    {
+     "action": "parallel",
+     "id": "s01_off",
+     "do": [
+      {
+       "action": "ride_to",
+       "who": "balaam",
+       "x": -9.8,
+       "frames_ride": 40
       },
       {
        "action": "walk_to",
-       "who": "balaam",
-       "x": -9.2,
-       "frames": 40,
-       "at": 12
+       "who": "zophar",
+       "x": -9.0,
+       "frames": 34
+      },
+      {
+       "action": "walk_to",
+       "who": "kemuel",
+       "x": -9.6,
+       "frames": 36,
+       "at": 4
       }
      ]
     }
    ],
-   "note": "A bow; the associates go down ahead of him and he backs down after them, still facing the king (climb, backward); then the three walk off past the donkey."
+   "note": "A bow; the associates go down ahead of him and he backs down after them, still facing the king (climb, backward); at the foot they go on past the donkey, Balaam mounts (mount) and she carries him off to the left (ride_to), the associates walking behind."
   },
   "s02_opening": {
    "scene": "scene2",
@@ -1535,12 +1634,6 @@
      "id": "s02_open",
      "do": [
       {
-       "action": "read",
-       "who": "donkey",
-       "prop": "notice",
-       "frames_read": 40
-      },
-      {
        "action": "prop_transition",
        "prop": "meter",
        "display": {
@@ -1548,11 +1641,16 @@
         "fare": 24
        },
        "frames": 50
+      },
+      {
+       "action": "wait",
+       "frames": 40,
+       "beat": "establish"
       }
      ]
     }
    ],
-   "note": "Seven altars smoke on the first hill; the pen is thinner; the donkey reads the scroll on the taxi stand's wall (read: a posted prop needs no hands)."
+   "note": "Seven altars smoke on the first hill; the pen is thinner; the stand is empty."
   },
   "s02_climbs_steps": {
    "scene": "scene2",
@@ -1619,7 +1717,7 @@
      ]
     }
    ],
-   "note": "Balaam walks in past the donkey and climbs; the associates follow, a little rounder."
+   "note": "Balaam climbs from beside the donkey; the associates follow, a little rounder."
   },
   "s02_splinter": {
    "scene": "scene2",
@@ -1702,6 +1800,11 @@
    "scene": "scene2",
    "steps": [
     {
+     "action": "body",
+     "who": "donkey",
+     "facing": "left"
+    },
+    {
      "action": "parallel",
      "id": "s02_see_you",
      "do": [
@@ -1722,7 +1825,8 @@
       }
      ]
     }
-   ]
+   ],
+   "note": "The cut back to the wide shot: the donkey has turned round to face the street (body facing left, on the cut)."
   },
   "s02_leave": {
    "scene": "scene2",
@@ -1755,27 +1859,51 @@
     },
     {
      "action": "parallel",
-     "id": "s02_off",
+     "id": "s02_ahead",
      "do": [
       {
        "action": "walk_to",
        "who": "zophar",
-       "x": -8.0,
-       "frames": 40
+       "x": -4.8,
+       "frames": 22
       },
       {
        "action": "walk_to",
        "who": "kemuel",
-       "x": -8.6,
-       "frames": 40,
-       "at": 6
+       "x": -4.2,
+       "frames": 18,
+       "at": 4
+      }
+     ]
+    },
+    {
+     "action": "mount",
+     "who": "balaam",
+     "on": "donkey",
+     "frames_vault": 8
+    },
+    {
+     "action": "parallel",
+     "id": "s02_off",
+     "do": [
+      {
+       "action": "ride_to",
+       "who": "balaam",
+       "x": -9.8,
+       "frames_ride": 40
       },
       {
        "action": "walk_to",
-       "who": "balaam",
-       "x": -9.2,
-       "frames": 40,
-       "at": 12
+       "who": "zophar",
+       "x": -9.0,
+       "frames": 34
+      },
+      {
+       "action": "walk_to",
+       "who": "kemuel",
+       "x": -9.6,
+       "frames": 36,
+       "at": 4
       },
       {
        "action": "morph",
@@ -1804,7 +1932,7 @@
      ]
     }
    ],
-   "note": "Down the steps and off past the donkey; Balak yells after them with his arms up (his line's beat, s02_goddammit, is this cue)."
+   "note": "Down the steps; the associates go on past the donkey, Balaam mounts and she carries him off; Balak yells after them with his arms up (his line's beat, s02_goddammit, is this cue)."
   },
   "s02_goddammit": {
    "scene": "scene2",
@@ -1813,6 +1941,11 @@
   "s03_pedestrians": {
    "scene": "scene3",
    "steps": [
+    {
+     "action": "body",
+     "who": "donkey",
+     "facing": "left"
+    },
     {
      "action": "parallel",
      "id": "s03_pass",
@@ -1843,6 +1976,19 @@
         "tick": 60
        },
        "frames": 60
+      },
+      {
+       "action": "walk_to",
+       "who": "guard1",
+       "x": 1.3,
+       "frames": 40
+      },
+      {
+       "action": "morph",
+       "who": "guard1",
+       "pose": "standing_side_left",
+       "frames": 4,
+       "at": 42
       }
      ]
     },
@@ -1857,7 +2003,7 @@
      "rt": 0.2
     }
    ],
-   "note": "She reads; two pedestrians walk past behind her, upstage."
+   "note": "(The medium shot on the donkey: she has turned round on the cut.) She reads; two pedestrians walk past behind her, upstage; off camera, Guard 1 walks from his post to the top of the steps."
   },
   "s03_whip": {
    "scene": "scene3",
@@ -2050,24 +2196,6 @@
    ],
    "note": "He snatches his foot up and backs away from her (climb on the level, backward), still facing her."
   },
-  "s03_into_crowd": {
-   "scene": "scene3",
-   "steps": [
-    {
-     "action": "parallel",
-     "id": "walk_guard1_0",
-     "do": [
-      {
-       "action": "walk_to",
-       "who": "guard1",
-       "x": -8.0,
-       "frames": 30
-      }
-     ]
-    }
-   ],
-   "note": "The street crowd (a crowd prop) stands at the left; he walks off through it."
-  },
   "s03_ding": {
    "scene": "scene3",
    "steps": [
@@ -2089,6 +2217,12 @@
        "action": "wait",
        "frames": 8,
        "beat": "ding"
+      },
+      {
+       "action": "walk_to",
+       "who": "guard1",
+       "x": 6.4,
+       "frames": 40
       }
      ]
     },
@@ -2099,7 +2233,7 @@
      "frames_read": 30
     }
    ],
-   "note": "The meter dings (its shekel turns over) and she reads on."
+   "note": "The meter dings (its shekel turns over) and she reads on; off camera, Guard 1 goes back to his post."
   },
   "s04_opening": {
    "scene": "scene4",
@@ -2151,36 +2285,10 @@
      "id": "s04_up",
      "do": [
       {
-       "action": "climb",
-       "who": "balaam",
-       "prop": "steps",
-       "frames_step": 5
-      },
-      {
-       "action": "climb",
-       "who": "kemuel",
-       "prop": "steps",
-       "frames_step": 5,
-       "at": 14
-      },
-      {
-       "action": "climb",
-       "who": "zophar",
-       "prop": "steps",
-       "frames_step": 5,
-       "at": 30
-      }
-     ]
-    },
-    {
-     "action": "parallel",
-     "id": "s04_places",
-     "do": [
-      {
        "action": "walk_to",
        "who": "balaam",
        "x": 2.8,
-       "frames": 16
+       "frames": 18
       },
       {
        "action": "walk_to",
@@ -2188,6 +2296,14 @@
        "x": 1.7,
        "frames": 12,
        "at": 4
+      },
+      {
+       "action": "climb",
+       "who": "zophar",
+       "prop": "steps",
+       "to": "top",
+       "frames_step": 5,
+       "at": 8
       }
      ]
     },
@@ -2211,7 +2327,7 @@
      ]
     }
    ],
-   "note": "Balaam strolls in and up the steps, the associates fatter."
+   "note": "CONTINUOUS from Scene 3: Balaam, just up, goes to his place; the associates, fatter, finish the climb."
   },
   "s04_stomp": {
    "scene": "scene4",
@@ -2559,32 +2675,56 @@
     },
     {
      "action": "parallel",
-     "id": "s04_off",
+     "id": "s04_ahead",
      "do": [
       {
        "action": "walk_to",
        "who": "kemuel",
-       "x": -8.0,
-       "frames": 40
+       "x": -4.8,
+       "frames": 22
       },
       {
        "action": "walk_to",
        "who": "zophar",
-       "x": -8.6,
-       "frames": 40,
-       "at": 6
+       "x": -4.2,
+       "frames": 18,
+       "at": 4
+      }
+     ]
+    },
+    {
+     "action": "mount",
+     "who": "balaam",
+     "on": "donkey",
+     "frames_vault": 8
+    },
+    {
+     "action": "parallel",
+     "id": "s04_off",
+     "do": [
+      {
+       "action": "ride_to",
+       "who": "balaam",
+       "x": -9.8,
+       "frames_ride": 40
       },
       {
        "action": "walk_to",
-       "who": "balaam",
-       "x": -9.2,
-       "frames": 40,
-       "at": 12
+       "who": "kemuel",
+       "x": -9.0,
+       "frames": 34
+      },
+      {
+       "action": "walk_to",
+       "who": "zophar",
+       "x": -9.6,
+       "frames": 36,
+       "at": 4
       }
      ]
     }
    ],
-   "note": "Down the steps and off past the donkey."
+   "note": "Down the steps; the associates go on past the donkey, Balaam mounts and she carries him off."
   },
   "s05_tumbleweed": {
    "scene": "scene5",
@@ -2812,7 +2952,7 @@
      ]
     }
    ],
-   "note": "Balaam comes up solemn; the associates waddle up slowly with their ribs (frames_step 8). (Phase C5a: Balaam goes to his place as soon as he is up, Kemuel as soon as Zophar is up behind him, and Zophar stops one tread below the top, so nobody waits on another's tread.)"
+   "note": "Balaam climbs from beside the donkey, solemn; the associates waddle up slowly with their ribs (frames_step 8). (Phase C5a: Balaam goes to his place as soon as he is up, Kemuel as soon as Zophar is up behind him, and Zophar stops one tread below the top, so nobody waits on another's tread.)"
   },
   "s05_twitch": {
    "scene": "scene5",
@@ -2879,23 +3019,55 @@
      "prop": "card",
      "to": "balak",
      "to_hand": "lwrist"
+    },
+    {
+     "action": "parallel",
+     "id": "s05_holds_up",
+     "do": [
+      {
+       "action": "constrain",
+       "id": "s05_card_up",
+       "type": "joint_to_point",
+       "who": "balak",
+       "joint": "lwrist",
+       "point": [
+        3.8,
+        0.2
+       ],
+       "blend": 8
+      },
+      {
+       "action": "wait",
+       "frames": 10
+      }
+     ]
     }
    ],
-   "note": "The card from his sash with a flourish; Balak snatches it (give)."
+   "note": "The card from his sash with a flourish; Balak snatches it (give) and holds it up in front of him (a hand held on a point), where the insert sees it whole; the card is drawn over the figures (front)."
   },
   "s05_card_insert": {
    "scene": "scene5",
    "steps": [
     {
+     "action": "body",
+     "who": "donkey",
+     "facing": "left"
+    },
+    {
      "action": "wait",
      "frames": 27,
      "beat": "card"
     }
-   ]
+   ],
+   "note": "The insert on the card; off camera, the donkey turns round to face the street (body facing left)."
   },
   "s05_yanks_sandal": {
    "scene": "scene5",
    "steps": [
+    {
+     "action": "release",
+     "id": "s05_card_up"
+    },
     {
      "action": "take_off",
      "who": "balak",
@@ -2915,7 +3087,7 @@
      "frames": 6
     }
    ],
-   "note": "The sandal off (take_off, one of the pair), a hop, the arm cocked."
+   "note": "The card comes down (release); the sandal off (take_off, one of the pair), a hop, the arm cocked."
   },
   "s05_hurls_sandal": {
    "scene": "scene5",
@@ -2992,47 +3164,75 @@
        "at": 6
       }
      ]
-    },
-    {
-     "action": "parallel",
-     "id": "s05_spread",
-     "do": [
-      {
-       "action": "walk_to",
-       "who": "kemuel",
-       "x": -1.75,
-       "frames": 6
-      },
-      {
-       "action": "walk_to",
-       "who": "zophar",
-       "x": -1.15,
-       "frames": 4
-      }
-     ]
     }
    ],
-   "note": "Down the steps at a run (climb, gait run), the associates right behind him. At the foot Kemuel and Zophar spread out (Kemuel toward the donkey's rump, Zophar at the foot of the steps)."
-  },
-  "s05_vaults_on": {
-   "scene": "scene5",
-   "steps": [
-    {
-     "action": "mount",
-     "who": "balaam",
-     "on": "donkey",
-     "frames_vault": 8
-    }
-   ],
-   "note": "Balaam vaults onto the donkey (mount)."
+   "note": "Down the steps at a run (climb, gait run), the associates right behind him."
   },
   "s05_receipt": {
    "scene": "scene5",
    "steps": [
     {
-     "action": "press",
-     "who": "balaam",
-     "prop": "meter"
+     "action": "parallel",
+     "id": "s05_watch",
+     "do": [
+      {
+       "action": "face",
+       "who": "donkey",
+       "look": [
+        -1.0,
+        0.0
+       ],
+       "frames": 4
+      },
+      {
+       "action": "wait",
+       "frames": 14,
+       "beat": "watches_them_go"
+      }
+     ]
+    },
+    {
+     "action": "parallel",
+     "id": "s05_toss",
+     "do": [
+      {
+       "action": "face",
+       "who": "donkey",
+       "look": [
+        0.0,
+        0.0
+       ],
+       "frames": 3
+      },
+      {
+       "action": "morph",
+       "who": "donkey",
+       "pose": "dog_look_down_left",
+       "frames": 4
+      },
+      {
+       "action": "morph",
+       "who": "donkey",
+       "pose": "dog_bark_left",
+       "frames": 3,
+       "at": 5
+      },
+      {
+       "action": "prop_transition",
+       "prop": "meter",
+       "to": "stopped",
+       "frames": 2,
+       "at": 6,
+       "beat": "flag_down"
+      },
+      {
+       "action": "morph",
+       "who": "donkey",
+       "pose": "dog_standing_left",
+       "frames": 5,
+       "at": 12
+      }
+     ]
     },
     {
      "action": "produce",
@@ -3044,11 +3244,37 @@
      "frames_fly": 24
     }
    ],
-   "note": "He leans along her neck and slaps the flag down (press); the receipt shoots out and flies toward the terrace (produce), landing on Balak's face off screen."
+   "note": "She watches them go; a toss of her head (down, then up) and the meter's flag snaps down (its state stopped); the receipt shoots out and flies toward the terrace (produce), landing on Balak's face off screen."
   },
   "s05_guard_path": {
    "scene": "scene5",
    "steps": [
+    {
+     "action": "parallel",
+     "id": "s05_pull_up",
+     "do": [
+      {
+       "action": "run_to",
+       "who": "balaam",
+       "x": -1.95,
+       "frames": 6
+      },
+      {
+       "action": "run_to",
+       "who": "kemuel",
+       "x": -1.45,
+       "frames": 6,
+       "at": 2
+      },
+      {
+       "action": "run_to",
+       "who": "zophar",
+       "x": -0.95,
+       "frames": 6,
+       "at": 3
+      }
+     ]
+    },
     {
      "action": "climb",
      "who": "guard1",
@@ -3085,7 +3311,7 @@
      "beat": "his_feet"
     }
    ],
-   "note": "Guard 1 runs down and steps into her path; she looks at his feet."
+   "note": "The three run up behind the donkey; Guard 1 runs down past them and steps into their path beyond her; she looks at his feet."
   },
   "s05_leaps_aside": {
    "scene": "scene5",
@@ -3137,49 +3363,6 @@
    ],
    "note": "He leaps up onto the taxi stand's wall (a root lock on a point, Phase C4b1), out of her way."
   },
-  "s05_peels_out": {
-   "scene": "scene5",
-   "steps": [
-    {
-     "action": "props",
-     "items": {
-      "dust": {
-       "type": "smoke",
-       "x": -2.4,
-       "y": -2.6,
-       "size": 1.3,
-       "color": "#c8b48a"
-      }
-     }
-    },
-    {
-     "action": "parallel",
-     "id": "s05_peel",
-     "do": [
-      {
-       "action": "ride_to",
-       "who": "balaam",
-       "x": -5.6,
-       "frames_ride": 12
-      },
-      {
-       "action": "run_to",
-       "who": "kemuel",
-       "x": -3.6,
-       "frames": 12
-      },
-      {
-       "action": "run_to",
-       "who": "zophar",
-       "x": -3.0,
-       "frames": 12,
-       "at": 2
-      }
-     ]
-    }
-   ],
-   "note": "A cloud of dust and she is off, the associates puffing behind."
-  },
   "s05_calling_back": {
    "scene": "scene5",
    "steps": [
@@ -3206,16 +3389,9 @@
        "side": "left"
       },
       {
-       "action": "ride_to",
-       "who": "balaam",
-       "x": -9.8,
-       "frames_ride": 18,
-       "at": 30
-      },
-      {
        "action": "run_to",
        "who": "kemuel",
-       "x": -9.4,
+       "x": -9.6,
        "frames": 24,
        "at": 30
       },
@@ -3225,11 +3401,18 @@
        "x": -9.8,
        "frames": 24,
        "at": 32
+      },
+      {
+       "action": "run_to",
+       "who": "balaam",
+       "x": -9.8,
+       "frames": 22,
+       "at": 30
       }
      ]
     }
    ],
-   "note": "Said over his shoulder as she goes; then they are gone."
+   "note": "Said over his shoulder as he runs; then they are gone, on foot."
   },
   "s05_receipt_face": {
    "scene": "scene5",
@@ -3384,26 +3567,9 @@
        "frames": 14
       }
      ]
-    },
-    {
-     "action": "morph",
-     "who": "guard1",
-     "pose": "offer_r",
-     "frames": 5
-    },
-    {
-     "action": "morph",
-     "who": "guard1",
-     "pose": "look_down",
-     "frames": 4
-    },
-    {
-     "action": "wait",
-     "frames": 6,
-     "beat": "notices"
     }
    ],
-   "note": "Guard 1 hops down, picks up the sandal at the foot of the steps (pick_up), runs up the steps (climb) and holds it out to the king; then he looks at the receipt."
+   "note": "Guard 1 hops down, picks up the sandal at the foot of the steps (pick_up), runs up the steps (climb) and goes to the king."
   },
   "s05_scream": {
    "scene": "scene5",
@@ -3443,6 +3609,317 @@
     }
    ],
    "note": "FADE OUT: the frame fades to black."
+  },
+  "s02_rides_in": {
+   "scene": "scene2",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s02_ride",
+     "do": [
+      {
+       "action": "ride_to",
+       "who": "balaam",
+       "x": -2.9,
+       "frames_ride": 42
+      },
+      {
+       "action": "walk_to",
+       "who": "kemuel",
+       "x": -4.6,
+       "frames": 42
+      },
+      {
+       "action": "walk_to",
+       "who": "zophar",
+       "x": -5.3,
+       "frames": 42,
+       "at": 4
+      },
+      {
+       "action": "prop_transition",
+       "prop": "meter",
+       "display": {
+        "tick": 48,
+        "fare": 30
+       },
+       "frames": 42
+      }
+     ]
+    },
+    {
+     "action": "dismount",
+     "who": "balaam",
+     "frames_vault": 10
+    },
+    {
+     "action": "parallel",
+     "id": "walk_balaam_s02",
+     "do": [
+      {
+       "action": "walk_to",
+       "who": "balaam",
+       "x": -2.6,
+       "frames": 8
+      }
+     ]
+    }
+   ],
+   "note": "She trots in with Balaam (ride_to), the associates behind her, and stops at the foot of the steps; he drops off (dismount)."
+  },
+  "s03_rides_in": {
+   "scene": "scene3",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s03_ride",
+     "do": [
+      {
+       "action": "ride_to",
+       "who": "balaam",
+       "x": -2.9,
+       "frames_ride": 42
+      },
+      {
+       "action": "walk_to",
+       "who": "kemuel",
+       "x": -4.6,
+       "frames": 42
+      },
+      {
+       "action": "walk_to",
+       "who": "zophar",
+       "x": -5.3,
+       "frames": 42,
+       "at": 4
+      },
+      {
+       "action": "prop_transition",
+       "prop": "meter",
+       "display": {
+        "tick": 52,
+        "fare": 34
+       },
+       "frames": 42
+      }
+     ]
+    },
+    {
+     "action": "dismount",
+     "who": "balaam",
+     "frames_vault": 10
+    },
+    {
+     "action": "parallel",
+     "id": "walk_balaam_s03",
+     "do": [
+      {
+       "action": "walk_to",
+       "who": "balaam",
+       "x": -2.6,
+       "frames": 8
+      }
+     ]
+    },
+    {
+     "action": "parallel",
+     "id": "s03_up",
+     "do": [
+      {
+       "action": "climb",
+       "who": "balaam",
+       "prop": "steps",
+       "to": "top"
+      },
+      {
+       "action": "climb",
+       "who": "kemuel",
+       "prop": "steps",
+       "to": "step7",
+       "at": 30
+      },
+      {
+       "action": "climb",
+       "who": "zophar",
+       "prop": "steps",
+       "to": "step6",
+       "at": 44
+      }
+     ]
+    },
+    {
+     "action": "parallel",
+     "id": "s03_up2",
+     "do": [
+      {
+       "action": "walk_to",
+       "who": "balaam",
+       "x": 1.3,
+       "frames": 10
+      },
+      {
+       "action": "climb",
+       "who": "kemuel",
+       "prop": "steps",
+       "to": "top",
+       "at": 2
+      },
+      {
+       "action": "climb",
+       "who": "zophar",
+       "prop": "steps",
+       "to": "step7",
+       "at": 6
+      }
+     ]
+    }
+   ],
+   "note": "(A wide shot.) She trots in with Balaam, the associates behind her, and he drops off; the three start up the steps (Balaam onto the terrace, Kemuel to the top tread, Zophar to the seventh, all out of the medium shot that follows), where Scene 4, CONTINUOUS, takes them up."
+  },
+  "s03_back_up": {
+   "scene": "scene3",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s03_turn_back",
+     "do": [
+      {
+       "action": "morph",
+       "who": "guard1",
+       "pose": "standing_side",
+       "frames": 4
+      }
+     ]
+    },
+    {
+     "action": "climb",
+     "who": "guard1",
+     "prop": "steps"
+    }
+   ],
+   "note": "He turns, stalks past her to the steps and climbs them (climb)."
+  },
+  "s05_rides_in": {
+   "scene": "scene5",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s05_ride",
+     "do": [
+      {
+       "action": "ride_to",
+       "who": "balaam",
+       "x": -2.9,
+       "frames_ride": 42
+      },
+      {
+       "action": "walk_to",
+       "who": "kemuel",
+       "x": -4.6,
+       "frames": 48
+      },
+      {
+       "action": "walk_to",
+       "who": "zophar",
+       "x": -5.3,
+       "frames": 48,
+       "at": 4
+      },
+      {
+       "action": "prop_transition",
+       "prop": "meter",
+       "display": {
+        "tick": 84
+       },
+       "frames": 42
+      }
+     ]
+    },
+    {
+     "action": "dismount",
+     "who": "balaam",
+     "frames_vault": 10
+    },
+    {
+     "action": "parallel",
+     "id": "walk_balaam_s05",
+     "do": [
+      {
+       "action": "walk_to",
+       "who": "balaam",
+       "x": -2.6,
+       "frames": 8
+      }
+     ]
+    }
+   ],
+   "note": "She trots in with Balaam, the associates waddling in behind her, and stops at the foot of the steps; he drops off."
+  },
+  "s05_runs_past": {
+   "scene": "scene5",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s05_past",
+     "do": [
+      {
+       "action": "run_to",
+       "who": "balaam",
+       "x": -6.3,
+       "frames": 14
+      },
+      {
+       "action": "run_to",
+       "who": "kemuel",
+       "x": -5.5,
+       "frames": 14,
+       "at": 2
+      },
+      {
+       "action": "run_to",
+       "who": "zophar",
+       "x": -5.9,
+       "frames": 14,
+       "at": 4
+      }
+     ]
+    }
+   ],
+   "note": "On foot, straight past the donkey and Guard 1 on the wall (run_to), kicking up dust."
+  },
+  "s05_napkin_seam": {
+   "scene": "scene5",
+   "steps": [
+    {
+     "action": "wait",
+     "frames": 24,
+     "beat": "napkin_seam"
+    }
+   ],
+   "note": "(An insert on the napkin.) His napkin, NAPKIN printed on it, over the split seam."
+  },
+  "s05_notices": {
+   "scene": "scene5",
+   "steps": [
+    {
+     "action": "morph",
+     "who": "guard1",
+     "pose": "offer_r",
+     "frames": 5
+    },
+    {
+     "action": "morph",
+     "who": "guard1",
+     "pose": "look_down",
+     "frames": 4
+    },
+    {
+     "action": "wait",
+     "frames": 6,
+     "beat": "notices"
+    }
+   ],
+   "note": "(The medium two-shot on Balak and Guard 1.) He holds the sandal out to the king; then he looks at the receipt."
   }
  }
 }

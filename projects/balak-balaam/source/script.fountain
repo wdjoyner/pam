@@ -1,9 +1,9 @@
 Title: Balak and Balaam
 Credit: Written by
 Author: David Joyner
-Draft date: 2026-11-30
+Draft date: 2026-12-04
 Contact: wdjoyner@gmail.com
-Notes: Draft 3 — animated short (beat notes and staging for PAM, proposed 2026-12-02)
+Notes: Draft 3, revised 2026-12-04 — animated short (beat notes and staging for PAM; the Donkey carries Balaam home each day)
 
 [[ CHARACTER: name=balak type=human gender=male build=narrow scale=0.65 label=Balak ]]
 [[ CHARACTER: name=balaam type=human gender=male build=medium scale=0.80 label=Balaam ]]
@@ -21,7 +21,7 @@ EXT. PALACE TERRACE OF MOAB - DAY
 
 A grand stone terrace overlooks three bare green hills. Below the terrace, a royal livestock pen bursts with plump bulls and rams. A flight of stone steps climbs from the chariot loading area up to the terrace. [[beat: s01_terrace]]
 
-At the base of the steps, a bored DONKEY stands beside a "VIP CHARIOT LOADING" sign at the taxi stand, a low stone wall with a scroll pinned to it. Strapped between her ears is a brass TAXI METER, ticking softly. [[beat: s01_rides_in]]
+A bored DONKEY trots in with a rider and stops at the base of the steps, beside a "VIP CHARIOT LOADING" sign at the taxi stand, a low stone wall with a scroll pinned to it. Strapped between her ears is a brass TAXI METER, ticking softly. [[beat: s01_rides_in]]
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Donkey+Balaam | MOVE=static | TRANSITION=cut | MARGIN=0.25 | BUBBLE=0.5 ]]
 
@@ -82,7 +82,7 @@ Seven bulls and seven rams? That's a lot of meat.
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Balaam+Zophar+Kemuel | MOVE=static | TRANSITION=cut | MARGIN=0.1 | BUBBLE=0.6 ]]
 
-Zophar licks his lips. Kemuel discreetly takes a linen napkin from his sash and ties it around his neck. Balaam elbows Kemuel. [[beat: s01_napkin]]
+Zophar licks his lips. Kemuel discreetly takes a linen napkin from his sash, "NAPKIN" printed across it, and ties it around his neck. Balaam elbows Kemuel. [[beat: s01_napkin]]
 
 Kemuel unties the napkin and stuffs it into his sash. [[beat: s01_napkin_away]]
 
@@ -93,7 +93,7 @@ Okay. This is important. Get to your prayers and meet me back here tomorrow.
 
 [[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
 
-Balaam bows and backs down the steps. Zophar and Kemuel go down ahead of him, and the three of them walk off past the Donkey. [[beat: s01_backs_down]]
+Balaam bows and backs down the steps. Zophar and Kemuel go down ahead of him. At the bottom, Balaam mounts the Donkey, and she carries him off, Zophar and Kemuel trotting behind. [[beat: s01_backs_down]]
 
 # 2. WRONG HILL
 
@@ -101,9 +101,11 @@ EXT. PALACE TERRACE OF MOAB - NEXT DAY
 
 [[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
 
-On the first hill, seven stone altars send greasy barbecue smoke into the sky. Below, the royal livestock pen is noticeably thinner. At the bottom of the steps, the Donkey reads the scroll pinned to the wall of the taxi stand, her brass meter still ticking. [[beat: s02_opening]]
+On the first hill, seven stone altars send greasy barbecue smoke into the sky. Below, the royal livestock pen is noticeably thinner. [[beat: s02_opening]]
 
-Balaam walks in past the Donkey, climbs the terrace steps and bows. Behind him, Zophar and Kemuel look slightly rounder. Zophar picks his teeth with a splinter. [[beat: s02_climbs_steps]] [[beat: s02_splinter]]
+The Donkey trots in carrying Balaam, her brass meter still ticking, and stops at the taxi stand. Balaam dismounts. [[beat: s02_rides_in]]
+
+Balaam climbs the terrace steps and bows. Behind him, Zophar and Kemuel look slightly rounder. Zophar picks his teeth with a splinter. [[beat: s02_climbs_steps]] [[beat: s02_splinter]]
 
 BALAAM
 Good day, your highness.
@@ -133,22 +135,30 @@ Balaam points one finger slightly to the right, toward the second bare hill. [[b
 BALAAM (CONT'D)
 On the next hill over, build seven altars of stone, and on each sacrifice one bull and one ram. Then I'll pray to God for that curse I know you want.
 
+[[ CAMERA: FRAMING=medium | SUBJECT=Balak | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.5 ]]
+
 BALAK
 Seven more bulls and seven more rams? Because they don't grow on trees, Balaam!
+
+[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
 
 BALAAM
 Same as before. See you back here tomorrow. [[beat: s02_see_you]]
 
-Balaam, Zophar and Kemuel go down the steps and walk off past the Donkey. [[beat: s02_leave]]
+Balaam, Zophar and Kemuel go down the steps. Balaam mounts the Donkey, and she carries him off, Zophar and Kemuel trotting behind. [[beat: s02_leave]]
 
 BALAK
 Get me that curse, Goddammit! [[beat: s02_goddammit]]
 
 # 3. NO PARKING
 
-EXT. PALACE TERRACE OF MOAB - CHARIOT LOADING AREA - CONTINUOUS
+EXT. PALACE TERRACE OF MOAB - CHARIOT LOADING AREA - NEXT DAY
 
-[[ CAMERA: FRAMING=medium | SUBJECT=Donkey | MOVE=static | TRANSITION=cut | BUBBLE=0.8 ]]
+[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
+
+The Donkey trots in carrying Balaam and stops at the taxi stand. Balaam dismounts, and he, Zophar and Kemuel head up the terrace steps. [[beat: s03_rides_in]]
+
+[[ CAMERA: FRAMING=medium | SUBJECT=Donkey+stand_wall+pen | MOVE=static | TRANSITION=cut | MARGIN=0.1 | BUBBLE=0.8 ]]
 
 The Donkey reads her scroll on the wall. A few pedestrians pass behind her. [[beat: s03_pedestrians]]
 
@@ -178,7 +188,7 @@ Guard 1 snatches his foot away and backs off. [[beat: s03_backs_off]]
 GUARD 1
 Stubborn mule.
 
-He disappears into the crowd. [[beat: s03_into_crowd]]
+He stalks back up the terrace steps. [[beat: s03_back_up]]
 
 DONKEY
 Donkey. Read the meter.
@@ -187,13 +197,13 @@ The meter DINGS. She returns to her scroll. [[beat: s03_ding]]
 
 # 4. THE TECHNICALITY
 
-EXT. PALACE TERRACE OF MOAB - NEXT DAY
+EXT. PALACE TERRACE OF MOAB - CONTINUOUS
 
 [[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
 
 Smoke now rises from fourteen stone altars across the first two hills. Below, the royal livestock pen holds just seven skinny bulls and seven nervous rams. Down by the steps, the Donkey's taxi meter DINGS as another silver shekel flips up on the dial. [[beat: s04_opening]]
 
-Balak paces furiously, crown crooked. Balaam strolls in past the Donkey and up the steps, beaming. Behind him, Zophar and Kemuel strain the seams of their tunics, grease shining on their chins. [[beat: s04_climbs_steps]]
+Balak paces furiously, crown crooked. Balaam reaches the top of the steps, beaming. Behind him, Zophar and Kemuel strain the seams of their tunics, grease shining on their chins. [[beat: s04_climbs_steps]]
 
 BALAAM
 What a fine day, your highness!
@@ -265,7 +275,7 @@ Guard 1 and Guard 2 stare at each other in alarm. Guard 1 pulls his belt one not
 BALAAM
 Love the commitment. See you tomorrow, your highness. [[beat: s04_see_you]]
 
-Balaam, Zophar and Kemuel go down the steps and walk off past the Donkey. [[beat: s04_leave]]
+Balaam, Zophar and Kemuel go down the steps. Balaam mounts the Donkey, and she carries him off, Zophar and Kemuel trotting behind. [[beat: s04_leave]]
 
 # 5. LOYALTY REWARDS
 
@@ -277,7 +287,15 @@ All three hills smoke with twenty-one altars. Below, a single tumbleweed rolls t
 
 Starving Moabite peasants reach trembling hands up the terrace steps. Guard 1 and Guard 2, gaunt and hollow-cheeked, half-heartedly shoo them back as Balak paces. Guard 1 stands on the bottom steps, Guard 2 at the top. [[beat: s05_peasants]]
 
-Balaam walks in past the Donkey and climbs the steps, solemn and frown-faced. Behind him, Zophar and Kemuel waddle up the steps slowly, spherical as boulders, carrying foil-wrapped leftover ribs. Kemuel's tunic is held together by his napkin. [[beat: s05_climbs_steps]]
+The Donkey trots in carrying Balaam and stops at the taxi stand. [[beat: s05_rides_in]]
+
+Balaam dismounts and climbs the steps, solemn and frown-faced. Behind him, Zophar and Kemuel waddle up the steps slowly, spherical as boulders, carrying foil-wrapped leftover ribs. [[beat: s05_climbs_steps]]
+
+[[ CAMERA: FRAMING=insert | SUBJECT=kemuel_napkin | MOVE=static | TRANSITION=cut | MARGIN=0.35 ]]
+
+Kemuel's tunic is held together by his napkin. [[beat: s05_napkin_seam]]
+
+[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
 
 BALAAM
 Your highness. I have good news and bad news.
@@ -322,26 +340,30 @@ Balaam bolts down the terrace steps. Despite their bulk, Zophar and Kemuel sprin
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Donkey | MOVE=pan-follow | TRANSITION=cut | BUBBLE=0.8 ]]
 
-At the bottom of the steps, Balaam vaults onto the Donkey's back and slaps the brass meter flag down. A long papyrus receipt shoots out of the meter, fluttering straight toward the terrace. [[beat: s05_vaults_on]] [[beat: s05_receipt]]
-
 Guard 1 steps into their path. The Donkey glances at his feet. [[beat: s05_guard_path]]
 
 Guard 1 leaps aside, up onto the taxi stand's wall. [[beat: s05_leaps_aside]]
 
-DONKEY
-Keep the change!
-
-The Donkey peels out in a cloud of dust, Zophar and Kemuel puffing right behind her. [[beat: s05_peels_out]]
+Balaam, Zophar and Kemuel race straight past the Donkey and on down the road, on foot. [[beat: s05_runs_past]]
 
 BALAAM
 (calling back)
 Sorry things didn't work out! Don't forget to rate me five stars on the survey you'll be getting by email tomorrow! [[beat: s05_calling_back]]
 
+The Donkey watches them go. She tosses her head, and the brass meter flag snaps down. A long papyrus receipt shoots out of the meter, fluttering straight toward the terrace. [[beat: s05_receipt]]
+
+DONKEY
+Bill it to Moab.
+
 [[ CAMERA: FRAMING=medium | SUBJECT=Balak | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.5 ]]
 
 The papyrus receipt slaps across Balak's face. He peels it off, stares at the four-day idle fare, and hops on one bare foot, shaking both the receipt and the punch card at the sky. [[beat: s05_receipt_face]]
 
-Guard 1 hops down, retrieves Balak's sandal from the foot of the steps, climbs up with it, then notices the receipt. [[beat: s05_retrieves_sandal]]
+Guard 1 hops down, retrieves Balak's sandal from the foot of the steps and climbs up with it. [[beat: s05_retrieves_sandal]]
+
+[[ CAMERA: FRAMING=medium | SUBJECT=Balak+Guard1 | MOVE=static | TRANSITION=cut | MARGIN=0.18 | BUBBLE=0.5 ]]
+
+He holds it out to the king, then notices the receipt. [[beat: s05_notices]]
 
 GUARD 1
 Your highness. She charged you for parking.

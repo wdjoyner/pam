@@ -253,17 +253,18 @@ def test_the_script_copy_is_recorded():
 
 
 def test_the_ledger_carries_the_film():
-    """The meter's fare climbs, the altars accumulate seven a day, the
-    pen empties, the crown is crooked from Scene 4, the seam stays split
-    and Guard 1's belt one notch in."""
+    """The meter's fare climbs, the altars accumulate seven a day (Scene
+    3, No Parking, is the morning of Day 3 since the Draft 3 revisions of
+    Dec 2026), the pen empties, the crown is crooked from Scene 4, the
+    seam stays split and Guard 1's belt one notch in."""
     cont = [b for b in json.loads((PROJECT / "pam_sidecar.json")
                                   .read_text())
             if b.get("action") == "continuity"][0]
     L = cont["ledger"]
     assert [L[s]["props"]["altars"]["display"]["shown"] for s in SCENES] \
-        == [0, 7, 7, 14, 21]
+        == [0, 7, 14, 14, 21]
     assert [L[s]["props"]["bulls"]["display"]["shown"] for s in SCENES] \
-        == [21, 14, 14, 7, 0]
+        == [21, 14, 7, 7, 0]
     fares = [L[s]["props"]["meter"]["display"].get("fare", 0)
              for s in SCENES]
     assert fares == sorted(fares) and fares[-1] > fares[0]
@@ -367,9 +368,12 @@ def test_the_film_plays_every_gag(film):
     assert states and states[-1][1] == "stopped"
     rec = tt.prop_object(T5, "receipt")
     assert rec["attachments"][-1][1].get("to") == "balak"
-    # the donkey leaves the frame to the left
+    # (Dec 2026) the three run off on foot, off the stage to the left,
+    # and the donkey stays at the taxi stand
     don5 = tt.figure_frames(T5, "donkey")
-    assert don5[max(don5)]["head"][0] < -7.1
+    assert -4.0 < don5[max(don5)]["head"][0] < -2.0
+    bal5 = tt.figure_frames(T5, "balaam")
+    assert bal5[max(bal5)]["head"][0] < -7.1
 
 
 def _talk_frames(T, who):
@@ -387,8 +391,10 @@ def _real_donkey(film):
     donkey): she is the donkey build; she talks (her muzzle moves while
     each of her lines shows, and only then), keeps her meter running,
     threatens a guard's foot (her forefoot over it), reads her scroll
-    posted on the wall (her head comes up to it), takes Balaam on board
-    at a run, and peels out."""
+    posted on the wall (her head comes up to it), and (since the Draft 3
+    revisions of Dec 2026) carries Balaam off after every visit but the
+    last and brings him back each morning; on the last day the three run
+    off on foot and she stays, and her head toss stops the meter."""
     import trace_replay as tr
     for s in SCENES:
         T, _ = film[s]
@@ -415,13 +421,13 @@ def _real_donkey(film):
         ticks = [row.get("tick", 0) for _, row in rows]
         assert ticks and max(ticks) > min(ticks), s
     # she reads her scroll: her mouth comes up to the notice
-    T2, _ = film["scene2"]
-    r = tr.Replay(T2)
-    note = tt.prop_object(T2, "notice")
-    n2 = int(T2["duration"] * 15)
+    T3, _ = film["scene3"]
+    r = tr.Replay(T3)
+    note = tt.prop_object(T3, "notice")
+    n3 = int(T3["duration"] * 15)
     box = r.prop(note, 0)["box"]
     near = min(math.dist(r.animal_points("donkey", f)["muzzle_tip"],
-                         box[:2]) for f in range(n2))
+                         box[:2]) for f in range(n3))
     assert near < 0.45
     # she threatens Guard 1's foot: her forefoot over his toes
     T3, _ = film["scene3"]
@@ -433,28 +439,42 @@ def _real_donkey(film):
                               r.joints("guard1", f)[a][1] + 0.12))
                    for a in ("lankle", "rankle")) < 0.08]
     assert len(over) > 20
-    # Balaam boards at a run and she peels out: he runs to her and is
-    # locked on her saddle while she runs off to the left
+    # (Dec 2026) she brings Balaam back each morning (Scenes 2, 3 and
+    # 5: on her saddle from the first frame, then off at the foot of the
+    # steps) and carries him off after every visit but the last
+    # (Scenes 1, 2 and 4: locked on her saddle while she trots off the
+    # stage to the left)
+    for s in SCENES:
+        T, _ = film[s]
+        r = tr.Replay(T)
+        n = int(T["duration"] * 15)
+        locks = [c for c in T.get("constraints") or []
+                 if c.get("type") == "root_lock" and c.get("who") == "balaam"
+                 and c.get("target") == "donkey"]
+        if s in ("scene2", "scene3", "scene5"):
+            assert locks and locks[0]["f0"] < 120, s
+            assert locks[0].get("f1") is not None and locks[0]["f1"] < n, s
+        if s in ("scene1", "scene2", "scene4"):
+            f0 = locks[-1]["f0"]
+            xs = [r.joints("donkey", f)["head"][0] for f in range(f0, n)]
+            assert xs[-1] < xs[0] - 4.0 and xs[-1] < -7.1, s
+            saddle_gap = max(
+                abs(r.joints("balaam", f)["lhip"][1]
+                    - r.animal_points("donkey", f)["back"][1])
+                for f in range(f0 + 15, n))
+            assert saddle_gap < 0.15, s
+    # the last day: nobody rides her after he gets off, she stays, and
+    # the meter stops after the three have bolted
     T5, _ = film["scene5"]
-    r = tr.Replay(T5)
     locks = [c for c in T5.get("constraints") or []
              if c.get("type") == "root_lock" and c.get("who") == "balaam"
              and c.get("target") == "donkey"]
-    assert locks
-    f0 = locks[-1]["f0"]
-    n5 = int(T5["duration"] * 15)
-    # he comes to her at a run (down the steps at a run, just before)
+    assert len(locks) == 1
     runs = [b for b in T5.get("blocks") or [] if b["id"] == "s05_bolt"]
-    assert runs and runs[0]["f1"] <= f0
-    # on her back from the vault to the end, and she runs off to the
-    # left, off the stage
-    xs = [r.joints("donkey", f)["head"][0] for f in range(f0, n5)]
-    assert xs[-1] < xs[0] - 4.0 and xs[-1] < -7.1
-    saddle_gap = max(
-        abs(r.joints("balaam", f)["lhip"][1]
-            - r.animal_points("donkey", f)["back"][1])
-        for f in range(f0 + 15, n5))
-    assert saddle_gap < 0.15
+    stops = [e for e in T5["events"] if e["event"] == "prop_state_changed"
+             and e.get("prop") == "meter"
+             and "state" in (e.get("changed") or ())]
+    assert runs and stops and stops[-1]["frame"] > runs[0]["f1"]
 
 
 def crowded(T, min_run=8, gap=0.6):

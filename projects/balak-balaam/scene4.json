@@ -3,7 +3,7 @@
   "_comment": "# Compiled by fountain2pam.py --project from source/script.fountain (scene 4) and cues/animation_cues.json.  Edit those, not this file."
  },
  {
-  "_comment": "# SCENE: EXT. PALACE TERRACE OF MOAB - NEXT DAY"
+  "_comment": "# SCENE: EXT. PALACE TERRACE OF MOAB - CONTINUOUS"
  },
  {
   "action": "set_background",
@@ -129,49 +129,25 @@
   "action": "fade_in",
   "who": "balaam",
   "rt": 0.2,
-  "x": -7.6,
-  "pose": "standing_side"
+  "x": 1.3,
+  "pose": "standing_side",
+  "y": 1.6
  },
  {
   "action": "fade_in",
   "who": "kemuel",
   "rt": 0.2,
-  "x": -8.3,
-  "pose": "standing_side"
+  "x": 0.86,
+  "pose": "standing_side",
+  "y": 1.6
  },
  {
   "action": "fade_in",
   "who": "zophar",
   "rt": 0.2,
-  "x": -9.0,
-  "pose": "standing_side"
- },
- {
-  "action": "prop_transition",
-  "prop": "altars",
-  "display": {
-   "shown": 14
-  }
- },
- {
-  "action": "prop_transition",
-  "prop": "bulls",
-  "display": {
-   "shown": 7
-  }
- },
- {
-  "action": "prop_transition",
-  "prop": "rams",
-  "display": {
-   "shown": 7
-  }
- },
- {
-  "action": "prop_transition",
-  "prop": "balak_crown",
-  "to": "crooked",
-  "frames": 2
+  "x": 0.58,
+  "pose": "standing_side",
+  "y": 1.4
  },
  {
   "action": "reshape",
@@ -236,43 +212,17 @@
   ]
  },
  {
-  "_comment": "# CUE s04_climbs_steps (3 steps): Balak paces furiously, crown crooked. Balaam strolls in past the Donkey "
+  "_comment": "# CUE s04_climbs_steps (2 steps): Balak paces furiously, crown crooked. Balaam reaches the top of the step"
  },
  {
   "action": "parallel",
   "id": "s04_up",
   "do": [
    {
-    "action": "climb",
-    "who": "balaam",
-    "prop": "steps",
-    "frames_step": 5
-   },
-   {
-    "action": "climb",
-    "who": "kemuel",
-    "prop": "steps",
-    "frames_step": 5,
-    "at": 14
-   },
-   {
-    "action": "climb",
-    "who": "zophar",
-    "prop": "steps",
-    "frames_step": 5,
-    "at": 30
-   }
-  ]
- },
- {
-  "action": "parallel",
-  "id": "s04_places",
-  "do": [
-   {
     "action": "walk_to",
     "who": "balaam",
     "x": 2.8,
-    "frames": 16
+    "frames": 18
    },
    {
     "action": "walk_to",
@@ -280,6 +230,14 @@
     "x": 1.7,
     "frames": 12,
     "at": 4
+   },
+   {
+    "action": "climb",
+    "who": "zophar",
+    "prop": "steps",
+    "to": "top",
+    "frames_step": 5,
+    "at": 8
    }
   ]
  },
@@ -830,7 +788,7 @@
   ]
  },
  {
-  "_comment": "# CUE s04_leave (2 steps): Balaam, Zophar and Kemuel go down the steps and walk off past the Donkey"
+  "_comment": "# CUE s04_leave (4 steps): Balaam, Zophar and Kemuel go down the steps. Balaam mounts the Donkey, a"
  },
  {
   "action": "parallel",
@@ -860,27 +818,51 @@
  },
  {
   "action": "parallel",
-  "id": "s04_off",
+  "id": "s04_ahead",
   "do": [
    {
     "action": "walk_to",
     "who": "kemuel",
-    "x": -8.0,
-    "frames": 40
+    "x": -4.8,
+    "frames": 22
    },
    {
     "action": "walk_to",
     "who": "zophar",
-    "x": -8.6,
-    "frames": 40,
-    "at": 6
+    "x": -4.2,
+    "frames": 18,
+    "at": 4
+   }
+  ]
+ },
+ {
+  "action": "mount",
+  "who": "balaam",
+  "on": "donkey",
+  "frames_vault": 8
+ },
+ {
+  "action": "parallel",
+  "id": "s04_off",
+  "do": [
+   {
+    "action": "ride_to",
+    "who": "balaam",
+    "x": -9.8,
+    "frames_ride": 40
    },
    {
     "action": "walk_to",
-    "who": "balaam",
-    "x": -9.2,
-    "frames": 40,
-    "at": 12
+    "who": "kemuel",
+    "x": -9.0,
+    "frames": 34
+   },
+   {
+    "action": "walk_to",
+    "who": "zophar",
+    "x": -9.6,
+    "frames": 36,
+    "at": 4
    }
   ]
  },
