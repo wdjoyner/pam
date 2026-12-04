@@ -31,7 +31,8 @@
           0
         ],
         "talk": true,
-        "shot_fit": true
+        "shot_fit": true,
+        "follow": true
       },
       "douglas": {
         "figure_type": "swimmer",

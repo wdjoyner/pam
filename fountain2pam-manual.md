@@ -1278,6 +1278,37 @@ block on any of them or on a walk:
    "acting": {"emotion": "sad"}}]
 ```
 
+### Follow-through in cues
+
+*Phase C7a.*  Tails and long ears that lag behind the skeleton are
+turned on for a character in the sidecar's cast, not on its `CHARACTER`
+line, so the screenplay stays as it is:
+
+```json
+"randy": {"figure_type": "quadruped", "build": "retriever",
+          "scale": 0.42, "talk": true, "follow": true}
+```
+
+A cue turns it on or off for part of a scene with the `follow` step, and
+wags a tail with `wag`.  A wag moves no joint, so inside a timed block
+it adds no frames to the scene and can share them with the same
+character's line or walk:
+
+```json
+"s01_stare": [
+  {"action": "parallel", "id": "s01_stare", "do": [
+     {"action": "face", "who": "randy", "ears": "up", "frames": 3},
+     {"action": "wag", "who": "mr_mio", "cycles": 2, "frames": 12,
+      "at": 5},
+     {"action": "wait", "at": 3, "frames": 14}]}]
+```
+
+A `wag` on its own in a cue takes its frames (six a cycle unless it
+says), as any step does; to keep a scene's length, put it in a block or
+in place of a `wait` of the same length.
+
+### Educational actions in cues
+
 The educational actions (Phase C6b, second half) go in the same way.
 The board and what is to be written on it are props of the scene's
 setup, and a cue writes it:
@@ -1480,6 +1511,15 @@ repeating the full `CHARACTER` annotation.
 ---
 
 ## 15. Changelog
+
+### Phase C7a (PAM 1.0.1)
+
+Nothing changed in the compiler: its output for any screenplay, with or
+without a cue file, is what it was.  Follow-through (the player manual's
+"Follow-through: tails and ears that lag, and a wag") is asked for
+outside the screenplay's text: `"follow"` goes in a character's entry in
+the project's `pam_sidecar.json` cast, and a cue may use the player's
+`follow` and `wag` steps ("Follow-through in cues", section 13).
 
 ### Phase C6b, second half (PAM 1.0.1)
 

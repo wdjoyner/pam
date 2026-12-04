@@ -3515,6 +3515,61 @@ def act_face(fig, step, scene, name="I.G. NoreMe", *,
     return None
 
 
+def act_follow(fig, step, scene, name="I.G. NoreMe", *,
+               props=None, cast=None):
+    """Turn follow-through on or off (Phase C7, pam/follow.py): the
+    figure's tail and long ears lag behind its skeleton.  ``on`` (true
+    or false) sets every loose part; ``tail`` and ``ears`` set one
+    (true, false, or a looseness from 0.25 to 2)."""
+    from pam import follow as _follow
+    _empty = [] if step.get("_collect_anims") else None
+    if fig is None:
+        print(f"PAMPlayer follow: '{name}' has no live figure; skipping.")
+        return _empty
+    if not _follow.parts_of(fig):
+        print(f"PAMPlayer follow: '{name}' has nothing that lags (a cat, "
+              f"a quadruped build or an upright animal has); skipping.")
+        return _empty
+    try:
+        parts = _follow.step_parts(fig, step)
+    except ValueError as e:
+        print(f"PAMPlayer follow: {name}: {e}; skipping.")
+        return _empty
+    if step.get("_collect_anims"):
+        from pam.quadruped import FollowSwitch
+        return [FollowSwitch(fig, parts, scene)]
+    _follow.enable(fig, parts, scene)
+    return None
+
+
+def act_wag(fig, step, scene, name="I.G. NoreMe", *,
+            props=None, cast=None):
+    """Wag the tail (Phase C7, pam/follow.py): ``cycles`` swings (default
+    3) over ``frames`` (default six a cycle) by ``amount`` (default 1).
+    It moves no joint."""
+    from pam import follow as _follow
+    _empty = [] if step.get("_collect_anims") else None
+    if fig is None:
+        print(f"PAMPlayer wag: '{name}' has no live figure; skipping.")
+        return _empty
+    if "tail" not in _follow.parts_of(fig):
+        print(f"PAMPlayer wag: '{name}' has no tail that wags (a cat, a "
+              f"quadruped build or an upright animal has); skipping.")
+        return _empty
+    bad = _follow.wag_problems(step)
+    if bad:
+        print(f"PAMPlayer wag: {name}: {bad[0]}; skipping.")
+        return _empty
+    from pam.quadruped import WagAnimation
+    fig.pam_scene = scene
+    anim = WagAnimation(fig, step.get("cycles", _follow.WAG_CYCLES),
+                        step.get("amount", 1.0))
+    if step.get("_collect_anims"):
+        return [anim]
+    scene.play(anim, run_time=_follow.wag_frames(step) / 15.0)
+    return None
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 #  ACTION REGISTRY
 #  Maps every JSON "action" key to its handler function.
@@ -3530,6 +3585,9 @@ ACTION_REGISTRY: dict[str, callable] = {
     "face":            act_face,
     # Phase C5b: a sea creature's body state (wave, rate, squeeze)
     "body":            act_face,
+    # Phase C7: follow-through (a tail and long ears that lag), a wag
+    "follow":          act_follow,
+    "wag":             act_wag,
     "scale":           act_scale,
     "walk_to":         act_walk_to,
     "run_to":          act_run_to,

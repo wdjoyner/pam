@@ -2459,6 +2459,13 @@
     "at": 4
    },
    {
+    "action": "wag",
+    "who": "mr_mio",
+    "cycles": 2,
+    "frames": 12,
+    "at": 5
+   },
+   {
     "action": "wait",
     "at": 3,
     "frames": 14,

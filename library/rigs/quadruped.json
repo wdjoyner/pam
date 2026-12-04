@@ -20,5 +20,6 @@
   },
   "capabilities": ["trot", "sit", "speak", "hold_in_mouth", "wear",
                    "constrain_limbs", "carry_rider", "face", "ears", "body",
-                   "lap", "scratch", "bark", "growl", "hoof", "press_with_paw"]
+                   "lap", "scratch", "bark", "growl", "hoof", "press_with_paw",
+                   "follow"]
 }

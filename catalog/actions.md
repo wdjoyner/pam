@@ -65,6 +65,15 @@ no entry there is not checked.  The player manual (`pam-player_manual.md`) has e
 | `crawl_to` | `octopus` (needs crawl) | `{"action": "crawl_to", "who": "octo", "x": 0.82}` | [`sea_octopus`](../galleries/sea/sea_octopus.json) | ![sea_octopus](thumbs/sea_octopus.png) |
 | `breathe` | `swimmer` (needs breathe) | `{"action": "breathe", "who": "dolly", "prop": "breath", "pose": "tail_stand"}` | [`sea_fish_dolphin`](../galleries/sea/sea_fish_dolphin.json) | ![sea_fish_dolphin](thumbs/sea_fish_dolphin.png) |
 
+## Follow-through
+
+`pam/follow.py`
+
+| Action | Who | Example | Clip | |
+|---|---|---|---|---|
+| `follow` | `cat`, `quadruped` (needs follow) | `{"action": "follow", "who": "tom", "on": false}` | [`follow_tails_ears`](../galleries/follow/follow_tails_ears.json) | ![follow_tails_ears](thumbs/follow_tails_ears.png) |
+| `wag` | `cat`, `quadruped` (needs follow) | `{"action": "wag", "who": "prof", "cycles": 3}` | [`follow_tails_ears`](../galleries/follow/follow_tails_ears.json) | ![follow_tails_ears](thumbs/follow_tails_ears.png) |
+
 ## Wardrobe
 
 `pam/wardrobe.py`

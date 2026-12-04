@@ -52,6 +52,7 @@ import numpy as np
 from manim import (VGroup, VMobject, Circle, Ellipse, Line, Polygon,
                    CubicBezier, Mobject)
 
+from . import follow as _follow
 from .figure import DogGraph, _rot_xy
 from .poses import CAT_POSES, CAT_SITTING, _flip_dog_pose
 
@@ -347,6 +348,14 @@ class CatGraph(DogGraph):
         self.body.set_points_smoothly(ring + [ring[0]])
         # tail: from the haunch, sweeping back and low, curling up to the tip
         rear, tip = self._p("spine_rear"), self._p("tail")
+        if _follow.follower(self):
+            # (Phase C7) follow-through: the tail's tip lags behind the
+            # tail joint (pam/follow.py), the tail's length kept
+            from . import animal_shapes as _shapes
+            fo = _follow.advance(self, {"tail_0": rear[:2],
+                                        "tail_3": tip[:2]}, sgn) or {}
+            q = _shapes.aim(rear[:2], tip[:2], fo.get("tail"))
+            tip = np.array([q[0], q[1], tip[2]])
         c1 = rear + np.array([-sgn * 0.20 * sz, -0.22 * sz, 0])
         c2 = tip + np.array([sgn * 0.02 * sz, -0.24 * sz, 0])
         for m in (self.tail_curve, self.tail_outline):
@@ -454,6 +463,11 @@ class CatGraph(DogGraph):
                 + t ** 3 * p[3]
             out[f"tail_{i}"] = xy(q)
         return out
+
+    def pam_follow_parts(self):
+        """The loose parts follow-through can move (pam/follow.py): a
+        cat's tail (its ears are too stiff to lag)."""
+        return ("tail",)
 
     def face_state(self):
         """The shared face (pam/face.py): mouth_open, blink, look."""

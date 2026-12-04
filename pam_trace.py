@@ -112,6 +112,19 @@ only once it is not the default face, and only when there is one.
 pam/animal_shapes.py works an animal's parts out from its joints and its
 face (trace_replay.Replay.animal_points), as Manim drew them.
 
+Follow-through (Phase C7, pam/follow.py).  A figure whose tail or long
+ears lag behind its skeleton (the cast key "follow", the "follow" step)
+or whose tail wags (the "wag" step) has, in its "faces" rows, "follow"?:
+{"tail"? | "ear_near"? | "ear_far"?: [dx, dy]}: the offset of each
+part's tip from where the joints alone put it, in stage units, on that
+frame; a part at rest is left out, and so is "follow" when every part
+is.  The offsets are the output of a spring that Manim steps once a
+frame; they are written as they were drawn (four decimals), a row for
+every frame they change, so a reader never steps a spring: it hands the
+row to pam/animal_shapes.py, which aims each part at its rest tip plus
+the offset and keeps its length.  A trace of a screenplay that asks for
+neither has no "follow" anywhere and is what it was before.
+
 An overlay record (version 4) is something drawn on or around a figure
 besides its bones, or a loose card on screen:
   {"id", "kind": "face" | "torso_icon" | "name_tag" | "glove" | "shoe" |
@@ -718,6 +731,13 @@ def face_row(fig):
     if getattr(fig, "decor", None) is not None and hasattr(fig, "size"):
         row["k"] = _r4(float(fig.size) * float(getattr(fig, "depth_scale",
                                                        1.0) or 1.0))
+        from pam import follow as _follow
+        fo = _follow.current(fig)
+        if fo:
+            # (Phase C7) follow-through: how far the tip of each loose
+            # part is from where the joints alone put it, on this frame
+            row["follow"] = {k: [_r4(v[0]), _r4(v[1])]
+                             for k, v in sorted(fo.items())}
         body = getattr(fig, "body_state", None)
         if callable(body):
             # (Phase C5b) a sea creature's body state: its swim wave

@@ -1008,6 +1008,10 @@ the \texttt{spray} prop, and the generated capability matrix
 (\texttt{write\_on}, \texttt{deal}, \texttt{demonstrate}, and
 \texttt{point} with a pointer), and the generated catalog
 (\texttt{catalog/}). All opt-in.
+\textbf{Phase C7a}: follow-through for tails and long ears
+(\texttt{pam/follow.py}): the cast key and the step \texttt{follow},
+the step \texttt{wag}, and \texttt{"follow"} in the trace's
+\texttt{"faces"} rows. All opt-in.
 See \S14. \\
 0.9.23 & Backburner items 10--11, 18, and item-6 Option C.
 \textbf{2.5D depth system} (items 10--11): optional
@@ -7833,6 +7837,117 @@ five clips, each with a golden trace. Nothing is new in the trace or in
 clips with \texttt{-{}-parity} and holds every joint to 0.002 and every
 prop to 0.005 (where it is, how it is turned, when it shows) against
 the replay.
+
+\subsection{14.32 Follow-through: tails and ears that lag, and a wag (Phase C7a)}\label{follow-c7a}\index{follow-through}\index{follow@\texttt{follow}}\index{wag@\texttt{wag}}\index{tails}\index{ears!follow-through}\index{looseness}\index{follow.py@\texttt{pam/follow.py}}\index{trace!follow@\texttt{"follow"}}
+
+Phase C7 of the plan is \emph{follow-through}: a loose part does not
+move with the skeleton at once. It trails behind at a trot, swings on
+when the body stops, and settles. Phase C7a does this for tails and
+long ears; capes, scarves and coattails are Phase C7b. It is off unless
+a screenplay asks for it: a figure that never asks is drawn, traced and
+built in Blender exactly as before, and every golden trace recorded
+before it matches.
+
+\paragraph{Turning it on.} In the cast, or by a step:
+\begin{verbatim}
+"randy": {"figure_type": "quadruped", "build": "retriever",
+          "follow": true},
+"jenny": {"figure_type": "quadruped", "build": "donkey",
+          "follow": {"tail": 1.4, "ears": 1.3}}
+
+{"action": "follow", "who": "randy", "on": true}
+{"action": "follow", "who": "jenny", "ears": 1.6}
+{"action": "follow", "who": "jenny", "tail": false}
+\end{verbatim}
+The cast key \texttt{follow} is \texttt{true} (every loose part the
+figure has), \texttt{false}, or an object naming parts
+(\texttt{tail}, \texttt{ears}), each \texttt{true}, \texttt{false} or a
+\emph{looseness} from 0.25 (stiff) to 2 (very loose: it trails further
+and swings longer); 1 is \texttt{true}. A \texttt{fade\_in} may give
+\texttt{follow} too. In the step, \texttt{on} sets every part the
+figure has, and \texttt{tail} and \texttt{ears} set one part and leave
+the other as it is. The step acts at once; as a step of a timed block,
+on its \texttt{at} frame.
+
+\begin{longtable}[]{@{}p{0.46\linewidth}p{0.10\linewidth}p{0.36\linewidth}@{}}
+\toprule\noalign{}
+Figure & \texttt{tail} & \texttt{ears} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+A quadruped build (\texttt{poodle}, \texttt{retriever},
+\texttt{donkey}, \texttt{bull}, \texttt{ram}) & yes & long and floppy
+ears (not the bull's or the ram's) \\
+An upright animal (\texttt{"behavior": "anthropomorphic"}) & yes & as
+its build \\
+A cat, with or without a build & yes & no (a cat's ears are stiff) \\
+The plain dog, a person, a sea creature & no & no \\
+\end{longtable}
+
+What moves is the part as it is drawn: a tail swings from its root and
+keeps its length, an ear turns about its base. No joint moves, so
+follow-through never disturbs a pose, a constraint or a prop held in
+the mouth. An ear set by the \texttt{face} step goes past where the
+step puts it and comes back.
+
+\paragraph{\texttt{wag}.}
+\begin{verbatim}
+{"action": "wag", "who": "polly"}
+{"action": "wag", "who": "polly", "cycles": 4, "frames": 24}
+{"action": "wag", "who": "mr_mio", "cycles": 2, "frames": 12,
+ "amount": 1.4}
+\end{verbatim}
+The tail swings \texttt{cycles} times (default 3) over \texttt{frames}
+(default six frames a cycle) by \texttt{amount} (default 1: the tip
+goes about half the tail's length each way; up to 2), and ends where
+it began. It moves no joint, so in a timed block it shares frames with
+the same figure's walk, pose or line. On a figure whose tail has
+follow-through the tail's spring follows the wag (the tip whips a
+little and swings on after the wag ends); on a figure without it the
+tail is exactly where the wag says and is at rest on the wag's last
+frame. The retriever's and the poodle's tails are short and mostly
+hidden behind the body, so their wags are small.
+
+\paragraph{How it is computed} (\texttt{pam/follow.py}, which needs
+neither Manim nor Blender). Each loose part has a point that a damped
+spring pulls toward where the joints alone would put the part's tip.
+The spring is stepped once for every frame of the 15 fps clock,
+whatever plays or waits around it, by the exact solution of its
+equation over one frame; a frame's step is worked out from what the
+frame before left, however often the figure is redrawn on the frame.
+The offsets are rounded to four decimals where they are worked out and
+the part is drawn from the rounded numbers. A part answers a move three
+times over (\texttt{DRAG}), never goes further from its rest than about
+three quarters of its length, and starts again at rest when it jumps (a
+cut, a turn round, a figure put somewhere else). While any part of a
+figure lags the figure is redrawn on every frame, also through a hold.
+
+\paragraph{Validator.} \texttt{not-capable}: a \texttt{follow} or a
+\texttt{wag} by a figure whose rig has no \texttt{follow} capability (a
+person, the plain dog, a sea creature). \texttt{bad-follow}: a
+\texttt{follow} step with neither \texttt{on} nor a part, a looseness
+outside 0.25 to 2, a part that is not \texttt{tail} or \texttt{ears}, a
+cast \texttt{follow} on a figure with nothing that lags,
+\texttt{cycles} outside 1 to 30, an \texttt{amount} outside 0 to 2,
+more than one cycle every three frames; as a warning, \texttt{ears} on
+an animal whose ears are small.
+
+\paragraph{Gallery, trace and Blender.}
+\texttt{galleries/follow/follow\_tails\_ears.json} has a golden trace.
+A figure's \texttt{"faces"} rows gain \texttt{"follow"}:
+\texttt{\{"tail" | "ear\_near" | "ear\_far": [dx, dy]\}}, the offset of
+each part's tip from where the joints alone put it, on that frame; a
+part at rest is left out. No reader steps a spring:
+\texttt{pam/animal\_shapes.py} aims each part at its rest tip plus the
+offset (\texttt{aim}), \texttt{trace\_replay.Replay.animal\_points}
+hands it the traced row, and \texttt{trace2blender.py}, unchanged, keys
+the empties it always has from the replay.
+\texttt{tests/test\_c7a.py} holds the clip to the replay tolerances
+(every point of an animal's parts within 0.005 of where Manim drew it)
+and to Blender parity with \texttt{-{}-parity} (joints 0.002, points
+0.005), and checks that the comparison fails when the offsets are taken
+out of the trace.
 
 \chapter{Character Properties
 Reference}\label{character-properties-reference}

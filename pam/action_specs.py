@@ -151,6 +151,9 @@ TIMELINE_ANIMATED = frozenset({
     "face",
     # Phase C5b: a sea creature's body state (wave, rate, squeeze)
     "body",
+    # Phase C7: follow-through on or off; a wag of the tail (neither
+    # moves a joint)
+    "follow", "wag",
 })
 
 # Locomotion: the runner plays the keyframes of the walk, run or trot
@@ -219,7 +222,8 @@ ROUTINE_OPTIONAL_PHASE = {
 # names its fragment ("react" with "fragment"; Milestone 6).
 TIMELINE_TICS = frozenset({"react"})
 
-TIMELINE_POSE_WRITERS = ((TIMELINE_ANIMATED - {"fade_out", "face", "body"})
+TIMELINE_POSE_WRITERS = ((TIMELINE_ANIMATED - {"fade_out", "face", "body",
+                                               "follow", "wag"})
                          | TIMELINE_LOCOMOTION | TIMELINE_ROUTINES
                          | TIMELINE_TICS)
 
