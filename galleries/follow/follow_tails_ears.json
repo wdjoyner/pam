@@ -1,0 +1,340 @@
+[
+ {
+  "_comment": "The follow-through gallery (Phase C7a, pam/follow.py): tails and long ears that lag behind the skeleton. Two retrievers trot in together and stop short: Rex (behind, follow-through on) keeps swinging his tail and ears after he has stopped, Max (ahead, off) is the animal as it was. Both wag: Rex's tail whips and swings on, Max's stops dead. A donkey with loose ears trots in and halts (her ears and her hanging tail swing forward), flops her ears back and forward (they overshoot and settle) and swishes her tail. An upright retriever walks in, stops and wags; a cat trots in with its tail trailing, wags, and has its follow-through turned off by a step. galleries/README.md says how to render it."
+ },
+ {
+  "action": "set_background",
+  "color": "#d8e8d0"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "rex": {
+    "figure_type": "quadruped",
+    "build": "retriever",
+    "scale": 0.42,
+    "facing": "right",
+    "offset": [
+     -3.3,
+     -1.95,
+     0
+    ],
+    "follow": true,
+    "shot_fit": true
+   },
+   "max": {
+    "figure_type": "quadruped",
+    "build": "retriever",
+    "scale": 0.42,
+    "facing": "right",
+    "offset": [
+     -0.9,
+     -1.95,
+     0
+    ],
+    "style": {
+     "coat": "#b8862e"
+    },
+    "shot_fit": true
+   },
+   "jenny": {
+    "figure_type": "quadruped",
+    "build": "donkey",
+    "scale": 0.3,
+    "facing": "left",
+    "offset": [
+     3.0,
+     -1.95,
+     0
+    ],
+    "follow": {
+     "tail": 1.4,
+     "ears": 1.3
+    },
+    "shot_fit": true
+   },
+   "prof": {
+    "figure_type": "quadruped",
+    "build": "retriever",
+    "behavior": "anthropomorphic",
+    "scale": 0.38,
+    "facing": "right",
+    "offset": [
+     -3.2,
+     0.0,
+     0
+    ],
+    "follow": true
+   },
+   "tom": {
+    "figure_type": "cat",
+    "build": "cat",
+    "facing": "left",
+    "offset": [
+     3.2,
+     -1.95,
+     0
+    ],
+    "follow": true,
+    "shot_fit": true
+   }
+  }
+ },
+ {
+  "action": "props",
+  "rt": 0.2,
+  "items": {
+   "stone_a": {
+    "type": "rock",
+    "x": -3.9,
+    "y": -2.6,
+    "width": 0.3,
+    "height": 0.14,
+    "attached": {
+     "to": null,
+     "x": -3.9,
+     "y": -2.6,
+     "by": "bottom"
+    }
+   },
+   "stone_b": {
+    "type": "rock",
+    "x": 3.9,
+    "y": -2.6,
+    "width": 0.3,
+    "height": 0.14,
+    "attached": {
+     "to": null,
+     "x": 3.9,
+     "y": -2.6,
+     "by": "bottom"
+    }
+   }
+  }
+ },
+ {
+  "_subscene_marker": "follow_wide",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "stone_a+stone_b+rex",
+   "move": "static",
+   "fit": "bounds"
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "rex",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "max",
+  "rt": 0.2
+ },
+ {
+  "action": "parallel",
+  "id": "trot_in",
+  "do": [
+   {
+    "action": "trot_to",
+    "who": "rex",
+    "x": -0.9,
+    "at": 0
+   },
+   {
+    "action": "trot_to",
+    "who": "max",
+    "x": 1.5,
+    "at": 0
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 18
+ },
+ {
+  "action": "parallel",
+  "id": "wags",
+  "do": [
+   {
+    "action": "wag",
+    "who": "rex",
+    "cycles": 4,
+    "frames": 24,
+    "at": 0
+   },
+   {
+    "action": "wag",
+    "who": "max",
+    "cycles": 4,
+    "frames": 24,
+    "at": 0
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 14
+ },
+ {
+  "action": "parallel",
+  "id": "wag_and_talk",
+  "do": [
+   {
+    "action": "say",
+    "who": "rex",
+    "text": "Mine keeps going.",
+    "frames": 30,
+    "at": 0
+   },
+   {
+    "action": "wag",
+    "who": "rex",
+    "cycles": 5,
+    "amount": 1.4,
+    "frames": 30,
+    "at": 0
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 10
+ },
+ {
+  "action": "fade_out",
+  "who": "rex",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_out",
+  "who": "max",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "jenny",
+  "rt": 0.2
+ },
+ {
+  "action": "trot_to",
+  "who": "jenny",
+  "x": 0.2
+ },
+ {
+  "action": "wait",
+  "frames": 18
+ },
+ {
+  "action": "face",
+  "who": "jenny",
+  "ears": "flop_back",
+  "frames": 3
+ },
+ {
+  "action": "wait",
+  "frames": 12
+ },
+ {
+  "action": "face",
+  "who": "jenny",
+  "ears": "flop_fwd",
+  "frames": 3
+ },
+ {
+  "action": "wait",
+  "frames": 12
+ },
+ {
+  "action": "face",
+  "who": "jenny",
+  "ears": "rest",
+  "frames": 3
+ },
+ {
+  "action": "wag",
+  "who": "jenny",
+  "cycles": 3,
+  "frames": 24
+ },
+ {
+  "action": "wait",
+  "frames": 12
+ },
+ {
+  "action": "fade_out",
+  "who": "jenny",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "prof",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "tom",
+  "rt": 0.2
+ },
+ {
+  "action": "parallel",
+  "id": "walk_in",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "prof",
+    "x": -1.2,
+    "at": 0
+   },
+   {
+    "action": "trot_to",
+    "who": "tom",
+    "x": 1.4,
+    "at": 0
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 14
+ },
+ {
+  "action": "parallel",
+  "id": "wags_2",
+  "do": [
+   {
+    "action": "wag",
+    "who": "prof",
+    "cycles": 3,
+    "at": 0
+   },
+   {
+    "action": "wag",
+    "who": "tom",
+    "cycles": 2,
+    "frames": 16,
+    "at": 2
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 10
+ },
+ {
+  "action": "follow",
+  "who": "tom",
+  "on": false
+ },
+ {
+  "action": "wag",
+  "who": "tom",
+  "cycles": 2,
+  "frames": 16
+ },
+ {
+  "action": "wait",
+  "frames": 8
+ }
+]

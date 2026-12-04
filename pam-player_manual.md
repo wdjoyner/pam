@@ -2936,6 +2936,86 @@ python -m pam.catalog --check     # exit 1 if a page is stale or a thumbnail is 
 
 The pages are worked out from the rig descriptions, the builds, the outfits, the prop descriptions and their machines, the capability matrix, and the gallery screenplays. Every example is a step or an item copied from a gallery screenplay (for the choreography routines, from the fixtures of *Abraham and Isaac*), each of which the tests validate and trace, so an example in the catalog plays. A thumbnail is one frame of the gallery clip named beside it. `tests/test_catalog.py` runs the check. After adding a prop description, an outfit, an action or a gallery clip: `--write`, and `--thumbs` for a new clip.
 
+## Follow-through: tails and ears that lag, and a wag (Phase C7a)
+
+Phase C7 of `pam-characters-wardrobe-props_plan.tex` is *follow-through*: a loose part does not move with the skeleton at once. It trails behind at a trot, swings on when the body stops, and settles. Phase C7a does this for tails and long ears (`pam/follow.py`); capes, scarves and coattails are Phase C7b.
+
+**It is off unless a screenplay asks for it.** A figure that never asks is drawn, traced and built in Blender exactly as before.
+
+### Turning it on
+
+In the cast:
+
+```json
+"randy": {"figure_type": "quadruped", "build": "retriever", "follow": true},
+"jenny": {"figure_type": "quadruped", "build": "donkey",
+          "follow": {"tail": 1.4, "ears": 1.3}}
+```
+
+`follow` is `true` (every loose part the figure has), `false`, or an object naming parts, each `true`, `false` or a *looseness* from 0.25 (stiff: it barely trails and settles at once) to 2 (very loose: it trails further and swings longer); 1 is `true`. A `fade_in` may give `follow` too, for that figure.
+
+Or by a step, at once (as a step of a timed block: on its `at` frame):
+
+```json
+{"action": "follow", "who": "randy", "on": true}
+{"action": "follow", "who": "randy", "on": false}
+{"action": "follow", "who": "jenny", "ears": 1.6}
+{"action": "follow", "who": "jenny", "tail": false}
+```
+
+`on` sets every part the figure has; `tail` and `ears` set one part and leave the other as it is.
+
+| Figure | `tail` | `ears` |
+|---|---|---|
+| a quadruped build (`poodle`, `retriever`, `donkey`, `bull`, `ram`) | yes | yes for long and floppy ears (not the bull's or the ram's) |
+| an upright animal (`"behavior": "anthropomorphic"`) | yes | as its build |
+| a cat, with or without a build (`kitten`, `cat`, `siamese`) | yes | no (a cat's ears are stiff) |
+| the plain dog (no build), a person, a sea creature | no | no |
+
+What moves is the part as it is drawn: a tail swings from its root and keeps its length, an ear turns about its base. No joint moves, so follow-through never disturbs a pose, a constraint or a prop held in the mouth, and it works with every pose and every walk the figure already has. An ear set by the `face` step (`"ears": "flop_back"`) goes past where the step puts it and comes back.
+
+### `wag`
+
+```json
+{"action": "wag", "who": "polly"}
+{"action": "wag", "who": "polly", "cycles": 4, "frames": 24}
+{"action": "wag", "who": "mr_mio", "cycles": 2, "frames": 12, "amount": 1.4}
+```
+
+The tail swings `cycles` times (default 3) over `frames` (default six frames a cycle; `rt` in seconds also works) by `amount` (default 1: the tip goes about half the tail's length each way; up to 2), and ends where it began. On its own it takes its frames, as any step does. It moves no joint, so in a timed block it shares frames with the same figure's walk, pose or line:
+
+```json
+{"action": "parallel", "id": "greets", "do": [
+   {"action": "say", "who": "rex", "text": "You're home!", "frames": 30},
+   {"action": "wag", "who": "rex", "cycles": 5, "frames": 30},
+   {"action": "trot_to", "who": "rex", "x": 2.0, "at": 4}]}
+```
+
+On a figure whose tail has follow-through the tail's spring follows the wag: the tip whips a little and swings on for a moment after the wag ends. On a figure without it the tail is exactly where the wag says and is at rest on the wag's last frame, so a `wag` alone adds nothing to the frames after it. A hanging tail (a donkey's, a bull's) swishes; an upright animal's and a cat's wag as a quadruped's does.
+
+The retriever's and the poodle's tails are short and mostly hidden behind the body, as they have been since Phase C5a, so their wags are small; a donkey's, a cat's and an upright animal's read clearly.
+
+### How it is computed
+
+Each loose part has a point that a damped spring pulls toward where the joints alone would put the part's tip. The spring is stepped once for every frame of the 15 fps clock, whatever plays or waits around it, by the exact solution of its equation over one frame, so it cannot blow up and the same screenplay always gives the same motion. A part answers a move three times over (`DRAG` in `pam/follow.py`): at the speed of a PAM trot a physically correct tail would barely show. A part that jumps (a cut, a turn round with the `body` step, a figure put somewhere else) starts again at rest; it is never whipped across the stage. A part never goes further from its rest than about three quarters of its own length.
+
+While any part of a figure lags, the figure is redrawn on every frame, also while the scene waits, so a tail goes on settling through a hold.
+
+### What the validator reports
+
+A `follow` or a `wag` by a figure whose rig has no `follow` capability: a person, the plain dog, a sea creature (`not-capable`); and, as `bad-follow`: a `follow` step with neither `on` nor a part, an `on` that is not true or false, a looseness outside 0.25 to 2, a part that is not `tail` or `ears`, a cast `follow` on a figure with nothing that lags, `cycles` outside 1 to 30, an `amount` outside 0 to 2, more than one cycle every three frames; as a warning, `ears` on an animal whose ears are small.
+
+### The gallery
+
+`galleries/follow/follow_tails_ears.json`: two retrievers trot in and stop short, one with follow-through and one without, and both wag; a donkey with loose ears trots in and halts, flops her ears back and forward and swishes her tail; an upright retriever and a cat walk in and wag, and the cat's follow-through is turned off by a step. It has a golden trace; `galleries/follow/contact_sheet.png` has a row for each part of it.
+
+### In the trace and in Blender
+
+- A figure's `"faces"` rows gain `"follow"`: `{"tail" | "ear_near" | "ear_far": [dx, dy]}`, the offset of each part's tip from where the joints alone put it, in stage units, on that frame. A part at rest is left out, and so is `"follow"` when every part is. The offsets are written as they were drawn (four decimals), a row on every frame they change.
+- No reader steps a spring. `pam/animal_shapes.py` aims each part at its rest tip plus the offset and keeps its length (`aim`); `trace_replay.Replay.animal_points` hands it the traced row, and `trace2blender.py` keys the same empties it always has (`<name>.animal.tail_3`, `.ear_near_tip`, ...) from the replay. Nothing in `trace2blender.py` changed.
+- `tests/test_c7a.py` holds the clip to the replay tolerances (every point of an animal's parts within 0.005 of where Manim drew it; it measures 0.0002) and builds it with `--parity` (every joint within 0.002, every point of the parts within 0.005; it measures 0.000001), and checks that the comparison fails when the offsets are taken out of the trace.
+- A trace of a screenplay that uses neither `follow` nor `wag` has no `"follow"` anywhere: every golden trace recorded before Phase C7a is unchanged.
+
 ## Checking a screenplay first
 
 `pam-validate scene.json` checks all of the above without rendering. `pam-validate scene.json --frames` also lists every duration in the screenplay that is not a whole number of frames at 15 fps, with the value it rounds to.

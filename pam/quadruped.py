@@ -44,6 +44,7 @@ import numpy as np
 from manim import (VGroup, VMobject, Circle, Line, Mobject, Animation)
 
 from . import animal_shapes as _shapes
+from . import follow as _follow
 from .cat import CatGraph, _shade
 from .figure import DogGraph, HumanGraph
 from .poses import POSES, _flip_dog_pose
@@ -223,8 +224,25 @@ class QuadrupedGraph(CatGraph):
             J = {n: self.dots[n].get_center()[:2] for n in self.dots}
         k = self.size * getattr(self, "depth_scale", 1.0)
         R = self.dots["head"].width / 2
+        face = self.face_state()
+        if from_pose or not _follow.follower(self):
+            return _shapes.quad_parts(J, self.build_spec, self.sign, k, R,
+                                      face)
+        # (Phase C7) follow-through: the springs are stepped from the
+        # parts as the joints alone put them, then the parts are drawn
+        # with the offsets
+        rest = _shapes.quad_parts(J, self.build_spec, self.sign, k, R, face)
+        fo = _follow.advance(self, rest[1], self.sign)
+        if not fo:
+            return rest
         return _shapes.quad_parts(J, self.build_spec, self.sign, k, R,
-                                  self.face_state())
+                                  {**face, "follow": fo})
+
+    def pam_follow_parts(self):
+        """The loose parts follow-through can move (pam/follow.py): the
+        tail, and ears that are long or floppy."""
+        return ("tail", "ears") if self.ear_style() in ("long", "floppy") \
+            else ("tail",)
 
     # sockets measured on the drawn parts (see library/rigs/quadruped.json)
     def pam_socket_xy(self, name, from_pose=False):
@@ -382,6 +400,48 @@ class FaceAnimation(Animation):
                                              self.target, a))
 
 
+class WagAnimation(Animation):
+    """A wag of the tail (Phase C7, pam/follow.py): the tail swings
+    *cycles* times over the animation and ends where it began.  It moves
+    no joint; its mobject is an empty helper, as FaceAnimation's is."""
+
+    def __init__(self, fig, cycles=_follow.WAG_CYCLES, amount=1.0, **kw):
+        helper = Mobject()
+        helper.pam_internal = "wag"
+        self.fig = fig
+        self.cycles, self.amount = float(cycles), float(amount)
+        kw.setdefault("rate_func", lambda t: t)
+        super().__init__(helper, suspend_mobject_updating=False, **kw)
+
+    def begin(self):
+        _follow.follower(self.fig, make=True).need_tail()
+        super().begin()
+
+    def interpolate_mobject(self, alpha):
+        f = _follow.follower(self.fig, make=True)
+        f.need_tail()
+        f.wag = _follow.wag_value(alpha, self.cycles, self.amount)
+        self.fig._sync_decor()
+
+
+class FollowSwitch(Animation):
+    """Turns a figure's follow-through on or off (the ``follow`` step)
+    on the first frame of the animation: the form the step takes in a
+    timed block."""
+
+    def __init__(self, fig, parts, scene, **kw):
+        helper = Mobject()
+        helper.pam_internal = "follow"
+        self.fig, self.parts, self.scene_ = fig, parts, scene
+        self.done = False
+        super().__init__(helper, suspend_mobject_updating=False, **kw)
+
+    def interpolate_mobject(self, alpha):
+        if not self.done:
+            self.done = True
+            _follow.enable(self.fig, self.parts, self.scene_)
+
+
 ANIMAL_TYPES = ("dog", "cat", "quadruped")
 
 
@@ -536,8 +596,21 @@ class UprightAnimalGraph(HumanGraph):
         R = float(self.dots["head"].width) / 2
         k = float(getattr(self, "_scale_sy", 1.0) or 1.0) * float(
             getattr(self, "depth_scale", 1.0) or 1.0)
+        face = self.face_state()
+        rest = _shapes.upright_parts(J, self.animal_spec, self.sign, k,
+                                     R, face)
+        if not _follow.follower(self):
+            return rest
+        # (Phase C7) follow-through, as QuadrupedGraph._parts_now
+        fo = _follow.advance(self, rest[1], self.sign)
+        if not fo:
+            return rest
         return _shapes.upright_parts(J, self.animal_spec, self.sign, k,
-                                     R, self.face_state())
+                                     R, {**face, "follow": fo})
+
+    def pam_follow_parts(self):
+        return ("tail", "ears") if self.ear_style() in ("long", "floppy") \
+            else ("tail",)
 
     def _sync_decor(self):
         parts, A = self._parts_now()

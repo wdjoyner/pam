@@ -13,8 +13,8 @@ validator reads too; `tests/test_capabilities.py` fails when this file is stale.
 | `human` | biped | `human` | constrain_limbs, hands, hold_in_hand, run, sit_down, speak, stand_up, walk, wave, wear |
 | `alien` | biped | `alien` | constrain_limbs, hands, hold_in_hand, run, sit_down, speak, stand_up, walk, wave, wear |
 | `dog` | quadruped | `dog` | bark, carry_rider, constrain_limbs, face, growl, hold_in_mouth, hoof, lap, press_with_paw, scratch, sit, speak, trot, wear |
-| `cat` | quadruped | `cat` | bark, carry_rider, constrain_limbs, face, growl, hold_in_mouth, hoof, lap, press_with_paw, scratch, sit, speak, trot, wear |
-| `quadruped` | quadruped | `quadruped` | bark, body, carry_rider, constrain_limbs, ears, face, growl, hold_in_mouth, hoof, lap, press_with_paw, scratch, sit, speak, trot, wear |
+| `cat` | quadruped | `cat` | bark, carry_rider, constrain_limbs, face, follow, growl, hold_in_mouth, hoof, lap, press_with_paw, scratch, sit, speak, trot, wear |
+| `quadruped` | quadruped | `quadruped` | bark, body, carry_rider, constrain_limbs, ears, face, follow, growl, hold_in_mouth, hoof, lap, press_with_paw, scratch, sit, speak, trot, wear |
 | `swimmer` | swimmer | `swimmer` | bark, body, breathe, face, float, growl, hold_in_mouth, speak, swim, wear |
 | `octopus` | cephalopod | `octopus` | body, constrain_limbs, crawl, face, hold_in_hand, jet, speak, swim, wear |
 | `clam` | bivalve | `clam` | face, hold_in_mouth, open, snap_shut, speak, wear |
@@ -79,6 +79,8 @@ that is not in this table is not checked: any figure may be given it.
 | `crawl_to` | crawl |  |  |  |  |  |  | yes |  |  |
 | `breathe` | breathe |  |  |  |  |  | `mouth` |  |  |  |
 | `body` | body |  |  |  |  | yes | yes | yes |  |  |
+| `follow` | follow |  |  |  | `tail_tip` | `tail_tip` |  |  |  |  |
+| `wag` | follow |  |  |  | `tail_tip` | `tail_tip` |  |  |  |  |
 | `point` | hands | `hand_r`, `hand_l` | `hand_r`, `hand_l` |  |  |  |  |  |  |  |
 | `beckon` | hands | `hand_r`, `hand_l` | `hand_r`, `hand_l` |  |  |  |  |  |  |  |
 | `applaud` | hands | `hand_r`, `hand_l` | `hand_r`, `hand_l` |  |  |  |  |  |  |  |

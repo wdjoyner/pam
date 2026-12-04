@@ -52,6 +52,9 @@ CAPABILITY_ROLE = {
     "wear": "head_top",
     "breathe": ("socket", "mouth"),
     "constrain_limbs": None, "face": None, "ears": None, "body": None,
+    # (Phase C7) a tail (and long ears) drawn over the skeleton, which
+    # can lag behind it and wag
+    "follow": ("socket", "tail_tip"),
     "swim": None, "jet": None, "crawl": None, "glow": None,
     "open": None, "snap_shut": None, "float": None,
 }

@@ -568,6 +568,7 @@ from pam import sea_shapes as _pam_sea_shapes
 from pam.sea import SeaGraph
 _ANIMAL_TYPES = ("dog", "cat", "quadruped") + _pam_sea.SEA_TYPES
 from pam import face as _pam_face
+from pam import follow as _pam_follow
 from pam import animal_shapes as _pam_animal_shapes
 from pam.poses import CAT_POSES
 from pam import DEPTH_Z_BACKGROUND, DEPTH_Z_BUBBLE, DEPTH_ATTACH_Z_STEP
@@ -3216,6 +3217,22 @@ class PAMPlayer(MovingCameraScene):
                         gender=gender, torso_color=torso_color,
                     )
 
+                # (Phase C7, pam/follow.py) follow-through, when the cast
+                # (or this step) asks for it: a tail and long ears that
+                # lag behind the skeleton.  Off unless asked for.
+                _fol0 = step.get("follow", spec.get("follow")) \
+                    if multi else step.get("follow")
+                if _fol0:
+                    try:
+                        if not _pam_follow.enable(
+                                fig, _pam_follow.parse(_fol0), self):
+                            print(f"PAMPlayer: follow: '{name}' has "
+                                  f"nothing that lags (a cat, a quadruped "
+                                  f"build or an upright animal has); "
+                                  f"ignored.")
+                    except ValueError as _e:
+                        print(f"PAMPlayer: follow: {name}: {_e}; ignored.")
+
                 # v0.9.23 (backburner items 10-11, 2.5D step 1/3): stash
                 # the resolved depth state on the figure BEFORE any pose
                 # placement below, so set_pose's call into _apply_scale
@@ -4750,7 +4767,10 @@ class PAMPlayer(MovingCameraScene):
                         **{k: spec[k] for k in ("talk", "ears", "behavior",
                                                 # (Phase C5b) a fitted
                                                 # shot measures it
-                                                "shot_fit")
+                                                "shot_fit",
+                                                # (Phase C7) parts that
+                                                # lag (pam/follow.py)
+                                                "follow")
                            if k in spec},
                         # dogs and cats: which way the figure faces
                         # (before, a dog's was dropped here, so a dog in

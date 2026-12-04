@@ -31,6 +31,14 @@ for an animal with ears, ``ears``: the angle of the near and the far
 ear in degrees from straight up toward the back (``None``: the build's
 own resting angle).  ``EAR_STATES`` gives the named states.
 
+A face may also carry ``follow`` (Phase C7, ``pam/follow.py``): the
+follow-through of the loose parts, ``{"tail" | "ear_near" | "ear_far":
+[dx, dy]}``, each the offset of the part's tip from where the joints
+alone put it.  The part is aimed at that point and keeps its length
+(``aim``).  The functions here only draw what they are given: the
+spring that makes the offsets is stepped by the figure in Manim, and a
+replay or the Blender build reads the offsets from the trace.
+
 Coordinates are stage (world) units; *sign* is +1 for a figure facing
 right and -1 for one facing left; *k* is the figure's drawing scale
 (its size times its 2.5D depth scale) and *R* the radius of its head
@@ -242,6 +250,41 @@ def leaf(base, tip, w, n=7):
         [base - p * 0.18 * w]
 
 
+def aim(base, tip, d):
+    """Follow-through (Phase C7, pam/follow.py): the tip of a loose part
+    (a tail, an ear) pushed by offset *d* from its rest *tip*, its
+    distance from *base* kept, so the part swings and does not stretch.
+    *d* None or zero leaves the tip where it is."""
+    if d is None or not (d[0] or d[1]):
+        return tip
+    base, tip = _v(base), _v(tip)
+    L = float(np.linalg.norm(tip - base))
+    to = tip + np.array([float(d[0]), float(d[1])]) - base
+    n = float(np.linalg.norm(to))
+    if L < 1e-9 or n < 1e-9:
+        return tip
+    return base + to * (L / n)
+
+
+def _swing(q, d):
+    """A tail drawn through the four points *q* (base first), swung by
+    offset *d* of its tip: the tip is aimed (``aim``), and the two points
+    between follow it part of the way, so the tail bends from its root."""
+    if d is None or not (d[0] or d[1]):
+        return
+    tip = aim(q[0], q[3], d)
+    move = tip - q[3]
+    q[3] = tip
+    q[2] = q[2] + 0.6 * move
+    q[1] = q[1] + 0.22 * move
+
+
+def follow_of(face):
+    """The follow-through offsets in a face (``{channel: [dx, dy]}``;
+    empty when there are none)."""
+    return (face or {}).get("follow") or {}
+
+
 def bezier(p0, p1, p2, p3, n=8):
     out = []
     for i in range(n + 1):
@@ -393,18 +436,20 @@ def quad_parts(J, B, sign, k, R, face=None):
     tail_col = _c(B, "tail", coat)
     floor_y = min(J[p][1] for p in ("fl_paw", "fr_paw", "rl_paw", "rr_paw"))
     base = sr - axis * rnd * 0.4 + n * top * 0.4
+    fd = follow_of(F).get("tail")
     if tstyle == "hang":
         L = float(tail.get("length", 0.6)) * k * T
         q = [base,
              base + np.array([-sign * 0.22 * L, -0.30 * L]),
              base + np.array([-sign * 0.30 * L, -0.70 * L]),
              base + np.array([-sign * 0.28 * L, -1.0 * L])]
+        _swing(q, fd)
         for i in range(1, 4):
             q[i][1] = max(q[i][1], floor_y + 0.02 * k)
         tl = bezier(q[0], q[1], q[2], q[3], 8)
         tw = 0.035 * k
     else:
-        tip = J["tail"]
+        tip = aim(base, J["tail"], fd)
         c1 = base + np.array([-sign * 0.20 * k, -0.10 * k])
         c2 = tip + np.array([sign * 0.04 * k, -0.18 * k])
         tl = bezier(base, c1, c2, tip, 8)
@@ -504,8 +549,8 @@ def _head_parts(parts, A, S, B, head, fwd, up_h, rho, sign, R, F, coat):
         th = math.radians(ear_angle(style, ears[which], which))
         b0 = head + R * (bx * fwd + by * up_h)
         d = math.cos(th) * up_h - math.sin(th) * fwd
-        tip = b0 + elen * d
         nm = "near" if which == 0 else "far"
+        tip = aim(b0, b0 + elen * d, follow_of(F).get(f"ear_{nm}"))
         parts.append({"name": f"ear_{nm}", "kind": "ring",
                       "points": leaf(b0, tip, ew),
                       "color": ear_col if which == 0 else
@@ -636,6 +681,7 @@ def upright_parts(J, B, sign, k, R, face=None):
         q = [base, base + np.array([-sign * 0.18 * L, -0.25 * L]),
              base + np.array([-sign * 0.28 * L, -0.62 * L]),
              base + np.array([-sign * 0.30 * L, -0.90 * L])]
+        _swing(q, follow_of(F).get("tail"))
         for i in range(1, 4):
             q[i][1] = max(q[i][1], floor_y + 0.02)
         tw = 0.035 * k * 2.2
@@ -645,6 +691,7 @@ def upright_parts(J, B, sign, k, R, face=None):
              base + np.array([-sign * 0.48 * L, 0.55 * L])]
         tw = (0.05 if tail.get("style") == "plume" else 0.03) * k * 2.2 \
             * float(tail.get("width", 1.0))
+        _swing(q, follow_of(F).get("tail"))
     tl = bezier(q[0], q[1], q[2], q[3], 8)
     parts.append({"name": "tail", "kind": "line", "points": tl,
                   "color": _c(B, "tail", coat), "width": tw, "z": -0.5})
@@ -720,7 +767,8 @@ def cat_anchors(J, sign, k, R, face=None):
     A["mouth"] = head + rot(R * (0.56 * fwd - (0.46 + 0.10 * mo) * up))
     S["mouth_w"], S["mouth_h"] = R * (0.22 + 0.14 * mo) / 2, \
         R * (0.05 + 0.34 * mo) / 2
-    rear, tip = J["spine_rear"], J["tail"]
+    rear = J["spine_rear"]
+    tip = aim(rear, J["tail"], follow_of(F).get("tail"))
     c1 = rear + np.array([-sign * 0.20 * k, -0.22 * k])
     c2 = tip + np.array([sign * 0.02 * k, -0.24 * k])
     tl = bezier(rear, c1, c2, tip, 6)

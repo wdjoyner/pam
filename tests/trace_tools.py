@@ -132,6 +132,10 @@ FIXTURES = (
     "galleries/math/action_demonstrate.json",
     # ... and the mark step: a graph marked by lists.
     "galleries/math/action_mark.json",
+    # Phase C7a: follow-through (pam/follow.py): tails and long ears
+    # that lag behind the skeleton, and wags, on quadruped builds, an
+    # upright animal and a cat.
+    "galleries/follow/follow_tails_ears.json",
 )
 
 # Fixtures written before the timeline existed.  They must keep tracing

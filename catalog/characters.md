@@ -44,7 +44,7 @@ can do (*capabilities*).  `library/rigs/README.md` describes the format.
 - **Family:** quadruped
 - **Cast `figure_type`:** `cat`
 - **Sockets:** `back`, `chest`, `collar`, `ear`, `head`, `head_top`, `mouth`, `neck`, `paw_fl`, `paw_fr`, `paw_rl`, `paw_rr`, `rump`, `saddle`, `tail_tip`
-- **Capabilities:** bark, carry_rider, constrain_limbs, face, growl, hold_in_mouth, hoof, lap, press_with_paw, scratch, sit, speak, trot, wear
+- **Capabilities:** bark, carry_rider, constrain_limbs, face, follow, growl, hold_in_mouth, hoof, lap, press_with_paw, scratch, sit, speak, trot, wear
 
 | Build | Example cast entry | Clip | |
 |---|---|---|---|
@@ -58,7 +58,7 @@ can do (*capabilities*).  `library/rigs/README.md` describes the format.
 - **Family:** quadruped
 - **Cast `figure_type`:** `quadruped`
 - **Sockets:** `back`, `chest`, `collar`, `ear`, `head`, `head_top`, `mouth`, `neck`, `nose`, `paw_fl`, `paw_fr`, `paw_rl`, `paw_rr`, `rump`, `saddle`, `tail_tip`, `withers`
-- **Capabilities:** bark, body, carry_rider, constrain_limbs, ears, face, growl, hold_in_mouth, hoof, lap, press_with_paw, scratch, sit, speak, trot, wear
+- **Capabilities:** bark, body, carry_rider, constrain_limbs, ears, face, follow, growl, hold_in_mouth, hoof, lap, press_with_paw, scratch, sit, speak, trot, wear
 
 | Build | Example cast entry | Clip | |
 |---|---|---|---|

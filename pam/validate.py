@@ -509,7 +509,7 @@ class _Validator:
             else:
                 end = start + d["frames"]
             if d["kind"] in ("anim", "loco", "routine", "tic") \
-                    and act not in ("face", "body"):
+                    and act not in ("face", "body", "follow", "wag"):
                 # (a face step, Phase C5a, and a body step, Phase C5b,
                 # move no joint)
                 who = sub.get("who") or sub.get("prop")
@@ -918,6 +918,55 @@ class _Validator:
             spec.get("figure_type"), spec.get("build"),
             spec.get("behavior"))
 
+    def follow_parts(self, name):
+        """The loose parts follow-through can move on character *name*
+        (Phase C7, pam/follow.py), from its cast entry: a tuple of
+        ``tail`` and ``ears`` (empty: nothing lags), or None when the
+        character is not known."""
+        spec = self.states.cast_specs.get(name)
+        if not isinstance(spec, dict):
+            return None
+        from pam import animal_shapes as _s
+        from pam import sea_shapes as _sea
+        ft = spec.get("figure_type", "human")
+        build = spec.get("build")
+        if ft not in ("dog", "cat", "quadruped") or (
+                isinstance(build, str) and _sea.family_of(build)):
+            return ()
+        fam = _s.family_of(build) if isinstance(build, str) else None
+        if fam == "quadruped":
+            style = ((_s.build(build) or {}).get("ears") or {}).get("style")
+            return ("tail", "ears") if style in ("long", "floppy") \
+                else ("tail",)
+        if spec.get("behavior") == "anthropomorphic":
+            return ()           # (it needs a quadruped build: an error)
+        if fam == "cat" or ft == "cat":
+            return ("tail",)
+        return ()               # the plain dog: its tail is a bone
+
+    def check_follow(self, name, spec, index):
+        """Phase C7: a cast entry's ``follow`` (pam/follow.py)."""
+        if not isinstance(spec, dict) or "follow" not in spec:
+            return
+        from pam import follow as _follow
+        p = f"characters.{name}.follow"
+        bad = _follow.problems(spec["follow"])
+        for msg in bad:
+            self.add(ERROR, "bad-follow", msg, index, "cast", p)
+        if bad or not spec["follow"]:
+            return
+        has = self.follow_parts(name)
+        if not has:
+            self.add(ERROR, "bad-follow",
+                     f"'{name}' has nothing that lags: 'follow' is for a "
+                     f"cat, a quadruped build (a poodle, a retriever, a "
+                     f"donkey, ...) or an upright animal", index, "cast", p)
+        elif isinstance(spec["follow"], dict) and spec["follow"].get(
+                "ears") and "ears" not in has:
+            self.add(WARNING, "bad-follow",
+                     f"'{name}' has no long or floppy ears: 'ears' does "
+                     f"nothing", index, "cast", p + ".ears")
+
     def check_build(self, name, spec, index):
         """A human's or an alien's build must be a preset of
         ``pam/builds.py`` or one of its aliases (``medium``, ``stocky``,
@@ -1072,6 +1121,7 @@ class _Validator:
             self._note_rig(name, spec)
             self.check_build(name, spec, index)
             self.check_animal(name, spec, index)
+            self.check_follow(name, spec, index)
             if isinstance(spec, dict) and spec.get("figure_type") in (
                     "dog", "cat", "quadruped", "swimmer", "clam",
                     "octopus"):
@@ -1453,6 +1503,38 @@ class _Validator:
                              "_comment", "_hint"):
                     self.add(WARNING, "unknown-key",
                              f"'body' does not use '{k}'", index, act,
+                             f"{path}{k}")
+            return
+        if act in ("follow", "wag"):
+            # follow-through and a wag of the tail (Phase C7,
+            # pam/follow.py)
+            from pam import follow as _follow
+            self.check_references(step, act, index, path)
+            for msg in (_follow.follow_problems(step) if act == "follow"
+                        else _follow.wag_problems(step)):
+                self.add(ERROR, "bad-follow", msg, index, act,
+                         path.rstrip("."))
+            who = step.get("who")
+            has = self.follow_parts(who) if isinstance(who, str) else None
+            _cs = self.states.cast_specs.get(who) \
+                if isinstance(who, str) else None
+            if not (isinstance(_cs, dict) and str(_cs.get("behavior") or "")
+                    == "anthropomorphic"):
+                # (an upright animal stands on the biped rig and has the
+                # tail and the ears of its build)
+                self.check_capability(step, act, index, path)
+            if has and act == "follow" and step.get("ears") \
+                    and "ears" not in has:
+                self.add(WARNING, "bad-follow",
+                         f"'{who}' has no long or floppy ears: 'ears' "
+                         f"does nothing", index, act, f"{path}ears")
+            ok = ("action", "who", "at", "beat", "_comment", "_hint") + (
+                ("on", "tail", "ears") if act == "follow"
+                else ("cycles", "amount", "frames", "rt"))
+            for k in step:
+                if k not in ok:
+                    self.add(WARNING, "unknown-key",
+                             f"'{act}' does not use '{k}'", index, act,
                              f"{path}{k}")
             return
         if act == "reshape":

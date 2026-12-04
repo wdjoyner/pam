@@ -219,7 +219,8 @@ def prop_descriptions():
 def action_groups():
     """The actions the catalog lists, by the file that documents them:
     ``[(title, module, [action, ...])]``.  They are the macros (each a
-    timed block of primitives) and the choreography routines."""
+    timed block of primitives), the choreography routines, and the
+    follow-through steps."""
     from pam import action_specs as _specs
     from pam import animal_macros as _am
     from pam import gesture_macros as _gm
@@ -241,6 +242,8 @@ def action_groups():
         ("Animal behaviors", "pam/animal_macros.py",
          take(_am.ANIMAL_MACROS)),
         ("Sea creatures", "pam/sea_macros.py", take(_sm.SEA_MACROS)),
+        # (Phase C7a) not macros: steps that move no joint
+        ("Follow-through", "pam/follow.py", take(("follow", "wag"))),
         ("Wardrobe", "pam/wardrobe.py",
          take(("put_on", "take_off", "hand_over"))),
         ("Riding", "pam/macros.py", take(_m.RIDING)),

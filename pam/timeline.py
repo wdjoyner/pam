@@ -198,6 +198,9 @@ SECONDS_KEY = {
     "face":         "rt",
     # (Phase C5b) a sea creature's body state
     "body":         "rt",
+    # (Phase C7) follow-through, a wag
+    "follow":       "rt",
+    "wag":          "rt",
 }
 DEFAULT_SECONDS_KEY = "rt"
 
@@ -219,7 +222,7 @@ TIMED_KEYS = ("frames", "at", "frames_in", "frames_out")
 # and whose block gives no ``rt``: the parallel block's usual 0.4 s.
 DEFAULT_FRAMES = 6
 ACTION_DEFAULT_FRAMES = {"slip_on_back": 4, "fade_out": 15, "face": 1,
-                         "body": 1}
+                         "body": 1, "follow": 1}
 
 # say: the bubble's usual fades and hold (rt_in 0.4, hold 1.2, rt_out 0.3)
 SAY_SECONDS = {"rt_in": 0.4, "hold": 1.2, "rt_out": 0.3}
@@ -1010,6 +1013,11 @@ def describe(step, block=None, meta=None) -> dict:
         key, sec = _seconds(step, (seckey,))
         if key:
             out["frames"] = conv(key, sec)
+            return out
+        if act == "wag":
+            # (Phase C7) a wag is as long as its cycles (six frames each)
+            from pam import follow as _follow
+            out["frames"] = _follow.wag_frames(step)
             return out
         key, sec = _seconds(block, ("rt",))
         if key:
