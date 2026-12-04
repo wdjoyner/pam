@@ -52,6 +52,7 @@
     "crawl_to":         {"capability": "crawl", "keys": ["who"]},
     "breathe":          {"capability": "breathe", "keys": ["who"]},
     "body":             {"capability": "body", "keys": ["who"]},
+    "turn":             {"capability": ["walk", "body"], "keys": ["who"]},
     "follow":           {"capability": "follow", "keys": ["who"]},
     "wag":              {"capability": "tail", "keys": ["who"]},
     "point":            {"capability": "hands", "keys": ["who"]},
