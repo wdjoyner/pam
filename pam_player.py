@@ -3227,8 +3227,9 @@ class PAMPlayer(MovingCameraScene):
                         if not _pam_follow.enable(
                                 fig, _pam_follow.parse(_fol0), self):
                             print(f"PAMPlayer: follow: '{name}' has "
-                                  f"nothing that lags (a cat, a quadruped "
-                                  f"build or an upright animal has); "
+                                  f"nothing that lags (a person, a cat, a "
+                                  f"quadruped build or an upright animal "
+                                  f"has); "
                                   f"ignored.")
                     except ValueError as _e:
                         print(f"PAMPlayer: follow: {name}: {_e}; ignored.")

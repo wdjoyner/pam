@@ -1012,6 +1012,9 @@ the \texttt{spray} prop, and the generated capability matrix
 (\texttt{pam/follow.py}): the cast key and the step \texttt{follow},
 the step \texttt{wag}, and \texttt{"follow"} in the trace's
 \texttt{"faces"} rows. All opt-in.
+\textbf{Phase C7b}: loose garments (\texttt{cape}, \texttt{scarf},
+\texttt{coattails}) whose hems lag, and \texttt{cloth} as a part of
+\texttt{follow}. All opt-in.
 See \S14. \\
 0.9.23 & Backburner items 10--11, 18, and item-6 Option C.
 \textbf{2.5D depth system} (items 10--11): optional
@@ -7948,6 +7951,77 @@ the empties it always has from the replay.
 and to Blender parity with \texttt{-{}-parity} (joints 0.002, points
 0.005), and checks that the comparison fails when the offsets are taken
 out of the trace.
+
+\subsection{14.33 Loose garments: a cape, a scarf, coattails (Phase C7b)}\label{loose-c7b}\index{loose garments}\index{cape@\texttt{cape}}\index{scarf@\texttt{scarf}}\index{coattails@\texttt{coattails}}\index{cloth@\texttt{cloth}}\index{follow-through!garments}\index{cape_tail@\texttt{cape\_tail}}
+
+Three garments whose hems lag behind their wearer by the spring of
+\S14.32. They are garments like any other (\S14.20--14.23): worn from
+an \texttt{outfit}, put on, taken off, handed over, carried by the
+continuity ledger.
+
+\begin{longtable}[]{@{}p{0.16\linewidth}p{0.58\linewidth}p{0.18\linewidth}@{}}
+\toprule\noalign{}
+Type & What it is & Fastened at \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{cape} & From the neck over the shoulders to behind the knees.
+In a side view it hangs behind the back; in a front view it shows on
+both sides of the body. & the neck \\
+\texttt{scarf} & A turn round the neck and one end over the shoulder,
+hanging down the back (side view) or one side of the chest (front
+view). & the neck \\
+\texttt{coattails} & Two tails from the waist at the back to above the
+knees; over a \texttt{jacket} they make a tailcoat. & the hips \\
+\end{longtable}
+
+\begin{verbatim}
+"balak": {"figure_type": "human", "follow": true,
+          "outfit": [{"type": "robe", "color": "#5b2c6f"},
+                     {"type": "cape", "color": "#b03040"}]},
+"sir":   {"figure_type": "human", "follow": {"cloth": 1.6},
+          "outfit": [{"type": "jacket"}, {"type": "coattails"},
+                     {"type": "scarf", "color": "#f0e6d2"}]}
+\end{verbatim}
+
+A cape and coattails are drawn behind the whole body (the layering slot
+\texttt{cape\_tail}); a scarf over the other garments. They cover
+nothing, so the body shows in front of a cape.
+
+\paragraph{The lag.} Without \texttt{follow} a loose garment is a rigid
+hull, like a robe. With the wearer's \texttt{cloth} on
+(\texttt{"follow": true}, or \texttt{\{"cloth": 1.6\}} for a looseness
+from 0.25 to 2) its hem trails at a walk or a run, swings past its rest
+when the wearer pulls up, and settles. Each garment has a spring of its
+own; it swings about where it is fastened and keeps its length. The
+\texttt{follow} step turns it on and off
+(\texttt{\{"action": "follow", "who": "rosa", "cloth": false\}}).
+\texttt{cloth} is a part of any figure on two legs: a person, an alien,
+an upright animal (whose tail and ears lag too). Other garments do not
+lag: a robe's or a skirt's hem, long sleeves and a dog's sweater are as
+they were.
+
+\paragraph{How a loose garment is described} (\texttt{pam/wardrobe.py}).
+Each corner of its outline is placed off the spine by one distance in a
+front view (across the body) and another in a side view (behind it),
+blended as the wearer turns, and has a \texttt{lag} from 0 (where the
+garment is fastened) to 1 (its hem): its share of the garment's offset.
+
+\paragraph{Validator.} \texttt{cloth} on a figure with four legs is a
+warning (\texttt{bad-follow}); a \texttt{wag} by a person is
+\texttt{not-capable} (its rig has \texttt{follow} and no
+\texttt{tail}).
+
+\paragraph{Gallery, trace and Blender.}
+\texttt{galleries/follow/follow\_garments.json} has a golden trace.
+Nothing is new in the trace: a loose garment is a region hull, whose
+corners have been written on every frame they change since Phase C3a,
+and the lag is in those corners. \texttt{trace2blender.py} keys them as
+it does every hull's; a hull in the \texttt{cape\_tail} slot is built
+as a thin sheet behind its wearer. \texttt{tests/test\_c7b.py} holds
+every corner Manim drew to the replay (0.002) and the clip to Blender
+parity with \texttt{-{}-parity}.
 
 \chapter{Character Properties
 Reference}\label{character-properties-reference}

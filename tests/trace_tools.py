@@ -136,6 +136,9 @@ FIXTURES = (
     # that lag behind the skeleton, and wags, on quadruped builds, an
     # upright animal and a cat.
     "galleries/follow/follow_tails_ears.json",
+    # Phase C7b: loose garments (a cape, a scarf, coattails) whose hems
+    # lag behind their wearer.
+    "galleries/follow/follow_garments.json",
 )
 
 # Fixtures written before the timeline existed.  They must keep tracing

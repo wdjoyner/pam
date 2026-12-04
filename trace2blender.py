@@ -4402,6 +4402,13 @@ class PropBuilder:
                 layer += 1
         depth = (CHEST_DEPTH / 2 + HULL_OVER_CHEST
                  + HULL_LAYER * layer) * sf if wearer else HULL_THIN
+        # (Phase C7b) a cape or coattails: a thin sheet behind the
+        # wearer (the camera is at -y), not a slab round the chest
+        behind = bool(wearer) and m.get("slot") == "cape_tail"
+        back_y = (CHEST_DEPTH / 2 + HULL_OVER_CHEST + HULL_LAYER
+                  * (layer + 1) + HULL_THIN) * sf if behind else 0.0
+        if behind:
+            depth = HULL_THIN * sf
         n = len(rows[0][1])
         cu = bpy.data.curves.new(tag + ".hull", "CURVE")
         cu.dimensions = "2D"
@@ -4415,6 +4422,7 @@ class PropBuilder:
         ob = self.obj(tag + ".hull", cu, None, mat)
         # the curve's plane (x, y) is the figures' plane (x, z)
         ob.rotation_euler = (math.pi / 2, 0.0, 0.0)
+        ob.location = (0.0, back_y, 0.0)
         fps_t = float(self.T.get("fps", 15))
         frames = np.array([frame_of(f / fps_t, self.opt.fps)
                            for f, _ in rows], float)

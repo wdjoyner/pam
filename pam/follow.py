@@ -41,8 +41,9 @@ Follow-through is off unless a screenplay asks for it::
     {"action": "wag", "who": "polly", "cycles": 4, "frames": 24}
 
 ``follow`` is ``true`` (every loose part the figure has, at looseness
-1), ``false``, or an object naming parts (``tail``, ``ears``) with
-``true``, ``false`` or a looseness from 0.25 (stiff) to 2 (very loose).
+1), ``false``, or an object naming parts (``tail``, ``ears``, and
+``cloth``: the loose garments a figure wears, Phase C7b) with ``true``,
+``false`` or a looseness from 0.25 (stiff) to 2 (very loose).
 
 ``wag`` swings the tail *cycles* times over *frames* (default: six
 frames a cycle) by *amount* (1: about half the tail's length each
@@ -56,9 +57,13 @@ from __future__ import annotations
 import math
 
 FPS = 15
-PARTS = ("tail", "ears")
-# a channel for each part: the tail, and an ear on each side
-CHANNELS = {"tail": ("tail",), "ears": ("ear_near", "ear_far")}
+PARTS = ("tail", "ears", "cloth")
+# a channel for each part: the tail, an ear on each side, and (Phase
+# C7b) one for every loose garment the figure wears, made when the
+# garment is first drawn ("cloth:<the garment's name>")
+CHANNELS = {"tail": ("tail",), "ears": ("ear_near", "ear_far"),
+            "cloth": ()}
+CLOTH = "cloth:"
 
 # The spring of each channel at looseness 1: its natural frequency (Hz)
 # and its damping ratio.  A tail swings on for about half a second and a
@@ -67,13 +72,15 @@ SPRING = {
     "tail":     {"hz": 1.6, "damping": 0.34},
     "ear_near": {"hz": 1.9, "damping": 0.42},
     "ear_far":  {"hz": 1.8, "damping": 0.42},
+    # the hem of a cape, the end of a scarf, coattails: heavier, slower
+    "cloth":    {"hz": 1.25, "damping": 0.40},
 }
 # How strongly a channel answers a move of its rest tip.  A real tail
 # would answer 1 for 1 and barely show at the speed of a trot; as an
 # animator draws it, a loose part trails further than that.
-DRAG = {"tail": 3.0, "ear_near": 2.4, "ear_far": 2.4}
+DRAG = {"tail": 3.0, "ear_near": 2.4, "ear_far": 2.4, "cloth": 2.6}
 # how far a tip may be from its rest tip, in lengths of the part
-LIMIT = {"tail": 0.75, "ear_near": 0.6, "ear_far": 0.6}
+LIMIT = {"tail": 0.75, "ear_near": 0.6, "ear_far": 0.6, "cloth": 0.5}
 # a rest tip that moves more than this in one frame has jumped (a cut,
 # a figure put somewhere else): stage units
 JUMP = 2.5
@@ -181,12 +188,13 @@ class Channel:
         self.name = name
         self.loose = float(loose)
         self.lag = bool(lag)
-        s = SPRING[name]
+        kind = "cloth" if name.startswith(CLOTH) else name
+        s = SPRING[kind]
         # a looser part is slower and swings longer
         self.m = spring_step(s["hz"] / math.sqrt(self.loose),
                              s["damping"] / math.sqrt(self.loose))
-        self.limit = LIMIT[name] * min(self.loose, 1.25)
-        self.drag = DRAG[name] * self.loose
+        self.limit = LIMIT[kind] * min(self.loose, 1.25)
+        self.drag = DRAG[kind] * self.loose
         self.d = [0.0, 0.0]
         self.v = [0.0, 0.0]
         self.rest = None        # the rest tip where it was last drawn
@@ -244,11 +252,21 @@ class Follower:
         self.frame = None
         self.sign = None
         self.wag = 0.0          # where a wag has the tail: -1 .. 1
+        self.cloth = 0.0        # the looseness of loose garments (0: off)
         self._steps, self._before, self._sign_before = 1, {}, None
 
     def set(self, parts, has=PARTS):
         """Turn follow-through on for *parts* (``{part: looseness}``;
         a part left out is turned off), of the parts the figure *has*."""
+        self.cloth = float(parts.get("cloth") or 0.0) \
+            if "cloth" in has else 0.0
+        for name in [n for n in self.channels if n.startswith(CLOTH)]:
+            if not self.cloth:
+                del self.channels[name]
+            elif self.channels[name].loose != self.cloth:
+                old = self.channels[name]
+                new = self.channels[name] = Channel(name, self.cloth)
+                new.d, new.v, new.rest = old.d, old.v, old.rest
         for part in PARTS:
             s = float(parts.get(part) or 0.0) if part in has else 0.0
             for name in CHANNELS[part]:
@@ -265,10 +283,12 @@ class Follower:
     def on(self):
         """``{part: looseness}`` of the parts that lag."""
         out = {}
-        for part in PARTS:
+        for part in ("tail", "ears"):
             ch = self.channels.get(CHANNELS[part][0])
             if ch is not None and ch.lag:
                 out[part] = ch.loose
+        if self.cloth:
+            out["cloth"] = self.cloth
         return out
 
     def need_tail(self):
@@ -334,9 +354,15 @@ class Follower:
 
 def parts_of(fig):
     """The loose parts figure *fig* has: a tuple of ``tail``, ``ears``
-    (empty for a figure that draws neither)."""
+    and ``cloth`` (empty for a figure that has none).  A figure on two
+    legs can wear a loose garment (a cape, a scarf, coattails), so it
+    has ``cloth`` whether or not it wears one now."""
     has = getattr(fig, "pam_follow_parts", None)
-    return tuple(has()) if callable(has) else ()
+    out = tuple(has()) if callable(has) else ()
+    dots = getattr(fig, "dots", None) or {}
+    if "lshoulder" in dots and "lhip" in dots:
+        out += ("cloth",)
+    return out
 
 
 def follower(fig, make=False):
@@ -346,9 +372,27 @@ def follower(fig, make=False):
     return f
 
 
+def set_clock(fig, scene):
+    """Give *fig* the frame clock of *scene*.  (A function, not the
+    scene: Manim deep-copies a figure for some animations, a function
+    is copied as itself, and a scene cannot be copied at all.)"""
+    if scene is None:
+        return
+
+    def clock(_s=scene):
+        return int(math.floor(float(_s.renderer.time) * FPS + 0.5))
+    fig.pam_follow_clock = clock
+
+
 def frame_now(fig):
     """The frame of the 15 fps clock the figure's scene is on; None
     when the figure has no scene yet."""
+    clock = getattr(fig, "pam_follow_clock", None)
+    if callable(clock):
+        try:
+            return clock()
+        except Exception:
+            return None
     sc = getattr(fig, "pam_scene", None)
     if sc is None:
         return None
@@ -386,6 +430,29 @@ def advance(fig, anchors, sign=1.0):
     return f.offsets()
 
 
+def advance_cloth(fig, name, pin, hem, sign=1.0, scene=None):
+    """Step the follow-through of the loose garment *name* worn by
+    *fig* to its scene's frame, from where it is fastened (*pin*) and
+    where the middle of its hem hangs with no lag (*hem*), and return
+    the hem's offset ``[dx, dy]`` (None: at rest, or the wearer's
+    cloth is off)."""
+    f = follower(fig)
+    if f is None or not f.cloth:
+        return None
+    if getattr(fig, "pam_follow_clock", None) is None:
+        set_clock(fig, scene)
+    key = CLOTH + str(name)
+    if key not in f.channels:
+        f.channels[key] = Channel(key, f.cloth)
+    frame = frame_now(fig)
+    if frame is None:
+        frame = f.frame if f.frame is not None else 0
+    f.advance(frame, {key: ((float(pin[0]), float(pin[1])),
+                            (float(hem[0]), float(hem[1])))}, sign)
+    d = f.channels[key].d
+    return [d[0], d[1]] if (d[0] or d[1]) else None
+
+
 def ticker(m, dt):
     """A time-based updater that does nothing: it marks a figure with
     follow-through as one Manim must redraw on every frame, so its tail
@@ -398,8 +465,7 @@ def enable(fig, parts, scene=None):
     looseness}``, as ``parse`` gives; empty: off).  Returns the parts
     that are now on."""
     has = parts_of(fig)
-    if scene is not None:
-        fig.pam_scene = scene
+    set_clock(fig, scene)
     f = follower(fig, make=bool(parts))
     if f is None:
         return {}
@@ -460,7 +526,7 @@ def follow_problems(step):
     out = []
     if not any(k in step for k in FOLLOW_KEYS):
         out.append("'follow' needs 'on' (true or false) or a part "
-                   "(tail, ears)")
+                   "(tail, ears, cloth)")
     if "on" in step and not isinstance(step["on"], bool):
         out.append(f"'on' must be true or false, got {step['on']!r}")
     for part in PARTS:

@@ -71,8 +71,8 @@ no entry there is not checked.  The player manual (`pam-player_manual.md`) has e
 
 | Action | Who | Example | Clip | |
 |---|---|---|---|---|
-| `follow` | `cat`, `quadruped` (needs follow) | `{"action": "follow", "who": "tom", "on": false}` | [`follow_tails_ears`](../galleries/follow/follow_tails_ears.json) | ![follow_tails_ears](thumbs/follow_tails_ears.png) |
-| `wag` | `cat`, `quadruped` (needs follow) | `{"action": "wag", "who": "prof", "cycles": 3}` | [`follow_tails_ears`](../galleries/follow/follow_tails_ears.json) | ![follow_tails_ears](thumbs/follow_tails_ears.png) |
+| `follow` | `human`, `alien`, `cat`, `quadruped` (needs follow) | `{"action": "follow", "who": "rosa", "cloth": false}` | [`follow_garments`](../galleries/follow/follow_garments.json) | ![follow_garments](thumbs/follow_garments.png) |
+| `wag` | `cat`, `quadruped` (needs tail) | `{"action": "wag", "who": "prof", "cycles": 3}` | [`follow_garments`](../galleries/follow/follow_garments.json) | ![follow_garments](thumbs/follow_garments.png) |
 
 ## Wardrobe
 

@@ -53,7 +53,7 @@
     "breathe":          {"capability": "breathe", "keys": ["who"]},
     "body":             {"capability": "body", "keys": ["who"]},
     "follow":           {"capability": "follow", "keys": ["who"]},
-    "wag":              {"capability": "follow", "keys": ["who"]},
+    "wag":              {"capability": "tail", "keys": ["who"]},
     "point":            {"capability": "hands", "keys": ["who"]},
     "beckon":           {"capability": "hands", "keys": ["who"]},
     "applaud":          {"capability": "hands", "keys": ["who"]},

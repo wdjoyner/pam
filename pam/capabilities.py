@@ -52,9 +52,10 @@ CAPABILITY_ROLE = {
     "wear": "head_top",
     "breathe": ("socket", "mouth"),
     "constrain_limbs": None, "face": None, "ears": None, "body": None,
-    # (Phase C7) a tail (and long ears) drawn over the skeleton, which
-    # can lag behind it and wag
-    "follow": ("socket", "tail_tip"),
+    # (Phase C7) follow-through: a tail, long ears or a loose garment
+    # (a cape, a scarf, coattails) that lags behind the skeleton; and a
+    # tail drawn over the skeleton, which can wag
+    "follow": None, "tail": ("socket", "tail_tip"),
     "swim": None, "jet": None, "crawl": None, "glow": None,
     "open": None, "snap_shut": None, "float": None,
 }

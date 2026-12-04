@@ -162,7 +162,8 @@
     "hands",
     "hold_in_hand",
     "wear",
-    "constrain_limbs"
+    "constrain_limbs",
+    "follow"
   ],
   "_comment": "AlienGraph: the human skeleton with the torso split in two (torso_left, torso_right). Same chains, sockets and roles."
 }

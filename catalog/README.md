@@ -12,7 +12,7 @@ you can find what exists before writing new code.
 | [Props](props.md) | the 30 described props: what each affords, its named places, its states |
 | [Actions](actions.md) | the 56 macros and routines: who can do each, and an example |
 
-Every example is a step or an item copied from one of the 43 gallery screenplays
+Every example is a step or an item copied from one of the 44 gallery screenplays
 (`galleries/`), each of which is validated and traced by the tests: an example here plays.
 A thumbnail is one frame of the gallery clip named beside it; render the clip to see the rest
 (`galleries/README.md`).

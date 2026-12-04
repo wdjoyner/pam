@@ -160,7 +160,7 @@ def test_a_wag_without_follow_through_is_exact_and_leaves_nothing():
 
 
 def test_follow_values():
-    assert F.parse(True) == {"tail": 1.0, "ears": 1.0}
+    assert F.parse(True) == {"tail": 1.0, "ears": 1.0, "cloth": 1.0}
     assert F.parse(False) == {} and F.parse(None) == {}
     assert F.parse({"tail": 1.5, "ears": False}) == {"tail": 1.5}
     for bad in ("yes", 1, {"nose": True}, {"tail": 3}, {"ears": 0.1},
@@ -260,8 +260,10 @@ def test_which_figures_have_what():
     assert F.parts_of(CatGraph()) == ("tail",)
     up = make_animal("quadruped", build="retriever",
                      behavior="anthropomorphic")
-    assert F.parts_of(up) == ("tail", "ears")
-    assert F.parts_of(DogGraph()) == () and F.parts_of(HumanGraph()) == ()
+    # (Phase C7b: a figure on two legs can wear a loose garment)
+    assert F.parts_of(up) == ("tail", "ears", "cloth")
+    assert F.parts_of(DogGraph()) == ()
+    assert F.parts_of(HumanGraph()) == ("cloth",)
 
 
 def test_a_figure_that_never_asks_is_untouched():
@@ -284,12 +286,16 @@ def test_a_figure_that_never_asks_is_untouched():
 
 def test_the_rigs_and_the_matrix():
     for rig in ("cat", "quadruped"):
-        assert "follow" in rigs.capabilities(rigs.load(rig)), rig
-    for rig in ("human", "dog", "swimmer"):
+        assert {"follow", "tail"} <= rigs.capabilities(rigs.load(rig)), rig
+    for rig in ("dog", "swimmer"):
         assert "follow" not in rigs.capabilities(rigs.load(rig)), rig
+    # (Phase C7b) a person's loose garments lag; a person has no tail
+    for rig in ("human", "alien"):
+        caps = rigs.capabilities(rigs.load(rig))
+        assert "follow" in caps and "tail" not in caps, rig
     need = rigs.action_needs()
-    assert need["follow"]["capability"] == need["wag"]["capability"] \
-        == "follow"
+    assert need["follow"]["capability"] == "follow"
+    assert need["wag"]["capability"] == "tail"
 
 
 # ── the validator ────────────────────────────────────────────────────────
@@ -336,7 +342,6 @@ def test_the_steps_validate(step):
     ({"action": "follow", "who": "polly", "on": 1}, "bad-follow"),
     ({"action": "follow", "who": "polly", "tail": 5}, "bad-follow"),
     ({"action": "follow", "who": "rex", "on": True}, "not-capable"),
-    ({"action": "follow", "who": "bob", "on": True}, "not-capable"),
     ({"action": "wag", "who": "rex"}, "not-capable"),
     ({"action": "wag", "who": "bob"}, "not-capable"),
     ({"action": "wag", "who": "polly", "cycles": 0}, "bad-follow"),
@@ -358,7 +363,6 @@ def test_the_validator_warns():
 
 
 @pytest.mark.parametrize("spec, code", [
-    ({"figure_type": "human", "follow": True}, "bad-follow"),
     ({"figure_type": "dog", "follow": True}, "bad-follow"),
     ({"figure_type": "cat", "follow": {"nose": 1}}, "bad-follow"),
     ({"figure_type": "quadruped", "build": "donkey",
@@ -379,6 +383,8 @@ def test_the_validator_on_bad_casts(spec, code):
      "behavior": "anthropomorphic", "follow": True},
     {"figure_type": "quadruped", "build": "poodle", "follow": False},
     {"figure_type": "dog", "follow": False},
+    {"figure_type": "human", "follow": True},
+    {"figure_type": "human", "follow": {"cloth": 1.5}},
 ])
 def test_the_validator_on_good_casts(spec):
     errors, warnings = _codes([], {"action": "cast",

@@ -19,8 +19,10 @@ from pam import prop_states as ps
 from pam.validate import validate_file
 
 GALLERY = tt.REPO / "galleries" / "costume" / "region_gallery.json"
+# (the loose garments of Phase C7b, a cape, a scarf and coattails, are
+# hulls too; tests/test_c7b.py has them)
 HULLS = sorted(t for t, g in wardrobe.GARMENTS.items()
-               if g.get("class") == "hull")
+               if g.get("class") == "hull" and not g.get("loose"))
 
 
 def world(**rig_of):
