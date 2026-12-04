@@ -251,11 +251,22 @@ def _star(cx, cy, r, color):
 
 def build_punch_card(name: str, x=0.0, y=0.0, color=None, title=None,
                      label=None, parent=None, attach=None, attrs=None,
-                     prop_registry=None, display=None, **kwargs) -> VGroup:
+                     prop_registry=None, display=None, free=None,
+                     front=None, **kwargs) -> VGroup:
     """A loyalty card centered at (*x*, *y*): ten little lightning
     bolts in two rows, the tenth a star (the free one), and a hole
     punched through each of the first ``punched`` (display, 0 to 10).
-    *title* is printed across the top."""
+    *title* is printed across the top.
+
+    *free* (Dec 2026; optional): the words printed under the tenth,
+    ``"FREE CURSE!"``.  The card is drawn for a close insert then: a
+    little taller, ten bigger bolts (the tenth ringed, and no star) and
+    bigger holes, so that the bolts, the holes and the words read.
+    *front* (true): the card is drawn over the figures at its depth, so
+    that the hand and the robe of whoever holds it do not cover it."""
+    if free:
+        return _punch_card_free(name, x, y, color, title, label, parent,
+                                attach, attrs, display, str(free), front)
     W, H = CARD["width"], CARD["height"]
     paper = color or "#f3e9cf"
     ink = "#7a2e8a"
@@ -296,6 +307,75 @@ def build_punch_card(name: str, x=0.0, y=0.0, color=None, title=None,
     _layers.make_layered(group, "punch_card", base, layers, disp,
                          extra={"colors": {"body": paper}})
     _layers.turning_sockets(group, "punch_card")
+    return _attach_pam_attrs(
+        group, name, "punch_card", x, y, surface_y=y + H / 2,
+        attachments={"centre": _p(x, y)}, parent=parent, attach=attach,
+        attrs=attrs)
+
+
+# (Dec 2026) the card drawn for a close insert: ``free`` gives the words
+# under the tenth bolt
+CARD_FREE = dict(width=0.40, height=0.30)
+
+
+def _punch_card_free(name, x, y, color, title, label, parent, attach, attrs,
+                     display, free, front):
+    W, H = CARD_FREE["width"], CARD_FREE["height"]
+    paper = color or "#f3e9cf"
+    ink = "#7a2e8a"
+    card = _poly([(x - W / 2, y - H / 2), (x + W / 2, y - H / 2),
+                  (x + W / 2, y + H / 2), (x - W / 2, y + H / 2)],
+                 "#8a7a5a", paper, 1.0, SW - 0.5)
+    top = y + H / 2
+    band = _poly([(x - W / 2 + 0.02, top - 0.065),
+                  (x + W / 2 - 0.02, top - 0.065),
+                  (x + W / 2 - 0.02, top - 0.02),
+                  (x - W / 2 + 0.02, top - 0.02)], ink, ink, 0.85, 0)
+    base, layers = [card, band], []
+    step = (W - 0.10) / 4
+    rows = (top - 0.110, top - 0.188)
+    for i in range(10):
+        row, col = divmod(i, 5)
+        cx = x - W / 2 + 0.05 + col * step
+        cy = rows[row]
+        base.append(_bolt(cx, cy, 0.030, ink))
+        if i == 9:
+            ring = Circle(radius=0.036, color=ink, fill_opacity=0.0,
+                           stroke_width=1.0).move_to(_p(cx, cy))
+            base.append(ring)
+        hole = Circle(radius=0.019, color="#3a3020", fill_color="#2a2418",
+                      fill_opacity=1.0, stroke_width=0.8).move_to(
+            _p(cx + 0.012, cy - 0.012))
+        layers.append((f"hole{i}", [hole],
+                       {"field": "punched", "min": i + 1}))
+    # the words under the tenth, right-aligned with the card's last bolt
+    words = _make_label(free, x, y, color=ink, font_size=24)
+    words.scale_to_fit_height(0.026)
+    if words.width > W - 0.10:
+        words.scale_to_fit_width(W - 0.10)
+    right = x - W / 2 + 0.05 + 4 * step + 0.036
+    words.move_to(_p(right - words.width / 2, rows[1] - 0.060))
+    base.append(words)
+    parts = list(base) + [mob for _, mobs, _ in layers for mob in mobs]
+    if title:
+        t = _make_label(title, x, top - 0.042, color="#f8f0dc",
+                        font_size=12)
+        t.scale_to_fit_width(W - 0.08)
+        if t.height > 0.035:
+            t.scale_to_fit_height(0.035)
+        t.move_to(_p(x, top - 0.042))
+        parts.append(t)
+    if label:
+        parts.append(_make_label(label, x, y - H / 2 - 0.08))
+    group = VGroup(*parts)
+    _apply_attrs(group, attrs or {})
+    disp = {"punched": 0}
+    disp.update(display or {})
+    _layers.make_layered(group, "punch_card", base, layers, disp,
+                         extra={"colors": {"body": paper}})
+    _layers.turning_sockets(group, "punch_card")
+    if front:
+        group.pam_z_lift = 20.0
     return _attach_pam_attrs(
         group, name, "punch_card", x, y, surface_y=y + H / 2,
         attachments={"centre": _p(x, y)}, parent=parent, attach=attach,

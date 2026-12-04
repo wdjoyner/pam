@@ -189,7 +189,7 @@
   "frames": 12
  },
  {
-  "_comment": "# CUE s01_rides_in (2 steps): At the base of the steps, a bored DONKEY stands beside a \"VIP CHARIOT LO"
+  "_comment": "# CUE s01_rides_in (2 steps): A bored DONKEY trots in with a rider and stops at the base of the steps,"
  },
  {
   "action": "parallel",
@@ -641,7 +641,12 @@
   }
  },
  {
-  "_comment": "# CUE s01_napkin (3 steps): Zophar licks his lips. Kemuel discreetly takes a linen napkin from his s"
+  "_comment": "# CUE s01_napkin (4 steps): Zophar licks his lips. Kemuel discreetly takes a linen napkin from his s"
+ },
+ {
+  "action": "body",
+  "who": "donkey",
+  "facing": "left"
  },
  {
   "action": "parallel",
@@ -751,7 +756,7 @@
   }
  },
  {
-  "_comment": "# CUE s01_backs_down (3 steps): Balaam bows and backs down the steps. Zophar and Kemuel go down ahead of"
+  "_comment": "# CUE s01_backs_down (5 steps): Balaam bows and backs down the steps. Zophar and Kemuel go down ahead of"
  },
  {
   "action": "parallel",
@@ -822,27 +827,51 @@
  },
  {
   "action": "parallel",
-  "id": "s01_off",
+  "id": "s01_ahead",
   "do": [
    {
     "action": "walk_to",
     "who": "zophar",
-    "x": -8.0,
-    "frames": 40
+    "x": -5.5,
+    "frames": 26
    },
    {
     "action": "walk_to",
     "who": "kemuel",
-    "x": -8.6,
-    "frames": 40,
-    "at": 6
+    "x": -4.5,
+    "frames": 20,
+    "at": 4
+   }
+  ]
+ },
+ {
+  "action": "mount",
+  "who": "balaam",
+  "on": "donkey",
+  "frames_vault": 8
+ },
+ {
+  "action": "parallel",
+  "id": "s01_off",
+  "do": [
+   {
+    "action": "ride_to",
+    "who": "balaam",
+    "x": -9.8,
+    "frames_ride": 40
    },
    {
     "action": "walk_to",
-    "who": "balaam",
-    "x": -9.2,
-    "frames": 40,
-    "at": 12
+    "who": "zophar",
+    "x": -9.0,
+    "frames": 34
+   },
+   {
+    "action": "walk_to",
+    "who": "kemuel",
+    "x": -9.6,
+    "frames": 36,
+    "at": 4
    }
   ]
  },

@@ -176,7 +176,8 @@
             "color": "#7a5230"
           },
           {
-            "type": "napkin"
+            "type": "napkin",
+            "text": "NAPKIN"
           }
         ],
         "torso_color": "#f0e6d0",
@@ -250,7 +251,8 @@
           0
         ],
         "talk": true,
-        "follow": true
+        "follow": true,
+        "shot_fit": true
       },
       "peasant1": {
         "figure_type": "human",
@@ -398,6 +400,8 @@
       "card": {
         "type": "punch_card",
         "title": "BALAAM BUDDIES CLUB",
+        "free": "FREE CURSE!",
+        "front": true,
         "display": {
           "punched": 3
         },
@@ -2288,8 +2292,8 @@
               "mode": "held"
             },
             "display": {
-              "tick": 40,
-              "fare": 24,
+              "tick": 48,
+              "fare": 30,
               "flip": 0,
               "flag": 0
             }
@@ -2444,7 +2448,7 @@
           },
           "balak_crown": {
             "type": "crown",
-            "state": "worn",
+            "state": "crooked",
             "attached": {
               "to": "balak",
               "kind": "character",
@@ -3154,7 +3158,7 @@
               "mode": "free"
             },
             "display": {
-              "shown": 7
+              "shown": 14
             }
           },
           "bulls": {
@@ -3168,7 +3172,7 @@
               "mode": "free"
             },
             "display": {
-              "shown": 14
+              "shown": 7
             }
           },
           "rams": {
@@ -3182,7 +3186,7 @@
               "mode": "free"
             },
             "display": {
-              "shown": 14
+              "shown": 7
             }
           }
         }
@@ -4696,7 +4700,7 @@
               "mode": "held"
             },
             "display": {
-              "tick": 80,
+              "tick": 84,
               "fare": 68,
               "flip": 200,
               "flag": 100

@@ -131,28 +131,28 @@
   "action": "fade_in",
   "who": "donkey",
   "rt": 0.2,
-  "x": -2.9,
-  "facing": "left"
+  "x": -9.0,
+  "facing": "right"
  },
  {
   "action": "fade_in",
   "who": "balaam",
   "rt": 0.2,
-  "x": -7.6,
+  "x": -9.6,
   "pose": "standing_side"
  },
  {
   "action": "fade_in",
   "who": "kemuel",
   "rt": 0.2,
-  "x": -8.3,
+  "x": -8.4,
   "pose": "standing_side"
  },
  {
   "action": "fade_in",
   "who": "zophar",
   "rt": 0.2,
-  "x": -9.0,
+  "x": -9.2,
   "pose": "standing_side"
  },
  {
@@ -189,6 +189,12 @@
   "frames": 1
  },
  {
+  "action": "mount",
+  "who": "balaam",
+  "on": "donkey",
+  "frames_vault": 4
+ },
+ {
   "_subscene_marker": "scene2_shot01",
   "_shot_meta": {
    "framing": "wide",
@@ -207,12 +213,6 @@
   "id": "s02_open",
   "do": [
    {
-    "action": "read",
-    "who": "donkey",
-    "prop": "notice",
-    "frames_read": 40
-   },
-   {
     "action": "prop_transition",
     "prop": "meter",
     "display": {
@@ -220,11 +220,70 @@
      "fare": 24
     },
     "frames": 50
+   },
+   {
+    "action": "wait",
+    "frames": 40,
+    "beat": "establish"
    }
   ]
  },
  {
-  "_comment": "# CUE s02_climbs_steps (3 steps): Balaam walks in past the Donkey, climbs the terrace steps and bows. Behi"
+  "_comment": "# CUE s02_rides_in (3 steps): The Donkey trots in carrying Balaam, her brass meter still ticking, and "
+ },
+ {
+  "action": "parallel",
+  "id": "s02_ride",
+  "do": [
+   {
+    "action": "ride_to",
+    "who": "balaam",
+    "x": -2.9,
+    "frames_ride": 42
+   },
+   {
+    "action": "walk_to",
+    "who": "kemuel",
+    "x": -4.6,
+    "frames": 42
+   },
+   {
+    "action": "walk_to",
+    "who": "zophar",
+    "x": -5.3,
+    "frames": 42,
+    "at": 4
+   },
+   {
+    "action": "prop_transition",
+    "prop": "meter",
+    "display": {
+     "tick": 48,
+     "fare": 30
+    },
+    "frames": 42
+   }
+  ]
+ },
+ {
+  "action": "dismount",
+  "who": "balaam",
+  "frames_vault": 10
+ },
+ {
+  "action": "parallel",
+  "id": "walk_balaam_s02",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "balaam",
+    "x": -2.6,
+    "frames": 8
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s02_climbs_steps (3 steps): Balaam climbs the terrace steps and bows. Behind him, Zophar and Kemuel "
  },
  {
   "action": "parallel",
@@ -288,7 +347,7 @@
   ]
  },
  {
-  "_comment": "# CUE s02_splinter (1 step): Balaam walks in past the Donkey, climbs the terrace steps and bows. Behi"
+  "_comment": "# CUE s02_splinter (1 step): Balaam climbs the terrace steps and bows. Behind him, Zophar and Kemuel "
  },
  {
   "action": "parallel",
@@ -440,21 +499,52 @@
   "hold": 2.16
  },
  {
+  "_subscene_marker": "scene2_shot02",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Balak",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.2
+  }
+ },
+ {
   "action": "say",
   "who": "balak",
   "text": "Seven more bulls and seven more rams?",
   "side": "right",
-  "hold": 1.26
+  "hold": 1.26,
+  "bubble_scale": 0.5
  },
  {
   "action": "say",
   "who": "balak",
   "text": "Because they don't grow on trees, Balaam!",
   "side": "right",
-  "hold": 1.26
+  "hold": 1.26,
+  "bubble_scale": 0.5
  },
  {
-  "_comment": "# CUE s02_see_you (1 step): Same as before. See you back here tomorrow."
+  "_subscene_marker": "scene2_shot03",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "ensemble",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false
+  }
+ },
+ {
+  "_comment": "# CUE s02_see_you (2 steps): Same as before. See you back here tomorrow."
+ },
+ {
+  "action": "body",
+  "who": "donkey",
+  "facing": "left"
  },
  {
   "action": "parallel",
@@ -478,7 +568,7 @@
   ]
  },
  {
-  "_comment": "# CUE s02_leave (2 steps): Balaam, Zophar and Kemuel go down the steps and walk off past the Donkey"
+  "_comment": "# CUE s02_leave (4 steps): Balaam, Zophar and Kemuel go down the steps. Balaam mounts the Donkey, a"
  },
  {
   "action": "parallel",
@@ -508,27 +598,51 @@
  },
  {
   "action": "parallel",
-  "id": "s02_off",
+  "id": "s02_ahead",
   "do": [
    {
     "action": "walk_to",
     "who": "zophar",
-    "x": -8.0,
-    "frames": 40
+    "x": -5.5,
+    "frames": 26
    },
    {
     "action": "walk_to",
     "who": "kemuel",
-    "x": -8.6,
-    "frames": 40,
-    "at": 6
+    "x": -4.5,
+    "frames": 20,
+    "at": 4
+   }
+  ]
+ },
+ {
+  "action": "mount",
+  "who": "balaam",
+  "on": "donkey",
+  "frames_vault": 8
+ },
+ {
+  "action": "parallel",
+  "id": "s02_off",
+  "do": [
+   {
+    "action": "ride_to",
+    "who": "balaam",
+    "x": -9.8,
+    "frames_ride": 40
    },
    {
     "action": "walk_to",
-    "who": "balaam",
-    "x": -9.2,
-    "frames": 40,
-    "at": 12
+    "who": "zophar",
+    "x": -9.0,
+    "frames": 34
+   },
+   {
+    "action": "walk_to",
+    "who": "kemuel",
+    "x": -9.6,
+    "frames": 36,
+    "at": 4
    },
    {
     "action": "morph",

@@ -3,7 +3,7 @@
   "_comment": "# Compiled by fountain2pam.py --project from source/script.fountain (scene 3) and cues/animation_cues.json.  Edit those, not this file."
  },
  {
-  "_comment": "# SCENE: EXT. PALACE TERRACE OF MOAB - CHARIOT LOADING AREA - CONTINUOUS"
+  "_comment": "# SCENE: EXT. PALACE TERRACE OF MOAB - CHARIOT LOADING AREA - NEXT DAY"
  },
  {
   "action": "set_background",
@@ -118,18 +118,55 @@
  },
  {
   "action": "fade_in",
-  "who": "donkey",
+  "who": "balak",
   "rt": 0.2,
-  "x": -2.9,
-  "facing": "left"
+  "x": 4.6,
+  "pose": "standing_side_left",
+  "y": 1.6
+ },
+ {
+  "action": "fade_in",
+  "who": "guard2",
+  "rt": 0.2,
+  "x": 3.95,
+  "pose": "standing_front",
+  "y": 1.6
  },
  {
   "action": "fade_in",
   "who": "guard1",
   "rt": 0.2,
-  "x": 1.3,
-  "pose": "standing_side_left",
+  "x": 6.4,
+  "pose": "standing_front",
   "y": 1.6
+ },
+ {
+  "action": "fade_in",
+  "who": "donkey",
+  "rt": 0.2,
+  "x": -9.0,
+  "facing": "right"
+ },
+ {
+  "action": "fade_in",
+  "who": "balaam",
+  "rt": 0.2,
+  "x": -9.6,
+  "pose": "standing_side"
+ },
+ {
+  "action": "fade_in",
+  "who": "kemuel",
+  "rt": 0.2,
+  "x": -8.4,
+  "pose": "standing_side"
+ },
+ {
+  "action": "fade_in",
+  "who": "zophar",
+  "rt": 0.2,
+  "x": -9.2,
+  "pose": "standing_side"
  },
  {
   "action": "fade_in",
@@ -150,10 +187,55 @@
   "z_index": -1
  },
  {
+  "action": "prop_transition",
+  "prop": "altars",
+  "display": {
+   "shown": 14
+  }
+ },
+ {
+  "action": "prop_transition",
+  "prop": "bulls",
+  "display": {
+   "shown": 7
+  }
+ },
+ {
+  "action": "prop_transition",
+  "prop": "rams",
+  "display": {
+   "shown": 7
+  }
+ },
+ {
+  "action": "prop_transition",
+  "prop": "balak_crown",
+  "to": "crooked",
+  "frames": 2
+ },
+ {
+  "action": "reshape",
+  "who": "zophar",
+  "girth": 1.5,
+  "frames": 1
+ },
+ {
+  "action": "reshape",
+  "who": "kemuel",
+  "girth": 1.5,
+  "frames": 1
+ },
+ {
+  "action": "mount",
+  "who": "balaam",
+  "on": "donkey",
+  "frames_vault": 4
+ },
+ {
   "_subscene_marker": "scene3_shot01",
   "_shot_meta": {
-   "framing": "medium",
-   "subject": "Donkey",
+   "framing": "wide",
+   "subject": "ensemble",
    "move": "static",
    "transition": "cut",
    "lighting": null,
@@ -161,7 +243,131 @@
   }
  },
  {
-  "_comment": "# CUE s03_pedestrians (3 steps): The Donkey reads her scroll on the wall. A few pedestrians pass behind h"
+  "_comment": "# CUE s03_rides_in (5 steps): The Donkey trots in carrying Balaam and stops at the taxi stand. Balaam "
+ },
+ {
+  "action": "parallel",
+  "id": "s03_ride",
+  "do": [
+   {
+    "action": "ride_to",
+    "who": "balaam",
+    "x": -2.9,
+    "frames_ride": 42
+   },
+   {
+    "action": "walk_to",
+    "who": "kemuel",
+    "x": -4.6,
+    "frames": 42
+   },
+   {
+    "action": "walk_to",
+    "who": "zophar",
+    "x": -5.3,
+    "frames": 42,
+    "at": 4
+   },
+   {
+    "action": "prop_transition",
+    "prop": "meter",
+    "display": {
+     "tick": 52,
+     "fare": 34
+    },
+    "frames": 42
+   }
+  ]
+ },
+ {
+  "action": "dismount",
+  "who": "balaam",
+  "frames_vault": 10
+ },
+ {
+  "action": "parallel",
+  "id": "walk_balaam_s03",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "balaam",
+    "x": -2.6,
+    "frames": 8
+   }
+  ]
+ },
+ {
+  "action": "parallel",
+  "id": "s03_up",
+  "do": [
+   {
+    "action": "climb",
+    "who": "balaam",
+    "prop": "steps",
+    "to": "top"
+   },
+   {
+    "action": "climb",
+    "who": "kemuel",
+    "prop": "steps",
+    "to": "step7",
+    "at": 30
+   },
+   {
+    "action": "climb",
+    "who": "zophar",
+    "prop": "steps",
+    "to": "step6",
+    "at": 44
+   }
+  ]
+ },
+ {
+  "action": "parallel",
+  "id": "s03_up2",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "balaam",
+    "x": 1.55,
+    "frames": 12
+   },
+   {
+    "action": "climb",
+    "who": "kemuel",
+    "prop": "steps",
+    "to": "top",
+    "at": 2
+   },
+   {
+    "action": "climb",
+    "who": "zophar",
+    "prop": "steps",
+    "to": "step7",
+    "at": 6
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene3_shot02",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Donkey+stand_wall+pen",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.1
+  }
+ },
+ {
+  "_comment": "# CUE s03_pedestrians (4 steps): The Donkey reads her scroll on the wall. A few pedestrians pass behind h"
+ },
+ {
+  "action": "body",
+  "who": "donkey",
+  "facing": "left"
  },
  {
   "action": "parallel",
@@ -193,6 +399,19 @@
      "tick": 60
     },
     "frames": 60
+   },
+   {
+    "action": "walk_to",
+    "who": "guard1",
+    "x": 1.3,
+    "frames": 40
+   },
+   {
+    "action": "morph",
+    "who": "guard1",
+    "pose": "standing_side_left",
+    "frames": 4,
+    "at": 42
    }
   ]
  },
@@ -421,19 +640,24 @@
   "bubble_scale": 0.8
  },
  {
-  "_comment": "# CUE s03_into_crowd (1 step): He disappears into the crowd."
+  "_comment": "# CUE s03_back_up (2 steps): He stalks back up the terrace steps."
  },
  {
   "action": "parallel",
-  "id": "walk_guard1_0",
+  "id": "s03_turn_back",
   "do": [
    {
-    "action": "walk_to",
+    "action": "morph",
     "who": "guard1",
-    "x": -8.0,
-    "frames": 30
+    "pose": "standing_side",
+    "frames": 4
    }
   ]
+ },
+ {
+  "action": "climb",
+  "who": "guard1",
+  "prop": "steps"
  },
  {
   "action": "say",
@@ -464,6 +688,12 @@
     "action": "wait",
     "frames": 8,
     "beat": "ding"
+   },
+   {
+    "action": "walk_to",
+    "who": "guard1",
+    "x": 6.4,
+    "frames": 40
    }
   ]
  },

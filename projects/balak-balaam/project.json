@@ -6,9 +6,9 @@
   "copy_of": {
    "repository": "wdjoyner/writing-guides",
    "path": "shorts/balak-and-balaam/balak-and-balaam.fountain",
-   "commit": "5d706a81ceb25d574d204f89fafd688c0b789182",
-   "sha256": "c61ff68404f66baf425aca055a9f0eb582ff42bf2e3256195453f12294533a0e",
-   "_comment": "The commit is the head of the writing-guides pull request that gives Balak his cape (branch balak-cape, PAM Phase C7b); once it is merged, nothing in the file changes."
+   "commit": "781652fe98651b61828a138e3d3466f15d19ce99",
+   "sha256": "bfade75befc29aada2869ebd2ab7df281cbf93b5046ec8f103bfc5ccc0ebf4a9",
+   "_comment": "The commit is the head of the writing-guides pull request that revises Draft 3 (branch balak-draft3-revisions: the Donkey carries Balaam home each day); once it is merged, nothing in the file changes."
   },
   "_comment": "The script in writing-guides is the authoritative literary version; this is a copy of it with the commit it was taken from.  To update it, copy the file again and record the new commit and sha256."
  },

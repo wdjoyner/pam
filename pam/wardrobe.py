@@ -76,7 +76,9 @@ attachment object)::
 
 Keys a garment item adds to a prop item: ``size`` (its width, in stage
 units; default: fitted to the first character it is attached to),
-``style``, ``color``, ``stroke``, ``text`` (a name tag).
+``style``, ``color``, ``stroke``, ``text`` (a name tag; since Dec 2026
+also the words printed across a napkin, ``"text": "NAPKIN"``, which
+still read left to right when the wearer faces left).
 
 ``"mode": "worn"`` (new) puts a garment on its wearer.  With no
 ``socket`` and no ``joint`` it is worn on the garment's own socket (a
@@ -1193,6 +1195,12 @@ def mirror_mob(mob, sign, about):
     if ang:
         mob.rotate(math.radians(-ang), about_point=p)
     mob.flip(np.array([0.0, 1.0, 0.0]), about_point=p)
+    # (Dec 2026) printed words (a napkin's text) are flipped back about
+    # their own middle: they move with the garment but still read left
+    # to right
+    for part in mob.get_family():
+        if getattr(part, "pam_readable", False):
+            part.flip(np.array([0.0, 1.0, 0.0]))
     if ang:
         mob.rotate(math.radians(ang), about_point=p)
     mob.pam_mirror = sign
@@ -1457,6 +1465,11 @@ def _build(name, gtype, x=0.0, y=0.0, color=None, size=None, style=None,
                        P(-0.06, -0.12))
         knot.set_fill(c, 1.0).set_stroke(sk, 1.0)
         g = VGroup(cloth, knot)
+        if text:
+            # (Dec 2026) words printed across the cloth, as big as the
+            # cloth allows, so that they read in a medium shot; they
+            # stay readable when the wearer faces left (mirror_mob)
+            g.add(_printed(text, P(0.0, -0.44), 0.8 * w, 0.3 * w))
         grip = P(0.0, 0.0)
     else:
         raise ValueError(f"no builder for garment '{gtype}'")
@@ -1467,6 +1480,25 @@ def _build(name, gtype, x=0.0, y=0.0, color=None, size=None, style=None,
                   colors={"fill": color or None, "stroke": sk},
                   size=[round(float(g.width), 4), round(float(g.height), 4)],
                   style=style)
+
+
+PRINT_INK = "#1f3a6e"
+
+
+def _printed(text, at, max_w, max_h, color=None):
+    """Words printed on a garment (the napkin's ``text``): bold capitals
+    centered at *at*, scaled to fit *max_w* by *max_h*.  Marked
+    ``pam_readable``, so that mirroring the garment does not turn them
+    back to front."""
+    from manim import Text, BOLD
+    words = Text(str(text), font="DejaVu Sans", weight=BOLD,
+                 font_size=24, color=color or PRINT_INK)
+    words.scale_to_fit_width(max_w)
+    if words.height > max_h:
+        words.scale_to_fit_height(max_h)
+    words.move_to(at)
+    words.pam_readable = True
+    return words
 
 
 def _wrap_legacy(builder):
@@ -2474,8 +2506,15 @@ def layer_figure(fig, worn, held=()):
                 mob.pam_z_kept = float(getattr(mob, "z_index", 0.0))
             # in the far hand, behind the body; in the near hand, in
             # front of the near sleeve (a scroll held up to be read)
-            _set_z(mob, z0 + (UNDER_Z["far_limb"] + LAYER_STEP
-                              if hand[0] in far else NEAR_HELD_Z))
+            z = z0 + (UNDER_Z["far_limb"] + LAYER_STEP
+                      if hand[0] in far else NEAR_HELD_Z)
+            # (Dec 2026) a prop drawn over the figures ("front": the
+            # punch card held up for its insert) stays over them in
+            # either hand
+            lift = float(getattr(mob, "pam_z_lift", 0.0) or 0.0)
+            if lift:
+                z = max(z, z0 + lift)
+            _set_z(mob, z)
         elif hasattr(mob, "pam_z_kept"):
             _set_z(mob, mob.pam_z_kept)
             del mob.pam_z_kept
