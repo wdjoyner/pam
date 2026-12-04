@@ -222,7 +222,8 @@
           -1.95,
           0
         ],
-        "talk": true
+        "talk": true,
+        "follow": true
       },
       "peasant1": {
         "figure_type": "human",
