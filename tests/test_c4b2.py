@@ -529,10 +529,12 @@ def test_nobody_crowds_anybody(film):
     standing still on the terrace, on the steps or in the street stands
     head to head with anybody else on the same level for two seconds
     or more (a pause at the foot of the steps on the way off is
-    shorter), but for the gags
-    that put them there: Zophar steps in front of Kemuel to hide his
-    split seam (Scene 4), and the two associates puff along together
-    behind the donkey as she peels out (Scene 5)."""
+    shorter), but for the gag
+    that puts them there: Zophar steps in front of Kemuel to hide his
+    split seam (Scene 4).  (Since the Draft 3 revisions of Dec 2026 the
+    three pull up behind the donkey in Scene 5 while Guard 1 blocks the
+    road; the associates catch their breath and Balaam glances at the
+    guard's feet, so they do not stand still.)"""
     bad = []
     for s in SCENES:
         T, _ = film[s]

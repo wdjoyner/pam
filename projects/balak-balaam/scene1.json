@@ -832,14 +832,14 @@
    {
     "action": "walk_to",
     "who": "zophar",
-    "x": -4.8,
-    "frames": 22
+    "x": -5.5,
+    "frames": 26
    },
    {
     "action": "walk_to",
     "who": "kemuel",
-    "x": -4.2,
-    "frames": 18,
+    "x": -4.5,
+    "frames": 20,
     "at": 4
    }
   ]

@@ -937,20 +937,20 @@
    {
     "action": "run_to",
     "who": "balaam",
-    "x": -1.95,
+    "x": -2.2,
     "frames": 6
    },
    {
     "action": "run_to",
     "who": "kemuel",
-    "x": -1.45,
+    "x": -1.65,
     "frames": 6,
     "at": 2
    },
    {
     "action": "run_to",
     "who": "zophar",
-    "x": -0.95,
+    "x": -1.1,
     "frames": 6,
     "at": 3
    }
@@ -971,6 +971,26 @@
     "who": "guard1",
     "x": -4.7,
     "frames": 14
+   },
+   {
+    "action": "morph",
+    "who": "kemuel",
+    "pose": "catch_breath_left",
+    "frames": 4
+   },
+   {
+    "action": "morph",
+    "who": "zophar",
+    "pose": "catch_breath_left",
+    "frames": 4,
+    "at": 3
+   },
+   {
+    "action": "morph",
+    "who": "balaam",
+    "pose": "look_down_left",
+    "frames": 4,
+    "at": 6
    }
   ]
  },
@@ -987,9 +1007,28 @@
   "frames": 5
  },
  {
-  "action": "wait",
-  "frames": 6,
-  "beat": "his_feet"
+  "action": "parallel",
+  "id": "s05_his_feet",
+  "do": [
+   {
+    "action": "wait",
+    "frames": 6,
+    "beat": "his_feet"
+   },
+   {
+    "action": "morph",
+    "who": "kemuel",
+    "pose": "standing_side_left",
+    "frames": 4
+   },
+   {
+    "action": "morph",
+    "who": "zophar",
+    "pose": "standing_side_left",
+    "frames": 4,
+    "at": 1
+   }
+  ]
  },
  {
   "_comment": "# CUE s05_leaps_aside (1 step): Guard 1 leaps aside, up onto the taxi stand's wall."
@@ -1035,6 +1074,27 @@
     "pose": "dog_standing_left",
     "frames": 5,
     "at": 2
+   },
+   {
+    "action": "morph",
+    "who": "balaam",
+    "pose": "standing_side_left",
+    "frames": 3,
+    "at": 4
+   },
+   {
+    "action": "morph",
+    "who": "kemuel",
+    "pose": "catch_breath_left",
+    "frames": 4,
+    "at": 2
+   },
+   {
+    "action": "morph",
+    "who": "zophar",
+    "pose": "catch_breath_left",
+    "frames": 4,
+    "at": 5
    }
   ]
  },
@@ -1054,14 +1114,14 @@
    {
     "action": "run_to",
     "who": "kemuel",
-    "x": -5.5,
-    "frames": 14,
+    "x": -4.4,
+    "frames": 12,
     "at": 2
    },
    {
     "action": "run_to",
     "who": "zophar",
-    "x": -5.9,
+    "x": -5.3,
     "frames": 14,
     "at": 4
    }

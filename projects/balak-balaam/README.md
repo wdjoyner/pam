@@ -55,7 +55,7 @@ another (`climb`, three steps of one timed block) and stand at x = 2.4
 and 4 they go down the steps, the associates walk on past her, Balaam
 mounts (`mount`) and she carries him off to the left. Scene 3, the
 morning of Day 3, leaves the three at the top of the steps (Balaam just
-onto the terrace at x = 1.3, Kemuel on the top tread, Zophar on the
+onto the terrace at x = 1.55, Kemuel on the top tread, Zophar on the
 seventh), out of the medium shot on the donkey, her wall and the pen, and Scene
 4, CONTINUOUS, starts them there. (In Scene 4, where
 Balaam raises a finger and the associates stagger after him as he turns
