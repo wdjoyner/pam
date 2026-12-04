@@ -698,7 +698,28 @@
   ]
  },
  {
-  "_comment": "# CUE s01_napkin_away (2 steps): Kemuel unties the napkin and stuffs it into his sash."
+  "_subscene_marker": "scene1_shot07",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Kemuel+Balak",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.18
+  }
+ },
+ {
+  "action": "say",
+  "who": "balak",
+  "text": "Okay. This is important.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.5
+ },
+ {
+  "_comment": "# CUE s01_napkin_away (2 steps): Kemuel's napkin comes down. He stuffs it back into his sash."
  },
  {
   "action": "take_off",
@@ -716,7 +737,7 @@
   "frames": 8
  },
  {
-  "_subscene_marker": "scene1_shot07",
+  "_subscene_marker": "scene1_shot08",
   "_shot_meta": {
    "framing": "medium",
    "subject": "Balak",
@@ -731,21 +752,13 @@
  {
   "action": "say",
   "who": "balak",
-  "text": "Okay. This is important.",
-  "side": "right",
-  "hold": 0.9,
-  "bubble_scale": 0.5
- },
- {
-  "action": "say",
-  "who": "balak",
   "text": "Get to your prayers and meet me back here tomorrow.",
   "side": "right",
   "hold": 1.8,
   "bubble_scale": 0.5
  },
  {
-  "_subscene_marker": "scene1_shot08",
+  "_subscene_marker": "scene1_shot09",
   "_shot_meta": {
    "framing": "wide",
    "subject": "ensemble",

@@ -82,14 +82,19 @@ Seven bulls and seven rams? That's a lot of meat.
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Balaam+Zophar+Kemuel | MOVE=static | TRANSITION=cut | MARGIN=0.1 | BUBBLE=0.6 ]]
 
-Zophar licks his lips. Kemuel discreetly takes a linen napkin from his sash, "NAPKIN" printed across it, and ties it around his neck. Balaam elbows Kemuel. [[beat: s01_napkin]]
+Zophar licks his lips. Kemuel discreetly takes a linen napkin from his sash, "NAPKIN" printed across it, and ties it around his neck. Balaam elbows Kemuel, who beams at the king, napkin and all. [[beat: s01_napkin]]
 
-Kemuel unties the napkin and stuffs it into his sash. [[beat: s01_napkin_away]]
+[[ CAMERA: FRAMING=medium | SUBJECT=Kemuel+Balak | MOVE=static | TRANSITION=cut | MARGIN=0.18 | BUBBLE=0.5 ]]
+
+BALAK (CONT'D)
+Okay. This is important.
+
+Kemuel's napkin comes down. He stuffs it back into his sash. [[beat: s01_napkin_away]]
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Balak | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.5 ]]
 
 BALAK (CONT'D)
-Okay. This is important. Get to your prayers and meet me back here tomorrow.
+Get to your prayers and meet me back here tomorrow.
 
 [[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
 

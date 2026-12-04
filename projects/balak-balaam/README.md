@@ -88,7 +88,7 @@ the donkey's is `build=donkey scale=0.60`.
 | `s01_dismounts` | he drops off and pats her neck twice (a hand held on her neck) |
 | `s01_balak_paces`, `s01_climbs_steps` | Balak paces; Balaam climbs, Kemuel and Zophar walk in and climb after him; Balaam bows low |
 | `s01_tablet`, `s01_first_hill` | the tablet and stylus from his sash; he turns and points up at the first hill |
-| `s01_napkin`, `s01_napkin_away` | Zophar's hand to his mouth; Kemuel ties his napkin on (`put_on`, from his sash; NAPKIN printed on it, the garment's `text`); Balaam jabs an elbow back; off again (`take_off`) and into the sash; off camera, the donkey turns round (`body`, `facing` left) |
+| `s01_napkin`, `s01_napkin_away` | Zophar's hand to his mouth; Kemuel ties his napkin on (`put_on`, from his sash; NAPKIN printed on it, the garment's `text`); Balaam jabs an elbow back, and Kemuel keeps it on; after Balak's "Okay. This is important." (a medium on Kemuel and Balak) it comes off (`take_off`) and into the sash; off camera, the donkey turns round (`body`, `facing` left) |
 | `s01_backs_down` | a bow; the associates go down, Balaam backs down after them still facing the king (`climb`, backward); the associates walk on past the donkey, he mounts her (`mount`) and she carries him off to the left (`ride_to`), the associates behind |
 | `s02_opening`, `s02_rides_in` | seven altars smoke; the pen is thinner; the stand is empty; she trots in with Balaam, the associates behind, and he drops off (`dismount`) |
 | `s02_climbs_steps`, `s02_splinter` | the three climb again, the associates rounder; Zophar picks his teeth with a splinter |
