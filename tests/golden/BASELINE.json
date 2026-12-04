@@ -938,6 +938,28 @@
         "pam_version": "1.0.1",
         "recorded": "2026-12-03"
       }
+    },
+    "galleries/follow/follow_garments.json": {
+      "golden": "follow_garments.trace.json",
+      "fixture_sha256": "c216917938cadf80a4adf471e59c628ff7d5f956b7fe5fd57da992b65e889ddf",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 28.1333,
+      "cast": [
+        "rosa",
+        "bruno",
+        "ann",
+        "sir",
+        "prof"
+      ],
+      "plays": 148,
+      "pieces": 167,
+      "recorded_at": {
+        "commit": "8acdd55b6cd3382b3e884bf53e9524268b4814d7",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-03"
+      }
     }
   },
   "reference": {

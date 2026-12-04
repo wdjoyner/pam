@@ -347,6 +347,48 @@ def _coat(hem_at, w, pad, below, drop=0.0):
 _JACKET = _coat(_lr("hip"), 0.36, 0.10, 0.26)
 _LAB_COAT = _coat(_lr(("hip", 0.4), ("knee", 0.6)), 0.38, 0.16, 0.0,
                   drop=0.03)
+def _f(at, d_front, d_back, below=0.0, drop=0.0, lag=0.0):
+    """A corner of a loose garment (Phase C7b): at the blend of joints
+    *at*, moved *below* down the spine and *drop* down the screen, and
+    off the spine by *d_front* across the body in a front view and by
+    *d_back* behind it in a side view (both in body units; a negative
+    *d_back* is in front of the spine).  *lag* (0 .. 1) is how much of
+    the garment's follow-through this corner takes (``pam/follow.py``):
+    1 at a hem, 0 where the garment is fastened."""
+    return {"at": [at], "side": 0, "w": 0.0, "pad": 0.0, "below": below,
+            "drop": drop, "open": 0, "fd": (float(d_front), float(d_back)),
+            "lag": float(lag)}
+
+
+# A cape: fastened at the neck, over the shoulders, its hem behind the
+# knees.  In a side view it hangs behind the back; in a front view it
+# shows on both sides of the body.  (From the outer hem corner round by
+# the collar to the inner one.)
+_CAPE = [_f("neck", +0.70, 0.92, below=1.30, drop=3.00, lag=1.0),
+         _f("neck", +0.46, 0.40, below=0.25, drop=0.25, lag=0.3),
+         _f("neck", +0.16, 0.12, below=-0.02),
+         _f("neck", -0.16, -0.06, below=-0.02),
+         _f("neck", -0.44, 0.10, below=0.25, drop=0.25, lag=0.3),
+         _f("neck", -0.70, 0.24, below=1.30, drop=3.00, lag=1.0)]
+# A scarf: a turn round the neck and one end over the shoulder, hanging
+# down the back (a side view) or down one side of the chest (a front
+# view).
+_SCARF = [_f("neck", +0.20, -0.17, below=-0.06),
+          _f("neck", -0.20, 0.17, below=-0.06),
+          _f("neck", -0.46, 0.58, below=0.45, drop=0.75, lag=1.0),
+          _f("neck", -0.28, 0.40, below=0.50, drop=0.80, lag=1.0),
+          _f("neck", -0.20, 0.13, below=0.16, lag=0.15),
+          _f("neck", +0.20, -0.17, below=0.16)]
+# Coattails: two tails from the waist at the back, to the knees (worn
+# with a jacket, they make it a tailcoat).
+_HIP = {"lhip": 0.5, "rhip": 0.5}
+_COATTAILS = [_f(_HIP, +0.30, 0.02, below=-0.10),
+              _f(_HIP, +0.28, 0.66, below=0.50, drop=1.20, lag=1.0),
+              _f(_HIP, +0.05, 0.36, below=0.55, drop=1.25, lag=1.0),
+              _f(_HIP, 0.0, 0.30, below=-0.02, lag=0.1),
+              _f(_HIP, -0.05, 0.30, below=0.55, drop=1.25, lag=1.0),
+              _f(_HIP, -0.28, 0.52, below=0.50, drop=1.20, lag=1.0),
+              _f(_HIP, -0.30, 0.42, below=-0.10)]
 _SKIRT = [_c(_lr(("hip", 0.2), ("knee", 0.8)), +1, 0.36, 0.20, drop=0.03),
           _c(_lr("hip"), +1, 0.30, 0.05, below=-0.14),
           _c(_lr("hip"), -1, 0.30, 0.05, below=-0.14),
@@ -534,6 +576,27 @@ GARMENTS = {
         "class": "hull", "socket": "back", "outline": _DOG_SWEATER,
         "frame": "spine", "slot": "torso_garment", "measure": "body",
         "fit": 0.6, "model": "hull", "colors": ("#c0392b",),
+    },
+    # Loose garments (Phase C7b): hulls whose hems can lag behind the
+    # wearer (follow-through, pam/follow.py; "pin": where they are
+    # fastened).  They cover nothing: the body shows in front of a cape.
+    "cape": {
+        "class": "hull", "socket": "chest", "outline": _CAPE,
+        "slot": "cape_tail", "measure": "body", "fit": 1.0,
+        "model": "hull", "loose": True, "pin": "neck",
+        "colors": ("#8e2430",),
+    },
+    "scarf": {
+        "class": "hull", "socket": "chest", "outline": _SCARF,
+        "slot": "collar_tie", "measure": "body", "fit": 0.6,
+        "model": "hull", "loose": True, "pin": "neck",
+        "colors": ("#c0392b",),
+    },
+    "coattails": {
+        "class": "hull", "socket": "chest", "outline": _COATTAILS,
+        "slot": "cape_tail", "measure": "body", "fit": 0.7,
+        "model": "hull", "loose": True, "pin": "hips",
+        "colors": ("#2c3e50",),
     },
 }
 
@@ -1956,6 +2019,11 @@ def outline_points(gtype, J, frame, state=None, girth=1.0, cinch=0.0,
             if c.get("seam") and split and (front or f > FRONT_VIEW):
                 out_d = max(out_d - SEAM_GAP * Ux, 0.08 * Ux)
             dd = sd * out_d
+        elif c.get("fd") is not None:
+            # (Phase C7b) a corner of a loose garment: across the body
+            # in a front view, behind it in a side view
+            a0, d0 = float(a.mean()), float(d.mean())
+            dd = d0 + (f * c["fd"][0] - (1.0 - f) * face * c["fd"][1]) * Ux
         else:
             a0, d0 = float(a.mean()), float(d.mean())
             d_front = d0 + k * gap * Ux
@@ -2134,6 +2202,63 @@ def cinch_of(mgr, who):
     return NOTCH * n
 
 
+def is_loose(gtype):
+    """True for a garment whose hem can lag (a cape, a scarf,
+    coattails)."""
+    return bool((spec_of(gtype) or {}).get("loose"))
+
+
+def pin_point(fig, gtype):
+    """Where loose garment *gtype* is fastened on live figure *fig*
+    (its neck, or the middle of its hips): world (x, y), or None."""
+    J = _fig_joints(fig)
+    if (spec_of(gtype) or {}).get("pin") == "hips":
+        if "lhip" not in J or "rhip" not in J:
+            return None
+        return (J["lhip"] + J["rhip"]) / 2.0
+    return J.get("neck")
+
+
+def lag_corners(gtype, pts, pin, offset):
+    """The corners *pts* of loose garment *gtype* with its hem pushed
+    by follow-through *offset* (``[dx, dy]``, stage units): each corner
+    takes its ``lag`` share of the offset and keeps its distance from
+    *pin*, so the cloth swings and does not stretch."""
+    from pam import animal_shapes as _shapes
+    if offset is None or not (offset[0] or offset[1]):
+        return pts
+    out = []
+    for c, p in zip((spec_of(gtype) or {}).get("outline") or (), pts):
+        w = float(c.get("lag", 0.0))
+        if w:
+            q = _shapes.aim(pin, p, [w * offset[0], w * offset[1]])
+            p = [float(q[0]), float(q[1])]
+        out.append(p)
+    return out
+
+
+def hem_point(gtype, pts):
+    """The middle of a loose garment's hem: of its corners that lag in
+    full."""
+    import numpy as np
+    hem = [p for c, p in zip((spec_of(gtype) or {}).get("outline") or (),
+                             pts) if float(c.get("lag", 0.0)) >= 1.0]
+    return np.mean(np.asarray(hem or pts, float), axis=0)
+
+
+def lagged(fig, gtype, name, pts, scene=None):
+    """The corners of loose garment *gtype* (named *name*) worn by
+    *fig*, with its follow-through on this frame (``pam/follow.py``:
+    the wearer's ``cloth``); *pts* as they are when it is off."""
+    from pam import follow as _follow
+    pin = pin_point(fig, gtype)
+    if pin is None:
+        return pts
+    d = _follow.advance_cloth(fig, name, pin, hem_point(gtype, pts),
+                              facing_sign(fig), scene)
+    return lag_corners(gtype, pts, pin, d)
+
+
 def hull_shape(mgr, link):
     """The corners of a hull on this frame, or None when what it is on
     is not on stage.  Worn: over its wearer's body, in its state (a
@@ -2158,8 +2283,14 @@ def hull_shape(mgr, link):
         # its waist is cinched by the notches of the belt (or sash) its
         # wearer has on (Phase C3b)
         mob.pam_cinch = cinch_of(mgr, att.get("to"))
-        return hull_points(fig, gtype, rec.get("state"),
-                           cinch=mob.pam_cinch)
+        pts = hull_points(fig, gtype, rec.get("state"),
+                          cinch=mob.pam_cinch)
+        if g.get("loose") and pts is not None:
+            # (Phase C7b) its hem lags behind its wearer, when the
+            # wearer's follow-through is on for cloth
+            pts = lagged(fig, gtype, getattr(mob, "pam_name", gtype),
+                         pts, mgr.scene)
+        return pts
     if kind == "character":
         tgt = mgr._joints_xy(att)
         if tgt is None:
@@ -2211,6 +2342,7 @@ def assign_layer(props, name, rec, old=None):
 # A figure that wears a region hull, or bands on its arms, is drawn in
 # layers, from back to front (each a small z offset above its depth):
 #
+#   a cape        or coattails (Phase C7b)                 -0.0012
 #   torso lines   under a hull that covers the torso       -0.0010
 #   far arm       (and the prop in its hand)               -0.0009
 #   far sleeve                                             -0.0008
@@ -2232,7 +2364,7 @@ def assign_layer(props, name, rec, old=None):
 # arms go under the body plane, so another figure's arms (a hug) still
 # draw over them.  A figure that wears none of these is not touched.
 
-UNDER_Z = {"torso": -0.0010, "far_limb": -0.0009, "far_sleeve": -0.0008,
+UNDER_Z = {"cape": -0.0012, "torso": -0.0010, "far_limb": -0.0009, "far_sleeve": -0.0008,
            "legs": -0.0006, "legwear": -0.0005, "hull": -0.0004,
            "strap": -0.0001}
 LAYER_STEP = 0.00001    # between two hulls, inner to outer
@@ -2330,6 +2462,9 @@ def layer_figure(fig, worn, held=()):
         elif gtype == "strap" and hulls:
             # over the robe, under what the wearer holds in front of it
             _set_z(mob, z0 + UNDER_Z["strap"])
+        elif g.get("slot") == "cape_tail":
+            # (Phase C7b) a cape or coattails: behind the whole body
+            _set_z(mob, z0 + UNDER_Z["cape"] + LAYER_STEP * layer)
         elif is_hull(gtype) and g.get("frame") != "spine":
             _set_z(mob, z0 + UNDER_Z["hull"] + LAYER_STEP * layer)
     for mob, joints in held:

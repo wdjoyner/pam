@@ -3527,8 +3527,9 @@ def act_follow(fig, step, scene, name="I.G. NoreMe", *,
         print(f"PAMPlayer follow: '{name}' has no live figure; skipping.")
         return _empty
     if not _follow.parts_of(fig):
-        print(f"PAMPlayer follow: '{name}' has nothing that lags (a cat, "
-              f"a quadruped build or an upright animal has); skipping.")
+        print(f"PAMPlayer follow: '{name}' has nothing that lags (a "
+              f"person, a cat, a quadruped build or an upright animal "
+              f"has); skipping.")
         return _empty
     try:
         parts = _follow.step_parts(fig, step)
@@ -3561,7 +3562,7 @@ def act_wag(fig, step, scene, name="I.G. NoreMe", *,
         print(f"PAMPlayer wag: {name}: {bad[0]}; skipping.")
         return _empty
     from pam.quadruped import WagAnimation
-    fig.pam_scene = scene
+    _follow.set_clock(fig, scene)
     anim = WagAnimation(fig, step.get("cycles", _follow.WAG_CYCLES),
                         step.get("amount", 1.0))
     if step.get("_collect_anims"):

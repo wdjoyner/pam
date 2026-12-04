@@ -1289,6 +1289,9 @@ line, so the screenplay stays as it is:
           "scale": 0.42, "talk": true, "follow": true}
 ```
 
+The same key makes a person's loose garments lag (Phase C7b: a `cape`, a
+`scarf` or `coattails` in the `outfit`); `{"cloth": 1.6}` sets how loose.
+
 A cue turns it on or off for part of a scene with the `follow` step, and
 wags a tail with `wag`.  A wag moves no joint, so inside a timed block
 it adds no frames to the scene and can share them with the same
@@ -1511,6 +1514,15 @@ repeating the full `CHARACTER` annotation.
 ---
 
 ## 15. Changelog
+
+### Phase C7b (PAM 1.0.1)
+
+Nothing changed in the compiler.  A cape, a scarf and coattails are
+garment types of the player's wardrobe ("Loose garments" in the player
+manual): they go in a character's `outfit` in the sidecar's cast, and
+`"follow": true` beside it makes their hems lag.  A costume the script
+should mention is a line of the script, as before (Balak's "a red cape
+snapping behind him" in *Balak and Balaam*).
 
 ### Phase C7a (PAM 1.0.1)
 

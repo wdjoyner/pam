@@ -2938,7 +2938,7 @@ The pages are worked out from the rig descriptions, the builds, the outfits, the
 
 ## Follow-through: tails and ears that lag, and a wag (Phase C7a)
 
-Phase C7 of `pam-characters-wardrobe-props_plan.tex` is *follow-through*: a loose part does not move with the skeleton at once. It trails behind at a trot, swings on when the body stops, and settles. Phase C7a does this for tails and long ears (`pam/follow.py`); capes, scarves and coattails are Phase C7b.
+Phase C7 of `pam-characters-wardrobe-props_plan.tex` is *follow-through*: a loose part does not move with the skeleton at once. It trails behind at a trot, swings on when the body stops, and settles. Phase C7a does this for tails and long ears (`pam/follow.py`); Phase C7b, in the next section, for a cape, a scarf and coattails.
 
 **It is off unless a screenplay asks for it.** A figure that never asks is drawn, traced and built in Blender exactly as before.
 
@@ -2963,14 +2963,15 @@ Or by a step, at once (as a step of a timed block: on its `at` frame):
 {"action": "follow", "who": "jenny", "tail": false}
 ```
 
-`on` sets every part the figure has; `tail` and `ears` set one part and leave the other as it is.
+`on` sets every part the figure has; `tail`, `ears` and (Phase C7b) `cloth` set one part and leave the others as they are.
 
 | Figure | `tail` | `ears` |
 |---|---|---|
 | a quadruped build (`poodle`, `retriever`, `donkey`, `bull`, `ram`) | yes | yes for long and floppy ears (not the bull's or the ram's) |
 | an upright animal (`"behavior": "anthropomorphic"`) | yes | as its build |
 | a cat, with or without a build (`kitten`, `cat`, `siamese`) | yes | no (a cat's ears are stiff) |
-| the plain dog (no build), a person, a sea creature | no | no |
+| the plain dog (no build), a sea creature | no | no |
+| a person | no | no (a person's part is `cloth`: the next section) |
 
 What moves is the part as it is drawn: a tail swings from its root and keeps its length, an ear turns about its base. No joint moves, so follow-through never disturbs a pose, a constraint or a prop held in the mouth, and it works with every pose and every walk the figure already has. An ear set by the `face` step (`"ears": "flop_back"`) goes past where the step puts it and comes back.
 
@@ -3003,7 +3004,7 @@ While any part of a figure lags, the figure is redrawn on every frame, also whil
 
 ### What the validator reports
 
-A `follow` or a `wag` by a figure whose rig has no `follow` capability: a person, the plain dog, a sea creature (`not-capable`); and, as `bad-follow`: a `follow` step with neither `on` nor a part, an `on` that is not true or false, a looseness outside 0.25 to 2, a part that is not `tail` or `ears`, a cast `follow` on a figure with nothing that lags, `cycles` outside 1 to 30, an `amount` outside 0 to 2, more than one cycle every three frames; as a warning, `ears` on an animal whose ears are small.
+A `follow` by a figure whose rig has no `follow` capability (the plain dog, a sea creature), a `wag` by one whose rig has no `tail` (those, and a person) (`not-capable`); and, as `bad-follow`: a `follow` step with neither `on` nor a part, an `on` that is not true or false, a looseness outside 0.25 to 2, a part that is not `tail` or `ears`, a cast `follow` on a figure with nothing that lags, `cycles` outside 1 to 30, an `amount` outside 0 to 2, more than one cycle every three frames; as a warning, `ears` on an animal whose ears are small.
 
 ### The gallery
 
@@ -3015,6 +3016,45 @@ A `follow` or a `wag` by a figure whose rig has no `follow` capability: a person
 - No reader steps a spring. `pam/animal_shapes.py` aims each part at its rest tip plus the offset and keeps its length (`aim`); `trace_replay.Replay.animal_points` hands it the traced row, and `trace2blender.py` keys the same empties it always has (`<name>.animal.tail_3`, `.ear_near_tip`, ...) from the replay. Nothing in `trace2blender.py` changed.
 - `tests/test_c7a.py` holds the clip to the replay tolerances (every point of an animal's parts within 0.005 of where Manim drew it; it measures 0.0002) and builds it with `--parity` (every joint within 0.002, every point of the parts within 0.005; it measures 0.000001), and checks that the comparison fails when the offsets are taken out of the trace.
 - A trace of a screenplay that uses neither `follow` nor `wag` has no `"follow"` anywhere: every golden trace recorded before Phase C7a is unchanged.
+
+## Loose garments: a cape, a scarf, coattails (Phase C7b)
+
+Three garments whose hems lag behind their wearer by the same spring as a tail (`pam/follow.py`). They are garments like any other (`pam/wardrobe.py`): worn from an `outfit`, put on, taken off, handed over, carried by the continuity ledger.
+
+| Type | What it is | Fastened at |
+|---|---|---|
+| `cape` | from the neck over the shoulders to behind the knees; in a side view it hangs behind the back, in a front view it shows on both sides of the body | the neck |
+| `scarf` | a turn round the neck and one end over the shoulder, hanging down the back (side view) or one side of the chest (front view) | the neck |
+| `coattails` | two tails from the waist at the back to above the knees; over a `jacket` they make a tailcoat | the hips |
+
+```json
+"balak": {"figure_type": "human", "follow": true,
+          "outfit": [{"type": "robe", "color": "#5b2c6f"},
+                     {"type": "cape", "color": "#b03040"}]},
+"sir":   {"figure_type": "human", "follow": {"cloth": 1.6},
+          "outfit": [{"type": "jacket"}, {"type": "coattails"},
+                     {"type": "scarf", "color": "#f0e6d2"}]}
+```
+
+A cape and coattails are drawn behind the whole body (the layering slot `cape_tail`); a scarf over the other garments. They cover nothing, so the body and whatever else is worn show in front of a cape.
+
+**Without `follow` a loose garment is a rigid hull**, like a robe: it goes exactly where the body goes. With the wearer's `cloth` on (`"follow": true`, or `{"cloth": 1.6}` for a looseness, 0.25 to 2), its hem trails at a walk or a run, swings past its rest when the wearer pulls up, and settles. Each garment has a spring of its own, so a scarf and coattails on one wearer move differently. A garment swings about where it is fastened and keeps its length. The `follow` step turns it on and off (`{"action": "follow", "who": "rosa", "cloth": false}`).
+
+`cloth` is a part of any figure on two legs: a person, an alien, an upright animal (whose tail and ears lag too). A cast `follow` on a person who wears no loose garment does nothing and is not an error, since one can be put on later. Other garments do not lag: a robe's or a skirt's hem, long sleeves and a dog's sweater are as they were.
+
+### What the validator reports
+
+`cloth` on a figure with four legs is a warning (`bad-follow`: it does nothing); a `wag` by a person is `not-capable`. A cape, a scarf or coattails in an outfit are checked as every garment is.
+
+### The gallery
+
+`galleries/follow/follow_garments.json`: two caped runners stop short, one with follow-through and one without; the first turns to face the audience and back; a scarf, coattails under a jacket (a walk, a bow, a stumble), an upright retriever in a scarf whose tail and ears lag too; a `follow` step turns the cloth off. It has a golden trace; `galleries/follow/garments_contact_sheet.png` has a row for each part of it.
+
+### In the trace and in Blender
+
+- **Nothing is new in the trace.** A loose garment is a region hull, and a hull's corners have been written on every frame they change since Phase C3a (`"shape"` in its prop record). The lag is in those corners; a person's `"faces"` rows carry no `"follow"`.
+- `trace2blender.py` keys the corners as it does every hull's. One change: a hull in the `cape_tail` slot is built as a thin sheet behind its wearer, not as a slab round the chest.
+- `tests/test_c7b.py` holds every corner Manim drew to the replay (0.002) and builds the clip with `--parity` (joints 0.002, corners 0.002).
 
 ## Checking a screenplay first
 

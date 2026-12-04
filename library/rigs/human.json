@@ -44,5 +44,6 @@
     "gesture":       ["hand_r", "hand_l", "head"]
   },
   "capabilities": ["walk", "run", "sit_down", "stand_up", "wave", "speak",
-                   "hands", "hold_in_hand", "wear", "constrain_limbs"]
+                   "hands", "hold_in_hand", "wear", "constrain_limbs",
+                   "follow"]
 }

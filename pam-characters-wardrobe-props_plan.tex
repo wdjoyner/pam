@@ -72,7 +72,7 @@
 \vspace{0.5em}
 {\Large A Planning and Design Document}\par
 \vspace{0.7em}
-{\normalsize Revision 4 --- November 30, 2026\\ phase notes last updated December 3, 2026}\par
+{\normalsize Revision 4 --- November 30, 2026\\ phase notes last updated December 4, 2026}\par
 \vspace{0.3em}
 {\small Repository: \url{https://github.com/wdjoyner/pam}}\par
 \vspace{0.3em}
@@ -784,6 +784,18 @@ Not done in C6b2, and left for a script that needs them: chalk that writes text 
 \item \emph{A wide shot hides it.} The donkey's ears and tail do stream back when she peels out of \emph{Balak and Balaam}, but she is small in a wide shot and gone in four frames. Follow-through reads in a window of the meeting grid, where an animal fills its tile, and in the gallery's fitted shot.
 \end{itemize}
 Not done in C7a, and left for a script that needs them: a tail that wags until told to stop; a wag that carries the hips with it; ears that lag on a cat; a tail that curls round a sitting animal; follow-through for a prop that hangs from a figure (a medal, a leash).
+
+\noindent\textbf{What the code suggested for C7b (December 2026).}
+\begin{itemize}
+\item \emph{A loose garment needed a new kind of corner.} Every hull of Phase C3 is symmetric about the spine: a corner is so far out on one side, and its mirror on the other. A cape is not: in a side view all of it hangs behind the back. A corner of a loose garment is placed off the spine by one distance across the body in a front view and another behind it in a side view, blended by how far the wearer has turned, as the older corners already blend. The recipes of the older hulls are untouched, and a test holds their corners to what they were.
+\item \emph{The trace and Blender needed nothing, as the decision said.} The lag is in the corners a hull has always traced, so the offsets themselves are not written anywhere, and a person's \file{faces} rows have no \file{follow}. Parity of the clip passed on its first build. The one change in \file{trace2blender.py} is where a cape stands: a hull was a slab round the chest, and a cape would have covered its wearer from the camera; a hull in the \file{cape_tail} slot is a thin sheet behind the wearer.
+\item \emph{A spring for each garment, named by the garment.} A scarf and coattails on one wearer should not move as one. Each loose garment gets its channel the first time it is drawn, and the wearer's \file{cloth} is only a looseness; so \file{cloth} belongs to any figure on two legs, whether or not it wears a loose garment yet, since one can be put on later.
+\item \emph{A figure cannot keep the scene.} C7a gave a figure its scene to read the frame clock from. Manim deep-copies a person for some animations (a turn), and a scene cannot be copied. The figure keeps a function that reads the clock instead, as the swim wave's updater is a function for the same reason.
+\item \emph{\file{wag} needed a capability of its own.} With people able to \file{follow}, one capability for both steps would have let a person wag. The rigs with a drawn tail now have \file{tail}, which \file{wag} asks for; nothing that validated before is refused.
+\item \emph{A run eases out, so the cape arrives first.} \file{run_to} slows over its last frames, and the hem swings forward past its rest \emph{before} the runner has stopped, then back. It looks right, and it is what a spring should do; the first test, which looked for the swing only after the stop, was wrong.
+\item \emph{A cape reads in a wide shot.} Unlike the donkey's ears in C7a, Balak's red cape behind a purple robe is a block of color that moves, and it shows as he paces the terrace even when he is small.
+\end{itemize}
+Found on the way and not fixed, because it is older than C7 and would change how a film plays: an upright animal that wears any garment leaves its head and tail on stage after a \file{fade_out}. Not done in C7b, and left for a script that needs them: a hood; a cape held out by an arm or caught by a hand; a cape on a four-legged animal or on a rider; hems of robes and skirts that lag; wind; cloth simulation in Blender over the same garments.
 
 \noindent\textbf{Added after C6b2: the \file{mark} step.} Marking a graph in a script meant writing the sum of $2^k$ by hand (vertices 0, 2 and 5 are 37). \file{mark} takes lists: vertices by number, name or label, edges by number, name or pair of vertices, the ring's vertex, and \file{add}, \file{remove} and \file{clear}. It is a macro with no actor, one \file{prop_transition}; the display field and the plain form are unchanged. One thing the code taught: the macros of a timed block are all expanded when the block starts, so a \file{mark} that adds could not read what an earlier \file{mark} of the same block had marked from the prop's record. The expansion keeps what the block's earlier marks leave and adds to that.
 

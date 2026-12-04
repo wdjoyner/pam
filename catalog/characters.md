@@ -10,10 +10,11 @@ can do (*capabilities*).  `library/rigs/README.md` describes the format.
 - **Family:** biped
 - **Cast `figure_type`:** `human`
 - **Sockets:** `back`, `belt`, `chest`, `collar`, `foot_l`, `foot_r`, `hand_l`, `hand_r`, `head`, `head_top`, `hip_l`, `hip_r`, `mouth`, `neck`, `pocket_l`, `pocket_r`, `shoulder_l`, `shoulder_r`
-- **Capabilities:** constrain_limbs, hands, hold_in_hand, run, sit_down, speak, stand_up, walk, wave, wear
+- **Capabilities:** constrain_limbs, follow, hands, hold_in_hand, run, sit_down, speak, stand_up, walk, wave, wear
 
 | Build | Example cast entry | Clip | |
 |---|---|---|---|
+| (default) | `{"sir": {"figure_type": "human", "pose": "standing_side_left", "facing": "left", "scale": {"sx": 0.52, "sy": 0.52, "anchor": "lankle"}, "offset": [4.6, 0.0, 0], "outfit": [{"type": "jacket", "color": "#39424e"}, {"type": "coattails", "color": "#6a7a8c"}], "follow": {"cloth": 1.6}, "style": {"head_label": "S"}}}` | [`follow_garments`](../galleries/follow/follow_garments.json) | ![follow_garments](thumbs/follow_garments.png) |
 | alien | `{"zed": {"figure_type": "human", "build": "alien", "pose": "standing_front", "scale": {"sy": 0.5, "sx": 0.5, "anchor": "lankle"}, "offset": [1.8, 0, 0], "style": {"head_label": "alien"}, "outfit": [{"type": "crown", "size": 0.5}, {"type": "glasses", "color": "#111111"}, {"type": "name_tag", "text": "ZED"}]}}` | [`costume_gallery`](../galleries/costume/costume_gallery.json) | ![costume_gallery](thumbs/costume_gallery.png) |
 | broad | `{"large": {"figure_type": "human", "build": "broad", "gender": "male", "pose": "standing_side_left", "scale": {"sy": 0.8, "sx": 0.8, "anchor": "lankle"}, "offset": [3.4, 0, 0], "style": {"head_label": "L"}}}` | [`acting_modifiers`](../galleries/acting/acting_modifiers.json) | ![acting_modifiers](thumbs/acting_modifiers.png) |
 | default | `{"dora": {"figure_type": "human", "build": "default", "gender": "female", "pose": "standing_front", "scale": {"sy": 0.55, "sx": 0.55, "anchor": "lankle"}, "offset": [-5.2, 0, 0], "style": {"head_label": "default"}, "outfit": "office"}}` | [`costume_gallery`](../galleries/costume/costume_gallery.json) | ![costume_gallery](thumbs/costume_gallery.png) |
@@ -25,7 +26,7 @@ can do (*capabilities*).  `library/rigs/README.md` describes the format.
 - **Family:** biped
 - **Cast `figure_type`:** `alien`
 - **Sockets:** `back`, `belt`, `chest`, `collar`, `foot_l`, `foot_r`, `hand_l`, `hand_r`, `head`, `head_top`, `hip_l`, `hip_r`, `mouth`, `neck`, `pocket_l`, `pocket_r`, `shoulder_l`, `shoulder_r`
-- **Capabilities:** constrain_limbs, hands, hold_in_hand, run, sit_down, speak, stand_up, walk, wave, wear
+- **Capabilities:** constrain_limbs, follow, hands, hold_in_hand, run, sit_down, speak, stand_up, walk, wave, wear
 
 ## `dog`
 
@@ -44,7 +45,7 @@ can do (*capabilities*).  `library/rigs/README.md` describes the format.
 - **Family:** quadruped
 - **Cast `figure_type`:** `cat`
 - **Sockets:** `back`, `chest`, `collar`, `ear`, `head`, `head_top`, `mouth`, `neck`, `paw_fl`, `paw_fr`, `paw_rl`, `paw_rr`, `rump`, `saddle`, `tail_tip`
-- **Capabilities:** bark, carry_rider, constrain_limbs, face, follow, growl, hold_in_mouth, hoof, lap, press_with_paw, scratch, sit, speak, trot, wear
+- **Capabilities:** bark, carry_rider, constrain_limbs, face, follow, growl, hold_in_mouth, hoof, lap, press_with_paw, scratch, sit, speak, tail, trot, wear
 
 | Build | Example cast entry | Clip | |
 |---|---|---|---|
@@ -58,7 +59,7 @@ can do (*capabilities*).  `library/rigs/README.md` describes the format.
 - **Family:** quadruped
 - **Cast `figure_type`:** `quadruped`
 - **Sockets:** `back`, `chest`, `collar`, `ear`, `head`, `head_top`, `mouth`, `neck`, `nose`, `paw_fl`, `paw_fr`, `paw_rl`, `paw_rr`, `rump`, `saddle`, `tail_tip`, `withers`
-- **Capabilities:** bark, body, carry_rider, constrain_limbs, ears, face, follow, growl, hold_in_mouth, hoof, lap, press_with_paw, scratch, sit, speak, trot, wear
+- **Capabilities:** bark, body, carry_rider, constrain_limbs, ears, face, follow, growl, hold_in_mouth, hoof, lap, press_with_paw, scratch, sit, speak, tail, trot, wear
 
 | Build | Example cast entry | Clip | |
 |---|---|---|---|

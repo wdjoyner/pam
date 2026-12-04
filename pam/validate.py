@@ -930,14 +930,21 @@ class _Validator:
         from pam import sea_shapes as _sea
         ft = spec.get("figure_type", "human")
         build = spec.get("build")
+        if ft in ("human", "alien"):
+            # (Phase C7b) a person can wear a loose garment (a cape, a
+            # scarf, coattails)
+            return ("cloth",)
         if ft not in ("dog", "cat", "quadruped") or (
                 isinstance(build, str) and _sea.family_of(build)):
             return ()
         fam = _s.family_of(build) if isinstance(build, str) else None
         if fam == "quadruped":
             style = ((_s.build(build) or {}).get("ears") or {}).get("style")
-            return ("tail", "ears") if style in ("long", "floppy") \
+            out = ("tail", "ears") if style in ("long", "floppy") \
                 else ("tail",)
+            if spec.get("behavior") == "anthropomorphic":
+                out += ("cloth",)       # (it stands on the biped rig)
+            return out
         if spec.get("behavior") == "anthropomorphic":
             return ()           # (it needs a quadruped build: an error)
         if fam == "cat" or ft == "cat":
@@ -959,8 +966,9 @@ class _Validator:
         if not has:
             self.add(ERROR, "bad-follow",
                      f"'{name}' has nothing that lags: 'follow' is for a "
-                     f"cat, a quadruped build (a poodle, a retriever, a "
-                     f"donkey, ...) or an upright animal", index, "cast", p)
+                     f"person or an upright animal (loose garments), a "
+                     f"cat or a quadruped build (a poodle, a retriever, a "
+                     f"donkey, ...)", index, "cast", p)
         elif isinstance(spec["follow"], dict) and spec["follow"].get(
                 "ears") and "ears" not in has:
             self.add(WARNING, "bad-follow",
@@ -1528,8 +1536,15 @@ class _Validator:
                 self.add(WARNING, "bad-follow",
                          f"'{who}' has no long or floppy ears: 'ears' "
                          f"does nothing", index, act, f"{path}ears")
+            if has is not None and act == "follow":
+                for part in ("tail", "cloth"):
+                    if step.get(part) and part not in has:
+                        self.add(WARNING, "bad-follow",
+                                 f"'{who}' has no {part} that lags: "
+                                 f"'{part}' does nothing", index, act,
+                                 f"{path}{part}")
             ok = ("action", "who", "at", "beat", "_comment", "_hint") + (
-                ("on", "tail", "ears") if act == "follow"
+                ("on", "tail", "ears", "cloth") if act == "follow"
                 else ("cycles", "amount", "frames", "rt"))
             for k in step:
                 if k not in ok:

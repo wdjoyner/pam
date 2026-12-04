@@ -198,7 +198,7 @@ def test_the_validator_checks_outfits_and_warns_on_old_clothing_actions(
         {"action": "cast", "characters": {
             "bob": {"figure_type": "human", "outfit": "nope"},
             "rex": {"figure_type": "dog",
-                    "outfit": [{"type": "cape"}]}}},
+                    "outfit": [{"type": "poncho"}]}}},
         {"action": "outfits", "outfits": {"x": [{"type": "hat",
                                                   "colour": "red"}]}},
         {"action": "fade_in", "who": "bob"},
