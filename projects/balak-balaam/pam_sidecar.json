@@ -27,7 +27,34 @@
           "head_stroke": "#5a3b22",
           "highlight_color": "#e0bc94"
         },
-        "outfit": "king",
+        "outfit": [
+          {
+            "type": "robe",
+            "color": "#5b2c6f"
+          },
+          {
+            "type": "sleeves",
+            "style": "long",
+            "color": "#5b2c6f"
+          },
+          {
+            "type": "sash",
+            "color": "#d4ac0d"
+          },
+          {
+            "type": "crown",
+            "color": "#e0b030"
+          },
+          {
+            "type": "sandals",
+            "color": "#7a5230"
+          },
+          {
+            "type": "cape",
+            "color": "#b03040"
+          }
+        ],
+        "follow": true,
         "torso_color": "#5b2c6f"
       },
       "balaam": {
@@ -854,6 +881,19 @@
             },
             "size": 0.093
           },
+          "balak_cape": {
+            "type": "cape",
+            "state": "worn",
+            "attached": {
+              "to": "balak",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.31,
+            "layer": 1
+          },
           "balaam_tunic": {
             "type": "tunic",
             "state": "worn",
@@ -1643,6 +1683,19 @@
               }
             },
             "size": 0.093
+          },
+          "balak_cape": {
+            "type": "cape",
+            "state": "worn",
+            "attached": {
+              "to": "balak",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.31,
+            "layer": 1
           },
           "balaam_tunic": {
             "type": "tunic",
@@ -2434,6 +2487,19 @@
             },
             "size": 0.093
           },
+          "balak_cape": {
+            "type": "cape",
+            "state": "worn",
+            "attached": {
+              "to": "balak",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.31,
+            "layer": 1
+          },
           "balaam_tunic": {
             "type": "tunic",
             "state": "worn",
@@ -3224,6 +3290,19 @@
             },
             "size": 0.093
           },
+          "balak_cape": {
+            "type": "cape",
+            "state": "worn",
+            "attached": {
+              "to": "balak",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.31,
+            "layer": 1
+          },
           "balaam_tunic": {
             "type": "tunic",
             "state": "worn",
@@ -4012,6 +4091,19 @@
               }
             },
             "size": 0.093
+          },
+          "balak_cape": {
+            "type": "cape",
+            "state": "worn",
+            "attached": {
+              "to": "balak",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.31,
+            "layer": 1
           },
           "balaam_tunic": {
             "type": "tunic",
