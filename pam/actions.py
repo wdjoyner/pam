@@ -495,10 +495,39 @@ def act_fade_out(fig, step, scene, name="I.G. NoreMe", *,
     return None
 
 
+def _turn_facing(step):
+    """The way a ``turn`` step faces an animal: its ``facing``, or the
+    side its pose names (``..._left``, ``lside``: left; otherwise
+    right)."""
+    f = step.get("facing")
+    if f in ("left", "right"):
+        return f
+    pose = str(step.get("pose") or "")
+    if pose == "lside" or pose.endswith("_left") or pose == "left":
+        return "left"
+    return "right"
+
+
 def act_turn(fig, step, scene, name="I.G. NoreMe", *,
              props=None, cast=None):
-    """Turn the figure to a side or named pose."""
+    """Turn the figure to a side or named pose.
+
+    (Dec 2026) An animal, which has no human poses, is turned round the
+    way the ``body`` step's ``facing`` turns it: to the side its pose
+    names (``dog_standing_left``: left) or its ``facing``.  A figure that
+    cannot turn round is skipped with a message (``pam-validate``
+    reports it as an error) instead of stopping the render."""
     collect = step.get("_collect_anims", False)
+    if not hasattr(fig, "_bp"):
+        from pam import face as _face
+        if not _face.can_turn(fig):
+            print(f"PAMPlayer turn: '{name}' cannot turn round; skipping.")
+            return [] if collect else None
+        body = {"action": "body", "facing": _turn_facing(step)}
+        for k in ("frames", "rt", "_collect_anims"):
+            if k in step:
+                body[k] = step[k]
+        return act_face(fig, body, scene, name, props=props, cast=cast)
     pose = _resolve_pose(step.get("pose"), fig._bp["standing_side"], fig=fig)
     if collect:
         return fig._pose_anims(pose, fig.offset)

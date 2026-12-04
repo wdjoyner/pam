@@ -79,6 +79,7 @@ that is not in this table is not checked: any figure may be given it.
 | `crawl_to` | crawl |  |  |  |  |  |  | yes |  |  |
 | `breathe` | breathe |  |  |  |  |  | `mouth` |  |  |  |
 | `body` | body |  |  |  |  | yes | yes | yes |  |  |
+| `turn` | walk or body | `foot_l`, `foot_r` | `foot_l`, `foot_r` |  |  | yes | yes | yes |  |  |
 | `follow` | follow | yes | yes |  | yes | yes |  |  |  |  |
 | `wag` | tail |  |  |  | `tail_tip` | `tail_tip` |  |  |  |  |
 | `point` | hands | `hand_r`, `hand_l` | `hand_r`, `hand_l` |  |  |  |  |  |  |  |
