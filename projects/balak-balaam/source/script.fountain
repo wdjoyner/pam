@@ -163,7 +163,7 @@ EXT. PALACE TERRACE OF MOAB - CHARIOT LOADING AREA - NEXT DAY
 
 The Donkey trots in carrying Balaam and stops at the taxi stand. Balaam dismounts, and he, Zophar and Kemuel head up the terrace steps. [[beat: s03_rides_in]]
 
-[[ CAMERA: FRAMING=medium | SUBJECT=Donkey+stand_wall+pen | MOVE=static | TRANSITION=cut | MARGIN=0.1 | BUBBLE=0.8 ]]
+[[ CAMERA: FRAMING=medium | SUBJECT=Donkey+stand_wall+pen | MOVE=static | TRANSITION=cut | MARGIN=0.1 | BUBBLE=0.5 ]]
 
 The Donkey reads her scroll on the wall. A few pedestrians pass behind her. [[beat: s03_pedestrians]]
 
@@ -226,13 +226,13 @@ Are you kidding me?!
 
 Balak stomps his sandal so hard his crown drops over his eyes. He shoves it back up. [[beat: s04_stomp]]
 
+[[ CAMERA: FRAMING=medium | SUBJECT=Balaam+Balak | MOVE=static | TRANSITION=cut | MARGIN=0.28 | BUBBLE=0.5 ]]
+
 BALAAM
 I think I know the problem.
 
 BALAK
 What went wrong this time?
-
-[[ CAMERA: FRAMING=medium | SUBJECT=Balaam | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.5 ]]
 
 Balaam pinches his thumb and forefinger nearly together. [[beat: s04_pinch]]
 
@@ -327,7 +327,7 @@ INSERT - LOYALTY CARD: "BALAAM BUDDIES CLUB." Ten little lightning-bolt icons. T
 BALAAM
 Seven more points and your tenth curse is on the house!
 
-[[ CAMERA: FRAMING=medium | SUBJECT=Balak | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.5 ]]
+[[ CAMERA: FRAMING=medium | SUBJECT=Balaam+Balak | MOVE=static | TRANSITION=cut | MARGIN=0.22 | BUBBLE=0.5 ]]
 
 BALAK
 You give me a stupid punch card?! I gave you all my food and still no curse! You thief! I'm going to kill you!

@@ -491,7 +491,7 @@
   "text": "Hey! What are you whipping me for?",
   "side": "right",
   "hold": 1.26,
-  "bubble_scale": 0.8
+  "bubble_scale": 0.5
  },
  {
   "action": "say",
@@ -499,7 +499,7 @@
   "text": "I'm parked here.",
   "side": "right",
   "hold": 0.9,
-  "bubble_scale": 0.8
+  "bubble_scale": 0.5
  },
  {
   "_comment": "# CUE s03_steps_up (2 steps): Guard 1 steps right up beside her."
@@ -528,7 +528,7 @@
   "text": "Move it.",
   "side": "right",
   "hold": 0.9,
-  "bubble_scale": 0.8
+  "bubble_scale": 0.5
  },
  {
   "_comment": "# CUE s03_looks_down (3 steps): The Donkey looks down at his sandaled foot. She leans in."
@@ -560,7 +560,8 @@
   "frames": 40,
   "frames_in": 3,
   "frames_out": 3,
-  "side": "right"
+  "side": "right",
+  "bubble_scale": 0.5
  },
  {
   "_comment": "# CUE s03_hoof (2 steps): She lifts one hoof over his toes."
@@ -585,7 +586,7 @@
   "text": "BACK OFF.",
   "side": "right",
   "hold": 0.9,
-  "bubble_scale": 0.8
+  "bubble_scale": 0.5
  },
  {
   "_comment": "# CUE s03_backs_off (2 steps): Guard 1 snatches his foot away and backs off."
@@ -637,7 +638,7 @@
   "text": "Stubborn mule.",
   "side": "right",
   "hold": 0.9,
-  "bubble_scale": 0.8
+  "bubble_scale": 0.5
  },
  {
   "_comment": "# CUE s03_back_up (2 steps): He stalks back up the terrace steps."
@@ -665,7 +666,7 @@
   "text": "Donkey. Read the meter.",
   "side": "right",
   "hold": 0.9,
-  "bubble_scale": 0.8
+  "bubble_scale": 0.5
  },
  {
   "_comment": "# CUE s03_ding (2 steps): The meter DINGS. She returns to her scroll."

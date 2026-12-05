@@ -2124,10 +2124,11 @@
      "frames": 40,
      "frames_in": 3,
      "frames_out": 3,
-     "side": "right"
+     "side": "right",
+     "bubble_scale": 0.5
     }
    ],
-   "note": "Whispered, leaning in."
+   "note": "Whispered, leaning in. (Her bubble at bubble_scale 0.5, as the shot's other lines, so it stays in the frame.)"
   },
   "s03_hoof": {
    "scene": "scene3",
