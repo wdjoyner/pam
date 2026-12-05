@@ -140,6 +140,34 @@ import sys
 
 import numpy as np
 
+# (Dec 2026) This script's folder on the module path, so that its
+# sibling trace_replay.py imports when Blender runs the script: Blender
+# 5.x does not put the folder of a --python script on sys.path.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+
+_PAM_MODULES = {}
+
+
+def pam_module(name):
+    """pam/<name>.py, loaded by its path, without pam/__init__ (which
+    needs Manim, and Blender's Python has no Manim).  For the modules
+    that import nothing of pam (props_library)."""
+    if name not in _PAM_MODULES:
+        pkg = sys.modules.get("pam")
+        mod = getattr(pkg, name, None) if pkg is not None else None
+        if mod is None:
+            import importlib.util
+            path = os.path.join(_HERE, "pam", name + ".py")
+            spec = importlib.util.spec_from_file_location("pam_" + name,
+                                                          path)
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules["pam_" + name] = mod
+            spec.loader.exec_module(mod)
+        _PAM_MODULES[name] = mod
+    return _PAM_MODULES[name]
+
 FPS = 30
 BONE_R = 0.045       # bone tube radius, Manim units
 JOINT_R = 0.07
@@ -3437,7 +3465,7 @@ def contact_target(T, plans, c, rates):
         fx, fy = PROP_POINTS.get(pt, (0.0, 0.0))
         if pt not in PROP_POINTS:
             # a socket of the prop's description (Phase C4a)
-            from pam import props_library as _plib
+            _plib = pam_module("props_library")
             fr = _plib.fraction(prop_type(members[0].rec), pt)
             if fr is not None:
                 fx, fy = fr
@@ -4251,7 +4279,7 @@ class PropBuilder:
         """Empties on the sockets of a prop's description (Phase C4a,
         library/props/), where they are on its box as built; named
         "socket.<prop>.<socket>", children of the prop's root."""
-        from pam import props_library as _plib
+        _plib = pam_module("props_library")
         ptype = plan.type
         if _plib.describe(ptype) is None:
             return []
