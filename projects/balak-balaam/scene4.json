@@ -360,6 +360,19 @@
   ]
  },
  {
+  "_subscene_marker": "scene4_shot03",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Balaam+Balak",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.28
+  }
+ },
+ {
   "action": "say",
   "who": "balaam",
   "text": "I think I know the problem.",
@@ -374,19 +387,6 @@
   "side": "right",
   "hold": 0.9,
   "bubble_scale": 0.5
- },
- {
-  "_subscene_marker": "scene4_shot03",
-  "_shot_meta": {
-   "framing": "medium",
-   "subject": "Balaam",
-   "move": "static",
-   "transition": "cut",
-   "lighting": null,
-   "freeform": false,
-   "fit": "bounds",
-   "margin": 0.2
-  }
  },
  {
   "_comment": "# CUE s04_pinch (1 step): Balaam pinches his thumb and forefinger nearly together."

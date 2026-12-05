@@ -766,13 +766,13 @@
   "_subscene_marker": "scene5_shot06",
   "_shot_meta": {
    "framing": "medium",
-   "subject": "Balak",
+   "subject": "Balaam+Balak",
    "move": "static",
    "transition": "cut",
    "lighting": null,
    "freeform": false,
    "fit": "bounds",
-   "margin": 0.2
+   "margin": 0.22
   }
  },
  {

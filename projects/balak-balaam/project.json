@@ -6,9 +6,9 @@
   "copy_of": {
    "repository": "wdjoyner/writing-guides",
    "path": "shorts/balak-and-balaam/balak-and-balaam.fountain",
-   "commit": "83959a359de2c89bc0db49556ac869a8cc728839",
-   "sha256": "1c1aa6b0a6b7cc3f99bba7eea26c6797f2457e3b057240414d139ea589a22348",
-   "_comment": "The commit is the head of the writing-guides pull request that times the napkin to Balak's \"Okay. This is important.\" (branch balak-napkin-timing); once it is merged, nothing in the file changes."
+   "commit": "b190747e36b47e49c100a93f9489d95a1fe902aa",
+   "sha256": "8b8a7fb7c24b13ab9b551bf8cd30e988f1ebd3d87aa5cdf5e6892fae2d19731f",
+   "_comment": "The commit is the head of the writing-guides pull request that changes camera notes so no speech bubble is cut off (branch balak-bubble-framing); once it is merged, nothing in the file changes."
   },
   "_comment": "The script in writing-guides is the authoritative literary version; this is a copy of it with the commit it was taken from.  To update it, copy the file again and record the new commit and sha256."
  },
