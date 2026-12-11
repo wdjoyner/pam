@@ -118,26 +118,25 @@ def test_the_films_card_is_drawn_for_the_insert():
 # ── the compiled scenes ──────────────────────────────────────────────────
 
 def test_the_donkey_carries_him_off_every_day_but_the_last():
-    for n in (1, 2, 3, 4, 5):
+    for n in (1, 2, 3, 4):
         steps = list(_walk(_scene(n)))
         mounts = [s for s in steps if s.get("action") == "mount"]
         rides = [s for s in steps if s.get("action") == "ride_to"]
         dismounts = [s for s in steps if s.get("action") == "dismount"]
         # every scene but Scene 4 (CONTINUOUS: he is on the steps)
         # opens with him on her back, off stage
-        if n != 4:
-            assert mounts and mounts[0]["who"] == "balaam"
-        if n in (2, 3, 5):
+        assert mounts and mounts[0]["who"] == "balaam"
+        if n in (1, 2, 3, 4):
             assert dismounts, n         # she brings him back
-        if n in (1, 2, 4):
+        if n in (1, 2, 3):
             # he mounts again and she carries him off the stage left
-            assert len(mounts) == (1 if n == 4 else 2), n
+            assert len(mounts) == 2, n
             assert min(r["x"] for r in rides) < -9.0, n
         else:
             assert len(mounts) == 1, n
     # Scene 5: the three run off on foot, and her head toss stops the
     # meter before the receipt flies
-    s5 = list(_walk(_scene(5)))
+    s5 = list(_walk(_scene(4)))
     runs = {s["who"] for s in s5 if s.get("action") == "run_to"
             and s.get("x", 0) < -9.0}
     assert runs == {"balaam", "kemuel", "zophar"}
@@ -152,8 +151,8 @@ def test_the_donkey_carries_him_off_every_day_but_the_last():
 def test_every_turn_round_is_on_a_cut():
     """The donkey turns round at once (the body step); each turn is the
     first step after a camera cut, or in a shot she is not in."""
-    off_shot = {1: "Balaam+Zophar+Kemuel", 5: "card"}
-    for n in (1, 2, 3, 5):
+    off_shot = {1: "Balaam+Zophar+Kemuel", 2: "Balaam+Zophar+Kemuel", 3: "ensemble", 4: "kemuel_napkin"}
+    for n in (1, 2, 3, 4):
         sc = _scene(n)
         shot = None
         last_marker = None
@@ -173,7 +172,7 @@ def test_every_turn_round_is_on_a_cut():
 
 
 def test_the_parking_line_is_said_in_its_two_shot():
-    sc = _scene(5)
+    sc = _scene(4)
     i = [k for k, s in enumerate(sc) if s.get("action") == "say"
          and s.get("who") == "guard1"][0]
     shots = [s for s in sc[:i] if "_subscene_marker" in s]
