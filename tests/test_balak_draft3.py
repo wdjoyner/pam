@@ -7,10 +7,8 @@ revision asked for, checked without rendering.
 * The punch card's ``free`` draws FREE CURSE! under the tenth bolt, for
   a close insert; ``front`` draws it over the figures.  Without them
   the card is drawn as before.
-* The compiled scenes: the donkey carries Balaam off in Scenes 1, 2 and
-  4 and brings him back in Scenes 2, 3 and 5; in Scene 5 the three run
-  off on foot and her head toss stops the meter; each turn round is on
-  a cut; the camera note for Guard 1's parking line cuts before it.
+* (The checks of the compiled Draft 3 scenes moved, for Draft 6, to
+  ``test_balak_draft6.py``.)
 
 The traced checks of the film are in ``test_c4b2.py``.
 """
@@ -115,67 +113,5 @@ def test_the_films_card_is_drawn_for_the_insert():
     assert card["free"] == "FREE CURSE!" and card["front"] is True
 
 
-# ── the compiled scenes ──────────────────────────────────────────────────
-
-def test_the_donkey_carries_him_off_every_day_but_the_last():
-    for n in (1, 2, 3, 4, 5):
-        steps = list(_walk(_scene(n)))
-        mounts = [s for s in steps if s.get("action") == "mount"]
-        rides = [s for s in steps if s.get("action") == "ride_to"]
-        dismounts = [s for s in steps if s.get("action") == "dismount"]
-        # every scene but Scene 4 (CONTINUOUS: he is on the steps)
-        # opens with him on her back, off stage
-        if n != 4:
-            assert mounts and mounts[0]["who"] == "balaam"
-        if n in (2, 3, 5):
-            assert dismounts, n         # she brings him back
-        if n in (1, 2, 4):
-            # he mounts again and she carries him off the stage left
-            assert len(mounts) == (1 if n == 4 else 2), n
-            assert min(r["x"] for r in rides) < -9.0, n
-        else:
-            assert len(mounts) == 1, n
-    # Scene 5: the three run off on foot, and her head toss stops the
-    # meter before the receipt flies
-    s5 = list(_walk(_scene(5)))
-    runs = {s["who"] for s in s5 if s.get("action") == "run_to"
-            and s.get("x", 0) < -9.0}
-    assert runs == {"balaam", "kemuel", "zophar"}
-    stop = [i for i, s in enumerate(s5) if s.get("action") ==
-            "prop_transition" and s.get("prop") == "meter"
-            and s.get("to") == "stopped"]
-    fly = [i for i, s in enumerate(s5) if s.get("action") == "produce"]
-    assert stop and fly and stop[0] < fly[0]
-    assert not [s for s in s5 if s.get("action") == "press"]
-
-
-def test_every_turn_round_is_on_a_cut():
-    """The donkey turns round at once (the body step); each turn is the
-    first step after a camera cut, or in a shot she is not in."""
-    off_shot = {1: "Balaam+Zophar+Kemuel", 5: "card"}
-    for n in (1, 2, 3, 5):
-        sc = _scene(n)
-        shot = None
-        last_marker = None
-        turns = 0
-        for i, s in enumerate(sc):
-            if "_subscene_marker" in s:
-                shot = s["_shot_meta"]["subject"]
-                last_marker = i
-                continue
-            for t in _walk([s]):
-                if t.get("action") == "body" and t.get("who") == "donkey":
-                    turns += 1
-                    between = [x for x in sc[last_marker + 1:i]
-                               if "action" in x]
-                    assert shot == off_shot.get(n) or not between, (n, i)
-        assert turns == 1, n
-
-
-def test_the_parking_line_is_said_in_its_two_shot():
-    sc = _scene(5)
-    i = [k for k, s in enumerate(sc) if s.get("action") == "say"
-         and s.get("who") == "guard1"][0]
-    shots = [s for s in sc[:i] if "_subscene_marker" in s]
-    meta = shots[-1]["_shot_meta"]
-    assert meta["subject"] == "Balak+Guard1" and meta["margin"] == 0.18
+# The compiled scenes of the film (Draft 6 since Dec 11 2026) are checked
+# in test_balak_draft6.py.
