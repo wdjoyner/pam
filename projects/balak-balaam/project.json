@@ -6,9 +6,9 @@
   "copy_of": {
    "repository": "wdjoyner/writing-guides",
    "path": "shorts/balak-and-balaam/balak-and-balaam.fountain",
-   "commit": "b190747e36b47e49c100a93f9489d95a1fe902aa",
-   "sha256": "8b8a7fb7c24b13ab9b551bf8cd30e988f1ebd3d87aa5cdf5e6892fae2d19731f",
-   "_comment": "The commit is the head of the writing-guides pull request that changes camera notes so no speech bubble is cut off (branch balak-bubble-framing); once it is merged, nothing in the file changes."
+   "commit": "dab961dbb33bea155ed1429e06fe249e206e296a",
+   "sha256": "e5ae8d50fd3d60c6e2a8e46b83510883d0de522269aad327c6e0f06f9a5f012e",
+   "_comment": "The commit is the head of the writing-guides pull request with the PAM staging notes for Draft 6 (branch balak-draft6-pam-notes: the meter's flag in the cold open, a beat note on \"I just drive.\"); once it is merged, nothing in the file changes."
   },
   "_comment": "The script in writing-guides is the authoritative literary version; this is a copy of it with the commit it was taken from.  To update it, copy the file again and record the new commit and sha256."
  },
@@ -19,6 +19,10 @@
   "scene2.json",
   "scene3.json",
   "scene4.json",
-  "scene5.json"
+  "scene5.json",
+  "scene6.json",
+  "scene7.json",
+  "scene8.json",
+  "scene9.json"
  ]
 }

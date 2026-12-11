@@ -95,6 +95,12 @@ ACTING_POSES = {
     "chin_hand": {"base": "standing_side", "set": {
         "rwrist": ("rshoulder", 0.30, 0.62),
         "head":   ("head", 0.04, -0.04)}},
+    # both hands clapped over the mouth (Balaam's unwanted blessing,
+    # Balak and Balaam Draft 6)
+    "hands_mouth": {"base": "standing_side", "set": {
+        "rwrist": ("rshoulder", 0.36, 0.70),
+        "lwrist": ("lshoulder", 0.42, 0.64),
+        "head":   ("head", -0.03, 0.03)}},
     # a thumb over the shoulder, at the way out behind him: "Come on."
     "thumb_back": {"base": "standing_side", "set": {
         "rwrist": ("rshoulder", -0.55, 0.40)}},

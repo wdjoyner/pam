@@ -3,7 +3,7 @@
   "_comment": "# Compiled by fountain2pam.py --project from source/script.fountain (scene 2) and cues/animation_cues.json.  Edit those, not this file."
  },
  {
-  "_comment": "# SCENE: EXT. PALACE TERRACE OF MOAB - NEXT DAY"
+  "_comment": "# SCENE: EXT. PALACE TERRACE OF MOAB - DAY"
  },
  {
   "action": "set_background",
@@ -91,15 +91,6 @@
     "width": 1.7,
     "height": 0.3,
     "post": 1.55
-   },
-   "splinter": {
-    "type": "stylus",
-    "color": "#a07840",
-    "attached": {
-     "to": "zophar_sash",
-     "point": "tuck",
-     "mode": "in"
-    }
    }
   }
  },
@@ -157,36 +148,21 @@
  },
  {
   "action": "prop_transition",
-  "prop": "altars",
-  "display": {
-   "shown": 7
+  "prop": "kemuel_napkin",
+  "attached": {
+   "to": "kemuel_sash",
+   "point": "tuck",
+   "mode": "in"
   }
  },
  {
-  "action": "prop_transition",
-  "prop": "bulls",
-  "display": {
-   "shown": 14
-  }
- },
- {
-  "action": "prop_transition",
-  "prop": "rams",
-  "display": {
-   "shown": 14
-  }
- },
- {
-  "action": "reshape",
-  "who": "zophar",
-  "girth": 1.25,
-  "frames": 1
- },
- {
-  "action": "reshape",
-  "who": "kemuel",
-  "girth": 1.25,
-  "frames": 1
+  "action": "fade_in",
+  "who": "ram",
+  "rt": 0.2,
+  "x": -3.55,
+  "y": 0.12,
+  "facing": "left",
+  "z_index": -1
  },
  {
   "action": "mount",
@@ -206,64 +182,174 @@
   }
  },
  {
-  "_comment": "# CUE s02_opening (1 step): On the first hill, seven stone altars send greasy barbecue smoke into th"
+  "_comment": "# CUE s01_terrace (2 steps): A grand stone terrace overlooks three bare green hills. Below the terrac"
+ },
+ {
+  "action": "wait",
+  "frames": 12,
+  "beat": "terrace"
+ },
+ {
+  "action": "prop_transition",
+  "prop": "meter",
+  "display": {
+   "tick": 4
+  },
+  "frames": 12
+ },
+ {
+  "_comment": "# CUE s01_rides_in (1 step): The Donkey enters carrying Balaam, with Zophar and Kemuel walking behind"
  },
  {
   "action": "parallel",
-  "id": "s02_open",
+  "id": "s01_ride",
   "do": [
+   {
+    "action": "ride_to",
+    "who": "balaam",
+    "x": -4.6,
+    "frames_ride": 30
+   },
+   {
+    "action": "walk_to",
+    "who": "kemuel",
+    "x": -6.3,
+    "frames": 30
+   },
+   {
+    "action": "walk_to",
+    "who": "zophar",
+    "x": -7.0,
+    "frames": 30,
+    "at": 3
+   },
    {
     "action": "prop_transition",
     "prop": "meter",
     "display": {
-     "tick": 40,
-     "fare": 24
+     "tick": 10
     },
-    "frames": 50
-   },
-   {
-    "action": "wait",
-    "frames": 40,
-    "beat": "establish"
+    "frames": 30
    }
   ]
  },
  {
-  "_comment": "# CUE s02_rides_in (3 steps): The Donkey trots in carrying Balaam, her brass meter still ticking, and "
+  "_subscene_marker": "scene2_shot02",
+  "_shot_meta": {
+   "framing": "insert",
+   "subject": "pen",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.15
+  }
+ },
+ {
+  "_comment": "# CUE s01_pen_insert (1 step): As she passes the pen, the bulls and rams crowd the rail, jostling for r"
  },
  {
   "action": "parallel",
-  "id": "s02_ride",
+  "id": "s01_ram",
+  "do": [
+   {
+    "action": "face",
+    "who": "ram",
+    "look": [
+     -1.0,
+     0.0
+    ],
+    "frames": 4
+   },
+   {
+    "action": "wait",
+    "frames": 20,
+    "beat": "the_ram_stares"
+   },
+   {
+    "action": "ride_to",
+    "who": "balaam",
+    "x": -3.6,
+    "frames_ride": 16
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene2_shot03",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "ensemble",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false
+  }
+ },
+ {
+  "_comment": "# CUE s01_stops (2 steps): She stops at the base of the steps beside a \"VIP CHARIOT LOADING\" sign a"
+ },
+ {
+  "action": "parallel",
+  "id": "s01_stop",
   "do": [
    {
     "action": "ride_to",
     "who": "balaam",
     "x": -2.9,
-    "frames_ride": 42
+    "frames_ride": 12
    },
    {
     "action": "walk_to",
     "who": "kemuel",
     "x": -4.6,
-    "frames": 42
+    "frames": 14
    },
    {
     "action": "walk_to",
     "who": "zophar",
     "x": -5.3,
-    "frames": 42,
-    "at": 4
+    "frames": 14
+   },
+   {
+    "action": "face",
+    "who": "ram",
+    "look": [
+     0.0,
+     0.0
+    ],
+    "frames": 4
    },
    {
     "action": "prop_transition",
     "prop": "meter",
     "display": {
-     "tick": 48,
-     "fare": 30
+     "tick": 14
     },
-    "frames": 42
+    "frames": 12
    }
   ]
+ },
+ {
+  "action": "wait",
+  "frames": 6,
+  "beat": "parked"
+ },
+ {
+  "_subscene_marker": "scene2_shot04",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Donkey+Balaam",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.25
+  }
+ },
+ {
+  "_comment": "# CUE s01_dismounts (4 steps): Balaam dismounts, wincing on his sore foot, and pats her neck."
  },
  {
   "action": "dismount",
@@ -272,7 +358,7 @@
  },
  {
   "action": "parallel",
-  "id": "walk_balaam_s02",
+  "id": "walk_balaam_1",
   "do": [
    {
     "action": "walk_to",
@@ -283,11 +369,177 @@
   ]
  },
  {
-  "_comment": "# CUE s02_climbs_steps (3 steps): Balaam climbs the terrace steps and bows. Behind him, Zophar and Kemuel "
+  "action": "parallel",
+  "id": "s01_wince",
+  "do": [
+   {
+    "action": "morph",
+    "who": "balaam",
+    "pose": "hop_one",
+    "frames": 3
+   },
+   {
+    "action": "morph",
+    "who": "balaam",
+    "pose": "look_down",
+    "frames": 4,
+    "at": 4
+   },
+   {
+    "action": "morph",
+    "who": "balaam",
+    "pose": "standing_side",
+    "frames": 4,
+    "at": 12
+   }
+  ]
  },
  {
   "action": "parallel",
-  "id": "s02_up",
+  "id": "s01_pat",
+  "do": [
+   {
+    "action": "constrain",
+    "id": "s01_pat",
+    "type": "joint_to_joint",
+    "who": "balaam",
+    "joint": "rwrist",
+    "target": "donkey",
+    "target_joint": "neck",
+    "blend": 5
+   },
+   {
+    "action": "release",
+    "id": "s01_pat",
+    "at": 9
+   },
+   {
+    "action": "constrain",
+    "id": "s01_pat2",
+    "type": "joint_to_joint",
+    "who": "balaam",
+    "joint": "rwrist",
+    "target": "donkey",
+    "target_joint": "neck",
+    "blend": 3,
+    "at": 11
+   },
+   {
+    "action": "release",
+    "id": "s01_pat2",
+    "at": 18
+   },
+   {
+    "action": "prop_transition",
+    "prop": "meter",
+    "display": {
+     "tick": 20
+    },
+    "frames": 18
+   }
+  ]
+ },
+ {
+  "action": "say",
+  "who": "donkey",
+  "text": "I'm leaving the meter running.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "Bill it to the Moabites.",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "donkey",
+  "text": "My favorite words.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.5
+ },
+ {
+  "_subscene_marker": "scene2_shot05",
+  "_shot_meta": {
+   "framing": "ots-left",
+   "subject": "Donkey+Balak",
+   "move": "pan-up",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.15
+  }
+ },
+ {
+  "_comment": "# CUE s01_balak_paces (1 step): From behind the Donkey's ears and her ticking meter, we look up the step"
+ },
+ {
+  "action": "parallel",
+  "id": "s01_pace",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "balak",
+    "x": 5.3,
+    "frames": 15
+   },
+   {
+    "action": "walk_to",
+    "who": "balak",
+    "x": 4.25,
+    "frames": 18,
+    "at": 18
+   },
+   {
+    "action": "morph",
+    "who": "balak",
+    "pose": "standing_side_left",
+    "frames": 4,
+    "at": 38
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene2_shot06",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "ensemble",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false
+  }
+ },
+ {
+  "_comment": "# CUE s01_climbs_steps (4 steps): Balaam climbs the steps to the terrace and bows low. His two hefty assoc"
+ },
+ {
+  "action": "parallel",
+  "id": "s01_enter",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "zophar",
+    "x": -6.4,
+    "frames": 10
+   },
+   {
+    "action": "walk_to",
+    "who": "kemuel",
+    "x": -5.6,
+    "frames": 10
+   }
+  ]
+ },
+ {
+  "action": "parallel",
+  "id": "s01_up",
   "do": [
    {
     "action": "climb",
@@ -310,7 +562,7 @@
  },
  {
   "action": "parallel",
-  "id": "s02_places",
+  "id": "s01_places",
   "do": [
    {
     "action": "walk_to",
@@ -329,7 +581,7 @@
  },
  {
   "action": "parallel",
-  "id": "s02_bow",
+  "id": "s01_bow",
   "do": [
    {
     "action": "morph",
@@ -347,159 +599,253 @@
   ]
  },
  {
-  "_comment": "# CUE s02_splinter (1 step): Balaam climbs the terrace steps and bows. Behind him, Zophar and Kemuel "
+  "action": "say",
+  "who": "balaam",
+  "text": "Your highness, King Balak.",
+  "side": "left",
+  "hold": 0.9
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "What can I do for you?",
+  "side": "left",
+  "hold": 1.08
+ },
+ {
+  "_subscene_marker": "scene2_shot07",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Balaam+Balak",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.28
+  }
+ },
+ {
+  "action": "say",
+  "who": "balak",
+  "text": "Balaam. I want to curse all the Jews.",
+  "side": "right",
+  "hold": 1.44,
+  "bubble_scale": 0.5
+ },
+ {
+  "_comment": "# CUE s01_tablet (1 step): Balaam pulls the wax tablet and stylus from his sash."
  },
  {
   "action": "parallel",
-  "id": "s02_splinter",
+  "id": "s01_tablet",
   "do": [
    {
+    "action": "morph",
+    "who": "balaam",
+    "pose": "hold_write",
+    "frames": 8
+   },
+   {
     "action": "prop_transition",
-    "prop": "splinter",
+    "prop": "tablet",
     "attached": {
-     "to": "zophar",
-     "joint": "rwrist",
-     "angle": 80
+     "to": "balaam",
+     "joint": "lwrist"
     },
-    "frames": 4
+    "frames": 8
    },
    {
-    "action": "morph",
-    "who": "zophar",
-    "pose": "chin_hand",
-    "frames": 6
-   },
-   {
-    "action": "morph",
-    "who": "zophar",
-    "pose": "finger_up_r",
-    "frames": 4,
-    "at": 10
-   },
-   {
-    "action": "morph",
-    "who": "zophar",
-    "pose": "chin_hand",
-    "frames": 4,
-    "at": 16
+    "action": "prop_transition",
+    "prop": "stylus",
+    "attached": {
+     "to": "balaam",
+     "joint": "rwrist"
+    },
+    "frames": 8
    }
   ]
  },
  {
   "action": "say",
   "who": "balaam",
-  "text": "Good day, your highness.",
+  "text": "Wonderful.",
   "side": "left",
-  "hold": 0.9
+  "hold": 0.9,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "Are you a member of the Balaam Buddies Frequent Curser Club?",
+  "side": "left",
+  "hold": 1.98,
+  "bubble_scale": 0.5
  },
  {
   "action": "say",
   "who": "balak",
-  "text": "So? Are the Jews cursed to hell and damnation?",
+  "text": "No.",
   "side": "right",
-  "hold": 1.62
+  "hold": 0.9,
+  "bubble_scale": 0.5
  },
  {
   "action": "say",
   "who": "balaam",
-  "text": "I'm so sorry.",
+  "text": "Then let's get you started with the Deluxe Curse Number Two.",
   "side": "left",
-  "hold": 0.9
+  "hold": 1.98,
+  "bubble_scale": 0.5
  },
  {
   "action": "say",
   "who": "balaam",
-  "text": "God did not approve a curse at this time.",
+  "text": "Club members earn free points on every smiting.",
   "side": "left",
-  "hold": 1.62
+  "hold": 1.44,
+  "bubble_scale": 0.5
+ },
+ {
+  "_subscene_marker": "scene2_shot08",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Donkey+stand_wall",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.2
+  }
+ },
+ {
+  "_comment": "# CUE s01_ears_twitch (1 step): At the bottom of the steps, the Donkey's ears twitch at the word \"smitin"
+ },
+ {
+  "action": "parallel",
+  "id": "s01_ears",
+  "do": [
+   {
+    "action": "face",
+    "who": "donkey",
+    "ears": "back",
+    "frames": 2
+   },
+   {
+    "action": "face",
+    "who": "donkey",
+    "ears": "up",
+    "frames": 2,
+    "at": 5
+   },
+   {
+    "action": "face",
+    "who": "donkey",
+    "ears": "back",
+    "frames": 2,
+    "at": 9
+   },
+   {
+    "action": "face",
+    "who": "donkey",
+    "ears": "rest",
+    "frames": 3,
+    "at": 14
+   },
+   {
+    "action": "wait",
+    "frames": 20
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene2_shot09",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Balaam+Balak",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.28
+  }
  },
  {
   "action": "say",
   "who": "balak",
-  "text": "What went wrong?",
+  "text": "What's Number One?",
   "side": "right",
-  "hold": 0.9
+  "hold": 0.9,
+  "bubble_scale": 0.5
  },
  {
   "action": "say",
   "who": "balaam",
-  "text": "Wrong hill. Easy fix.",
+  "text": "That's for individual curses. You want the bulk rate.",
   "side": "left",
-  "hold": 0.9
+  "hold": 1.62,
+  "bubble_scale": 0.5
  },
  {
-  "_comment": "# CUE s02_looks_at_altars (3 steps): Balak looks at the seven smoking altars."
+  "action": "say",
+  "who": "balak",
+  "text": "Fine, sign me up. What's Deluxe Curse Number Two?",
+  "side": "right",
+  "hold": 1.62,
+  "bubble_scale": 0.5
+ },
+ {
+  "_subscene_marker": "scene2_shot10",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "hills",
+   "move": "pan-follow",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false
+  }
+ },
+ {
+  "_comment": "# CUE s01_first_hill (1 step): Balaam gestures dramatically toward the first bare hill."
  },
  {
   "action": "morph",
-  "who": "balak",
+  "who": "balaam",
   "pose": "point_up_left",
-  "frames": 6
- },
- {
-  "action": "wait",
-  "frames": 10,
-  "beat": "smoking_altars"
- },
- {
-  "action": "morph",
-  "who": "balak",
-  "pose": "standing_side_left",
-  "frames": 6
- },
- {
-  "action": "say",
-  "who": "balak",
-  "text": "Can we move those?",
-  "side": "right",
-  "hold": 0.9
+  "frames": 8
  },
  {
   "action": "say",
   "who": "balaam",
-  "text": "They're used.",
+  "text": "Look over there.",
   "side": "left",
   "hold": 0.9
  },
  {
-  "_comment": "# CUE s02_points (1 step): Balaam points one finger slightly to the right, toward the second bare h"
- },
- {
-  "action": "morph",
+  "action": "say",
   "who": "balaam",
-  "pose": "finger_up_r_left",
-  "frames": 6
+  "text": "On that hill, build seven altars of stone.",
+  "side": "left",
+  "hold": 1.44
  },
  {
   "action": "say",
   "who": "balaam",
-  "text": "On the next hill over, build seven altars of",
+  "text": "On each altar, sacrifice one bull and one ram.",
   "side": "left",
   "hold": 1.62
  },
  {
   "action": "say",
   "who": "balaam",
-  "text": "stone, and on each sacrifice one bull and one",
+  "text": "Then I'll pray to God to deliver that curse you want.",
   "side": "left",
-  "hold": 1.62
+  "hold": 1.98
  },
  {
-  "action": "say",
-  "who": "balaam",
-  "text": "ram.",
-  "side": "left",
-  "hold": 0.9
- },
- {
-  "action": "say",
-  "who": "balaam",
-  "text": "Then I'll pray to God for that curse I know you want.",
-  "side": "left",
-  "hold": 2.16
- },
- {
-  "_subscene_marker": "scene2_shot02",
+  "_subscene_marker": "scene2_shot11",
   "_shot_meta": {
    "framing": "medium",
    "subject": "Balak",
@@ -514,21 +860,151 @@
  {
   "action": "say",
   "who": "balak",
-  "text": "Seven more bulls and seven more rams?",
+  "text": "Seven bulls and seven rams?",
   "side": "right",
-  "hold": 1.26,
+  "hold": 0.9,
   "bubble_scale": 0.5
  },
  {
   "action": "say",
   "who": "balak",
-  "text": "Because they don't grow on trees, Balaam!",
+  "text": "That's a lot of meat.",
   "side": "right",
-  "hold": 1.26,
+  "hold": 0.9,
   "bubble_scale": 0.5
  },
  {
-  "_subscene_marker": "scene2_shot03",
+  "_subscene_marker": "scene2_shot12",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Balaam+Zophar+Kemuel",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.2
+  }
+ },
+ {
+  "_comment": "# CUE s01_napkin (4 steps): Zophar licks his lips. Kemuel discreetly takes a linen napkin from his s"
+ },
+ {
+  "action": "body",
+  "who": "donkey",
+  "facing": "left"
+ },
+ {
+  "action": "parallel",
+  "id": "s01_napkin",
+  "do": [
+   {
+    "action": "morph",
+    "who": "balaam",
+    "pose": "hold_write",
+    "frames": 6
+   },
+   {
+    "action": "morph",
+    "who": "zophar",
+    "pose": "chin_hand",
+    "frames": 6
+   },
+   {
+    "action": "morph",
+    "who": "zophar",
+    "pose": "standing_side",
+    "frames": 6,
+    "at": 18
+   }
+  ]
+ },
+ {
+  "action": "put_on",
+  "who": "kemuel",
+  "garment": "kemuel_napkin"
+ },
+ {
+  "action": "parallel",
+  "id": "s01_elbow",
+  "do": [
+   {
+    "action": "morph",
+    "who": "balaam",
+    "pose": "thumb_back",
+    "frames": 4
+   },
+   {
+    "action": "morph",
+    "who": "balaam",
+    "pose": "hold_write",
+    "frames": 5,
+    "at": 10
+   },
+   {
+    "action": "morph",
+    "who": "kemuel",
+    "pose": "recoil",
+    "frames": 4,
+    "at": 3
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s01_napkin_away (3 steps): Kemuel quickly unties the napkin and stuffs it into his sash."
+ },
+ {
+  "action": "morph",
+  "who": "kemuel",
+  "pose": "standing_side",
+  "frames": 4
+ },
+ {
+  "action": "take_off",
+  "who": "kemuel",
+  "garment": "kemuel_napkin"
+ },
+ {
+  "action": "prop_transition",
+  "prop": "kemuel_napkin",
+  "attached": {
+   "to": "kemuel_sash",
+   "point": "tuck",
+   "mode": "in"
+  },
+  "frames": 8
+ },
+ {
+  "_subscene_marker": "scene2_shot13",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Balak",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.2
+  }
+ },
+ {
+  "action": "say",
+  "who": "balak",
+  "text": "Okay. This is important.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balak",
+  "text": "Get to your prayers and meet me back here tomorrow.",
+  "side": "right",
+  "hold": 1.8,
+  "bubble_scale": 0.5
+ },
+ {
+  "_subscene_marker": "scene2_shot14",
   "_shot_meta": {
    "framing": "wide",
    "subject": "ensemble",
@@ -539,40 +1015,51 @@
   }
  },
  {
-  "_comment": "# CUE s02_see_you (2 steps): Same as before. See you back here tomorrow."
- },
- {
-  "action": "body",
-  "who": "donkey",
-  "facing": "left"
+  "_comment": "# CUE s01_backs_down (5 steps): Balaam bows and backs down the steps. Zophar and Kemuel go down ahead of"
  },
  {
   "action": "parallel",
-  "id": "s02_see_you",
+  "id": "s01_tablet_away",
   "do": [
    {
     "action": "morph",
     "who": "balaam",
-    "pose": "standing_side",
-    "frames": 5
+    "pose": "bow",
+    "frames": 8
    },
    {
-    "action": "say",
+    "action": "prop_transition",
+    "prop": "tablet",
+    "attached": {
+     "to": "balaam_sash",
+     "point": "side",
+     "mode": "in"
+    },
+    "frames": 8
+   },
+   {
+    "action": "prop_transition",
+    "prop": "stylus",
+    "attached": {
+     "to": "balaam_sash",
+     "point": "tuck",
+     "mode": "in",
+     "angle": 70
+    },
+    "frames": 8
+   },
+   {
+    "action": "morph",
     "who": "balaam",
-    "text": "Same as before. See you back here tomorrow.",
-    "frames": 36,
-    "frames_in": 3,
-    "frames_out": 3,
-    "side": "left"
+    "pose": "standing_side",
+    "frames": 6,
+    "at": 12
    }
   ]
  },
  {
-  "_comment": "# CUE s02_leave (4 steps): Balaam, Zophar and Kemuel go down the steps. Balaam mounts the Donkey, a"
- },
- {
   "action": "parallel",
-  "id": "s02_down",
+  "id": "s01_down",
   "do": [
    {
     "action": "climb",
@@ -592,13 +1079,14 @@
     "who": "balaam",
     "prop": "steps",
     "gait": "walk",
+    "backward": true,
     "at": 18
    }
   ]
  },
  {
   "action": "parallel",
-  "id": "s02_ahead",
+  "id": "s01_ahead",
   "do": [
    {
     "action": "walk_to",
@@ -623,7 +1111,7 @@
  },
  {
   "action": "parallel",
-  "id": "s02_off",
+  "id": "s01_off",
   "do": [
    {
     "action": "ride_to",
@@ -643,39 +1131,12 @@
     "x": -9.6,
     "frames": 36,
     "at": 4
-   },
-   {
-    "action": "morph",
-    "who": "balak",
-    "pose": "headline_left",
-    "frames": 5,
-    "at": 4
-   },
-   {
-    "action": "say",
-    "who": "balak",
-    "text": "Get me that curse, Goddammit!",
-    "frames": 34,
-    "frames_in": 3,
-    "frames_out": 3,
-    "side": "right",
-    "at": 6
-   },
-   {
-    "action": "morph",
-    "who": "balak",
-    "pose": "standing_side_left",
-    "frames": 5,
-    "at": 42
    }
   ]
  },
  {
-  "_comment": "# CUE s02_goddammit (0 steps): Get me that curse, Goddammit!"
- },
- {
   "action": "wait",
   "frames": 6,
-  "beat": "s02_end_hold"
+  "beat": "s01_end_hold"
  }
 ]

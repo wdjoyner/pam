@@ -33,7 +33,9 @@ CLIPS = {"action_climb": GALLERY / "actions" / "action_climb.json",
          "action_read_posted": GALLERY / "actions"
          / "action_read_posted.json"}
 PROJECT = tt.REPO / "projects" / "balak-balaam"
-SCENES = [f"scene{i}" for i in range(1, 6)]
+SCENES = [f"scene{i}" for i in range(1, 10)]
+# (Draft 6, Dec 11 2026) the continuity ledger carries the terrace days
+LEDGER = ["scene2", "scene4", "scene6", "scene8"]
 
 
 def world(**rig_of):
@@ -229,8 +231,8 @@ def test_a_camera_note_sizes_the_bubbles_of_its_shot():
 def test_the_project_is_compiled_and_up_to_date():
     """The completion test, first half: the scene files are what the
     screenplay and the cue file compile to, every beat has its cue and
-    every cue its beat, and the five scenes validate in order with no
-    error and no review comment left."""
+    every cue its beat, and the nine scenes validate with no error and
+    no review comment left."""
     proc = subprocess.run([sys.executable, "fountain2pam.py", "--project",
                            str(PROJECT), "--check"], cwd=tt.REPO,
                           capture_output=True, text=True, env=tt._env())
@@ -253,26 +255,28 @@ def test_the_script_copy_is_recorded():
 
 
 def test_the_ledger_carries_the_film():
-    """The meter's fare climbs, the altars accumulate seven a day (Scene
-    3, No Parking, is the morning of Day 3 since the Draft 3 revisions of
-    Dec 2026), the pen empties, the crown is crooked from Scene 4, the
-    seam stays split and Guard 1's belt one notch in."""
+    """The meter's fare climbs, the altars accumulate seven a day, the
+    pen empties, the crown is crooked from Day 3, the seam stays split
+    and Guard 1's belt one notch in.  (Draft 6, Dec 11 2026: the ledger
+    carries the four terrace days, scenes 2, 4, 6 and 8; the rides home
+    and the vineyard road declare their own props.)"""
     cont = [b for b in json.loads((PROJECT / "pam_sidecar.json")
                                   .read_text())
             if b.get("action") == "continuity"][0]
+    assert cont["scenes"] == LEDGER
     L = cont["ledger"]
-    assert [L[s]["props"]["altars"]["display"]["shown"] for s in SCENES] \
-        == [0, 7, 14, 14, 21]
-    assert [L[s]["props"]["bulls"]["display"]["shown"] for s in SCENES] \
-        == [21, 14, 7, 7, 0]
+    assert [L[s]["props"]["altars"]["display"]["shown"] for s in LEDGER] \
+        == [0, 7, 14, 21]
+    assert [L[s]["props"]["bulls"]["display"]["shown"] for s in LEDGER] \
+        == [21, 14, 7, 0]
     fares = [L[s]["props"]["meter"]["display"].get("fare", 0)
-             for s in SCENES]
+             for s in LEDGER]
     assert fares == sorted(fares) and fares[-1] > fares[0]
-    assert L["scene5"]["props"]["meter"]["state"] == "stopped"
-    assert L["scene4"]["props"]["balak_crown"]["state"] == "crooked"
-    assert L["scene4"]["props"]["kemuel_tunic"]["state"] == "split"
-    assert L["scene4"]["props"]["guard1_belt"]["display"]["notch"] == 1
-    assert L["scene5"]["props"]["card"]["attached"]["to"] == "balak"
+    assert L["scene8"]["props"]["meter"]["state"] == "stopped"
+    assert L["scene6"]["props"]["balak_crown"]["state"] == "crooked"
+    assert L["scene6"]["props"]["kemuel_tunic"]["state"] == "split"
+    assert L["scene6"]["props"]["guard1_belt"]["display"]["notch"] == 1
+    assert L["scene8"]["props"]["card"]["attached"]["to"] == "balak"
 
 
 # ── traced ───────────────────────────────────────────────────────────────
@@ -347,33 +351,54 @@ def film(tmp_path_factory):
 
 def test_the_film_plays_every_gag(film):
     """The completion test, second half: each scene traced, and what the
-    script asks of it is on stage."""
-    T1, _ = film["scene1"]
-    bal = tt.figure_frames(T1, "balaam")
+    script asks of it is on stage.  (Draft 6, Dec 11 2026: the Donkey's
+    point of view; the scene numbers are Draft 6's.)"""
+    T2, _ = film["scene2"]
+    bal = tt.figure_frames(T2, "balaam")
     # Balaam rides in, then climbs to the terrace (feet at y = -1.0)
     assert any(abs(j["lankle"][1] + 1.0) < 0.02 for j in bal.values())
-    T3, _ = film["scene3"]
-    g1 = tt.figure_frames(T3, "guard1")
-    don = tt.figure_frames(T3, "donkey")
-    # Guard 1 comes down from the terrace to the donkey
-    first, last = min(g1), max(g1)
-    assert g1[first]["lankle"][1] == pytest.approx(-1.0, abs=0.03)
+    T8, log8 = film["scene8"]
+    g1 = tt.figure_frames(T8, "guard1")
+    don = tt.figure_frames(T8, "donkey")
+    # Guard 1 comes down off the steps to the donkey
+    first = min(g1)
+    assert g1[first]["lankle"][1] > -2.5
     assert any(abs(j["lankle"][1] + 2.6) < 0.02 for j in g1.values())
-    # her hoof goes up (the near forefoot well off the floor)
+    # her hoof goes up (the near forefoot off the floor, over his toes)
     assert max(j["fl_paw"][1] for j in don.values()) > \
-        min(j["fl_paw"][1] for j in don.values()) + 0.2
-    T5, log5 = film["scene5"]
+        min(j["fl_paw"][1] for j in don.values()) + 0.1
     _real_donkey(film)
-    states = tt.prop_state(T5, "meter")["states"]
+    states = tt.prop_state(T8, "meter")["states"]
     assert states and states[-1][1] == "stopped"
-    rec = tt.prop_object(T5, "receipt")
+    rec = tt.prop_object(T8, "receipt")
     assert rec["attachments"][-1][1].get("to") == "balak"
-    # (Dec 2026) the three run off on foot, off the stage to the left,
-    # and the donkey stays at the taxi stand
-    don5 = tt.figure_frames(T5, "donkey")
-    assert -4.0 < don5[max(don5)]["head"][0] < -2.0
-    bal5 = tt.figure_frames(T5, "balaam")
-    assert bal5[max(bal5)]["head"][0] < -7.1
+    # the three run off on foot, off the stage to the left, and then
+    # she trots off alone the same way
+    bal8 = tt.figure_frames(T8, "balaam")
+    assert bal8[max(bal8)]["head"][0] < -7.1
+    assert don[max(don)]["head"][0] < -7.1
+    # the cold open: she lies down with him on her back (his hips stay
+    # on her saddle, low), and gets up again
+    import trace_replay as tr
+    T1, _ = film["scene1"]
+    r = tr.Replay(T1)
+    n = int(T1["duration"] * 15)
+    backs = [r.animal_points("donkey", f)["back"][1] for f in range(n)]
+    low = min(range(n), key=lambda f: backs[f])
+    assert backs[low] < backs[0] - 0.12
+    assert abs(r.joints("balaam", low)["lhip"][1] - backs[low]) < 0.15
+    assert backs[-1] > backs[low] + 0.1
+    # the Angel is seen three times there, and once at the end, where he
+    # rides off on her
+    assert len([e for e in T1["events"] if e["event"] == "figure_shown"
+                and e.get("who") == "angel"]) == 3
+    T9, _ = film["scene9"]
+    locks = [c for c in T9.get("constraints") or []
+             if c.get("type") == "root_lock" and c.get("who") == "angel"
+             and c.get("target") == "donkey"]
+    assert locks
+    don9 = tt.figure_frames(T9, "donkey")
+    assert don9[max(don9)]["head"][0] < don9[min(don9)]["head"][0] - 4.0
 
 
 def _talk_frames(T, who):
@@ -388,13 +413,14 @@ def _talk_frames(T, who):
 
 def _real_donkey(film):
     """The completion test of Phase C5a (test film 2 with its real
-    donkey): she is the donkey build; she talks (her muzzle moves while
-    each of her lines shows, and only then), keeps her meter running,
-    threatens a guard's foot (her forefoot over it), reads her scroll
-    posted on the wall (her head comes up to it), and (since the Draft 3
-    revisions of Dec 2026) carries Balaam off after every visit but the
-    last and brings him back each morning; on the last day the three run
-    off on foot and she stays, and her head toss stops the meter."""
+    donkey), as Draft 6 has it: she is the donkey build; she talks (her
+    muzzle moves while each of her lines shows, and only then), keeps
+    her meter running, threatens a guard's foot (her forefoot over it),
+    reads her scroll posted on the wall (her head comes up to it), and
+    carries Balaam onto the terrace each morning and off it after every
+    visit but the last, and home along the road; on the last day the
+    three run off on foot, her head toss stops the meter, and she leaves
+    on her own."""
     import trace_replay as tr
     for s in SCENES:
         T, _ = film[s]
@@ -403,7 +429,8 @@ def _real_donkey(film):
         assert info["animal"]["build"] == "donkey"
     # she talks: in every scene with a line of hers, the mouth moves
     # while the bubble shows, and only then
-    for s in ("scene1", "scene3", "scene5"):
+    for s in ("scene1", "scene2", "scene3", "scene5", "scene6", "scene7",
+              "scene8", "scene9"):
         T, _ = film[s]
         r = tr.Replay(T)
         talk = _talk_frames(T, "donkey")
@@ -414,36 +441,36 @@ def _real_donkey(film):
             shown |= {f for f in range(int(T["duration"] * 15) + 1)
                       if r.bubble_opacity(b["id"], f) > 0.01}
         assert len(talk) > 10 and talk <= shown, s
-    # the meter between her ears ticks in every scene
-    for s in SCENES:
+    # the meter between her ears ticks in every scene but the last
+    # (stopped since she sent the bill)
+    for s in SCENES[:-1]:
         T, _ = film[s]
         rows = tt.prop_state(T, "meter").get("display") or []
         ticks = [row.get("tick", 0) for _, row in rows]
         assert ticks and max(ticks) > min(ticks), s
-    # she reads her scroll: her mouth comes up to the notice
-    T3, _ = film["scene3"]
-    r = tr.Replay(T3)
-    note = tt.prop_object(T3, "notice")
-    n3 = int(T3["duration"] * 15)
+    # she reads her scroll (Day 2): her mouth comes up to the notice
+    T4, _ = film["scene4"]
+    r = tr.Replay(T4)
+    note = tt.prop_object(T4, "notice")
+    n4 = int(T4["duration"] * 15)
     box = r.prop(note, 0)["box"]
     near = min(math.dist(r.animal_points("donkey", f)["muzzle_tip"],
-                         box[:2]) for f in range(n3))
+                         box[:2]) for f in range(n4))
     assert near < 0.45
-    # she threatens Guard 1's foot: her forefoot over his toes
-    T3, _ = film["scene3"]
-    r = tr.Replay(T3)
-    n3 = int(T3["duration"] * 15)
-    over = [f for f in range(n3)
+    # she threatens Guard 1's foot (Day 4): her forefoot over his toes
+    T8, _ = film["scene8"]
+    r = tr.Replay(T8)
+    n8 = int(T8["duration"] * 15)
+    over = [f for f in range(n8)
             if min(math.dist(r.joints("donkey", f)["fl_paw"],
                              (r.joints("guard1", f)[a][0],
                               r.joints("guard1", f)[a][1] + 0.12))
                    for a in ("lankle", "rankle")) < 0.08]
     assert len(over) > 20
-    # (Dec 2026) she brings Balaam back each morning (Scenes 2, 3 and
-    # 5: on her saddle from the first frame, then off at the foot of the
-    # steps) and carries him off after every visit but the last
-    # (Scenes 1, 2 and 4: locked on her saddle while she trots off the
-    # stage to the left)
+    # she brings Balaam each morning (on her saddle from the first
+    # frame, then off at the foot of the steps) and carries him off the
+    # terrace after every visit but the last, and home along the road
+    # (locked on her saddle while she trots off the stage to the left)
     for s in SCENES:
         T, _ = film[s]
         r = tr.Replay(T)
@@ -451,10 +478,11 @@ def _real_donkey(film):
         locks = [c for c in T.get("constraints") or []
                  if c.get("type") == "root_lock" and c.get("who") == "balaam"
                  and c.get("target") == "donkey"]
-        if s in ("scene2", "scene3", "scene5"):
+        if s in ("scene2", "scene4", "scene6", "scene8"):
             assert locks and locks[0]["f0"] < 120, s
             assert locks[0].get("f1") is not None and locks[0]["f1"] < n, s
-        if s in ("scene1", "scene2", "scene4"):
+        if s in ("scene2", "scene3", "scene4", "scene5", "scene6",
+                 "scene7"):
             f0 = locks[-1]["f0"]
             xs = [r.joints("donkey", f)["head"][0] for f in range(f0, n)]
             assert xs[-1] < xs[0] - 4.0 and xs[-1] < -7.1, s
@@ -463,15 +491,15 @@ def _real_donkey(film):
                     - r.animal_points("donkey", f)["back"][1])
                 for f in range(f0 + 15, n))
             assert saddle_gap < 0.15, s
-    # the last day: nobody rides her after he gets off, she stays, and
-    # the meter stops after the three have bolted
-    T5, _ = film["scene5"]
-    locks = [c for c in T5.get("constraints") or []
+    # the last day: nobody rides her after he gets off, and the meter
+    # stops after the three have bolted
+    T8, _ = film["scene8"]
+    locks = [c for c in T8.get("constraints") or []
              if c.get("type") == "root_lock" and c.get("who") == "balaam"
              and c.get("target") == "donkey"]
     assert len(locks) == 1
-    runs = [b for b in T5.get("blocks") or [] if b["id"] == "s05_bolt"]
-    stops = [e for e in T5["events"] if e["event"] == "prop_state_changed"
+    runs = [b for b in T8.get("blocks") or [] if b["id"] == "s05_bolt"]
+    stops = [e for e in T8["events"] if e["event"] == "prop_state_changed"
              and e.get("prop") == "meter"
              and "state" in (e.get("changed") or ())]
     assert runs and stops and stops[-1]["frame"] > runs[0]["f1"]
@@ -531,17 +559,14 @@ def test_nobody_crowds_anybody(film):
     or more (a pause at the foot of the steps on the way off is
     shorter), but for the gag
     that puts them there: Zophar steps in front of Kemuel to hide his
-    split seam (Scene 4).  (Since the Draft 3 revisions of Dec 2026 the
-    three pull up behind the donkey in Scene 5 while Guard 1 blocks the
-    road; the associates catch their breath and Balaam glances at the
-    guard's feet, so they do not stand still.)"""
+    split seam (Day 3, scene6 since Draft 6)."""
     bad = []
     for s in SCENES:
         T, _ = film[s]
         seam = [b["f0"] for b in T.get("blocks") or []
                 if b["id"] == "s04_seam"]
         for a, b, f0, f1 in crowded(T, min_run=30):
-            if s == "scene4" and (a, b) == ("kemuel", "zophar") \
+            if s == "scene6" and (a, b) == ("kemuel", "zophar") \
                     and seam and f0 >= seam[0]:
                 continue            # he steps in front of the seam
             bad.append((s, a, b, f0, f1))

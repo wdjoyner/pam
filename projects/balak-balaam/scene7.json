@@ -1,0 +1,424 @@
+[
+ {
+  "_comment": "# Compiled by fountain2pam.py --project from source/script.fountain (scene 7) and cues/animation_cues.json.  Edit those, not this file."
+ },
+ {
+  "_comment": "# SCENE: EXT. ROAD BELOW THE HILLS - CONTINUOUS"
+ },
+ {
+  "action": "set_background",
+  "color": "#bcdcf0"
+ },
+ {
+  "action": "props",
+  "rt": 0.2,
+  "items": {
+   "plain": {
+    "type": "backdrop",
+    "x": 0.0,
+    "y": -1.1,
+    "width": 16.0,
+    "height": 3.0,
+    "color": "#e3d3a6",
+    "depth": -5
+   },
+   "ground": {
+    "type": "backdrop",
+    "x": 0.0,
+    "y": -4.6,
+    "width": 16.0,
+    "height": 4.0,
+    "color": "#cdb27c",
+    "depth": -5
+   },
+   "road": {
+    "type": "backdrop",
+    "x": 0.0,
+    "y": -2.75,
+    "width": 16.0,
+    "height": 0.5,
+    "color": "#d9c08c",
+    "depth": -5
+   },
+   "hills": {
+    "type": "prop_array",
+    "of": "hill",
+    "x": -1.0,
+    "y": 0.4,
+    "positions": [
+     [
+      -4.2,
+      0
+     ],
+     [
+      0.0,
+      0
+     ],
+     [
+      4.2,
+      0
+     ]
+    ],
+    "item": {
+     "width": 3.4,
+     "height": 1.3
+    },
+    "display": {
+     "shown": 3
+    },
+    "depth": -4
+   },
+   "altars": {
+    "type": "prop_array",
+    "of": "altar",
+    "x": -1.0,
+    "y": 0.4,
+    "positions": [
+     [
+      -4.8,
+      1.124
+     ],
+     [
+      -4.6,
+      1.211
+     ],
+     [
+      -4.4,
+      1.263
+     ],
+     [
+      -4.2,
+      1.28
+     ],
+     [
+      -4.0,
+      1.263
+     ],
+     [
+      -3.8,
+      1.211
+     ],
+     [
+      -3.6,
+      1.124
+     ],
+     [
+      -0.6,
+      1.124
+     ],
+     [
+      -0.4,
+      1.211
+     ],
+     [
+      -0.2,
+      1.263
+     ],
+     [
+      0.0,
+      1.28
+     ],
+     [
+      0.2,
+      1.263
+     ],
+     [
+      0.4,
+      1.211
+     ],
+     [
+      0.6,
+      1.124
+     ],
+     [
+      3.6,
+      1.124
+     ],
+     [
+      3.8,
+      1.211
+     ],
+     [
+      4.0,
+      1.263
+     ],
+     [
+      4.2,
+      1.28
+     ],
+     [
+      4.4,
+      1.263
+     ],
+     [
+      4.6,
+      1.211
+     ],
+     [
+      4.8,
+      1.124
+     ]
+    ],
+    "item": {
+     "width": 0.16,
+     "height": 0.09
+    },
+    "with": "smoke",
+    "display": {
+     "shown": 14
+    }
+   },
+   "meter": {
+    "type": "taxi_meter",
+    "display": {
+     "tick": 92,
+     "fare": 84
+    },
+    "attached": {
+     "to": "donkey",
+     "socket": "head_top"
+    }
+   },
+   "tablet": {
+    "type": "wax_tablet",
+    "attached": {
+     "to": "balaam_sash",
+     "point": "side",
+     "mode": "in"
+    }
+   },
+   "stylus": {
+    "type": "stylus",
+    "attached": {
+     "to": "balaam_sash",
+     "point": "tuck",
+     "mode": "in",
+     "angle": 70
+    }
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "donkey",
+  "rt": 0.2,
+  "x": 8.6,
+  "facing": "left"
+ },
+ {
+  "action": "fade_in",
+  "who": "balaam",
+  "rt": 0.2,
+  "x": 9.0,
+  "pose": "standing_side_left"
+ },
+ {
+  "action": "fade_in",
+  "who": "kemuel",
+  "rt": 0.2,
+  "x": 9.8,
+  "pose": "standing_side_left"
+ },
+ {
+  "action": "fade_in",
+  "who": "zophar",
+  "rt": 0.2,
+  "x": 10.5,
+  "pose": "standing_side_left"
+ },
+ {
+  "action": "reshape",
+  "who": "zophar",
+  "girth": 1.5,
+  "frames": 1
+ },
+ {
+  "action": "reshape",
+  "who": "kemuel",
+  "girth": 1.5,
+  "frames": 1
+ },
+ {
+  "action": "prop_transition",
+  "prop": "kemuel_tunic",
+  "to": "split",
+  "frames": 1
+ },
+ {
+  "action": "prop_transition",
+  "prop": "kemuel_napkin",
+  "attached": {
+   "to": "kemuel_sash",
+   "point": "tuck",
+   "mode": "in"
+  }
+ },
+ {
+  "action": "mount",
+  "who": "balaam",
+  "on": "donkey",
+  "frames_vault": 4
+ },
+ {
+  "_subscene_marker": "scene7_shot01",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "ensemble",
+   "move": "pan-follow",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false
+  }
+ },
+ {
+  "_comment": "# CUE s03_road_home (2 steps): The Donkey carries Balaam past two smoking hills. Zophar and Kemuel wadd"
+ },
+ {
+  "action": "parallel",
+  "id": "s03_home",
+  "do": [
+   {
+    "action": "ride_to",
+    "who": "balaam",
+    "x": 0.6,
+    "frames_ride": 44
+   },
+   {
+    "action": "walk_to",
+    "who": "kemuel",
+    "x": -2.2,
+    "frames": 65
+   },
+   {
+    "action": "walk_to",
+    "who": "zophar",
+    "x": -1.4,
+    "frames": 67,
+    "at": 4
+   },
+   {
+    "action": "prop_transition",
+    "prop": "meter",
+    "display": {
+     "tick": 96
+    },
+    "frames": 44
+   }
+  ]
+ },
+ {
+  "action": "parallel",
+  "id": "s03_peel_off",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "kemuel",
+    "x": -9.0,
+    "frames": 52
+   },
+   {
+    "action": "walk_to",
+    "who": "zophar",
+    "x": -9.4,
+    "frames": 57,
+    "at": 3
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene7_shot02",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Donkey+Balaam",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.25
+  }
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "Tomorrow I give him the bad news and the",
+  "side": "right",
+  "hold": 1.62,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "loyalty card, and we're out of there.",
+  "side": "right",
+  "hold": 1.26,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "When I come down those steps, be ready to go.",
+  "side": "right",
+  "hold": 1.8,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "donkey",
+  "text": "I'm always ready.",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "Fast.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "donkey",
+  "text": "I'm a donkey.",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.5
+ },
+ {
+  "_comment": "# CUE s03_road_ding (2 steps): Her meter DINGS."
+ },
+ {
+  "action": "parallel",
+  "id": "s03_road_ding",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "meter",
+    "display": {
+     "tick": 100,
+     "fare": 90,
+     "flip": 400
+    },
+    "frames": 6
+   },
+   {
+    "action": "wait",
+    "frames": 8,
+    "beat": "ding"
+   }
+  ]
+ },
+ {
+  "action": "ride_to",
+  "who": "balaam",
+  "x": -9.6,
+  "frames_ride": 50
+ },
+ {
+  "action": "wait",
+  "frames": 4,
+  "beat": "s03_road_end_hold"
+ }
+]

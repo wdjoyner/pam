@@ -340,17 +340,71 @@
         "outfit": "peasant",
         "torso_color": "#a39171",
         "girth": 0.7
+      },
+      "ram": {
+        "figure_type": "quadruped",
+        "build": "ram",
+        "gender": "male",
+        "size": 0.2,
+        "facing": "left",
+        "offset": [
+          -3.55,
+          0.12,
+          0
+        ],
+        "talk": false
+      },
+      "angel": {
+        "figure_type": "human",
+        "build": "medium",
+        "gender": "male",
+        "pose": "standing_side_left",
+        "scale": {
+          "sy": 0.45,
+          "sx": 0.45,
+          "anchor": "lankle"
+        },
+        "offset": [
+          -2.4,
+          0.0,
+          0
+        ],
+        "style": {
+          "head_label": "Angel",
+          "edge_color": "#e9d7a8",
+          "edge_width": 4.0,
+          "node_color": "#e9d7a8",
+          "node_stroke": "#fff6dc",
+          "head_color": "#f3dfb8",
+          "head_stroke": "#c9a24a",
+          "highlight_color": "#fff6dc"
+        },
+        "outfit": [
+          {
+            "type": "robe",
+            "color": "#fbf8ee"
+          },
+          {
+            "type": "sleeves",
+            "style": "long",
+            "color": "#fbf8ee"
+          },
+          {
+            "type": "sash",
+            "color": "#e2b93b"
+          }
+        ],
+        "torso_color": "#fbf8ee"
       }
     }
   },
   {
     "action": "continuity",
     "scenes": [
-      "scene1",
       "scene2",
-      "scene3",
       "scene4",
-      "scene5"
+      "scene6",
+      "scene8"
     ],
     "props": {
       "stand_wall": {
@@ -782,7 +836,7 @@
       }
     },
     "ledger": {
-      "scene1": {
+      "scene2": {
         "opens_from": "initial",
         "props": {
           "balak_robe": {
@@ -1445,6 +1499,61 @@
             },
             "size": 0.105
           },
+          "angel_robe": {
+            "type": "robe",
+            "state": "worn",
+            "attached": {
+              "to": "angel",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.45,
+            "layer": 0
+          },
+          "angel_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "angel",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "angel",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.0585
+          },
+          "angel_sash": {
+            "type": "sash",
+            "state": "worn",
+            "attached": {
+              "to": "angel",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.207
+          },
           "stand_wall": {
             "type": "wall",
             "attached": {
@@ -1585,8 +1694,8 @@
           }
         }
       },
-      "scene2": {
-        "opens_from": "scene1",
+      "scene4": {
+        "opens_from": "scene2",
         "props": {
           "balak_robe": {
             "type": "robe",
@@ -2248,6 +2357,61 @@
             },
             "size": 0.105
           },
+          "angel_robe": {
+            "type": "robe",
+            "state": "worn",
+            "attached": {
+              "to": "angel",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.45,
+            "layer": 0
+          },
+          "angel_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "angel",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "angel",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.0585
+          },
+          "angel_sash": {
+            "type": "sash",
+            "state": "worn",
+            "attached": {
+              "to": "angel",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.207
+          },
           "stand_wall": {
             "type": "wall",
             "attached": {
@@ -2292,7 +2456,7 @@
               "mode": "held"
             },
             "display": {
-              "tick": 48,
+              "tick": 56,
               "fare": 30,
               "flip": 0,
               "flag": 0
@@ -2388,811 +2552,8 @@
           }
         }
       },
-      "scene3": {
-        "opens_from": "scene2",
-        "props": {
-          "balak_robe": {
-            "type": "robe",
-            "state": "worn",
-            "attached": {
-              "to": "balak",
-              "kind": "character",
-              "socket": "chest",
-              "joint": "lshoulder",
-              "mode": "worn"
-            },
-            "size": 0.31,
-            "layer": 0
-          },
-          "balak_sleeves": {
-            "type": "sleeves",
-            "state": "worn",
-            "parts": {
-              "l": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "balak",
-                  "kind": "character",
-                  "socket": "shoulder_l",
-                  "joint": "lshoulder",
-                  "mode": "worn"
-                }
-              },
-              "r": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "balak",
-                  "kind": "character",
-                  "socket": "shoulder_r",
-                  "joint": "rshoulder",
-                  "mode": "worn"
-                }
-              }
-            },
-            "size": 0.0403
-          },
-          "balak_sash": {
-            "type": "sash",
-            "state": "worn",
-            "attached": {
-              "to": "balak",
-              "kind": "character",
-              "socket": "belt",
-              "joint": "lhip",
-              "mode": "worn"
-            },
-            "display": {
-              "notch": 0
-            },
-            "size": 0.1426
-          },
-          "balak_crown": {
-            "type": "crown",
-            "state": "crooked",
-            "attached": {
-              "to": "balak",
-              "kind": "character",
-              "socket": "head_top",
-              "joint": "head",
-              "mode": "worn",
-              "grip": "bottom",
-              "by": "bottom"
-            },
-            "size": 0.416
-          },
-          "balak_sandals": {
-            "type": "sandals",
-            "state": "worn",
-            "parts": {
-              "l": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "balak",
-                  "kind": "character",
-                  "socket": "foot_l",
-                  "joint": "lankle",
-                  "mode": "worn",
-                  "grip": "ankle",
-                  "by": "ankle"
-                }
-              },
-              "r": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "balak",
-                  "kind": "character",
-                  "socket": "foot_r",
-                  "joint": "rankle",
-                  "mode": "worn",
-                  "grip": "ankle",
-                  "by": "ankle"
-                }
-              }
-            },
-            "size": 0.093
-          },
-          "balak_cape": {
-            "type": "cape",
-            "state": "worn",
-            "attached": {
-              "to": "balak",
-              "kind": "character",
-              "socket": "chest",
-              "joint": "lshoulder",
-              "mode": "worn"
-            },
-            "size": 0.31,
-            "layer": 1
-          },
-          "balaam_tunic": {
-            "type": "tunic",
-            "state": "worn",
-            "attached": {
-              "to": "balaam",
-              "kind": "character",
-              "socket": "chest",
-              "joint": "lshoulder",
-              "mode": "worn"
-            },
-            "size": 0.38,
-            "layer": 0
-          },
-          "balaam_sleeves": {
-            "type": "sleeves",
-            "state": "worn",
-            "parts": {
-              "l": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "balaam",
-                  "kind": "character",
-                  "socket": "shoulder_l",
-                  "joint": "lshoulder",
-                  "mode": "worn"
-                }
-              },
-              "r": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "balaam",
-                  "kind": "character",
-                  "socket": "shoulder_r",
-                  "joint": "rshoulder",
-                  "mode": "worn"
-                }
-              }
-            },
-            "size": 0.0494
-          },
-          "balaam_sash": {
-            "type": "sash",
-            "state": "worn",
-            "attached": {
-              "to": "balaam",
-              "kind": "character",
-              "socket": "belt",
-              "joint": "lhip",
-              "mode": "worn"
-            },
-            "display": {
-              "notch": 0
-            },
-            "size": 0.1748
-          },
-          "balaam_sandals": {
-            "type": "sandals",
-            "state": "worn",
-            "parts": {
-              "l": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "balaam",
-                  "kind": "character",
-                  "socket": "foot_l",
-                  "joint": "lankle",
-                  "mode": "worn",
-                  "grip": "ankle",
-                  "by": "ankle"
-                }
-              },
-              "r": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "balaam",
-                  "kind": "character",
-                  "socket": "foot_r",
-                  "joint": "rankle",
-                  "mode": "worn",
-                  "grip": "ankle",
-                  "by": "ankle"
-                }
-              }
-            },
-            "size": 0.114
-          },
-          "zophar_tunic": {
-            "type": "tunic",
-            "state": "worn",
-            "attached": {
-              "to": "zophar",
-              "kind": "character",
-              "socket": "chest",
-              "joint": "lshoulder",
-              "mode": "worn"
-            },
-            "size": 0.45,
-            "layer": 0
-          },
-          "zophar_sleeves": {
-            "type": "sleeves",
-            "state": "worn",
-            "parts": {
-              "l": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "zophar",
-                  "kind": "character",
-                  "socket": "shoulder_l",
-                  "joint": "lshoulder",
-                  "mode": "worn"
-                }
-              },
-              "r": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "zophar",
-                  "kind": "character",
-                  "socket": "shoulder_r",
-                  "joint": "rshoulder",
-                  "mode": "worn"
-                }
-              }
-            },
-            "size": 0.0585
-          },
-          "zophar_sash": {
-            "type": "sash",
-            "state": "worn",
-            "attached": {
-              "to": "zophar",
-              "kind": "character",
-              "socket": "belt",
-              "joint": "lhip",
-              "mode": "worn"
-            },
-            "display": {
-              "notch": 0
-            },
-            "size": 0.207
-          },
-          "zophar_sandals": {
-            "type": "sandals",
-            "state": "worn",
-            "parts": {
-              "l": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "zophar",
-                  "kind": "character",
-                  "socket": "foot_l",
-                  "joint": "lankle",
-                  "mode": "worn",
-                  "grip": "ankle",
-                  "by": "ankle"
-                }
-              },
-              "r": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "zophar",
-                  "kind": "character",
-                  "socket": "foot_r",
-                  "joint": "rankle",
-                  "mode": "worn",
-                  "grip": "ankle",
-                  "by": "ankle"
-                }
-              }
-            },
-            "size": 0.135
-          },
-          "kemuel_tunic": {
-            "type": "tunic",
-            "state": "worn",
-            "attached": {
-              "to": "kemuel",
-              "kind": "character",
-              "socket": "chest",
-              "joint": "lshoulder",
-              "mode": "worn"
-            },
-            "size": 0.45,
-            "layer": 0
-          },
-          "kemuel_sleeves": {
-            "type": "sleeves",
-            "state": "worn",
-            "parts": {
-              "l": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "kemuel",
-                  "kind": "character",
-                  "socket": "shoulder_l",
-                  "joint": "lshoulder",
-                  "mode": "worn"
-                }
-              },
-              "r": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "kemuel",
-                  "kind": "character",
-                  "socket": "shoulder_r",
-                  "joint": "rshoulder",
-                  "mode": "worn"
-                }
-              }
-            },
-            "size": 0.0585
-          },
-          "kemuel_sash": {
-            "type": "sash",
-            "state": "worn",
-            "attached": {
-              "to": "kemuel",
-              "kind": "character",
-              "socket": "belt",
-              "joint": "lhip",
-              "mode": "worn"
-            },
-            "display": {
-              "notch": 0
-            },
-            "size": 0.207
-          },
-          "kemuel_sandals": {
-            "type": "sandals",
-            "state": "worn",
-            "parts": {
-              "l": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "kemuel",
-                  "kind": "character",
-                  "socket": "foot_l",
-                  "joint": "lankle",
-                  "mode": "worn",
-                  "grip": "ankle",
-                  "by": "ankle"
-                }
-              },
-              "r": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "kemuel",
-                  "kind": "character",
-                  "socket": "foot_r",
-                  "joint": "rankle",
-                  "mode": "worn",
-                  "grip": "ankle",
-                  "by": "ankle"
-                }
-              }
-            },
-            "size": 0.135
-          },
-          "kemuel_napkin": {
-            "type": "napkin",
-            "state": "placed",
-            "attached": {
-              "to": "kemuel_sash",
-              "kind": "prop",
-              "point": "tuck",
-              "mode": "in"
-            },
-            "size": 0.45
-          },
-          "guard1_tunic": {
-            "type": "tunic",
-            "state": "worn",
-            "attached": {
-              "to": "guard1",
-              "kind": "character",
-              "socket": "chest",
-              "joint": "lshoulder",
-              "mode": "worn"
-            },
-            "size": 0.38,
-            "layer": 0
-          },
-          "guard1_belt": {
-            "type": "belt",
-            "state": "worn",
-            "attached": {
-              "to": "guard1",
-              "kind": "character",
-              "socket": "belt",
-              "joint": "lhip",
-              "mode": "worn"
-            },
-            "display": {
-              "notch": 0
-            },
-            "size": 0.1596
-          },
-          "guard1_cap": {
-            "type": "cap",
-            "state": "worn",
-            "attached": {
-              "to": "guard1",
-              "kind": "character",
-              "socket": "head_top",
-              "joint": "head",
-              "mode": "worn",
-              "grip": "bottom",
-              "by": "bottom"
-            },
-            "size": 0.532
-          },
-          "guard1_sandals": {
-            "type": "sandals",
-            "state": "worn",
-            "parts": {
-              "l": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "guard1",
-                  "kind": "character",
-                  "socket": "foot_l",
-                  "joint": "lankle",
-                  "mode": "worn",
-                  "grip": "ankle",
-                  "by": "ankle"
-                }
-              },
-              "r": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "guard1",
-                  "kind": "character",
-                  "socket": "foot_r",
-                  "joint": "rankle",
-                  "mode": "worn",
-                  "grip": "ankle",
-                  "by": "ankle"
-                }
-              }
-            },
-            "size": 0.114
-          },
-          "guard2_tunic": {
-            "type": "tunic",
-            "state": "worn",
-            "attached": {
-              "to": "guard2",
-              "kind": "character",
-              "socket": "chest",
-              "joint": "lshoulder",
-              "mode": "worn"
-            },
-            "size": 0.38,
-            "layer": 0
-          },
-          "guard2_belt": {
-            "type": "belt",
-            "state": "worn",
-            "attached": {
-              "to": "guard2",
-              "kind": "character",
-              "socket": "belt",
-              "joint": "lhip",
-              "mode": "worn"
-            },
-            "display": {
-              "notch": 0
-            },
-            "size": 0.1596
-          },
-          "guard2_cap": {
-            "type": "cap",
-            "state": "worn",
-            "attached": {
-              "to": "guard2",
-              "kind": "character",
-              "socket": "head_top",
-              "joint": "head",
-              "mode": "worn",
-              "grip": "bottom",
-              "by": "bottom"
-            },
-            "size": 0.532
-          },
-          "guard2_sandals": {
-            "type": "sandals",
-            "state": "worn",
-            "parts": {
-              "l": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "guard2",
-                  "kind": "character",
-                  "socket": "foot_l",
-                  "joint": "lankle",
-                  "mode": "worn",
-                  "grip": "ankle",
-                  "by": "ankle"
-                }
-              },
-              "r": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "guard2",
-                  "kind": "character",
-                  "socket": "foot_r",
-                  "joint": "rankle",
-                  "mode": "worn",
-                  "grip": "ankle",
-                  "by": "ankle"
-                }
-              }
-            },
-            "size": 0.114
-          },
-          "peasant1_tunic": {
-            "type": "tunic",
-            "state": "worn",
-            "attached": {
-              "to": "peasant1",
-              "kind": "character",
-              "socket": "chest",
-              "joint": "lshoulder",
-              "mode": "worn"
-            },
-            "size": 0.33,
-            "layer": 0
-          },
-          "peasant1_sandals": {
-            "type": "sandals",
-            "state": "worn",
-            "parts": {
-              "l": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "peasant1",
-                  "kind": "character",
-                  "socket": "foot_l",
-                  "joint": "lankle",
-                  "mode": "worn",
-                  "grip": "ankle",
-                  "by": "ankle"
-                }
-              },
-              "r": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "peasant1",
-                  "kind": "character",
-                  "socket": "foot_r",
-                  "joint": "rankle",
-                  "mode": "worn",
-                  "grip": "ankle",
-                  "by": "ankle"
-                }
-              }
-            },
-            "size": 0.099
-          },
-          "peasant2_tunic": {
-            "type": "tunic",
-            "state": "worn",
-            "attached": {
-              "to": "peasant2",
-              "kind": "character",
-              "socket": "chest",
-              "joint": "lshoulder",
-              "mode": "worn"
-            },
-            "size": 0.3,
-            "layer": 0
-          },
-          "peasant2_sandals": {
-            "type": "sandals",
-            "state": "worn",
-            "parts": {
-              "l": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "peasant2",
-                  "kind": "character",
-                  "socket": "foot_l",
-                  "joint": "lankle",
-                  "mode": "worn",
-                  "grip": "ankle",
-                  "by": "ankle"
-                }
-              },
-              "r": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "peasant2",
-                  "kind": "character",
-                  "socket": "foot_r",
-                  "joint": "rankle",
-                  "mode": "worn",
-                  "grip": "ankle",
-                  "by": "ankle"
-                }
-              }
-            },
-            "size": 0.09
-          },
-          "peasant3_tunic": {
-            "type": "tunic",
-            "state": "worn",
-            "attached": {
-              "to": "peasant3",
-              "kind": "character",
-              "socket": "chest",
-              "joint": "lshoulder",
-              "mode": "worn"
-            },
-            "size": 0.35,
-            "layer": 0
-          },
-          "peasant3_sandals": {
-            "type": "sandals",
-            "state": "worn",
-            "parts": {
-              "l": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "peasant3",
-                  "kind": "character",
-                  "socket": "foot_l",
-                  "joint": "lankle",
-                  "mode": "worn",
-                  "grip": "ankle",
-                  "by": "ankle"
-                }
-              },
-              "r": {
-                "type": "garment_piece",
-                "attached": {
-                  "to": "peasant3",
-                  "kind": "character",
-                  "socket": "foot_r",
-                  "joint": "rankle",
-                  "mode": "worn",
-                  "grip": "ankle",
-                  "by": "ankle"
-                }
-              }
-            },
-            "size": 0.105
-          },
-          "stand_wall": {
-            "type": "wall",
-            "attached": {
-              "to": null,
-              "kind": "world",
-              "x": -5.4,
-              "y": -2.6,
-              "mode": "free",
-              "by": "bottom"
-            }
-          },
-          "notice": {
-            "type": "scroll",
-            "state": "unrolled",
-            "attached": {
-              "to": "stand_wall",
-              "kind": "prop",
-              "socket": "pin",
-              "point": "pin",
-              "mode": "on"
-            },
-            "text": {
-              "lines": [
-                [
-                  {
-                    "text": "RACING FORM",
-                    "rev": 0
-                  }
-                ]
-              ],
-              "revisions": []
-            }
-          },
-          "meter": {
-            "type": "taxi_meter",
-            "state": "running",
-            "attached": {
-              "to": "donkey",
-              "kind": "character",
-              "socket": "head_top",
-              "joint": "head",
-              "mode": "held"
-            },
-            "display": {
-              "tick": 64,
-              "fare": 45,
-              "flip": 100,
-              "flag": 0
-            }
-          },
-          "receipt": {
-            "type": "receipt",
-            "state": "printed",
-            "attached": {
-              "to": "meter",
-              "kind": "prop",
-              "mode": "in",
-              "hidden": true
-            },
-            "display": {
-              "length": 100
-            }
-          },
-          "card": {
-            "type": "punch_card",
-            "state": "issued",
-            "attached": {
-              "to": "balaam_sash",
-              "kind": "prop",
-              "point": "side",
-              "mode": "in",
-              "hidden": true
-            },
-            "display": {
-              "punched": 3
-            }
-          },
-          "tablet": {
-            "type": "wax_tablet",
-            "attached": {
-              "to": "balaam_sash",
-              "kind": "prop",
-              "point": "side",
-              "mode": "in"
-            }
-          },
-          "stylus": {
-            "type": "stylus",
-            "attached": {
-              "to": "balaam_sash",
-              "kind": "prop",
-              "point": "tuck",
-              "mode": "in",
-              "angle": 70.0
-            }
-          },
-          "altars": {
-            "type": "prop_array",
-            "state": "standing",
-            "attached": {
-              "to": null,
-              "kind": "world",
-              "x": -1.0,
-              "y": 0.4,
-              "mode": "free"
-            },
-            "display": {
-              "shown": 14
-            }
-          },
-          "bulls": {
-            "type": "herd",
-            "state": "standing",
-            "attached": {
-              "to": null,
-              "kind": "world",
-              "x": -4.6,
-              "y": 0.27,
-              "mode": "free"
-            },
-            "display": {
-              "shown": 7
-            }
-          },
-          "rams": {
-            "type": "herd",
-            "state": "standing",
-            "attached": {
-              "to": null,
-              "kind": "world",
-              "x": -4.6,
-              "y": 0.27,
-              "mode": "free"
-            },
-            "display": {
-              "shown": 7
-            }
-          }
-        }
-      },
-      "scene4": {
-        "opens_from": "scene3",
+      "scene6": {
+        "opens_from": "scene4",
         "props": {
           "balak_robe": {
             "type": "robe",
@@ -3854,6 +3215,61 @@
             },
             "size": 0.105
           },
+          "angel_robe": {
+            "type": "robe",
+            "state": "worn",
+            "attached": {
+              "to": "angel",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.45,
+            "layer": 0
+          },
+          "angel_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "angel",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "angel",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.0585
+          },
+          "angel_sash": {
+            "type": "sash",
+            "state": "worn",
+            "attached": {
+              "to": "angel",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.207
+          },
           "stand_wall": {
             "type": "wall",
             "attached": {
@@ -3898,9 +3314,9 @@
               "mode": "held"
             },
             "display": {
-              "tick": 76,
-              "fare": 68,
-              "flip": 200,
+              "tick": 88,
+              "fare": 76,
+              "flip": 300,
               "flag": 0
             }
           },
@@ -3994,8 +3410,8 @@
           }
         }
       },
-      "scene5": {
-        "opens_from": "scene4",
+      "scene8": {
+        "opens_from": "scene6",
         "props": {
           "balak_robe": {
             "type": "robe",
@@ -4656,6 +4072,61 @@
             },
             "size": 0.105
           },
+          "angel_robe": {
+            "type": "robe",
+            "state": "worn",
+            "attached": {
+              "to": "angel",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.45,
+            "layer": 0
+          },
+          "angel_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "angel",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "angel",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.0585
+          },
+          "angel_sash": {
+            "type": "sash",
+            "state": "worn",
+            "attached": {
+              "to": "angel",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.207
+          },
           "stand_wall": {
             "type": "wall",
             "attached": {
@@ -4700,9 +4171,9 @@
               "mode": "held"
             },
             "display": {
-              "tick": 84,
-              "fare": 68,
-              "flip": 200,
+              "tick": 100,
+              "fare": 76,
+              "flip": 300,
               "flag": 100
             }
           },

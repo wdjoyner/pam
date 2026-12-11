@@ -985,6 +985,34 @@ DOG_SCRATCH = dog_side_pose(
     rr_knee_x=-0.02, rr_knee_y=-0.57,
     rr_paw_x=0.24, rr_paw_y=-0.65,
 )
+# Lying down (Balak and Balaam Draft 6: the donkey lies down in the road,
+# Numbers 22:27): the body lowered to the ground, the forelegs folded
+# forward under the chest, the hind legs folded under the haunch, the
+# head and neck carried low.  A rider's root lock on the saddle socket
+# follows the back down.
+DOG_LYING = dog_side_pose(
+    spine_front_x=0.44, spine_front_y=-0.30,
+    spine_mid_x=0.00, spine_mid_y=-0.33,
+    spine_rear_x=-0.44, spine_rear_y=-0.33,
+    neck_x=0.64, neck_y=-0.12,
+    head_x=0.84, head_y=0.02,
+    tail_x=-0.68, tail_y=-0.55,
+    fl_hip_x=0.40, fl_hip_y=-0.42,
+    fl_knee_x=0.58, fl_knee_y=-0.60,
+    fl_paw_x=0.82, fl_paw_y=-0.64,
+    fr_hip_x=0.40, fr_hip_y=-0.42,
+    fr_knee_x=0.56, fr_knee_y=-0.62,
+    fr_paw_x=0.78, fr_paw_y=-0.65,
+    rl_hip_x=-0.40, rl_hip_y=-0.44,
+    rl_knee_x=-0.10, rl_knee_y=-0.60,
+    rl_paw_x=-0.40, rl_paw_y=-0.64,
+    rr_hip_x=-0.40, rr_hip_y=-0.44,
+    rr_knee_x=-0.12, rr_knee_y=-0.62,
+    rr_paw_x=-0.44, rr_paw_y=-0.65,
+)
+DOG_REST = {"dog_lying": DOG_LYING}
+DOG_REST_LEFT = {f"{k}_left": _flip_dog_pose(v) for k, v in DOG_REST.items()}
+
 DOG_BEHAVIOR = {"dog_lap": DOG_LAP, "dog_pick": DOG_PICK,
                 "dog_carry": DOG_CARRY, "dog_bark": DOG_BARK,
                 "dog_growl": DOG_GROWL, "dog_scratch": DOG_SCRATCH}
@@ -1715,6 +1743,8 @@ POSES = {
     "dog_standing_left": DOG_STANDING_LEFT,
     **DOG_ACTING, **DOG_ACTING_LEFT,
     **DOG_BEHAVIOR, **DOG_BEHAVIOR_LEFT,
+    # lying down (Balak and Balaam Draft 6)
+    **DOG_REST, **DOG_REST_LEFT,
     # cat (CatGraph; facing right — CatGraph mirrors them when facing left)
     **CAT_POSES,
 }
