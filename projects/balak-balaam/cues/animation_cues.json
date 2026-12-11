@@ -1836,11 +1836,6 @@
        "at": 20
       }
      ]
-    },
-    {
-     "action": "body",
-     "who": "donkey",
-     "facing": "left"
     }
    ],
    "note": "Balaam climbs from beside the donkey; the associates follow, a little rounder."
@@ -3281,6 +3276,11 @@
    "scene": "scene3",
    "steps": [
     {
+     "action": "body",
+     "who": "donkey",
+     "facing": "left"
+    },
+    {
      "action": "read",
      "who": "donkey",
      "prop": "notice",
@@ -3297,7 +3297,7 @@
      "frames": 10
     }
    ],
-   "note": "Donkey reads; meter dings after the complete third-day arrival."
+   "note": "Turn on the cut to the donkey shot, then read and ding the meter."
   },
   "s04_opening": {
    "scene": "scene4",
@@ -3429,7 +3429,7 @@
      "action": "walk_to",
      "who": "guard1",
      "x": -1.4,
-     "frames": 16
+     "frames": 20
     }
    ],
    "note": "Snatch foot away, release hoof constraint and retreat toward steps."

@@ -123,7 +123,7 @@ def test_the_donkey_carries_him_off_every_day_but_the_last():
         mounts = [s for s in steps if s.get("action") == "mount"]
         rides = [s for s in steps if s.get("action") == "ride_to"]
         dismounts = [s for s in steps if s.get("action") == "dismount"]
-        # every scene but Scene 4 (CONTINUOUS: he is on the steps)
+        # every scene
         # opens with him on her back, off stage
         assert mounts and mounts[0]["who"] == "balaam"
         if n in (1, 2, 3, 4):
@@ -134,7 +134,7 @@ def test_the_donkey_carries_him_off_every_day_but_the_last():
             assert min(r["x"] for r in rides) < -9.0, n
         else:
             assert len(mounts) == 1, n
-    # Scene 5: the three run off on foot, and her head toss stops the
+    # Scene 4: the three run off on foot, and her wall nudge stops the
     # meter before the receipt flies
     s5 = list(_walk(_scene(4)))
     runs = {s["who"] for s in s5 if s.get("action") == "run_to"
@@ -145,13 +145,14 @@ def test_the_donkey_carries_him_off_every_day_but_the_last():
             and s.get("to") == "stopped"]
     fly = [i for i, s in enumerate(s5) if s.get("action") == "produce"]
     assert stop and fly and stop[0] < fly[0]
-    assert not [s for s in s5 if s.get("action") == "press"]
+    assert any(s.get("action") == "walk_to" and s.get("who") == "donkey"
+               and s.get("x", 0) < -9 for s in s5)
 
 
 def test_every_turn_round_is_on_a_cut():
     """The donkey turns round at once (the body step); each turn is the
     first step after a camera cut, or in a shot she is not in."""
-    off_shot = {1: "Balaam+Zophar+Kemuel", 2: "Balaam+Zophar+Kemuel", 3: "ensemble", 4: "kemuel_napkin"}
+    off_shot = {1: "Balaam+Zophar+Kemuel", 2: "Balaam+Zophar+Kemuel", 4: "kemuel_napkin"}
     for n in (1, 2, 3, 4):
         sc = _scene(n)
         shot = None
@@ -174,7 +175,8 @@ def test_every_turn_round_is_on_a_cut():
 def test_the_parking_line_is_said_in_its_two_shot():
     sc = _scene(4)
     i = [k for k, s in enumerate(sc) if s.get("action") == "say"
-         and s.get("who") == "guard1"][0]
+         and s.get("who") == "guard1"
+         and "parking" in s.get("text", "").lower()][0]
     shots = [s for s in sc[:i] if "_subscene_marker" in s]
     meta = shots[-1]["_shot_meta"]
     assert meta["subject"] == "Balak+Guard1" and meta["margin"] == 0.18

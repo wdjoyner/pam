@@ -229,7 +229,7 @@ def test_a_camera_note_sizes_the_bubbles_of_its_shot():
 def test_the_project_is_compiled_and_up_to_date():
     """The completion test, first half: the scene files are what the
     screenplay and the cue file compile to, every beat has its cue and
-    every cue its beat, and the five scenes validate in order with no
+    every cue its beat, and the four scenes validate in order with no
     error and no review comment left."""
     proc = subprocess.run([sys.executable, "fountain2pam.py", "--project",
                            str(PROJECT), "--check"], cwd=tt.REPO,
@@ -253,9 +253,8 @@ def test_the_script_copy_is_recorded():
 
 
 def test_the_ledger_carries_the_film():
-    """The meter's fare climbs, the altars accumulate seven a day (Scene
-    3, No Parking, is the morning of Day 3 since the Draft 3 revisions of
-    Dec 2026), the pen empties, the crown is crooked from Scene 4, the
+    """The meter's fare climbs, the altars accumulate seven a day,
+    the pen empties, the crown is crooked from Scene 3, the
     seam stays split and Guard 1's belt one notch in."""
     cont = [b for b in json.loads((PROJECT / "pam_sidecar.json")
                                   .read_text())
@@ -355,7 +354,7 @@ def test_the_film_plays_every_gag(film):
     T3, _ = film["scene4"]
     g1 = tt.figure_frames(T3, "guard1")
     don = tt.figure_frames(T3, "donkey")
-    # Guard 1 comes down from the terrace to the donkey
+    # Guard 1 approaches the donkey at ground level
     first, last = min(g1), max(g1)
     assert g1[first]["lankle"][1] == pytest.approx(-2.6, abs=0.03)
     assert any(abs(j["lankle"][1] + 2.6) < 0.02 for j in g1.values())
@@ -369,7 +368,7 @@ def test_the_film_plays_every_gag(film):
     rec = tt.prop_object(T5, "receipt")
     assert rec["attachments"][-1][1].get("to") == "balak"
     # (Dec 2026) the three run off on foot, off the stage to the left,
-    # and the donkey stays at the taxi stand
+    # and the donkey subsequently exits alone
     don5 = tt.figure_frames(T5, "donkey")
     assert don5[max(don5)]["head"][0] < -7.1
     bal5 = tt.figure_frames(T5, "balaam")
@@ -394,7 +393,7 @@ def _real_donkey(film):
     posted on the wall (her head comes up to it), and (since the Draft 3
     revisions of Dec 2026) carries Balaam off after every visit but the
     last and brings him back each morning; on the last day the three run
-    off on foot and she stays, and her head toss stops the meter."""
+    off on foot and she exits alone after stopping the meter."""
     import trace_replay as tr
     for s in SCENES:
         T, _ = film[s]
@@ -440,9 +439,9 @@ def _real_donkey(film):
                    for a in ("lankle", "rankle")) < 0.08]
     assert len(over) > 20
     # (Dec 2026) she brings Balaam back each morning (Scenes 2, 3 and
-    # 5: on her saddle from the first frame, then off at the foot of the
+    # 4: on her saddle from the first frame, then off at the foot of the
     # steps) and carries him off after every visit but the last
-    # (Scenes 1, 2 and 4: locked on her saddle while she trots off the
+    # (Scenes 1, 2 and 3: locked on her saddle while she trots off the
     # stage to the left)
     for s in SCENES:
         T, _ = film[s]
@@ -463,7 +462,7 @@ def _real_donkey(film):
                     - r.animal_points("donkey", f)["back"][1])
                 for f in range(f0 + 15, n))
             assert saddle_gap < 0.15, s
-    # the last day: nobody rides her after he gets off, she stays, and
+    # the last day: nobody rides her after he gets off, she exits alone, and
     # the meter stops after the three have bolted
     T5, _ = film["scene4"]
     locks = [c for c in T5.get("constraints") or []
@@ -531,10 +530,7 @@ def test_nobody_crowds_anybody(film):
     or more (a pause at the foot of the steps on the way off is
     shorter), but for the gag
     that puts them there: Zophar steps in front of Kemuel to hide his
-    split seam (Scene 4).  (Since the Draft 3 revisions of Dec 2026 the
-    three pull up behind the donkey in Scene 5 while Guard 1 blocks the
-    road; the associates catch their breath and Balaam glances at the
-    guard's feet, so they do not stand still.)"""
+    split seam (Scene 3). The final escape is uninterrupted."""
     bad = []
     for s in SCENES:
         T, _ = film[s]
