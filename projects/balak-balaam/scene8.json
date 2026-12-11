@@ -1306,14 +1306,6 @@
   "bubble_scale": 0.6
  },
  {
-  "action": "say",
-  "who": "donkey",
-  "text": "Donkey.",
-  "side": "right",
-  "hold": 0.9,
-  "bubble_scale": 0.6
- },
- {
   "_subscene_marker": "scene8_shot14",
   "_shot_meta": {
    "framing": "medium",
@@ -1384,9 +1376,9 @@
  {
   "action": "say",
   "who": "donkey",
-  "text": "Bill it to the Moabites.",
+  "text": "Bill it to the Moabites. And I'm a Donkey!",
   "side": "right",
-  "hold": 0.9,
+  "hold": 1.62,
   "bubble_scale": 0.6
  },
  {
@@ -1602,9 +1594,9 @@
  {
   "action": "say",
   "who": "guard1",
-  "text": "Your highness. She also charged you for parking.",
+  "text": "Your highness. That Donkey also charged you for parking.",
   "side": "right",
-  "hold": 1.44,
+  "hold": 1.62,
   "bubble_scale": 0.5
  },
  {

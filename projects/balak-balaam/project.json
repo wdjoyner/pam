@@ -6,9 +6,9 @@
   "copy_of": {
    "repository": "wdjoyner/writing-guides",
    "path": "shorts/balak-and-balaam/balak-and-balaam.fountain",
-   "commit": "dab961dbb33bea155ed1429e06fe249e206e296a",
-   "sha256": "e5ae8d50fd3d60c6e2a8e46b83510883d0de522269aad327c6e0f06f9a5f012e",
-   "_comment": "The commit is the head of the writing-guides pull request with the PAM staging notes for Draft 6 (branch balak-draft6-pam-notes: the meter's flag in the cold open, a beat note on \"I just drive.\"); once it is merged, nothing in the file changes."
+   "commit": "b98bb14a229da63ed391db69473e4cc8a65ff0fb",
+   "sha256": "e550fecf0020ad9c26a8476e5151992f3d7e89d3dedca6f10ce7d730a7b73dab",
+   "_comment": "The commit is the head of the writing-guides pull request with the author's line edits to Draft 6 (branch balak-donkey-lines); once it is merged, nothing in the file changes."
   },
   "_comment": "The script in writing-guides is the authoritative literary version; this is a copy of it with the commit it was taken from.  To update it, copy the file again and record the new commit and sha256."
  },
