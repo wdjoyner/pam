@@ -4,10 +4,9 @@
 
 Draft 6 of the short (Dec 2026), told from the Donkey's point of view:
 a cold open on the vineyard road (Numbers 22:22–35, the Angel in the
-road), the four days on the palace terrace, a ride home along the road
-below the hills after each of the first two, and an ending back on
-the vineyard road.  The screenplay has eight scene headings, so the
-project has eight scene files, compiled from the screenplay with
+road), the four days on the palace terrace, and an ending back on the
+vineyard road.  The screenplay has six scene headings, so the project
+has six scene files, compiled from the screenplay with
 choreography cues.  The terrace choreography is Draft 3's (Phase C4b2 of
 `pam-characters-wardrobe-props_plan.tex`, test film 2, with the real
 donkey of Phase C5a and the cape of Phase C7b), moved to Draft 6's
@@ -19,14 +18,14 @@ scenes; see the scene table below.
 | `source/script.fountain` | a copy of the screenplay; the authoritative literary version is `shorts/balak-and-balaam/balak-and-balaam.fountain` in `writing-guides`, and `project.json` records the commit it was copied from and its sha256 |
 | `cues/animation_cues.json` | the hand-authored choreography, keyed by the beat notes in the screenplay (`[[beat: s04_hoof]]`), what each scene starts and ends with, and which side each character's uncued lines put their bubble |
 | `pam_sidecar.json` | the cast (in the stock outfits `king`, `seer`, `palace_guard` and `peasant`, the associates' tunics and the Angel's white robe; the donkey and the featured ram, `"figure_type": "quadruped"`), and the `continuity` block: the props that carry over from one terrace day to the next and the ledger PAM writes |
-| `scene1.json` ... `scene8.json` | the scenes, **compiled**: edit the screenplay or the cues, not these |
+| `scene1.json` ... `scene6.json` | the scenes, **compiled**: edit the screenplay or the cues, not these |
 
 ```bash
 # from the repository root
 python fountain2pam.py --project projects/balak-balaam          # compile the scenes
 python fountain2pam.py --project projects/balak-balaam --check  # are they up to date?
 ./pam-validate --project projects/balak-balaam                  # the terrace days, in order
-./pam-validate projects/balak-balaam/scene1.json                # a road scene (1, 3, 5, 7, 9)
+./pam-validate projects/balak-balaam/scene1.json                # a road scene (1 or 6)
 ./pam-render --script projects/balak-balaam/scene4.json         # one scene
 ```
 
@@ -42,16 +41,16 @@ none of the terrace's props), so validate them one at a time;
 |---|---|---|---|
 | 1 | EXT. VINEYARD ROAD - DAY | `s00_*` | the cold open (new) |
 | 2 | EXT. PALACE TERRACE OF MOAB - DAY | `s01_*` | Day 1 (Draft 3's scene 1) |
-| 3 | EXT. ROAD BELOW THE HILLS - CONTINUOUS | `s01_road_*`, `s01_napkin_back_on` | the ride home (new) |
-| 4 | EXT. PALACE TERRACE OF MOAB - NEXT DAY | `s02_*` | Day 2 (Draft 3's scene 2) |
-| 5 | EXT. ROAD BELOW THE HILLS - CONTINUOUS | `s02_road_*` | the ride home (new) |
-| 6 | EXT. PALACE TERRACE OF MOAB - NEXT DAY | `s03_*` | Day 3 (Draft 3's scene 3 arrival, scene 4) |
-| 7 | EXT. PALACE TERRACE OF MOAB - NEXT DAY | `s04_*` | Day 4 (Draft 3's scene 5, and scene 3's whip, hoof and Proverbs line) |
-| 8 | EXT. VINEYARD ROAD - CONTINUOUS | `s04_road_alone`, `s04_angel_again`, `s04_hails`, `s04_fade_out` | the ending (new) |
+| 3 | EXT. PALACE TERRACE OF MOAB - NEXT DAY | `s02_*` | Day 2 (Draft 3's scene 2) |
+| 4 | EXT. PALACE TERRACE OF MOAB - NEXT DAY | `s03_*` | Day 3 (Draft 3's scene 3 arrival, scene 4) |
+| 5 | EXT. PALACE TERRACE OF MOAB - NEXT DAY | `s04_*` | Day 4 (Draft 3's scene 5, and scene 3's whip, hoof and Proverbs line) |
+| 6 | EXT. VINEYARD ROAD - CONTINUOUS | `s04_road_alone`, `s04_angel_again`, `s04_hails`, `s04_fade_out` | the ending (new) |
 
 Draft 3's Scene 3 (No Parking) is gone as a scene; its whip, its
-hoof over Guard 1's toes and the Donkey's lines are in Scene 7.  The
-ride home after Day 3 was cut (Dec 11).  Every cue has a note
+hoof over Guard 1's toes and the Donkey's lines are in Scene 5.  The
+rides home along the road below the hills were cut (after Day 3 on
+Dec 11, after Days 1 and 2 on Dec 12), and with them their road set;
+so was Day 2's unwanted blessing (Balaam's hands over his mouth).  Every cue has a note
 saying what it plays.
 
 ## The terrace
@@ -91,15 +90,6 @@ The scale of the cast is the screenplay's times about 0.475 (Balak
 the donkey 0.285), so that the terrace and the street fit one wide
 shot.  The script's `CHARACTER` lines keep their numbers.
 
-## The road below the hills
-
-The same hills and altars as the terrace's backdrop (none, seven,
-seven smoking), a road along the bottom.  The donkey comes in from
-the right carrying Balaam, stops in the middle of the road for the
-dialogue, and leaves to the left; the associates walk on past her toward
-the hills.  On Day 1 Kemuel, small in the distance on the first hill
-(`fade_in` with `depth` and `rescale`), ties his napkin back on.
-
 ## The vineyard road
 
 Low stone walls (`wall`s) behind the road and in front of it, in three
@@ -120,7 +110,7 @@ vines behind.  The Angel (`angel`, white robe, gold sash) holds a sword
   off, she gets up, he hops on his sore foot and gets back on; the
   associates dust themselves off; a toss of her head and the meter
   starts (its state `running`, flag up), and she plods on to the right.
-* Scene 8: she trots in alone from the right, going home.  The Angel in
+* Scene 6: she trots in alone from the right, going home.  The Angel in
   the road; she stops; he puts the sword in his sash and raises a hand,
   hailing a cab; he climbs on (`mount`) and she carries him off to the
   left; the closing credits, then the frame fades out.
@@ -130,7 +120,7 @@ vines behind.  The Angel (`angel`, white robe, gold sash) holds a sword
 Both are `on_screen_text` cards over the vineyard road (see the
 player manual), in the cues file's `scenes` block: the title at the end
 of scene 1's `before` (the cast is placed off-stage, the road is empty),
-the credits in scene 8's `after`, followed by the fade to black. Each
+the credits in scene 6's `after`, followed by the fade to black. Each
 card is Papyrus in dark bronze (`#624224`), no backing, a plain opacity
 fade, about 6 seconds (1.5 s in, 3 s held, 1.5 s out); the two URLs are
 in a smaller serif. Where Papyrus is not installed (most Linux
@@ -150,7 +140,7 @@ recompile (`fountain2pam.py --project projects/balak-balaam`).
 ## Continuity
 
 `pam_sidecar.json`'s continuity block lists the four terrace days
-(`scene2`, `scene4`, `scene6`, `scene7`) and carries the wall and its
+(`scene2` to `scene5`) and carries the wall and its
 notice, the meter and the receipt waiting inside it, the punch card in
 Balaam's sash, the tablet and stylus, the altars, the bulls and the
 rams, and the garments of every outfit.  The ledger the scenes write
@@ -160,6 +150,5 @@ meter stopped after Day 4; Balak's crown crooked from Day 3; Kemuel's
 seam split from Day 3 (his napkin on it on Day 4); Guard 1's belt one
 notch in from Day 3; the card in Balak's hand at the end.  Bodies are
 set at the start of each scene (`reshape`): the associates 1.1, 1.25,
-1.5, 1.9 round, the guards gaunt (0.72) on Day 4.  The road scenes set
-the meter, the associates' girth and Kemuel's split seam to match the
-day they follow.
+1.5, 1.9 round, the guards gaunt (0.72) on Day 4.  The two vineyard road
+scenes are outside the ledger and declare their own props.

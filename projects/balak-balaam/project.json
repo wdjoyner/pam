@@ -6,9 +6,9 @@
   "copy_of": {
    "repository": "wdjoyner/writing-guides",
    "path": "shorts/balak-and-balaam/balak-and-balaam.fountain",
-   "commit": "5f303284d43bc0efa9982e51f2ae183ec543baa5",
-   "sha256": "a952e8d6e806878281ab77ba48d5729cdf3560784710c50d51ae1381d2664337",
-   "_comment": "The commit is the head of the writing-guides pull request with \"Watch your feet.\" and \"Word.\" cut (branch donkey-fixes); once it is merged, nothing in the file changes."
+   "commit": "d0ee23a443ed463b64f04bc9ce8375b79fecd770",
+   "sha256": "a9e3c4f39a11241f94d6aa8e86cb50a1fcd2fd94e0401c7e403addb8b9756fb2",
+   "_comment": "The commit is the head of the writing-guides pull request that cuts the rides home and the Day 2 blessing and has Balak ask about his rivals (branch cut-day1-ride); once it is merged, nothing in the file changes."
   },
   "_comment": "The script in writing-guides is the authoritative literary version; this is a copy of it with the commit it was taken from.  To update it, copy the file again and record the new commit and sha256."
  },
@@ -20,8 +20,6 @@
   "scene3.json",
   "scene4.json",
   "scene5.json",
-  "scene6.json",
-  "scene7.json",
-  "scene8.json"
+  "scene6.json"
  ]
 }
