@@ -135,7 +135,8 @@
        "attached": {
         "to": "angel",
         "joint": "rwrist",
-        "by": "handle"
+        "by": "handle",
+        "angle": 90
        }
       }
      }
@@ -1782,7 +1783,8 @@
        "attached": {
         "to": "angel",
         "joint": "rwrist",
-        "by": "handle"
+        "by": "handle",
+        "angle": 90
        }
       }
      }

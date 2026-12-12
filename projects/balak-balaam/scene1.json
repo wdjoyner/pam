@@ -132,7 +132,8 @@
     "attached": {
      "to": "angel",
      "joint": "rwrist",
-     "by": "handle"
+     "by": "handle",
+     "angle": 90
     }
    }
   }
@@ -480,6 +481,14 @@
     "at": 6
    }
   ]
+ },
+ {
+  "action": "say",
+  "who": "donkey",
+  "text": "Watch your feet.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.5
  },
  {
   "action": "say",

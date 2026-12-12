@@ -6,9 +6,9 @@
   "copy_of": {
    "repository": "wdjoyner/writing-guides",
    "path": "shorts/balak-and-balaam/balak-and-balaam.fountain",
-   "commit": "a925fe4bc33d660c7280d3b718d2db547ff44be3",
-   "sha256": "8fe4f779a003a8ac82c0670f074b2be34eb322e8b290e15b62e4d2793546313d",
-   "_comment": "The commit is the head of the writing-guides pull request that retitles the short The Donkey and Balaam, adds three lines to the cold open, restores the author's lines and cuts the Day 3 ride home (branch balak-title-lines); once it is merged, nothing in the file changes."
+   "commit": "5f303284d43bc0efa9982e51f2ae183ec543baa5",
+   "sha256": "a952e8d6e806878281ab77ba48d5729cdf3560784710c50d51ae1381d2664337",
+   "_comment": "The commit is the head of the writing-guides pull request with \"Watch your feet.\" and \"Word.\" cut (branch donkey-fixes); once it is merged, nothing in the file changes."
   },
   "_comment": "The script in writing-guides is the authoritative literary version; this is a copy of it with the commit it was taken from.  To update it, copy the file again and record the new commit and sha256."
  },

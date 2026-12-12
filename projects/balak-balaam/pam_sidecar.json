@@ -377,7 +377,8 @@
           "node_stroke": "#fff6dc",
           "head_color": "#f3dfb8",
           "head_stroke": "#c9a24a",
-          "highlight_color": "#fff6dc"
+          "highlight_color": "#fff6dc",
+          "bubble_text_color": "#5a400c"
         },
         "outfit": [
           {
