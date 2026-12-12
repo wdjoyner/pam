@@ -291,6 +291,11 @@ def _fingerprint(pose):
         return None
 
 
+_WALK_KEYFRAMES = ("walk_r_lift", "walk_r_swing", "walk_r_extend",
+                   "walk_r_plant", "walk_l_lift", "walk_l_swing",
+                   "walk_l_extend", "walk_l_plant")
+
+
 def pose_name(fig, pose) -> str | None:
     """Reverse-look-up *pose* (a pose dict) in the figure's per-build pose
     registry, its cycles, and the module-level ``POSES``.  Identity is
@@ -309,6 +314,11 @@ def pose_name(fig, pose) -> str | None:
                 cands += list(reg.items())
             cands += [(k, v) for k, v in bp.items()
                       if isinstance(v, dict) and k != "poses"]
+            # the walk toward +x (Dec 2026): the same keyframes as the
+            # walk cycle with the forward arm bent the right way, so the
+            # same names (and the same foot contacts and gait)
+            cands += list(zip(_WALK_KEYFRAMES,
+                              bp.get("walk_cycle_right") or ()))
         # DogGraph keeps its own standing pose / trot cycle
         v = getattr(fig, "_standing_pose", None)
         if isinstance(v, dict):

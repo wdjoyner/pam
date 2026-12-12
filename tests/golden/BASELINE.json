@@ -13,10 +13,10 @@
       "plays": 118,
       "pieces": 80,
       "recorded_at": {
-        "commit": "0d478769c49bd26fad6dac89bf4cc6e50abcddd7",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-11-21"
+        "recorded": "2026-12-12"
       }
     },
     "lucy-meets-lenny2_pam.json": {
@@ -33,10 +33,10 @@
       "plays": 211,
       "pieces": 160,
       "recorded_at": {
-        "commit": "0d478769c49bd26fad6dac89bf4cc6e50abcddd7",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-11-21"
+        "recorded": "2026-12-12"
       }
     },
     "wdj_nona-vs-governor-venus3.json": {
@@ -52,10 +52,10 @@
       "plays": 399,
       "pieces": 31,
       "recorded_at": {
-        "commit": "0d478769c49bd26fad6dac89bf4cc6e50abcddd7",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-11-21"
+        "recorded": "2026-12-12"
       }
     },
     "abe-isaac_wrist-pull_slice.json": {
@@ -71,10 +71,10 @@
       "plays": 16,
       "pieces": 4,
       "recorded_at": {
-        "commit": "e4be727ae0cca28d481f6a8eb38a69e21adc2e57",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-11-21"
+        "recorded": "2026-12-12"
       }
     },
     "abe-isaac_overlap_timeline.json": {
@@ -90,10 +90,10 @@
       "plays": 90,
       "pieces": 61,
       "recorded_at": {
-        "commit": "8e7adb2c5369ad55115cc48170c4702d15cb2a86",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-11-21"
+        "recorded": "2026-12-12"
       }
     },
     "abe-isaac_scene2-gags.json": {
@@ -109,10 +109,10 @@
       "plays": 129,
       "pieces": 93,
       "recorded_at": {
-        "commit": "8e7adb2c5369ad55115cc48170c4702d15cb2a86",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-11-21"
+        "recorded": "2026-12-12"
       }
     },
     "abe-isaac_knife-break.json": {
@@ -128,10 +128,10 @@
       "plays": 91,
       "pieces": 18,
       "recorded_at": {
-        "commit": "8e7adb2c5369ad55115cc48170c4702d15cb2a86",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-11-21"
+        "recorded": "2026-12-12"
       }
     },
     "abe-isaac_scroll-revision.json": {
@@ -147,10 +147,10 @@
       "plays": 128,
       "pieces": 36,
       "recorded_at": {
-        "commit": "8e7adb2c5369ad55115cc48170c4702d15cb2a86",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-11-21"
+        "recorded": "2026-12-12"
       }
     },
     "abe-isaac_rope-snap.json": {
@@ -166,10 +166,10 @@
       "plays": 86,
       "pieces": 37,
       "recorded_at": {
-        "commit": "8e7adb2c5369ad55115cc48170c4702d15cb2a86",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-11-21"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/actions/action_pick_up_place.json": {
@@ -185,10 +185,10 @@
       "plays": 132,
       "pieces": 94,
       "recorded_at": {
-        "commit": "5fd1918bfd10db6063d0b71c06e8643497f7f73c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-01"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/actions/action_give.json": {
@@ -204,10 +204,10 @@
       "plays": 132,
       "pieces": 136,
       "recorded_at": {
-        "commit": "5fd1918bfd10db6063d0b71c06e8643497f7f73c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-01"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/actions/action_throw.json": {
@@ -223,10 +223,10 @@
       "plays": 106,
       "pieces": 82,
       "recorded_at": {
-        "commit": "5fd1918bfd10db6063d0b71c06e8643497f7f73c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-01"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/actions/action_sit_on.json": {
@@ -242,10 +242,10 @@
       "plays": 104,
       "pieces": 100,
       "recorded_at": {
-        "commit": "5fd1918bfd10db6063d0b71c06e8643497f7f73c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-01"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/actions/action_open_close.json": {
@@ -261,10 +261,10 @@
       "plays": 135,
       "pieces": 141,
       "recorded_at": {
-        "commit": "5fd1918bfd10db6063d0b71c06e8643497f7f73c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-01"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/actions/action_read.json": {
@@ -280,10 +280,10 @@
       "plays": 112,
       "pieces": 55,
       "recorded_at": {
-        "commit": "5fd1918bfd10db6063d0b71c06e8643497f7f73c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-01"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/actions/action_drink.json": {
@@ -299,10 +299,10 @@
       "plays": 173,
       "pieces": 129,
       "recorded_at": {
-        "commit": "5fd1918bfd10db6063d0b71c06e8643497f7f73c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-01"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/actions/action_put_in_take_out.json": {
@@ -318,10 +318,10 @@
       "plays": 246,
       "pieces": 204,
       "recorded_at": {
-        "commit": "5fd1918bfd10db6063d0b71c06e8643497f7f73c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-01"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/actions/action_fill_empty.json": {
@@ -337,10 +337,10 @@
       "plays": 212,
       "pieces": 153,
       "recorded_at": {
-        "commit": "5fd1918bfd10db6063d0b71c06e8643497f7f73c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-01"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/props/prop_gallery.json": {
@@ -353,10 +353,10 @@
       "plays": 67,
       "pieces": 0,
       "recorded_at": {
-        "commit": "5fd1918bfd10db6063d0b71c06e8643497f7f73c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-01"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/actions/action_ride.json": {
@@ -374,10 +374,10 @@
       "plays": 261,
       "pieces": 327,
       "recorded_at": {
-        "commit": "1a594b92939e345145c18d8fef7889b4ba00ca54",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-01"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/actions/action_press_produce.json": {
@@ -394,10 +394,10 @@
       "plays": 258,
       "pieces": 162,
       "recorded_at": {
-        "commit": "1a594b92939e345145c18d8fef7889b4ba00ca54",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-01"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/props/balak_gallery.json": {
@@ -410,10 +410,10 @@
       "plays": 93,
       "pieces": 0,
       "recorded_at": {
-        "commit": "1a594b92939e345145c18d8fef7889b4ba00ca54",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-01"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/actions/action_climb.json": {
@@ -429,10 +429,10 @@
       "plays": 337,
       "pieces": 601,
       "recorded_at": {
-        "commit": "0bce8b3f29b86962dfd92df71889472b49fe5519",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-02"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/actions/action_read_posted.json": {
@@ -449,10 +449,10 @@
       "plays": 140,
       "pieces": 64,
       "recorded_at": {
-        "commit": "0bce8b3f29b86962dfd92df71889472b49fe5519",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-02"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/animals/animal_builds.json": {
@@ -476,10 +476,10 @@
       "plays": 74,
       "pieces": 14,
       "recorded_at": {
-        "commit": "27b418debb400845a8a35547f32a6e581496de86",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-02"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/animals/animal_behaviors.json": {
@@ -497,10 +497,10 @@
       "plays": 219,
       "pieces": 178,
       "recorded_at": {
-        "commit": "27b418debb400845a8a35547f32a6e581496de86",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-02"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/sea/sea_shark.json": {
@@ -515,10 +515,10 @@
       "plays": 238,
       "pieces": 114,
       "recorded_at": {
-        "commit": "8badd0500896a40618daa4be49ee94c3d7be07a7",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-02"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/sea/sea_fish_dolphin.json": {
@@ -534,10 +534,10 @@
       "plays": 224,
       "pieces": 101,
       "recorded_at": {
-        "commit": "8badd0500896a40618daa4be49ee94c3d7be07a7",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-02"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/sea/sea_clam.json": {
@@ -552,10 +552,10 @@
       "plays": 119,
       "pieces": 3,
       "recorded_at": {
-        "commit": "8badd0500896a40618daa4be49ee94c3d7be07a7",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-02"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/sea/sea_octopus.json": {
@@ -570,10 +570,10 @@
       "plays": 197,
       "pieces": 131,
       "recorded_at": {
-        "commit": "862059745891007b638de756d3421f0ecaabec5b",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-02"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/staging/meeting_grid.json": {
@@ -590,10 +590,10 @@
       "plays": 176,
       "pieces": 37,
       "recorded_at": {
-        "commit": "99539f59dd1b6e97bd405171ac75308f60df41b3",
-        "tracked_files_modified": false,
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
+        "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/acting/acting_modifiers.json": {
@@ -609,10 +609,10 @@
       "plays": 281,
       "pieces": 193,
       "recorded_at": {
-        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/acting/comedy_double_take.json": {
@@ -628,10 +628,10 @@
       "plays": 75,
       "pieces": 28,
       "recorded_at": {
-        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/acting/comedy_recoil.json": {
@@ -647,10 +647,10 @@
       "plays": 66,
       "pieces": 40,
       "recorded_at": {
-        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/acting/comedy_spit_take.json": {
@@ -666,10 +666,10 @@
       "plays": 116,
       "pieces": 54,
       "recorded_at": {
-        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/acting/comedy_stumble.json": {
@@ -685,10 +685,10 @@
       "plays": 46,
       "pieces": 40,
       "recorded_at": {
-        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/acting/comedy_trip.json": {
@@ -704,10 +704,10 @@
       "plays": 71,
       "pieces": 52,
       "recorded_at": {
-        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/acting/gesture_applaud.json": {
@@ -723,10 +723,10 @@
       "plays": 63,
       "pieces": 57,
       "recorded_at": {
-        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/acting/gesture_beckon.json": {
@@ -742,10 +742,10 @@
       "plays": 61,
       "pieces": 55,
       "recorded_at": {
-        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/acting/gesture_cross_arms.json": {
@@ -761,10 +761,10 @@
       "plays": 39,
       "pieces": 17,
       "recorded_at": {
-        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/acting/gesture_point.json": {
@@ -780,10 +780,10 @@
       "plays": 109,
       "pieces": 51,
       "recorded_at": {
-        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/acting/gesture_salute.json": {
@@ -799,10 +799,10 @@
       "plays": 77,
       "pieces": 44,
       "recorded_at": {
-        "commit": "089857570300172e12b55f062eb58f20653f284c",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/math/action_deal.json": {
@@ -818,10 +818,10 @@
       "plays": 95,
       "pieces": 70,
       "recorded_at": {
-        "commit": "35967f68d3d0ab2e2f89de1211c7f96390992877",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/math/action_demonstrate.json": {
@@ -837,10 +837,10 @@
       "plays": 154,
       "pieces": 88,
       "recorded_at": {
-        "commit": "35967f68d3d0ab2e2f89de1211c7f96390992877",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/math/action_point_pointer.json": {
@@ -856,10 +856,10 @@
       "plays": 162,
       "pieces": 108,
       "recorded_at": {
-        "commit": "35967f68d3d0ab2e2f89de1211c7f96390992877",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/math/action_write_on.json": {
@@ -875,10 +875,10 @@
       "plays": 213,
       "pieces": 220,
       "recorded_at": {
-        "commit": "35967f68d3d0ab2e2f89de1211c7f96390992877",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/math/math_props.json": {
@@ -893,10 +893,10 @@
       "plays": 64,
       "pieces": 0,
       "recorded_at": {
-        "commit": "35967f68d3d0ab2e2f89de1211c7f96390992877",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/math/action_mark.json": {
@@ -911,10 +911,10 @@
       "plays": 30,
       "pieces": 0,
       "recorded_at": {
-        "commit": "3a57da4c79df9a6365837b9916b12ae7bb1136da",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/follow/follow_tails_ears.json": {
@@ -933,10 +933,10 @@
       "plays": 223,
       "pieces": 198,
       "recorded_at": {
-        "commit": "016060229d1fc0ccac2184367f2c7f4e75a2838f",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     },
     "galleries/follow/follow_garments.json": {
@@ -955,25 +955,25 @@
       "plays": 148,
       "pieces": 167,
       "recorded_at": {
-        "commit": "8acdd55b6cd3382b3e884bf53e9524268b4814d7",
+        "commit": "5583199001836722dd001c3892f7019b1ee83c12",
         "tracked_files_modified": true,
         "pam_version": "1.0.1",
-        "recorded": "2026-12-03"
+        "recorded": "2026-12-12"
       }
     }
   },
   "reference": {
-    "commit": "8af434d23298fb71e252a758113f53981d0db6dc",
-    "tracked_files_modified": false,
-    "pam_version": "0.9.13",
-    "recorded": "2026-11-18"
+    "commit": "5583199001836722dd001c3892f7019b1ee83c12",
+    "tracked_files_modified": true,
+    "pam_version": "1.0.1",
+    "recorded": "2026-12-12"
   },
   "environment": {
-    "python": "3.11.18",
-    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
     "manim": "0.22.1",
     "manimpango": "0.7.1",
-    "numpy": "2.4.6",
+    "numpy": "2.5.3",
     "text_probe": {
       "text": "PAM golden trace 0123",
       "font": "Courier New",

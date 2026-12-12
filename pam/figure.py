@@ -1323,13 +1323,22 @@ class HumanGraph:
 
     # ── choreography: walk ───────────────────────────────────────────────────
 
+    def _walk_cycle_for(self, dx_total: float):
+        """The walk keyframes for a move of *dx_total*: toward +x the
+        cycle with the forward arm bent the right way (Dec 2026), toward
+        -x the original cycle (unchanged; see WALK_CYCLE_RIGHTWARD in
+        pam/poses.py)."""
+        if dx_total > 0 and "walk_cycle_right" in self._bp:
+            return self._bp["walk_cycle_right"]
+        return self._bp["walk_cycle"]
+
     def _walk_plan(self, x_target: float, rt_per_kf=0.22):
         """Return a list of (pose, dx) tuples for walking to x_target,
         without playing any animations.  Used by the parallel handler."""
         dx_total = x_target - self.offset[0]
         if abs(dx_total) < 0.01:
             return []
-        cycle = self._bp["walk_cycle"]
+        cycle = self._walk_cycle_for(dx_total)
         n_kf = len(cycle)
         dx_per_kf = dx_total / max(n_kf, abs(dx_total / 0.30))
         steps = max(n_kf, int(round(abs(dx_total) / abs(dx_per_kf))))
@@ -1405,7 +1414,7 @@ class HumanGraph:
         if abs(dx_total) < 0.01:
             return
         self.facing = "right" if dx_total > 0 else "left"
-        cycle = self._bp["walk_cycle"]
+        cycle = self._walk_cycle_for(dx_total)
         n_kf = len(cycle)
         dx_per_kf = dx_total / max(n_kf, abs(dx_total / 0.30))
         steps = max(n_kf, int(round(abs(dx_total) / abs(dx_per_kf))))

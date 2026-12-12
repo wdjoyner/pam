@@ -415,6 +415,33 @@ WALK_CYCLE = [
     WALK_L_LIFT, WALK_L_SWING, WALK_L_EXTEND, WALK_L_PLANT,
 ]
 
+
+def _forward_arm_bent(pose):
+    """*pose* with the arm swinging toward +x bent the way an arm bends.
+
+    In the walk keyframes the arm swinging forward (toward +x) has its
+    elbow ahead of the line from the shoulder to the wrist, so it bends
+    backward.  Here that elbow moves behind the line, a third of the way
+    out from the shoulder, and the wrist comes up a little the further
+    the arm swings, so the forearm reaches forward.
+    """
+    out = {k: v.copy() for k, v in pose.items()}
+    for side in "lr":
+        sh, w = pose[side + "shoulder"], pose[side + "wrist"]
+        if w[0] > sh[0] + 0.02:
+            k = max(0.0, float(w[0]) / _AWF)
+            out[side + "elbow"][0] = sh[0] + 0.35 * (w[0] - sh[0])
+            out[side + "wrist"][1] = w[1] + 0.15 * k
+    return out
+
+
+# The walk toward +x (Dec 2026).  PAM does not mirror a person's walk:
+# walking toward -x plays WALK_CYCLE as it is, and there the arm toward
+# +x is the trailing arm, so WALK_CYCLE stays as it was for that
+# direction and walking toward +x plays this cycle instead, with its
+# forward arm bent the right way.
+WALK_CYCLE_RIGHTWARD = [_forward_arm_bent(kf) for kf in WALK_CYCLE]
+
 # ─────────────────────────────────────────────────────────────────────────────
 #  WAVE POSES  (front view — only the right arm moves)
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1913,6 +1940,7 @@ def build_poses(proportions: dict, torso_y_override: float | None = None) -> dic
         standing_side = _adapt_side(STANDING_SIDE)
 
     walk_cycle = [_adapt_side(kf) for kf in WALK_CYCLE]
+    walk_cycle_right = [_adapt_side(kf) for kf in WALK_CYCLE_RIGHTWARD]
     run_cycle  = [_adapt_side(kf) for kf in RUN_CYCLE]
 
     carry_hold       = _adapt_side(CARRY_HOLD)
@@ -2098,6 +2126,7 @@ def build_poses(proportions: dict, torso_y_override: float | None = None) -> dic
         "lwave_right":    lwave_right,
         "lwave_left":     lwave_left,
         "walk_cycle":     walk_cycle,
+        "walk_cycle_right": walk_cycle_right,
         "run_cycle":      run_cycle,
         "sit_cycle":      sit_cycle,
         "stand_cycle":    stand_cycle,
