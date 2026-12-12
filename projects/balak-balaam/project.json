@@ -6,9 +6,9 @@
   "copy_of": {
    "repository": "wdjoyner/writing-guides",
    "path": "shorts/balak-and-balaam/balak-and-balaam.fountain",
-   "commit": "faf0f10226828f37ec850c16d7081484271763ce",
-   "sha256": "45fdcc706769a0ba3342fcd46842b7ede1b4a57d25d943db51f235fe16b56955",
-   "_comment": "The commit is the head of the writing-guides pull request with the Donkey's views (branch donkey-pov, on top of rivals-pov); once it is merged, nothing in the file changes."
+   "commit": "7d07c53789cef563e159b19d7afda12295426686",
+   "sha256": "10700071fdc31a055eb86dabc9c8e731660d89ac649fd9b2f03db55bad114120",
+   "_comment": "The commit is the head of the writing-guides pull request with \"Do you want the curse or not??\" and the ram two-shot (branch curse-or-not); once it is merged, nothing in the file changes."
   },
   "_comment": "The script in writing-guides is the authoritative literary version; this is a copy of it with the commit it was taken from.  To update it, copy the file again and record the new commit and sha256."
  },

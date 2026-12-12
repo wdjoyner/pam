@@ -164,6 +164,7 @@ def build_herd(name: str, x=0.0, y=-2.6, build="bull", count=None,
     disp.update(display or {})
     _layers.make_layered(group, "herd", [], layers, disp,
                          extra={"of": B["name"], "count": len(positions)})
+    _layers.anchor_at_origin(group, x, y)      # put by (x, y), not its center
     return _attach_pam_attrs(group, name, "herd", x, y,
                              surface_y=float(group.get_top()[1]),
                              parent=parent, attach=attach, attrs=attrs)

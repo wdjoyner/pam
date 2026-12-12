@@ -352,7 +352,8 @@
           0.12,
           0
         ],
-        "talk": false
+        "talk": false,
+        "shot_fit": true
       },
       "angel": {
         "figure_type": "human",

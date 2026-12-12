@@ -291,7 +291,7 @@ The Donkey enters carrying Balaam, followed by Zophar and Kemuel. Their bellies 
 
 As she passes the pen: just seven skinny bulls and seven nervous rams. The ram stares at the Donkey. [[beat: s03_pen_insert]]
 
-[[ CAMERA: FRAMING=medium | SUBJECT=Donkey | MOVE=static | TRANSITION=cut | MARGIN=0.3 | BUBBLE=0.5 ]]
+[[ CAMERA: FRAMING=medium | SUBJECT=Donkey+Ram | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.5 ]]
 
 DONKEY
 (to the ram)
@@ -373,7 +373,7 @@ A seam in Kemuel's tunic POPS. Zophar discreetly moves in front of him, but his 
 [[ CAMERA: FRAMING=medium | SUBJECT=Balaam+Balak | MOVE=static | TRANSITION=cut | MARGIN=0.28 | BUBBLE=0.5 ]]
 
 BALAAM
-Do you want to curse your rivals or not?
+Do you want the curse or not??
 
 BALAK
 I want that Goddamned curse! Let my people starve!

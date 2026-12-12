@@ -190,3 +190,28 @@ def turning_sockets(group, ptype):
 
     group.pam_point = point
     return group
+
+
+def anchor_at_origin(group, x, y):
+    """Give *group* (a prop laid out from its own origin, such as a
+    prop_array or a herd) an anchor at that origin, (*x*, *y*) as built,
+    that moves with it.
+
+    A prop placed by a world attachment with ``x`` and ``y`` (as the
+    continuity ledger records one at rest) is put by its anchor, or by
+    the center of its bounding box if it has none; for a group whose
+    origin is not its center (21 altars on three hilltops, origin at the
+    foot of the hills) the center put it in the wrong place.  The anchor
+    follows the group's first drawn piece, which does not change shape
+    (a smoke plume can)."""
+    import numpy as np
+    leaves = group.family_members_with_points() if len(group) else []
+    ref = leaves[0] if leaves else group
+    off = np.array([float(x), float(y)]) - np.array(ref.get_center()[:2],
+                                                    float)
+
+    def anchor():
+        return np.array(ref.get_center()[:2], float) + off
+
+    group.pam_anchor = anchor
+    return group

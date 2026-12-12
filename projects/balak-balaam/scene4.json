@@ -324,7 +324,7 @@
    {
     "action": "ride_to",
     "who": "balaam",
-    "x": -3.6,
+    "x": -4.6,
     "frames_ride": 16
    }
   ]
@@ -333,13 +333,13 @@
   "_subscene_marker": "scene4_shot03",
   "_shot_meta": {
    "framing": "medium",
-   "subject": "Donkey",
+   "subject": "Donkey+Ram",
    "move": "static",
    "transition": "cut",
    "lighting": null,
    "freeform": false,
    "fit": "bounds",
-   "margin": 0.3
+   "margin": 0.2
   }
  },
  {
@@ -395,7 +395,7 @@
     "action": "ride_to",
     "who": "balaam",
     "x": -2.9,
-    "frames_ride": 12
+    "frames_ride": 18
    },
    {
     "action": "walk_to",
@@ -1042,9 +1042,9 @@
  {
   "action": "say",
   "who": "balaam",
-  "text": "Do you want to curse your rivals or not?",
+  "text": "Do you want the curse or not??",
   "side": "left",
-  "hold": 1.62,
+  "hold": 1.26,
   "bubble_scale": 0.5
  },
  {
