@@ -20,6 +20,10 @@ point of view, checked without rendering.
   vineyard road, the title before the cast enters, the credits after
   the Donkey and the Angel have gone, then the fade to black.
 * The new poses: dog_lying and hands_mouth, both ways.
+* The Donkey's views (Dec 12): four FRAMING=pov shots seen through her
+  eyes (the Angel twice, Balaam's back on the steps, Balak with the
+  bill) and an insert of the itemized bill; the sets and stand-ins for
+  them are built out of sight above the stage and gone after the cut.
 
 The traced checks of the film are in ``test_c4b2.py``.
 """
@@ -207,7 +211,9 @@ def test_the_opening_title():
     cards = _cards(1)
     assert len(cards) == 1
     t = cards[0]
-    assert t["lines"] == ["The Donkey", "and Balaam"]
+    assert t["lines"][:2] == ["The Donkey", "and Balaam"]
+    assert t["lines"][2]["text"] == "(a biblical comedy)"
+    assert t["lines"][2]["font_size"] < t["font_size"]
     assert t["backing"] is False and t["fade"] == "opacity"
     assert t["font"] == "Papyrus" and t["font_fallback"]
     # over the empty road: after the cast is placed off-stage, before
@@ -257,3 +263,54 @@ def test_dog_lying_lowers_the_back_both_ways():
 def test_hands_mouth_both_ways():
     from pam import acting_poses as ap
     assert {"hands_mouth", "hands_mouth_left"} <= ap.names()
+
+
+# ── the Donkey's views ───────────────────────────────────────────────────
+
+def _metas(n):
+    return [s["_shot_meta"] for s in _scene(n) if "_shot_meta" in s]
+
+
+def test_four_shots_through_her_eyes():
+    pov = [(n, m["subject"]) for n in range(1, 7) for m in _metas(n)
+           if m.get("framing") == "pov"]
+    assert pov == [(1, "angel_pov+sword_pov"),
+                   (2, "balaam_back+balak_front"),
+                   (5, "Balak"), (6, "angel_pov")]
+    for n in (1, 2, 5, 6):
+        for m in _metas(n):
+            if m.get("framing") == "pov":
+                assert m["pov_from"] == "Donkey" and m["pov_angle"] == "low"
+                assert m["fit"] == "bounds"
+    bill = [m for m in _metas(5) if m.get("subject") == "itemized_bill"]
+    assert bill and bill[0]["framing"] == "insert"
+
+
+def test_the_stand_ins_are_in_the_cast():
+    side = json.loads((PROJECT / "pam_sidecar.json").read_text())
+    cast = side[0]["characters"]
+    assert {"balaam_back", "balak_front", "angel_pov"} <= set(cast)
+    # the back of Balaam's head: no name, dark hair
+    assert cast["balaam_back"]["style"]["head_label"] == ""
+
+
+@pytest.mark.parametrize("n,built,gone", [
+    (1, "angel_pov", "sword_pov"), (2, "balaam_back", "rv_tread7"),
+    (5, "itemized_bill", "itemized_bill"), (6, "angel_pov", "sword_pov")])
+def test_each_view_is_built_before_its_cut_and_gone_after(n, built, gone):
+    sc = list(_walk(_scene(n)))
+    marks = [i for i, s in enumerate(sc) if "_shot_meta" in s
+             and (s["_shot_meta"].get("framing") == "pov"
+                  or s["_shot_meta"].get("subject") == "itemized_bill")]
+    first = min(marks)
+    made = [i for i, s in enumerate(sc)
+            if (s.get("action") == "fade_in" and s.get("who") == built)
+            or (s.get("action") == "props" and built in s.get("items", {}))]
+    assert made and min(made) < first
+    removed = [i for i, s in enumerate(sc)
+               if s.get("action") == "remove_prop" and s.get("prop") == gone]
+    assert removed and min(removed) > first
+    # and on a set out of sight, 30 or more units above the stage
+    for s in sc:
+        if s.get("action") == "fade_in" and s.get("who") == built:
+            assert s["y"] >= 30

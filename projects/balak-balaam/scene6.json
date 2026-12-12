@@ -149,7 +149,7 @@
   "x": 1.6
  },
  {
-  "_comment": "# CUE s04_angel_again (2 steps): The Angel stands in the middle of the road, sword drawn. The Donkey stop"
+  "_comment": "# CUE s04_angel_again (5 steps): The Angel stands in the middle of the road, sword drawn. The Donkey stop"
  },
  {
   "action": "fade_in",
@@ -176,7 +176,83 @@
   ]
  },
  {
-  "_comment": "# CUE s04_hails (1 step): The Angel sheathes the sword and raises one hand, like someone hailing a"
+  "action": "props",
+  "rt": 0,
+  "items": {
+   "ra_plain": {
+    "type": "backdrop",
+    "x": 0.0,
+    "y": 29.0,
+    "width": 16.0,
+    "height": 3.0,
+    "color": "#e3d3a6",
+    "depth": -5
+   },
+   "ra_vines": {
+    "type": "backdrop",
+    "x": 0.0,
+    "y": 27.849999999999998,
+    "width": 16.0,
+    "height": 0.9,
+    "color": "#6f8f4e",
+    "depth": -4
+   },
+   "ra_ground": {
+    "type": "backdrop",
+    "x": 0.0,
+    "y": 25.4,
+    "width": 16.0,
+    "height": 4.0,
+    "color": "#cdb27c",
+    "depth": -5
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "angel_pov",
+  "rt": 0.1,
+  "x": 0.0,
+  "y": 30.0,
+  "pose": "point_front_r_up90"
+ },
+ {
+  "action": "props",
+  "rt": 0,
+  "items": {
+   "sword_pov": {
+    "type": "knife",
+    "blade_color": "#e8eef2",
+    "color": "#b8902a",
+    "attrs": {
+     "scale": 2.6
+    },
+    "attached": {
+     "to": "angel_pov",
+     "joint": "rwrist",
+     "by": "handle",
+     "angle": 90
+    }
+   }
+  }
+ },
+ {
+  "_subscene_marker": "scene6_shot02",
+  "_shot_meta": {
+   "framing": "pov",
+   "subject": "angel_pov",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.05,
+   "pov_from": "Donkey",
+   "pov_angle": "low"
+  }
+ },
+ {
+  "_comment": "# CUE s04_hails (1 step): The Donkey's view, looking up: the Angel sheathes the sword, smiles down"
  },
  {
   "action": "parallel",
@@ -217,11 +293,35 @@
     "action": "wait",
     "frames": 8,
     "at": 13
+   },
+   {
+    "action": "prop_transition",
+    "prop": "sword_pov",
+    "attached": {
+     "to": "angel_pov_sash",
+     "point": "side",
+     "mode": "in",
+     "angle": 80
+    },
+    "frames": 6
+   },
+   {
+    "action": "morph",
+    "who": "angel_pov",
+    "pose": "standing_front",
+    "frames": 5
+   },
+   {
+    "action": "morph",
+    "who": "angel_pov",
+    "pose": "point_front_l_up75",
+    "frames": 5,
+    "at": 8
    }
   ]
  },
  {
-  "_subscene_marker": "scene6_shot02",
+  "_subscene_marker": "scene6_shot03",
   "_shot_meta": {
    "framing": "medium",
    "subject": "Donkey+Angel",
@@ -250,7 +350,7 @@
   "bubble_scale": 0.5
  },
  {
-  "_subscene_marker": "scene6_shot03",
+  "_subscene_marker": "scene6_shot04",
   "_shot_meta": {
    "framing": "wide",
    "subject": "ensemble",
@@ -261,7 +361,32 @@
   }
  },
  {
-  "_comment": "# CUE s04_fade_out (3 steps): The Angel climbs onto her back. The Donkey trots off up the road and out"
+  "_comment": "# CUE s04_fade_out (8 steps): The Angel climbs onto her back. The Donkey trots off up the road and out"
+ },
+ {
+  "action": "fade_out",
+  "who": "angel_pov",
+  "rt": 0.05
+ },
+ {
+  "action": "remove_prop",
+  "prop": "sword_pov",
+  "rt": 0
+ },
+ {
+  "action": "remove_prop",
+  "prop": "ra_plain",
+  "rt": 0
+ },
+ {
+  "action": "remove_prop",
+  "prop": "ra_vines",
+  "rt": 0
+ },
+ {
+  "action": "remove_prop",
+  "prop": "ra_ground",
+  "rt": 0
  },
  {
   "action": "morph",

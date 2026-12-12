@@ -115,6 +115,37 @@ vines behind.  The Angel (`angel`, white robe, gold sash) holds a sword
   hailing a cab; he climbs on (`mount`) and she carries him off to the
   left; the closing credits, then the frame fades out.
 
+## The Donkey's views
+
+Four shots are seen through her eyes (`FRAMING=pov`, `FROM=Donkey`,
+`ANGLE=low`: looking up, the subject a little larger and its feet cut
+by the bottom of the frame), and one insert is what she reads:
+
+1. **Scene 1, the Angel** (`s00_angel_first`), after "Buckle your
+   seatbelt": he faces her, sword raised straight up.
+2. **Scene 2, up the steps** (`s01_pov_steps`), Day 1: Balaam's back as
+   he climbs a tread at a time, rising and growing smaller, toward
+   Balak at the top, arms crossed.
+3. **Scene 5, the bill** (`s04_bill`, an insert): the itemized bill,
+   fresh from her meter (a scroll with seven lines).  Then, after the
+   receipt flies (`s04_receipt_flies`), **Balak** far above on the
+   terrace, reading the same bill (`s04_receipt_face`), before she
+   trots off.
+4. **Scene 6, the Angel hailing her** (`s04_hails`): he sheathes the
+   sword and raises a hand.
+
+On the stage itself the Angel stands too close to her for a view that
+leaves her out, and there is no reverse angle up the steps, so each
+view is shot on a small set built out of sight, 30 units above the
+stage (40 for the bill), with stand-ins: `angel_pov` (the Angel facing
+her, with his own sword, `sword_pov`), `balaam_back` (Balaam from
+behind: dark hair, no name) and `balak_front`.  The set and its
+stand-ins are made at the end of the beat before the cut (`props` with
+`"rt": 0`, and `fade_in`), and taken away at the start of the beat
+after it.  Meanwhile the real cast does the same thing on the stage,
+off camera (the Angel appears or hails, Balaam climbs), so that the
+next shot finds them where the view left them.
+
 ## Title and credits
 
 Both are `on_screen_text` cards over the vineyard road (see the
@@ -126,7 +157,7 @@ fade, about 6 seconds (1.5 s in, 3 s held, 1.5 s out); the two URLs are
 in a smaller serif. Where Papyrus is not installed (most Linux
 machines), the cards fall back to Cinzel, then DejaVu Serif.
 
-1. *The Donkey and Balaam*
+1. *The Donkey and Balaam*, with "(a biblical comedy)" smaller below it
 2. Written by David Joyner, with AI assistance from Claude, ChatGPT and
    Gemini
 3. Directed and edited by David Joyner

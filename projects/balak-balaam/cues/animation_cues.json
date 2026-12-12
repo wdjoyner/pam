@@ -190,13 +190,21 @@
      "beat": "title",
      "lines": [
       "The Donkey",
-      "and Balaam"
+      "and Balaam",
+      {
+       "text": "(a biblical comedy)",
+       "font_size": 36,
+       "gap_before": 0.45
+      }
      ],
      "font_size": 80,
      "color": "#624224",
      "backing": false,
      "fade": "opacity",
-     "position": "upper_center",
+     "position": [
+      0.0,
+      1.2
+     ],
      "line_gap": 0.2,
      "rt_in": 1.5,
      "hold": 3.0,
@@ -1724,7 +1732,7 @@
   },
   "s01_balak_paces": {
    "scene": "scene2",
-   "note": "(Over the donkey's ears, up the steps.) Balak paces between his guards and stops facing the steps.",
+   "note": "(Over the donkey's ears, up the steps.) Balak paces between his guards and stops facing the steps.  (Then, out of sight 30 units above the stage, the reverse-angle set for the Donkey's view up the steps is built, with its stand-ins.)",
    "steps": [
     {
      "action": "parallel",
@@ -1751,30 +1759,310 @@
        "at": 38
       }
      ]
+    },
+    {
+     "action": "props",
+     "rt": 0,
+     "items": {
+      "rv_ground": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 25.7,
+       "width": 16.0,
+       "height": 3.4,
+       "color": "#cdb27c",
+       "depth": -5
+      },
+      "rv_terrace": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 29.08,
+       "width": 16.0,
+       "height": 3.36,
+       "color": "#c9b48e",
+       "depth": -5
+      },
+      "rv_plain": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 31.209999999999997,
+       "width": 16.0,
+       "height": 0.9,
+       "color": "#e3d3a6",
+       "depth": -5
+      },
+      "rv_riser0": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 27.55,
+       "width": 3.0,
+       "height": 0.3,
+       "color": "#a98f66",
+       "depth": -5
+      },
+      "rv_tread0": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 27.76,
+       "width": 3.0,
+       "height": 0.12,
+       "color": "#e0cda5",
+       "depth": -5
+      },
+      "rv_riser1": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 27.97,
+       "width": 2.88,
+       "height": 0.3,
+       "color": "#a98f66",
+       "depth": -5
+      },
+      "rv_tread1": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 28.18,
+       "width": 2.88,
+       "height": 0.12,
+       "color": "#e0cda5",
+       "depth": -5
+      },
+      "rv_riser2": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 28.39,
+       "width": 2.76,
+       "height": 0.3,
+       "color": "#a98f66",
+       "depth": -5
+      },
+      "rv_tread2": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 28.6,
+       "width": 2.76,
+       "height": 0.12,
+       "color": "#e0cda5",
+       "depth": -5
+      },
+      "rv_riser3": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 28.81,
+       "width": 2.64,
+       "height": 0.3,
+       "color": "#a98f66",
+       "depth": -5
+      },
+      "rv_tread3": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 29.02,
+       "width": 2.64,
+       "height": 0.12,
+       "color": "#e0cda5",
+       "depth": -5
+      },
+      "rv_riser4": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 29.23,
+       "width": 2.52,
+       "height": 0.3,
+       "color": "#a98f66",
+       "depth": -5
+      },
+      "rv_tread4": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 29.44,
+       "width": 2.52,
+       "height": 0.12,
+       "color": "#e0cda5",
+       "depth": -5
+      },
+      "rv_riser5": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 29.65,
+       "width": 2.4,
+       "height": 0.3,
+       "color": "#a98f66",
+       "depth": -5
+      },
+      "rv_tread5": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 29.86,
+       "width": 2.4,
+       "height": 0.12,
+       "color": "#e0cda5",
+       "depth": -5
+      },
+      "rv_riser6": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 30.07,
+       "width": 2.28,
+       "height": 0.3,
+       "color": "#a98f66",
+       "depth": -5
+      },
+      "rv_tread6": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 30.28,
+       "width": 2.28,
+       "height": 0.12,
+       "color": "#e0cda5",
+       "depth": -5
+      },
+      "rv_riser7": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 30.49,
+       "width": 2.16,
+       "height": 0.3,
+       "color": "#a98f66",
+       "depth": -5
+      },
+      "rv_tread7": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 30.7,
+       "width": 2.16,
+       "height": 0.12,
+       "color": "#e0cda5",
+       "depth": -5
+      }
+     }
+    },
+    {
+     "action": "fade_in",
+     "who": "balak_front",
+     "rt": 0.1,
+     "x": 0.55,
+     "y": 33.36,
+     "pose": "arms_crossed_front"
+    },
+    {
+     "action": "fade_in",
+     "who": "balaam_back",
+     "rt": 0.1,
+     "x": 0.0,
+     "y": 30.0,
+     "pose": "standing_front"
     }
    ]
   },
   "s01_climbs_steps": {
    "scene": "scene2",
-   "note": "Balaam climbs the steps (climb), Kemuel and Zophar walk in behind him and climb after him; Balaam bows low to the king.",
+   "note": "(After the cut from the Donkey's view: the reverse-angle set and its stand-ins go at once.) Balaam is at the top; Kemuel and Zophar climb after him; Balaam bows low to the king.",
    "steps": [
     {
-     "action": "parallel",
-     "id": "s01_enter",
-     "do": [
-      {
-       "action": "walk_to",
-       "who": "zophar",
-       "x": -6.4,
-       "frames": 10
-      },
-      {
-       "action": "walk_to",
-       "who": "kemuel",
-       "x": -5.6,
-       "frames": 10
-      }
-     ]
+     "action": "fade_out",
+     "who": "balaam_back",
+     "rt": 0.05
+    },
+    {
+     "action": "fade_out",
+     "who": "balak_front",
+     "rt": 0.05
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_ground",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_terrace",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_plain",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_riser0",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_tread0",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_riser1",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_tread1",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_riser2",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_tread2",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_riser3",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_tread3",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_riser4",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_tread4",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_riser5",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_tread5",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_riser6",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_tread6",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_riser7",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_tread7",
+     "rt": 0
     },
     {
      "action": "parallel",
@@ -1782,20 +2070,14 @@
      "do": [
       {
        "action": "climb",
-       "who": "balaam",
-       "prop": "steps"
-      },
-      {
-       "action": "climb",
        "who": "kemuel",
-       "prop": "steps",
-       "at": 14
+       "prop": "steps"
       },
       {
        "action": "climb",
        "who": "zophar",
        "prop": "steps",
-       "at": 30
+       "at": 16
       }
      ]
     },
@@ -4189,7 +4471,7 @@
   },
   "s04_receipt": {
    "scene": "scene5",
-   "note": "A shake of her head (down, then up) and the meter's flag snaps down against the wall (its state stopped); the receipt shoots out and flies toward the terrace (produce), landing on Balak's face off screen.",
+   "note": "A shake of her head (down, then up) and the meter's flag snaps down against the wall (its state stopped).  (Then, out of sight 40 units above the stage, the itemized bill for the insert.)",
    "steps": [
     {
      "action": "parallel",
@@ -4235,13 +4517,28 @@
      ]
     },
     {
-     "action": "produce",
-     "prop": "receipt",
-     "from": "meter",
-     "to": "balak",
-     "socket": "head",
-     "spin": 360,
-     "frames_fly": 24
+     "action": "props",
+     "rt": 0,
+     "items": {
+      "itemized_bill": {
+       "type": "scroll",
+       "x": -1.05,
+       "y": 40.0,
+       "state": "unrolled",
+       "attrs": {
+        "scale": 3.0
+       },
+       "text": [
+        "DONKEY TAXI - ITEMIZED BILL",
+        "4 days of priestly service",
+        "21 bulls, 21 rams (catering)",
+        "Waiting time: 4 days",
+        "Angel in the road: surcharge",
+        "Parking: see Guard 1",
+        "TOTAL: BILL IT TO THE MOABITES"
+       ]
+      }
+     }
     }
    ]
   },
@@ -4258,7 +4555,7 @@
   },
   "s04_receipt_face": {
    "scene": "scene5",
-   "note": "The receipt on his face; he peels it off, stares at the fare, and hops on his bare foot, waving it and the card at the sky.",
+   "note": "(The Donkey's view, looking up.) The receipt on his face; he peels it off, stares at the fare, and hops on his bare foot, waving it and the card at the sky.",
    "steps": [
     {
      "action": "wait",
@@ -4472,7 +4769,7 @@
   },
   "s00_stops": {
    "scene": "scene1",
-   "note": "(The medium on the donkey.) She stops dead; her ears go flat.",
+   "note": "(The medium on the donkey.) She stops dead; her ears go flat.  (Then, out of sight 30 units above the stage, a stretch of road with the Angel's stand-in (angel_pov) and his sword, for the Donkey's view of him.)",
    "steps": [
     {
      "action": "parallel",
@@ -4490,12 +4787,73 @@
        "beat": "ears_flat"
       }
      ]
+    },
+    {
+     "action": "props",
+     "rt": 0,
+     "items": {
+      "ra_plain": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 29.0,
+       "width": 16.0,
+       "height": 3.0,
+       "color": "#e3d3a6",
+       "depth": -5
+      },
+      "ra_vines": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 27.849999999999998,
+       "width": 16.0,
+       "height": 0.9,
+       "color": "#6f8f4e",
+       "depth": -4
+      },
+      "ra_ground": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 25.4,
+       "width": 16.0,
+       "height": 4.0,
+       "color": "#cdb27c",
+       "depth": -5
+      }
+     }
+    },
+    {
+     "action": "fade_in",
+     "who": "angel_pov",
+     "rt": 0.1,
+     "x": 0.0,
+     "y": 30.0,
+     "pose": "point_front_r_up90"
+    },
+    {
+     "action": "props",
+     "rt": 0,
+     "items": {
+      "sword_pov": {
+       "type": "knife",
+       "blade_color": "#e8eef2",
+       "color": "#b8902a",
+       "attrs": {
+        "scale": 2.6
+       },
+       "attached": {
+        "to": "angel_pov",
+        "joint": "rwrist",
+        "by": "handle",
+        "angle": 90
+       }
+      }
+     }
     }
    ]
   },
   "s00_angel_first": {
    "scene": "scene1",
-   "note": "(Over her ears.) The Angel in the road ahead, tall, in white, his sword held out at her.",
+   "note": "(The Donkey's view, looking up: the stand-in, facing her, sword raised straight up; the real Angel appears on the road below, off camera.)",
    "steps": [
     {
      "action": "fade_in",
@@ -4513,8 +4871,33 @@
   },
   "s00_swerve": {
    "scene": "scene1",
-   "note": "(The wide shot.) The men see nothing.  She shies: her head flies up and she backs away off the road (trot_to, backward); Balaam is thrown back in the saddle.",
+   "note": "(The stand-in and its road go at once.) (The wide shot.) The men see nothing.  She shies: her head flies up and she backs away off the road (trot_to, backward); Balaam is thrown back in the saddle.",
    "steps": [
+    {
+     "action": "fade_out",
+     "who": "angel_pov",
+     "rt": 0.05
+    },
+    {
+     "action": "remove_prop",
+     "prop": "sword_pov",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "ra_plain",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "ra_vines",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "ra_ground",
+     "rt": 0
+    },
     {
      "action": "parallel",
      "id": "s00_swerve",
@@ -5140,7 +5523,7 @@
   },
   "s04_angel_again": {
    "scene": "scene6",
-   "note": "The Angel in the road, sword held out; she stops dead, ears flat, exactly as before.",
+   "note": "The Angel in the road, sword held out; she stops dead, ears flat, exactly as before.  (Then the stand-in's road, as in the cold open.)",
    "steps": [
     {
      "action": "fade_in",
@@ -5165,12 +5548,73 @@
        "beat": "as_before"
       }
      ]
+    },
+    {
+     "action": "props",
+     "rt": 0,
+     "items": {
+      "ra_plain": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 29.0,
+       "width": 16.0,
+       "height": 3.0,
+       "color": "#e3d3a6",
+       "depth": -5
+      },
+      "ra_vines": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 27.849999999999998,
+       "width": 16.0,
+       "height": 0.9,
+       "color": "#6f8f4e",
+       "depth": -4
+      },
+      "ra_ground": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 25.4,
+       "width": 16.0,
+       "height": 4.0,
+       "color": "#cdb27c",
+       "depth": -5
+      }
+     }
+    },
+    {
+     "action": "fade_in",
+     "who": "angel_pov",
+     "rt": 0.1,
+     "x": 0.0,
+     "y": 30.0,
+     "pose": "point_front_r_up90"
+    },
+    {
+     "action": "props",
+     "rt": 0,
+     "items": {
+      "sword_pov": {
+       "type": "knife",
+       "blade_color": "#e8eef2",
+       "color": "#b8902a",
+       "attrs": {
+        "scale": 2.6
+       },
+       "attached": {
+        "to": "angel_pov",
+        "joint": "rwrist",
+        "by": "handle",
+        "angle": 90
+       }
+      }
+     }
     }
    ]
   },
   "s04_hails": {
    "scene": "scene6",
-   "note": "He sheathes the sword (into his sash) and raises one hand, hailing a cab.",
+   "note": "(The Donkey's view, looking up: the stand-in sheathes the sword and raises one hand, hailing a cab; the real Angel does the same on the road, off camera.)",
    "steps": [
     {
      "action": "parallel",
@@ -5211,6 +5655,30 @@
        "action": "wait",
        "frames": 8,
        "at": 13
+      },
+      {
+       "action": "prop_transition",
+       "prop": "sword_pov",
+       "attached": {
+        "to": "angel_pov_sash",
+        "point": "side",
+        "mode": "in",
+        "angle": 80
+       },
+       "frames": 6
+      },
+      {
+       "action": "morph",
+       "who": "angel_pov",
+       "pose": "standing_front",
+       "frames": 5
+      },
+      {
+       "action": "morph",
+       "who": "angel_pov",
+       "pose": "point_front_l_up75",
+       "frames": 5,
+       "at": 8
       }
      ]
     }
@@ -5220,6 +5688,31 @@
    "scene": "scene6",
    "note": "He climbs onto her back (mount) and she trots off up the road, out of sight.  The closing credits follow (scene6 'after'), then FADE OUT.",
    "steps": [
+    {
+     "action": "fade_out",
+     "who": "angel_pov",
+     "rt": 0.05
+    },
+    {
+     "action": "remove_prop",
+     "prop": "sword_pov",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "ra_plain",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "ra_vines",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "ra_ground",
+     "rt": 0
+    },
     {
      "action": "morph",
      "who": "angel",
@@ -5259,6 +5752,222 @@
      "frames_out": 3,
      "side": "right",
      "bubble_scale": 0.5
+    }
+   ]
+  },
+  "s01_pov_steps": {
+   "scene": "scene2",
+   "note": "(The Donkey's view from the foot of the steps, looking up: a reverse angle, built 30 units above the stage, with stand-ins.) Balaam's back (balaam_back) climbs the frontal steps, a tread every five frames, rising and growing smaller as he goes, toward Balak (balak_front, arms crossed) at the top.  Meanwhile, off camera on the stage, the associates walk in and the real Balaam climbs, so that the wide shot that follows finds him at the top.",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01_pov_climb",
+     "do": [
+      {
+       "action": "walk_to",
+       "who": "zophar",
+       "x": -6.4,
+       "frames": 10
+      },
+      {
+       "action": "walk_to",
+       "who": "kemuel",
+       "x": -5.6,
+       "frames": 10
+      },
+      {
+       "action": "climb",
+       "who": "balaam",
+       "prop": "steps"
+      },
+      {
+       "action": "morph",
+       "who": "balaam_back",
+       "pose": "climb_front_l",
+       "dy": 0.42,
+       "frames": 4,
+       "at": 4,
+       "dx": -0.06
+      },
+      {
+       "action": "scale",
+       "who": "balaam_back",
+       "sy": 0.475,
+       "sx": 0.475,
+       "anchor": "lankle",
+       "frames": 1,
+       "at": 8
+      },
+      {
+       "action": "morph",
+       "who": "balaam_back",
+       "pose": "climb_front_r",
+       "dy": 0.42,
+       "frames": 4,
+       "at": 9,
+       "dx": -0.06
+      },
+      {
+       "action": "scale",
+       "who": "balaam_back",
+       "sy": 0.45,
+       "sx": 0.45,
+       "anchor": "lankle",
+       "frames": 1,
+       "at": 13
+      },
+      {
+       "action": "morph",
+       "who": "balaam_back",
+       "pose": "climb_front_l",
+       "dy": 0.42,
+       "frames": 4,
+       "at": 14,
+       "dx": -0.06
+      },
+      {
+       "action": "scale",
+       "who": "balaam_back",
+       "sy": 0.425,
+       "sx": 0.425,
+       "anchor": "lankle",
+       "frames": 1,
+       "at": 18
+      },
+      {
+       "action": "morph",
+       "who": "balaam_back",
+       "pose": "climb_front_r",
+       "dy": 0.42,
+       "frames": 4,
+       "at": 19,
+       "dx": -0.06
+      },
+      {
+       "action": "scale",
+       "who": "balaam_back",
+       "sy": 0.4,
+       "sx": 0.4,
+       "anchor": "lankle",
+       "frames": 1,
+       "at": 23
+      },
+      {
+       "action": "morph",
+       "who": "balaam_back",
+       "pose": "climb_front_l",
+       "dy": 0.42,
+       "frames": 4,
+       "at": 24,
+       "dx": -0.06
+      },
+      {
+       "action": "scale",
+       "who": "balaam_back",
+       "sy": 0.375,
+       "sx": 0.375,
+       "anchor": "lankle",
+       "frames": 1,
+       "at": 28
+      },
+      {
+       "action": "morph",
+       "who": "balaam_back",
+       "pose": "climb_front_r",
+       "dy": 0.42,
+       "frames": 4,
+       "at": 29,
+       "dx": -0.06
+      },
+      {
+       "action": "scale",
+       "who": "balaam_back",
+       "sy": 0.35,
+       "sx": 0.35,
+       "anchor": "lankle",
+       "frames": 1,
+       "at": 33
+      },
+      {
+       "action": "morph",
+       "who": "balaam_back",
+       "pose": "climb_front_l",
+       "dy": 0.42,
+       "frames": 4,
+       "at": 34,
+       "dx": -0.06
+      },
+      {
+       "action": "scale",
+       "who": "balaam_back",
+       "sy": 0.325,
+       "sx": 0.325,
+       "anchor": "lankle",
+       "frames": 1,
+       "at": 38
+      },
+      {
+       "action": "morph",
+       "who": "balaam_back",
+       "pose": "climb_front_r",
+       "dy": 0.42,
+       "frames": 4,
+       "at": 39,
+       "dx": -0.06
+      },
+      {
+       "action": "scale",
+       "who": "balaam_back",
+       "sy": 0.3,
+       "sx": 0.3,
+       "anchor": "lankle",
+       "frames": 1,
+       "at": 43
+      },
+      {
+       "action": "morph",
+       "who": "balaam_back",
+       "pose": "standing_front",
+       "frames": 4,
+       "at": 44
+      },
+      {
+       "action": "wait",
+       "frames": 56,
+       "beat": "up_the_steps"
+      }
+     ]
+    }
+   ]
+  },
+  "s04_bill": {
+   "scene": "scene5",
+   "note": "(The Donkey's view: an insert, on a scroll set 40 units above the stage.) The itemized bill, fresh from her meter.",
+   "steps": [
+    {
+     "action": "wait",
+     "frames": 48,
+     "beat": "reads_the_bill"
+    }
+   ]
+  },
+  "s04_receipt_flies": {
+   "scene": "scene5",
+   "note": "(The insert's scroll goes at once.) The receipt shoots out and flies toward the terrace (produce), landing on Balak's face off screen.",
+   "steps": [
+    {
+     "action": "remove_prop",
+     "prop": "itemized_bill",
+     "rt": 0
+    },
+    {
+     "action": "produce",
+     "prop": "receipt",
+     "from": "meter",
+     "to": "balak",
+     "socket": "head",
+     "spin": 360,
+     "frames_fly": 24
     }
    ]
   }

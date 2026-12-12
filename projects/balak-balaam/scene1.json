@@ -186,13 +186,21 @@
   "beat": "title",
   "lines": [
    "The Donkey",
-   "and Balaam"
+   "and Balaam",
+   {
+    "text": "(a biblical comedy)",
+    "font_size": 36,
+    "gap_before": 0.45
+   }
   ],
   "font_size": 80,
   "color": "#624224",
   "backing": false,
   "fade": "opacity",
-  "position": "upper_center",
+  "position": [
+   0.0,
+   1.2
+  ],
   "line_gap": 0.2,
   "rt_in": 1.5,
   "hold": 3.0,
@@ -256,7 +264,7 @@
   }
  },
  {
-  "_comment": "# CUE s00_stops (1 step): The Donkey stops dead. Her ears go flat."
+  "_comment": "# CUE s00_stops (4 steps): The Donkey stops dead. Her ears go flat."
  },
  {
   "action": "parallel",
@@ -276,6 +284,67 @@
   ]
  },
  {
+  "action": "props",
+  "rt": 0,
+  "items": {
+   "ra_plain": {
+    "type": "backdrop",
+    "x": 0.0,
+    "y": 29.0,
+    "width": 16.0,
+    "height": 3.0,
+    "color": "#e3d3a6",
+    "depth": -5
+   },
+   "ra_vines": {
+    "type": "backdrop",
+    "x": 0.0,
+    "y": 27.849999999999998,
+    "width": 16.0,
+    "height": 0.9,
+    "color": "#6f8f4e",
+    "depth": -4
+   },
+   "ra_ground": {
+    "type": "backdrop",
+    "x": 0.0,
+    "y": 25.4,
+    "width": 16.0,
+    "height": 4.0,
+    "color": "#cdb27c",
+    "depth": -5
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "angel_pov",
+  "rt": 0.1,
+  "x": 0.0,
+  "y": 30.0,
+  "pose": "point_front_r_up90"
+ },
+ {
+  "action": "props",
+  "rt": 0,
+  "items": {
+   "sword_pov": {
+    "type": "knife",
+    "blade_color": "#e8eef2",
+    "color": "#b8902a",
+    "attrs": {
+     "scale": 2.6
+    },
+    "attached": {
+     "to": "angel_pov",
+     "joint": "rwrist",
+     "by": "handle",
+     "angle": 90
+    }
+   }
+  }
+ },
+ {
   "action": "say",
   "who": "donkey",
   "text": "Buckle your seatbelt, Mr. Balaam.",
@@ -286,18 +355,20 @@
  {
   "_subscene_marker": "scene1_shot03",
   "_shot_meta": {
-   "framing": "ots-left",
-   "subject": "Donkey+Angel",
+   "framing": "pov",
+   "subject": "angel_pov+sword_pov",
    "move": "static",
    "transition": "cut",
    "lighting": null,
    "freeform": false,
    "fit": "bounds",
-   "margin": 0.2
+   "margin": 0.05,
+   "pov_from": "Donkey",
+   "pov_angle": "low"
   }
  },
  {
-  "_comment": "# CUE s00_angel_first (2 steps): Over her ears: an ANGEL stands in the middle of the road, tall and shini"
+  "_comment": "# CUE s00_angel_first (2 steps): The Donkey's view, looking up: an ANGEL towers over her in the middle of"
  },
  {
   "action": "fade_in",
@@ -323,7 +394,32 @@
   }
  },
  {
-  "_comment": "# CUE s00_swerve (1 step): Balaam, Zophar and Kemuel see nothing. The Donkey swerves off the road i"
+  "_comment": "# CUE s00_swerve (6 steps): Balaam, Zophar and Kemuel see nothing. The Donkey swerves off the road i"
+ },
+ {
+  "action": "fade_out",
+  "who": "angel_pov",
+  "rt": 0.05
+ },
+ {
+  "action": "remove_prop",
+  "prop": "sword_pov",
+  "rt": 0
+ },
+ {
+  "action": "remove_prop",
+  "prop": "ra_plain",
+  "rt": 0
+ },
+ {
+  "action": "remove_prop",
+  "prop": "ra_vines",
+  "rt": 0
+ },
+ {
+  "action": "remove_prop",
+  "prop": "ra_ground",
+  "rt": 0
  },
  {
   "action": "parallel",

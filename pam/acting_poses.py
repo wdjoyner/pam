@@ -101,6 +101,20 @@ ACTING_POSES = {
         "rwrist": ("rshoulder", 0.36, 0.70),
         "lwrist": ("lshoulder", 0.42, 0.64),
         "head":   ("head", -0.03, 0.03)}},
+    # climbing a flight of steps, seen from in front or from behind
+    # (The Donkey and Balaam, the Donkey's view up the steps): one knee
+    # raised onto the next tread (the thigh foreshortened), the other
+    # arm swung up; alternate them with "morph" and "dy"
+    "climb_front_l": {"base": "standing_front", "set": {
+        "lknee":  ("abs", -0.55, -0.95),
+        "lankle": ("abs", -0.55, -1.75),
+        "rwrist": ("abs", 1.30, 0.25),
+        "lwrist": ("abs", -1.45, -0.35)}},
+    "climb_front_r": {"base": "standing_front", "set": {
+        "rknee":  ("abs", 0.55, -0.95),
+        "rankle": ("abs", 0.55, -1.75),
+        "lwrist": ("abs", -1.30, 0.25),
+        "rwrist": ("abs", 1.45, -0.35)}},
     # a thumb over the shoulder, at the way out behind him: "Come on."
     "thumb_back": {"base": "standing_side", "set": {
         "rwrist": ("rshoulder", -0.55, 0.40)}},

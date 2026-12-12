@@ -396,6 +396,135 @@
           }
         ],
         "torso_color": "#fbf8ee"
+      },
+      "balaam_back": {
+        "figure_type": "human",
+        "build": "medium",
+        "gender": "male",
+        "pose": "standing_front",
+        "scale": {
+          "sy": 0.5,
+          "sx": 0.5,
+          "anchor": "lankle"
+        },
+        "offset": [
+          0.0,
+          30.0,
+          0
+        ],
+        "style": {
+          "head_label": "",
+          "edge_color": "#b07d48",
+          "edge_width": 4.0,
+          "node_color": "#a67c52",
+          "node_stroke": "#e0bc94",
+          "head_color": "#3b2a1a",
+          "head_stroke": "#2a1d12",
+          "highlight_color": "#e0bc94"
+        },
+        "outfit": "seer",
+        "torso_color": "#6c3483",
+        "_comment": "Balaam seen from behind (the back of his head: dark hair, no name), climbing the steps in the Donkey's view up them (scene2, s01_pov_steps); a stand-in on the reverse-angle set built above the stage."
+      },
+      "balak_front": {
+        "figure_type": "human",
+        "build": "narrow",
+        "gender": "male",
+        "pose": "standing_front",
+        "scale": {
+          "sy": 0.24,
+          "sx": 0.24,
+          "anchor": "lankle"
+        },
+        "offset": [
+          0.55,
+          33.36,
+          0
+        ],
+        "style": {
+          "head_label": "Balak",
+          "edge_color": "#b07d48",
+          "edge_width": 4.0,
+          "node_color": "#a67c52",
+          "node_stroke": "#e0bc94",
+          "head_color": "#c69c6d",
+          "head_stroke": "#5a3b22",
+          "highlight_color": "#e0bc94"
+        },
+        "outfit": [
+          {
+            "type": "robe",
+            "color": "#5b2c6f"
+          },
+          {
+            "type": "sleeves",
+            "style": "long",
+            "color": "#5b2c6f"
+          },
+          {
+            "type": "sash",
+            "color": "#d4ac0d"
+          },
+          {
+            "type": "crown",
+            "color": "#e0b030"
+          },
+          {
+            "type": "sandals",
+            "color": "#7a5230"
+          },
+          {
+            "type": "cape",
+            "color": "#b03040"
+          }
+        ],
+        "follow": true,
+        "torso_color": "#5b2c6f",
+        "_comment": "Balak at the top of the steps, facing down them, in the Donkey's view up them (scene2, s01_pov_steps); a stand-in on the reverse-angle set."
+      },
+      "angel_pov": {
+        "figure_type": "human",
+        "build": "medium",
+        "gender": "male",
+        "pose": "standing_front",
+        "scale": {
+          "sy": 0.62,
+          "sx": 0.62,
+          "anchor": "lankle"
+        },
+        "offset": [
+          0.0,
+          30.0,
+          0
+        ],
+        "style": {
+          "head_label": "Angel",
+          "edge_color": "#e9d7a8",
+          "edge_width": 4.0,
+          "node_color": "#e9d7a8",
+          "node_stroke": "#fff6dc",
+          "head_color": "#f3dfb8",
+          "head_stroke": "#c9a24a",
+          "highlight_color": "#fff6dc",
+          "bubble_text_color": "#5a400c"
+        },
+        "outfit": [
+          {
+            "type": "robe",
+            "color": "#fbf8ee"
+          },
+          {
+            "type": "sleeves",
+            "style": "long",
+            "color": "#fbf8ee"
+          },
+          {
+            "type": "sash",
+            "color": "#e2b93b"
+          }
+        ],
+        "torso_color": "#fbf8ee",
+        "_comment": "The Angel as the Donkey sees him, facing her, from below (scene1 s00_angel_first, scene6 s04_hails); a stand-in on a stretch of road built above the stage, where nothing of her is in view."
       }
     }
   },
@@ -1555,6 +1684,260 @@
             },
             "size": 0.207
           },
+          "balaam_back_tunic": {
+            "type": "tunic",
+            "state": "worn",
+            "attached": {
+              "to": "balaam_back",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.5,
+            "layer": 0
+          },
+          "balaam_back_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balaam_back",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balaam_back",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.065
+          },
+          "balaam_back_sash": {
+            "type": "sash",
+            "state": "worn",
+            "attached": {
+              "to": "balaam_back",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.23
+          },
+          "balaam_back_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balaam_back",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balaam_back",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.15
+          },
+          "balak_front_robe": {
+            "type": "robe",
+            "state": "worn",
+            "attached": {
+              "to": "balak_front",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.24,
+            "layer": 0
+          },
+          "balak_front_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balak_front",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balak_front",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.0312
+          },
+          "balak_front_sash": {
+            "type": "sash",
+            "state": "worn",
+            "attached": {
+              "to": "balak_front",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.1104
+          },
+          "balak_front_crown": {
+            "type": "crown",
+            "state": "worn",
+            "attached": {
+              "to": "balak_front",
+              "kind": "character",
+              "socket": "head_top",
+              "joint": "head",
+              "mode": "worn",
+              "grip": "bottom",
+              "by": "bottom"
+            },
+            "size": 0.416
+          },
+          "balak_front_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balak_front",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balak_front",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.072
+          },
+          "balak_front_cape": {
+            "type": "cape",
+            "state": "worn",
+            "attached": {
+              "to": "balak_front",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.24,
+            "layer": 1
+          },
+          "angel_pov_robe": {
+            "type": "robe",
+            "state": "worn",
+            "attached": {
+              "to": "angel_pov",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.62,
+            "layer": 0
+          },
+          "angel_pov_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "angel_pov",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "angel_pov",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.0806
+          },
+          "angel_pov_sash": {
+            "type": "sash",
+            "state": "worn",
+            "attached": {
+              "to": "angel_pov",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.2852
+          },
           "stand_wall": {
             "type": "wall",
             "attached": {
@@ -2412,6 +2795,260 @@
               "notch": 0
             },
             "size": 0.207
+          },
+          "balaam_back_tunic": {
+            "type": "tunic",
+            "state": "worn",
+            "attached": {
+              "to": "balaam_back",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.5,
+            "layer": 0
+          },
+          "balaam_back_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balaam_back",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balaam_back",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.065
+          },
+          "balaam_back_sash": {
+            "type": "sash",
+            "state": "worn",
+            "attached": {
+              "to": "balaam_back",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.23
+          },
+          "balaam_back_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balaam_back",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balaam_back",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.15
+          },
+          "balak_front_robe": {
+            "type": "robe",
+            "state": "worn",
+            "attached": {
+              "to": "balak_front",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.24,
+            "layer": 0
+          },
+          "balak_front_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balak_front",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balak_front",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.0312
+          },
+          "balak_front_sash": {
+            "type": "sash",
+            "state": "worn",
+            "attached": {
+              "to": "balak_front",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.1104
+          },
+          "balak_front_crown": {
+            "type": "crown",
+            "state": "worn",
+            "attached": {
+              "to": "balak_front",
+              "kind": "character",
+              "socket": "head_top",
+              "joint": "head",
+              "mode": "worn",
+              "grip": "bottom",
+              "by": "bottom"
+            },
+            "size": 0.416
+          },
+          "balak_front_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balak_front",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balak_front",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.072
+          },
+          "balak_front_cape": {
+            "type": "cape",
+            "state": "worn",
+            "attached": {
+              "to": "balak_front",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.24,
+            "layer": 1
+          },
+          "angel_pov_robe": {
+            "type": "robe",
+            "state": "worn",
+            "attached": {
+              "to": "angel_pov",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.62,
+            "layer": 0
+          },
+          "angel_pov_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "angel_pov",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "angel_pov",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.0806
+          },
+          "angel_pov_sash": {
+            "type": "sash",
+            "state": "worn",
+            "attached": {
+              "to": "angel_pov",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.2852
           },
           "stand_wall": {
             "type": "wall",
@@ -3271,6 +3908,260 @@
             },
             "size": 0.207
           },
+          "balaam_back_tunic": {
+            "type": "tunic",
+            "state": "worn",
+            "attached": {
+              "to": "balaam_back",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.5,
+            "layer": 0
+          },
+          "balaam_back_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balaam_back",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balaam_back",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.065
+          },
+          "balaam_back_sash": {
+            "type": "sash",
+            "state": "worn",
+            "attached": {
+              "to": "balaam_back",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.23
+          },
+          "balaam_back_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balaam_back",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balaam_back",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.15
+          },
+          "balak_front_robe": {
+            "type": "robe",
+            "state": "worn",
+            "attached": {
+              "to": "balak_front",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.24,
+            "layer": 0
+          },
+          "balak_front_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balak_front",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balak_front",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.0312
+          },
+          "balak_front_sash": {
+            "type": "sash",
+            "state": "worn",
+            "attached": {
+              "to": "balak_front",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.1104
+          },
+          "balak_front_crown": {
+            "type": "crown",
+            "state": "worn",
+            "attached": {
+              "to": "balak_front",
+              "kind": "character",
+              "socket": "head_top",
+              "joint": "head",
+              "mode": "worn",
+              "grip": "bottom",
+              "by": "bottom"
+            },
+            "size": 0.416
+          },
+          "balak_front_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balak_front",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balak_front",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.072
+          },
+          "balak_front_cape": {
+            "type": "cape",
+            "state": "worn",
+            "attached": {
+              "to": "balak_front",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.24,
+            "layer": 1
+          },
+          "angel_pov_robe": {
+            "type": "robe",
+            "state": "worn",
+            "attached": {
+              "to": "angel_pov",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.62,
+            "layer": 0
+          },
+          "angel_pov_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "angel_pov",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "angel_pov",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.0806
+          },
+          "angel_pov_sash": {
+            "type": "sash",
+            "state": "worn",
+            "attached": {
+              "to": "angel_pov",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.2852
+          },
           "stand_wall": {
             "type": "wall",
             "attached": {
@@ -4127,6 +5018,260 @@
               "notch": 0
             },
             "size": 0.207
+          },
+          "balaam_back_tunic": {
+            "type": "tunic",
+            "state": "worn",
+            "attached": {
+              "to": "balaam_back",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.5,
+            "layer": 0
+          },
+          "balaam_back_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balaam_back",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balaam_back",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.065
+          },
+          "balaam_back_sash": {
+            "type": "sash",
+            "state": "worn",
+            "attached": {
+              "to": "balaam_back",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.23
+          },
+          "balaam_back_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balaam_back",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balaam_back",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.15
+          },
+          "balak_front_robe": {
+            "type": "robe",
+            "state": "worn",
+            "attached": {
+              "to": "balak_front",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.24,
+            "layer": 0
+          },
+          "balak_front_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balak_front",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balak_front",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.0312
+          },
+          "balak_front_sash": {
+            "type": "sash",
+            "state": "worn",
+            "attached": {
+              "to": "balak_front",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.1104
+          },
+          "balak_front_crown": {
+            "type": "crown",
+            "state": "worn",
+            "attached": {
+              "to": "balak_front",
+              "kind": "character",
+              "socket": "head_top",
+              "joint": "head",
+              "mode": "worn",
+              "grip": "bottom",
+              "by": "bottom"
+            },
+            "size": 0.416
+          },
+          "balak_front_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balak_front",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "balak_front",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.072
+          },
+          "balak_front_cape": {
+            "type": "cape",
+            "state": "worn",
+            "attached": {
+              "to": "balak_front",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.24,
+            "layer": 1
+          },
+          "angel_pov_robe": {
+            "type": "robe",
+            "state": "worn",
+            "attached": {
+              "to": "angel_pov",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.62,
+            "layer": 0
+          },
+          "angel_pov_sleeves": {
+            "type": "sleeves",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "angel_pov",
+                  "kind": "character",
+                  "socket": "shoulder_l",
+                  "joint": "lshoulder",
+                  "mode": "worn"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "angel_pov",
+                  "kind": "character",
+                  "socket": "shoulder_r",
+                  "joint": "rshoulder",
+                  "mode": "worn"
+                }
+              }
+            },
+            "size": 0.0806
+          },
+          "angel_pov_sash": {
+            "type": "sash",
+            "state": "worn",
+            "attached": {
+              "to": "angel_pov",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.2852
           },
           "stand_wall": {
             "type": "wall",

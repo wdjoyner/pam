@@ -3125,8 +3125,13 @@ Supported values in the code:
 - `ots-right`
 - `oneshot`
 - `insert`
+- `pov`
 
 These map to internal frame widths and center heights.
+
+A `pov` shot (point of view) is fitted from its subject, like a shot with `margin`, and then moved by `pov_angle`: `low` (looking up: the frame 0.85 as wide, the top of the subject just inside the top edge, its feet cut off), `high` (looking down: the subject at the bottom of the frame) or `level` (as fitted). `pov_from` names the viewer; it is recorded, not drawn. In a screenplay: `[[ CAMERA: FRAMING=pov | SUBJECT=Angel | FROM=Donkey | ANGLE=low | MARGIN=0.1 ]]`. See `pam/shot_targets.pov_frame`.
+
+For a view the stage cannot give (the viewer in the way, or a reverse angle such as up a flight of steps), build a small set out of sight of the stage, 30 or more units above it, with stand-ins in the cast, before the cut, and take it away after the next cut; a `props` step with `"rt": 0` puts props there at once. Each Donkey's view in `projects/balak-balaam` is done this way.
 
 ## `move`
 
