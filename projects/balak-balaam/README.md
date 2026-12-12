@@ -123,7 +123,29 @@ vines behind.  The Angel (`angel`, white robe, gold sash) holds a sword
 * Scene 8: she trots in alone from the right, going home.  The Angel in
   the road; she stops; he puts the sword in his sash and raises a hand,
   hailing a cab; he climbs on (`mount`) and she carries him off to the
-  left; the frame fades out.
+  left; the closing credits, then the frame fades out.
+
+## Title and credits
+
+Both are `on_screen_text` cards over the vineyard road (see the
+player manual), in the cues file's `scenes` block: the title at the end
+of scene 1's `before` (the cast is placed off-stage, the road is empty),
+the credits in scene 8's `after`, followed by the fade to black. Each
+card is Papyrus in dark bronze (`#624224`), no backing, a plain opacity
+fade, about 6 seconds (1.5 s in, 3 s held, 1.5 s out); the two URLs are
+in a smaller serif. Where Papyrus is not installed (most Linux
+machines), the cards fall back to Cinzel, then DejaVu Serif.
+
+1. *The Donkey and Balaam*
+2. Written by David Joyner, with AI assistance from Claude, ChatGPT and
+   Gemini
+3. Directed and edited by David Joyner
+4. Based on Numbers 22–24
+5. Animated with PAM (Pose And Motion), https://github.com/wdjoyner/pam
+6. Rendered with Manim Community, https://www.manim.community/
+
+To change the wording, edit the cards in `cues/animation_cues.json` and
+recompile (`fountain2pam.py --project projects/balak-balaam`).
 
 ## Continuity
 
