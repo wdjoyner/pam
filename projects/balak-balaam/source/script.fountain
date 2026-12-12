@@ -48,6 +48,9 @@ The road narrows between the two walls. The Angel stands in the road again. [[be
 
 The Donkey squeezes against the wall. CRUNCH. Balaam's foot is pinned between her flank and the stones. [[beat: s00_crunch]]
 
+DONKEY
+Watch your feet.
+
 BALAAM
 My foot!
 
@@ -565,9 +568,6 @@ Guard 1 snatches his foot away and retreats toward the steps. [[beat: s04_guard_
 
 GUARD 1
 Stubborn mule.
-
-DONKEY
-Word.
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Donkey+stand_wall | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.6 ]]
 

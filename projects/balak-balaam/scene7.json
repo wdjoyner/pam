@@ -1383,14 +1383,6 @@
   "bubble_scale": 0.6
  },
  {
-  "action": "say",
-  "who": "donkey",
-  "text": "Word.",
-  "side": "right",
-  "hold": 0.9,
-  "bubble_scale": 0.6
- },
- {
   "_subscene_marker": "scene7_shot14",
   "_shot_meta": {
    "framing": "medium",
