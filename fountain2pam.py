@@ -137,7 +137,21 @@ Supported keys
     ``ots-right``  Over-the-shoulder; camera behind the right character
     ``oneshot``    Single character centered
     ``insert``     Extreme close on a prop or detail
+    ``pov``        Point of view: what ``FROM`` sees, at ``ANGLE``
     ============== =======================================================
+
+    A ``pov`` shot is always framed from its subject (as with ``MARGIN``)
+    and takes two more keys: ``FROM``, whose eyes the shot is seen
+    through (it goes into the shot description), and ``ANGLE``:
+    ``low`` (looking up: the subject a little larger, its top just inside
+    the frame, its feet cut), ``high`` (looking down) or ``level`` (the
+    default).  A 2-D stage has no tilt, so the angle is told by where the
+    subject sits in the frame.  The viewer is not in the frame: when the
+    subject stands too close to the viewer for that, stage the shot on a
+    small set built away from the stage, with stand-ins (see the
+    Donkey's views in ``projects/balak-balaam``)::
+
+        [[ CAMERA: FRAMING=pov | SUBJECT=Balak | FROM=Donkey | ANGLE=low | MARGIN=0.2 ]]
 
     ``SUBJECT`` — who or what the camera centres on.  Use a character name
     as it appears in the Fountain file, a prop name, or the special value
@@ -580,7 +594,10 @@ CAMERA_FRAMING = {
     "ots-right",
     "oneshot",
     "insert",
+    "pov",          # point of view: what FROM sees, at ANGLE
 }
+
+CAMERA_POV_ANGLE = {"low", "level", "high"}
 
 CAMERA_MOVE = {
     "static",
@@ -609,6 +626,7 @@ _FRAMING_PROSE: dict[str, str] = {
     "ots-right":      "Over-the-shoulder (camera behind right character)",
     "oneshot":        "Single-character shot",
     "insert":         "Insert shot",
+    "pov":            "Point-of-view shot",
 }
 
 # MOVE value → prose appended after framing description
@@ -829,6 +847,20 @@ def parse_camera_tag(raw: str) -> dict:
                       f"to below 0.5, not {val!r} — ignored", file=sys.stderr)
             else:
                 result["margin"] = m
+
+        elif key == "from":
+            # FRAMING=pov: whose eyes the shot is seen through
+            result["from"] = val
+
+        elif key == "angle":
+            # FRAMING=pov: looking up at the subject (low), down on it
+            # (high), or straight at it (level, the default)
+            if val.lower() not in CAMERA_POV_ANGLE:
+                print(f"  [CAMERA] warning: unknown ANGLE value {val!r} "
+                      f"(valid: {sorted(CAMERA_POV_ANGLE)}) — ignored",
+                      file=sys.stderr)
+            else:
+                result["angle"] = val.lower()
 
         elif key == "bubble":
             # Phase C4b2: the size of the speech bubbles of the uncued
@@ -3398,6 +3430,10 @@ class ScenePromptBuilder:
         subject = camera.get("subject")
         if subject and subject.lower() != "ensemble":
             parts.append(f"Subject: {subject}.")
+        if framing == "pov" and camera.get("from"):
+            look = {"low": ", looking up", "high": ", looking down"}.get(
+                camera.get("angle"), "")
+            parts.append(f"Through the eyes of {camera['from']}{look}.")
 
         move = camera.get("move")
         if move:
@@ -4821,10 +4857,14 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
         meta = {"framing": cam.get("framing"), "subject": cam.get("subject"),
                 "move": cam.get("move"), "transition": cam.get("transition"),
                 "lighting": lighting or None, "freeform": False}
-        if (cam.get("framing") or "").lower() == "insert" or "margin" in cam:
+        if (cam.get("framing") or "").lower() in ("insert", "pov") \
+                or "margin" in cam:
             meta["fit"] = "bounds"
             if "margin" in cam:
                 meta["margin"] = cam["margin"]
+        if (cam.get("framing") or "").lower() == "pov":
+            meta["pov_from"] = cam.get("from")
+            meta["pov_angle"] = cam.get("angle", "level")
         actions.append({"_subscene_marker": f"{stem}_shot{_shot_no[0]:02d}",
                         "_shot_meta": meta})
 

@@ -29,9 +29,9 @@ The Donkey stops dead. Her ears go flat. [[beat: s00_stops]]
 DONKEY
 Buckle your seatbelt, Mr. Balaam.
 
-[[ CAMERA: FRAMING=ots-left | SUBJECT=Donkey+Angel | MOVE=static | TRANSITION=cut | MARGIN=0.2 ]]
+[[ CAMERA: FRAMING=pov | SUBJECT=angel_pov+sword_pov | FROM=Donkey | ANGLE=low | MOVE=static | TRANSITION=cut | MARGIN=0.05 ]]
 
-Over her ears: an ANGEL stands in the middle of the road, tall and shining, sword drawn. [[beat: s00_angel_first]]
+The Donkey's view, looking up: an ANGEL towers over her in the middle of the road, tall and shining, sword drawn and raised straight up. [[beat: s00_angel_first]]
 
 [[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
 
@@ -122,9 +122,13 @@ My favorite words.
 
 From behind the Donkey's ears and her ticking meter, we look up the steps. KING BALAK (40s), small, wiry, and radiating restless spite under an oversized crown, a red cape snapping behind him, paces the terrace between GUARD 1 and GUARD 2. [[beat: s01_balak_paces]]
 
+[[ CAMERA: FRAMING=pov | SUBJECT=balaam_back+balak_front | FROM=Donkey | ANGLE=low | MOVE=static | TRANSITION=cut | MARGIN=0.1 ]]
+
+The Donkey's view from the foot of the steps: Balaam's back as he climbs, step by step, toward Balak, who waits at the top. [[beat: s01_pov_steps]]
+
 [[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
 
-Balaam climbs the steps to the terrace and bows low. His two hefty associates, Zophar and Kemuel, climb up after him, wearing spotless tunics and eyeing the livestock pen. They stand behind Balaam, leaving a clear space between him and Balak. The guards stand behind the king, clear of the two principals. [[beat: s01_climbs_steps]]
+Balaam reaches the terrace and bows low. His two hefty associates, Zophar and Kemuel, climb up after him, wearing spotless tunics and eyeing the livestock pen. They stand behind Balaam, leaving a clear space between him and Balak. The guards stand behind the king, clear of the two principals. [[beat: s01_climbs_steps]]
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Balaam+Balak | MOVE=static | TRANSITION=cut | MARGIN=0.28 | BUBBLE=0.5 ]]
 
@@ -496,23 +500,29 @@ Stubborn mule.
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Donkey+stand_wall | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.6 ]]
 
-The Donkey shakes her head and nudges the brass meter flag down against the taxi stand's wall. A ridiculously long papyrus receipt shoots out of the meter, unrolling like a ribbon as it flutters toward the terrace. [[beat: s04_receipt]]
+The Donkey shakes her head and nudges the brass meter flag down against the taxi stand's wall. [[beat: s04_receipt]]
+
+[[ CAMERA: FRAMING=insert | SUBJECT=itemized_bill | FROM=Donkey | MOVE=static | TRANSITION=cut | MARGIN=0.08 ]]
+
+The Donkey's view: the itemized bill, fresh from her meter. Four days of priestly service, twenty-one bulls and twenty-one rams, waiting time, an angel surcharge, parking. [[beat: s04_bill]]
+
+[[ CAMERA: FRAMING=medium | SUBJECT=Donkey+stand_wall | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.6 ]]
+
+A ridiculously long papyrus receipt shoots out of the meter, unrolling like a ribbon as it flutters toward the terrace. [[beat: s04_receipt_flies]]
 
 DONKEY
 Bill it to the Moabites. And I'm a *Donkey*!
 
-[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
+[[ CAMERA: FRAMING=pov | SUBJECT=Balak | FROM=Donkey | ANGLE=low | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.5 ]]
 
-The Donkey trots off down the road, alone. She exits. [[beat: s04_donkey_exits]]
-
-[[ CAMERA: FRAMING=medium | SUBJECT=Balak | MOVE=static | TRANSITION=cut | MARGIN=0.25 | BUBBLE=0.5 ]]
-
-The papyrus receipt slaps across Balak's face. He peels it off. The receipt keeps unrolling until it reaches the ground. Balak struggles to read the bill for four days of priestly service while hopping on one bare foot, still clutching his loyalty card. [[beat: s04_receipt_face]]
+The Donkey's view, looking up: far above on the terrace, the papyrus receipt slaps across Balak's face. He peels it off. The receipt keeps unrolling until it reaches the ground. Balak struggles to read the same bill while hopping on one bare foot, still clutching his loyalty card. [[beat: s04_receipt_face]]
 
 BALAK
 Balaam billed me for four days!
 
 [[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
+
+The Donkey trots off down the road, alone. She exits. [[beat: s04_donkey_exits]]
 
 Guard 1 retrieves Balak's sandal from the foot of the steps and climbs up with it. [[beat: s04_retrieves_sandal]]
 
@@ -533,7 +543,9 @@ The Donkey trots alone along the road between the vineyard walls. Behind her, fa
 
 The Angel stands in the middle of the road, sword drawn. The Donkey stops dead, ears flat, exactly as before. [[beat: s04_angel_again]]
 
-The Angel sheathes the sword and raises one hand, like someone hailing a cab. [[beat: s04_hails]]
+[[ CAMERA: FRAMING=pov | SUBJECT=angel_pov | FROM=Donkey | ANGLE=low | MOVE=static | TRANSITION=cut | MARGIN=0.05 ]]
+
+The Donkey's view, looking up: the Angel sheathes the sword, smiles down at her, and raises one hand, like someone hailing a cab. [[beat: s04_hails]]
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Donkey+Angel | MOVE=static | TRANSITION=cut | MARGIN=0.25 | BUBBLE=0.5 ]]
 

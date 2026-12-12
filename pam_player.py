@@ -765,6 +765,9 @@ _FRAMING_CAMERA: dict[str, tuple] = {
     "ots-right":    (8.5,   0.0),
     "oneshot":      (9.0,   0.3),   # single character
     "insert":       (7.0,   1.5),   # extreme close — prop/detail level
+    # a point-of-view shot (FRAMING=pov): always fitted from its subject
+    # (pam/shot_targets.pov_frame); this is only the fallback
+    "pov":          (8.0,   0.0),
 }
 
 # MOVE → whether to animate the camera transition and how long
@@ -1695,6 +1698,9 @@ def _build_prop_items(items: dict, registry: PropRegistry,
             # keep it invisible until a spawn_prop action reveals it.
             prop.set_opacity(0)
             scene.add(prop)
+        elif not rt or rt <= 0:
+            scene.add(prop)     # "rt": 0 — there at once (a set built
+                                # off camera, for a cutaway)
         else:
             scene.play(FadeIn(prop), run_time=rt)
 
@@ -3964,6 +3970,9 @@ class PAMPlayer(MovingCameraScene):
                 box, margin=margin, aspect=aspect,
                 text=st.Box.around(texts) if texts else None,
                 cap_height=min(caps) if caps else None)
+            if (meta.get("framing") or "").lower() == "pov":
+                w, c = st.pov_frame(box, w, c, meta.get("pov_angle"),
+                                    aspect)
             print(f"  CAM {st.describe(w, c, info)} "
                   f"subject={meta.get('subject')}")
             return {**meta, "_frame": (w, c)}

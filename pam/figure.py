@@ -1025,7 +1025,8 @@ class HumanGraph:
         sy *= getattr(self, "depth_scale", 1.0)
         return 1.0 / sy if sy else 1.0
 
-
+    def set_scale(self, sy: float = 1.0, sx: float = 1.0,
+                  anchor: str = "lankle"):
         """Set a persistent scale factor.  Every subsequent morph_to,
         turn, walk_to, wave, etc. will apply this scaling automatically.
 

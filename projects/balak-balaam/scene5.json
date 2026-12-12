@@ -1442,6 +1442,72 @@
   ]
  },
  {
+  "action": "props",
+  "rt": 0,
+  "items": {
+   "itemized_bill": {
+    "type": "scroll",
+    "x": -1.05,
+    "y": 40.0,
+    "state": "unrolled",
+    "attrs": {
+     "scale": 3.0
+    },
+    "text": [
+     "DONKEY TAXI - ITEMIZED BILL",
+     "4 days of priestly service",
+     "21 bulls, 21 rams (catering)",
+     "Waiting time: 4 days",
+     "Angel in the road: surcharge",
+     "Parking: see Guard 1",
+     "TOTAL: BILL IT TO THE MOABITES"
+    ]
+   }
+  }
+ },
+ {
+  "_subscene_marker": "scene5_shot15",
+  "_shot_meta": {
+   "framing": "insert",
+   "subject": "itemized_bill",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.08
+  }
+ },
+ {
+  "_comment": "# CUE s04_bill (1 step): The Donkey's view: the itemized bill, fresh from her meter. Four days of"
+ },
+ {
+  "action": "wait",
+  "frames": 48,
+  "beat": "reads_the_bill"
+ },
+ {
+  "_subscene_marker": "scene5_shot16",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Donkey+stand_wall",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.2
+  }
+ },
+ {
+  "_comment": "# CUE s04_receipt_flies (2 steps): A ridiculously long papyrus receipt shoots out of the meter, unrolling l"
+ },
+ {
+  "action": "remove_prop",
+  "prop": "itemized_bill",
+  "rt": 0
+ },
+ {
   "action": "produce",
   "prop": "receipt",
   "from": "meter",
@@ -1459,39 +1525,22 @@
   "bubble_scale": 0.6
  },
  {
-  "_subscene_marker": "scene5_shot15",
+  "_subscene_marker": "scene5_shot17",
   "_shot_meta": {
-   "framing": "wide",
-   "subject": "ensemble",
-   "move": "static",
-   "transition": "cut",
-   "lighting": null,
-   "freeform": false
-  }
- },
- {
-  "_comment": "# CUE s04_donkey_exits (1 step): The Donkey trots off down the road, alone. She exits."
- },
- {
-  "action": "trot_to",
-  "who": "donkey",
-  "x": -9.8
- },
- {
-  "_subscene_marker": "scene5_shot16",
-  "_shot_meta": {
-   "framing": "medium",
+   "framing": "pov",
    "subject": "Balak",
    "move": "static",
    "transition": "cut",
    "lighting": null,
    "freeform": false,
    "fit": "bounds",
-   "margin": 0.25
+   "margin": 0.2,
+   "pov_from": "Donkey",
+   "pov_angle": "low"
   }
  },
  {
-  "_comment": "# CUE s04_receipt_face (4 steps): The papyrus receipt slaps across Balak's face. He peels it off. The rece"
+  "_comment": "# CUE s04_receipt_face (4 steps): The Donkey's view, looking up: far above on the terrace, the papyrus rec"
  },
  {
   "action": "wait",
@@ -1586,7 +1635,7 @@
   "bubble_scale": 0.5
  },
  {
-  "_subscene_marker": "scene5_shot17",
+  "_subscene_marker": "scene5_shot18",
   "_shot_meta": {
    "framing": "wide",
    "subject": "ensemble",
@@ -1595,6 +1644,14 @@
    "lighting": null,
    "freeform": false
   }
+ },
+ {
+  "_comment": "# CUE s04_donkey_exits (1 step): The Donkey trots off down the road, alone. She exits."
+ },
+ {
+  "action": "trot_to",
+  "who": "donkey",
+  "x": -9.8
  },
  {
   "_comment": "# CUE s04_retrieves_sandal (4 steps): Guard 1 retrieves Balak's sandal from the foot of the steps and climbs u"
@@ -1636,7 +1693,7 @@
   ]
  },
  {
-  "_subscene_marker": "scene5_shot18",
+  "_subscene_marker": "scene5_shot19",
   "_shot_meta": {
    "framing": "medium",
    "subject": "Balak+Guard1",

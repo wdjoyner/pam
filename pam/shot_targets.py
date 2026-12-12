@@ -264,6 +264,42 @@ def fit_frame(box: Box, margin: float = DEFAULT_MARGIN,
     return w, c, info
 
 
+POV_ANGLES = ("low", "level", "high")
+POV_LOW_TIGHTEN = 0.85     # a low angle: the subject a little larger
+POV_EDGE = 0.14            # room past the subject's far end (a crown, a bubble)
+
+
+def pov_frame(box: Box, width: float, center, angle: str = "level",
+              aspect: float = ASPECT):
+    """A point-of-view shot (``FRAMING=pov``): the fitted frame
+    (*width*, *center*) moved to look at *box* from below or above.
+
+    ``low``    looking up at the subject (a donkey's view of a man):
+               the frame a little tighter, the top of the subject just
+               inside the top edge, its feet cut by the bottom edge, so
+               that it towers;
+    ``high``   looking down on it: the subject toward the bottom edge,
+               room above (its top is never cut);
+    ``level``  the fitted frame as it is.
+
+    A 2-D stage has no tilt, so the angle is told by where the subject
+    sits in the frame and how much of it the frame holds.  Returns
+    ``(width, (x, y))``."""
+    angle = (angle or "level").lower()
+    cx, cy = float(center[0]), float(center[1])
+    if angle == "low":
+        w = width * POV_LOW_TIGHTEN
+        h = w / aspect
+        return w, (cx, box.y1 + POV_EDGE * h - h / 2)
+    if angle == "high":
+        h = width / aspect
+        # the subject down toward the bottom edge, as far as the room
+        # above it allows (its top is never cut)
+        e = min(POV_EDGE * h, max(0.0, h - (box.y1 - box.y0)) / 2.0)
+        return width, (cx, box.y0 - e + h / 2)
+    return width, (cx, cy)
+
+
 def subject_names(subject) -> list[str]:
     """The names a shot's ``subject`` gives: ``"knife+bowl"`` gives
     ``["knife", "bowl"]`` (lower case, as the player looks them up)."""
