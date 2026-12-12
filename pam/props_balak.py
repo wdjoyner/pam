@@ -453,6 +453,7 @@ def build_prop_array(name: str, x=0.0, y=0.0, of="altar", count=None,
     _layers.make_layered(group, "prop_array", [], layers, disp,
                          extra={"of": of, "count": len(positions)})
     group.pam_items = [m[0] for _, m, _ in layers]
+    _layers.anchor_at_origin(group, x, y)      # put by (x, y), not its center
     return _attach_pam_attrs(group, name, "prop_array", x, y,
                              surface_y=float(group.get_top()[1]),
                              parent=parent, attach=attach, attrs=attrs)

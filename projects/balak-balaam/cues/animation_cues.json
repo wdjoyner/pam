@@ -1329,7 +1329,10 @@
      "color": "#624224",
      "backing": false,
      "fade": "opacity",
-     "position": "upper_center",
+     "position": [
+      0.0,
+      1.0
+     ],
      "line_gap": 0.2,
      "rt_in": 1.5,
      "hold": 3.0,
@@ -1357,7 +1360,10 @@
      "color": "#624224",
      "backing": false,
      "fade": "opacity",
-     "position": "upper_center",
+     "position": [
+      0.0,
+      1.0
+     ],
      "line_gap": 0.2,
      "rt_in": 1.5,
      "hold": 3.0,
@@ -1385,7 +1391,10 @@
      "color": "#624224",
      "backing": false,
      "fade": "opacity",
-     "position": "upper_center",
+     "position": [
+      0.0,
+      1.0
+     ],
      "line_gap": 0.2,
      "rt_in": 1.5,
      "hold": 3.0,
@@ -1423,7 +1432,10 @@
      "color": "#624224",
      "backing": false,
      "fade": "opacity",
-     "position": "upper_center",
+     "position": [
+      0.0,
+      1.0
+     ],
      "line_gap": 0.2,
      "rt_in": 1.5,
      "hold": 3.0,
@@ -1461,7 +1473,10 @@
      "color": "#624224",
      "backing": false,
      "fade": "opacity",
-     "position": "upper_center",
+     "position": [
+      0.0,
+      1.0
+     ],
      "line_gap": 0.2,
      "rt_in": 1.5,
      "hold": 3.0,
@@ -2989,7 +3004,7 @@
   },
   "s03_pen_insert": {
    "scene": "scene4",
-   "note": "(The insert on the pen: seven of each.) The ram stares at the donkey.",
+   "note": "(The insert on the pen: seven of each.) The ram stares at the donkey.  She stops short of him, so that he is beside her head, not behind her (Dec 12).",
    "steps": [
     {
      "action": "parallel",
@@ -3012,7 +3027,7 @@
       {
        "action": "ride_to",
        "who": "balaam",
-       "x": -3.6,
+       "x": -4.6,
        "frames_ride": 16
       }
      ]
@@ -3065,7 +3080,7 @@
        "action": "ride_to",
        "who": "balaam",
        "x": -2.9,
-       "frames_ride": 12
+       "frames_ride": 18
       },
       {
        "action": "walk_to",
