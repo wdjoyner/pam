@@ -403,9 +403,9 @@
     "action": "continuity",
     "scenes": [
       "scene2",
+      "scene3",
       "scene4",
-      "scene6",
-      "scene7"
+      "scene5"
     ],
     "props": {
       "stand_wall": {
@@ -1695,7 +1695,7 @@
           }
         }
       },
-      "scene4": {
+      "scene3": {
         "opens_from": "scene2",
         "props": {
           "balak_robe": {
@@ -2553,8 +2553,8 @@
           }
         }
       },
-      "scene6": {
-        "opens_from": "scene4",
+      "scene4": {
+        "opens_from": "scene3",
         "props": {
           "balak_robe": {
             "type": "robe",
@@ -3411,8 +3411,8 @@
           }
         }
       },
-      "scene7": {
-        "opens_from": "scene6",
+      "scene5": {
+        "opens_from": "scene4",
         "props": {
           "balak_robe": {
             "type": "robe",
