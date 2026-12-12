@@ -253,6 +253,14 @@
   ]
  },
  {
+  "action": "say",
+  "who": "donkey",
+  "text": "Buckle your seatbelt, Mr. Balaam.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.5
+ },
+ {
   "_subscene_marker": "scene1_shot03",
   "_shot_meta": {
    "framing": "ots-left",
@@ -631,6 +639,20 @@
     "at": 14
    }
   ]
+ },
+ {
+  "action": "say",
+  "who": "donkey",
+  "text": "I brake for angels.",
+  "side": "right",
+  "hold": 0.9
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "I don't see anything, you lazy donkey!",
+  "side": "left",
+  "hold": 1.26
  },
  {
   "_comment": "# CUE s00_smack3 (1 step): Balaam raises the tablet over his head and brings it down on her rump. T"

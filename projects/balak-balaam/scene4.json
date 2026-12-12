@@ -753,9 +753,25 @@
  {
   "action": "say",
   "who": "balaam",
-  "text": "Of course. I completely understand your frustration.",
+  "text": "I'm so sorry.",
   "side": "left",
-  "hold": 1.26,
+  "hold": 0.9,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "God did not approve a curse at this time.",
+  "side": "left",
+  "hold": 1.62,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "I completely understand your frustration.",
+  "side": "left",
+  "hold": 0.9,
   "bubble_scale": 0.5
  },
  {

@@ -634,6 +634,70 @@
   "bubble_scale": 0.5
  },
  {
+  "action": "say",
+  "who": "balaam",
+  "text": "Technically speaking, aren't you Jewish?",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balak",
+  "text": "I want you to curse my rivals like you did with Sihon.",
+  "side": "right",
+  "hold": 2.16,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balak",
+  "text": "Can you do that, yes or no?",
+  "side": "right",
+  "hold": 1.26,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "You know me too well, your highness.",
+  "side": "left",
+  "hold": 1.26,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "Yes, of course I can curse your rivals.",
+  "side": "left",
+  "hold": 1.44,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "However, your highness, I do see that your Balaam",
+  "side": "left",
+  "hold": 1.62,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "Buddies membership has expired.",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balak",
+  "text": "Do you have any specials?",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.5
+ },
+ {
   "_comment": "# CUE s01_tablet (1 step): Balaam pulls the wax tablet and stylus from his sash."
  },
  {
@@ -669,31 +733,7 @@
  {
   "action": "say",
   "who": "balaam",
-  "text": "Wonderful.",
-  "side": "left",
-  "hold": 0.9,
-  "bubble_scale": 0.5
- },
- {
-  "action": "say",
-  "who": "balaam",
-  "text": "Are you a member of the Balaam Buddies Frequent Curser Club?",
-  "side": "left",
-  "hold": 1.98,
-  "bubble_scale": 0.5
- },
- {
-  "action": "say",
-  "who": "balak",
-  "text": "No.",
-  "side": "right",
-  "hold": 0.9,
-  "bubble_scale": 0.5
- },
- {
-  "action": "say",
-  "who": "balaam",
-  "text": "Then let's get you started with the Deluxe Curse Number Two.",
+  "text": "Yes, let's get you started with the Deluxe Curse Number Two.",
   "side": "left",
   "hold": 1.98,
   "bubble_scale": 0.5
@@ -845,6 +885,13 @@
   "hold": 1.98
  },
  {
+  "action": "say",
+  "who": "balaam",
+  "text": "How does that sound, your highness?",
+  "side": "left",
+  "hold": 1.08
+ },
+ {
   "_subscene_marker": "scene2_shot11",
   "_shot_meta": {
    "framing": "medium",
@@ -975,6 +1022,22 @@
   "frames": 8
  },
  {
+  "action": "say",
+  "who": "balaam",
+  "text": "None shall appear before the altar empty-handed.",
+  "side": "left",
+  "hold": 1.26,
+  "bubble_scale": 0.6
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "You know the way God is.",
+  "side": "left",
+  "hold": 1.08,
+  "bubble_scale": 0.6
+ },
+ {
   "_subscene_marker": "scene2_shot13",
   "_shot_meta": {
    "framing": "medium",
@@ -990,7 +1053,7 @@
  {
   "action": "say",
   "who": "balak",
-  "text": "Okay. This is important.",
+  "text": "Okay. We have a deal.",
   "side": "right",
   "hold": 0.9,
   "bubble_scale": 0.5

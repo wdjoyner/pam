@@ -3,7 +3,7 @@
   "_comment": "# Compiled by fountain2pam.py --project from source/script.fountain (scene 7) and cues/animation_cues.json.  Edit those, not this file."
  },
  {
-  "_comment": "# SCENE: EXT. ROAD BELOW THE HILLS - CONTINUOUS"
+  "_comment": "# SCENE: EXT. PALACE TERRACE OF MOAB - NEXT DAY"
  },
  {
   "action": "set_background",
@@ -29,15 +29,6 @@
     "width": 16.0,
     "height": 4.0,
     "color": "#cdb27c",
-    "depth": -5
-   },
-   "road": {
-    "type": "backdrop",
-    "x": 0.0,
-    "y": -2.75,
-    "width": 16.0,
-    "height": 0.5,
-    "color": "#d9c08c",
     "depth": -5
    },
    "hills": {
@@ -68,189 +59,212 @@
     },
     "depth": -4
    },
-   "altars": {
-    "type": "prop_array",
-    "of": "altar",
-    "x": -1.0,
-    "y": 0.4,
-    "positions": [
-     [
-      -4.8,
-      1.124
-     ],
-     [
-      -4.6,
-      1.211
-     ],
-     [
-      -4.4,
-      1.263
-     ],
-     [
-      -4.2,
-      1.28
-     ],
-     [
-      -4.0,
-      1.263
-     ],
-     [
-      -3.8,
-      1.211
-     ],
-     [
-      -3.6,
-      1.124
-     ],
-     [
-      -0.6,
-      1.124
-     ],
-     [
-      -0.4,
-      1.211
-     ],
-     [
-      -0.2,
-      1.263
-     ],
-     [
-      0.0,
-      1.28
-     ],
-     [
-      0.2,
-      1.263
-     ],
-     [
-      0.4,
-      1.211
-     ],
-     [
-      0.6,
-      1.124
-     ],
-     [
-      3.6,
-      1.124
-     ],
-     [
-      3.8,
-      1.211
-     ],
-     [
-      4.0,
-      1.263
-     ],
-     [
-      4.2,
-      1.28
-     ],
-     [
-      4.4,
-      1.263
-     ],
-     [
-      4.6,
-      1.211
-     ],
-     [
-      4.8,
-      1.124
-     ]
-    ],
-    "item": {
-     "width": 0.16,
-     "height": 0.09
-    },
-    "with": "smoke",
+   "pen": {
+    "type": "pen",
+    "x": -4.6,
+    "y": 0.25,
+    "width": 2.6,
+    "height": 0.42,
+    "posts": 8
+   },
+   "terrace": {
+    "type": "wall",
+    "x": 4.1,
+    "y": -2.6,
+    "width": 6.2,
+    "height": 1.6,
+    "color": "#c9b48e"
+   },
+   "steps": {
+    "type": "steps",
+    "x": -0.12,
+    "y": -2.6,
+    "count": 8,
+    "rise": 0.2,
+    "run": 0.28
+   },
+   "sign": {
+    "type": "sign",
+    "x": -6.1,
+    "y": -2.6,
+    "text": "VIP CHARIOT LOADING",
+    "width": 1.7,
+    "height": 0.3,
+    "post": 1.55
+   },
+   "tumbleweed": {
+    "type": "tumbleweed",
+    "x": -6.2,
+    "y": 0.25,
+    "size": 0.8
+   },
+   "ribs_z": {
+    "type": "ribs",
+    "attached": {
+     "to": "zophar",
+     "joint": "rwrist"
+    }
+   },
+   "ribs_k": {
+    "type": "ribs",
+    "attached": {
+     "to": "kemuel",
+     "joint": "rwrist"
+    }
+   },
+   "crowd": {
+    "type": "crowd",
+    "build": "narrow",
+    "x": -1.7,
+    "y": -2.3,
+    "count": 6,
+    "spacing": 0.22,
+    "scale": 0.25,
+    "girth": 0.6,
+    "tunic": "#9c8a6a",
     "display": {
-     "shown": 14
+     "reach": 0
     }
    },
-   "meter": {
-    "type": "taxi_meter",
-    "display": {
-     "tick": 92,
-     "fare": 84
-    },
+   "whip": {
+    "type": "whip",
     "attached": {
-     "to": "donkey",
-     "socket": "head_top"
-    }
-   },
-   "tablet": {
-    "type": "wax_tablet",
-    "attached": {
-     "to": "balaam_sash",
-     "point": "side",
-     "mode": "in"
-    }
-   },
-   "stylus": {
-    "type": "stylus",
-    "attached": {
-     "to": "balaam_sash",
-     "point": "tuck",
-     "mode": "in",
-     "angle": 70
+     "to": "guard1",
+     "joint": "rwrist"
     }
    }
   }
  },
  {
   "action": "fade_in",
+  "who": "balak",
+  "rt": 0.2,
+  "x": 4.6,
+  "pose": "standing_side_left",
+  "y": 1.6
+ },
+ {
+  "action": "fade_in",
+  "who": "guard2",
+  "rt": 0.2,
+  "x": 1.25,
+  "pose": "standing_side_left",
+  "y": 1.6
+ },
+ {
+  "action": "fade_in",
+  "who": "guard1",
+  "rt": 0.2,
+  "x": -0.54,
+  "pose": "standing_side_left",
+  "y": 0.6
+ },
+ {
+  "action": "fade_in",
+  "who": "peasant1",
+  "rt": 0.2,
+  "x": -2.3,
+  "pose": "standing_side",
+  "y": 0.12,
+  "z_index": -1
+ },
+ {
+  "action": "fade_in",
+  "who": "peasant2",
+  "rt": 0.2,
+  "x": -1.7,
+  "pose": "standing_side",
+  "y": 0.12,
+  "z_index": -1
+ },
+ {
+  "action": "fade_in",
+  "who": "peasant3",
+  "rt": 0.2,
+  "x": -1.1,
+  "pose": "standing_side",
+  "y": 0.12,
+  "z_index": -1
+ },
+ {
+  "action": "fade_in",
   "who": "donkey",
   "rt": 0.2,
-  "x": 8.6,
-  "facing": "left"
+  "x": -9.0,
+  "facing": "right"
  },
  {
   "action": "fade_in",
   "who": "balaam",
   "rt": 0.2,
-  "x": 9.0,
-  "pose": "standing_side_left"
+  "x": -9.6,
+  "pose": "standing_side"
  },
  {
   "action": "fade_in",
   "who": "kemuel",
   "rt": 0.2,
-  "x": 9.8,
-  "pose": "standing_side_left"
+  "x": -8.4,
+  "pose": "standing_side"
  },
  {
   "action": "fade_in",
   "who": "zophar",
   "rt": 0.2,
-  "x": 10.5,
-  "pose": "standing_side_left"
- },
- {
-  "action": "reshape",
-  "who": "zophar",
-  "girth": 1.5,
-  "frames": 1
- },
- {
-  "action": "reshape",
-  "who": "kemuel",
-  "girth": 1.5,
-  "frames": 1
+  "x": -9.2,
+  "pose": "standing_side"
  },
  {
   "action": "prop_transition",
-  "prop": "kemuel_tunic",
-  "to": "split",
+  "prop": "altars",
+  "display": {
+   "shown": 21
+  }
+ },
+ {
+  "action": "prop_transition",
+  "prop": "bulls",
+  "display": {
+   "shown": 0
+  }
+ },
+ {
+  "action": "prop_transition",
+  "prop": "rams",
+  "display": {
+   "shown": 0
+  }
+ },
+ {
+  "action": "reshape",
+  "who": "zophar",
+  "girth": 1.9,
+  "frames": 1
+ },
+ {
+  "action": "reshape",
+  "who": "kemuel",
+  "girth": 1.9,
+  "frames": 1
+ },
+ {
+  "action": "reshape",
+  "who": "guard1",
+  "girth": 0.72,
+  "frames": 1
+ },
+ {
+  "action": "reshape",
+  "who": "guard2",
+  "girth": 0.72,
   "frames": 1
  },
  {
   "action": "prop_transition",
   "prop": "kemuel_napkin",
   "attached": {
-   "to": "kemuel_sash",
-   "point": "tuck",
-   "mode": "in"
+   "to": "kemuel_tunic",
+   "point": "seam"
   }
  },
  {
@@ -264,6 +278,662 @@
   "_shot_meta": {
    "framing": "wide",
    "subject": "ensemble",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false
+  }
+ },
+ {
+  "_comment": "# CUE s04_opening (1 step): All three hills smoke with twenty-one altars. The livestock pen is empty"
+ },
+ {
+  "action": "wait",
+  "frames": 14,
+  "beat": "establish"
+ },
+ {
+  "_subscene_marker": "scene7_shot02",
+  "_shot_meta": {
+   "framing": "insert",
+   "subject": "pen",
+   "move": "static",
+   "transition": "hold",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.15
+  }
+ },
+ {
+  "_comment": "# CUE s04_tumbleweed (1 step): A single tumbleweed rolls through the empty livestock pen."
+ },
+ {
+  "action": "parallel",
+  "id": "s05_weed",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "tumbleweed",
+    "attached": {
+     "to": null,
+     "x": -3.1,
+     "y": 0.25
+    },
+    "frames": 45,
+    "rate": "linear",
+    "spin": -720
+   },
+   {
+    "action": "prop_transition",
+    "prop": "meter",
+    "display": {
+     "tick": 80
+    },
+    "frames": 45
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene7_shot03",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "ensemble",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false
+  }
+ },
+ {
+  "_comment": "# CUE s04_peasants (1 step): Starving Moabite peasants gather to one side of the terrace steps, reach"
+ },
+ {
+  "action": "parallel",
+  "id": "s05_shoo",
+  "do": [
+   {
+    "action": "morph",
+    "who": "peasant1",
+    "pose": "point_up",
+    "frames": 6
+   },
+   {
+    "action": "morph",
+    "who": "peasant2",
+    "pose": "point_up",
+    "frames": 6,
+    "at": 3
+   },
+   {
+    "action": "morph",
+    "who": "peasant3",
+    "pose": "point_up",
+    "frames": 6,
+    "at": 5
+   },
+   {
+    "action": "morph",
+    "who": "guard1",
+    "pose": "shoo_left",
+    "frames": 5,
+    "at": 4
+   },
+   {
+    "action": "morph",
+    "who": "guard1",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 12
+   },
+   {
+    "action": "morph",
+    "who": "guard1",
+    "pose": "shoo_left",
+    "frames": 5,
+    "at": 20
+   },
+   {
+    "action": "morph",
+    "who": "guard2",
+    "pose": "shoo_left",
+    "frames": 5,
+    "at": 8
+   },
+   {
+    "action": "morph",
+    "who": "guard2",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 16
+   },
+   {
+    "action": "morph",
+    "who": "peasant1",
+    "pose": "standing_side",
+    "frames": 4,
+    "at": 14
+   },
+   {
+    "action": "morph",
+    "who": "peasant1",
+    "pose": "point_up",
+    "frames": 4,
+    "at": 22
+   },
+   {
+    "action": "walk_to",
+    "who": "balak",
+    "x": 5.3,
+    "frames": 16
+   },
+   {
+    "action": "walk_to",
+    "who": "balak",
+    "x": 4.25,
+    "frames": 16,
+    "at": 18
+   },
+   {
+    "action": "morph",
+    "who": "balak",
+    "pose": "standing_side_left",
+    "frames": 4,
+    "at": 35
+   },
+   {
+    "action": "prop_transition",
+    "prop": "crowd",
+    "display": {
+     "reach": 6
+    },
+    "frames": 10
+   },
+   {
+    "action": "prop_transition",
+    "prop": "crowd",
+    "display": {
+     "reach": 2
+    },
+    "frames": 6,
+    "at": 14
+   },
+   {
+    "action": "prop_transition",
+    "prop": "crowd",
+    "display": {
+     "reach": 6
+    },
+    "frames": 6,
+    "at": 22
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s04_rides_in (3 steps): The Donkey enters carrying Balaam, followed by Zophar and Kemuel, now wa"
+ },
+ {
+  "action": "parallel",
+  "id": "s05_ride",
+  "do": [
+   {
+    "action": "ride_to",
+    "who": "balaam",
+    "x": -2.9,
+    "frames_ride": 42
+   },
+   {
+    "action": "walk_to",
+    "who": "kemuel",
+    "x": -4.6,
+    "frames": 48
+   },
+   {
+    "action": "walk_to",
+    "who": "zophar",
+    "x": -5.3,
+    "frames": 48,
+    "at": 4
+   },
+   {
+    "action": "prop_transition",
+    "prop": "meter",
+    "display": {
+     "tick": 84
+    },
+    "frames": 42
+   }
+  ]
+ },
+ {
+  "action": "dismount",
+  "who": "balaam",
+  "frames_vault": 10
+ },
+ {
+  "action": "parallel",
+  "id": "walk_balaam_s05",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "balaam",
+    "x": -2.6,
+    "frames": 8
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene7_shot04",
+  "_shot_meta": {
+   "framing": "ots-left",
+   "subject": "Donkey+Balaam+Balak",
+   "move": "pan-up",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.15
+  }
+ },
+ {
+  "_comment": "# CUE s04_climbs_steps (3 steps): Over the Donkey's ears: Balaam climbs the steps, solemn and frown-faced."
+ },
+ {
+  "action": "parallel",
+  "id": "s05_up",
+  "do": [
+   {
+    "action": "climb",
+    "who": "balaam",
+    "prop": "steps",
+    "frames_step": 8
+   },
+   {
+    "action": "walk_to",
+    "who": "guard2",
+    "x": 6.3,
+    "frames": 34
+   },
+   {
+    "action": "morph",
+    "who": "guard2",
+    "pose": "standing_front",
+    "frames": 4,
+    "at": 36
+   }
+  ]
+ },
+ {
+  "action": "parallel",
+  "id": "s05_up2",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "balaam",
+    "x": 2.4,
+    "frames": 16
+   },
+   {
+    "action": "climb",
+    "who": "kemuel",
+    "prop": "steps",
+    "frames_step": 8
+   },
+   {
+    "action": "climb",
+    "who": "zophar",
+    "prop": "steps",
+    "frames_step": 8,
+    "at": 16,
+    "to": "step7"
+   }
+  ]
+ },
+ {
+  "action": "parallel",
+  "id": "s05_places",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "kemuel",
+    "x": 1.7,
+    "frames": 12
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene7_shot05",
+  "_shot_meta": {
+   "framing": "insert",
+   "subject": "kemuel_napkin",
+   "move": "static",
+   "transition": "hold",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.25
+  }
+ },
+ {
+  "_comment": "# CUE s04_napkin_seam (1 step): Kemuel's tunic is held together by his napkin. The word \"NAPKIN\" is stil"
+ },
+ {
+  "action": "wait",
+  "frames": 24,
+  "beat": "napkin_seam"
+ },
+ {
+  "_subscene_marker": "scene7_shot06",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Donkey+stand_wall",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.2
+  }
+ },
+ {
+  "_comment": "# CUE s04_ready (2 steps): The Donkey does not read her scroll today. She turns to face the road, r"
+ },
+ {
+  "action": "turn",
+  "who": "donkey",
+  "pose": "dog_standing_left"
+ },
+ {
+  "action": "parallel",
+  "id": "s04_ready",
+  "do": [
+   {
+    "action": "face",
+    "who": "donkey",
+    "ears": "up",
+    "frames": 3
+   },
+   {
+    "action": "prop_transition",
+    "prop": "meter",
+    "display": {
+     "tick": 100
+    },
+    "frames": 16
+   },
+   {
+    "action": "wait",
+    "frames": 16,
+    "beat": "ready"
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene7_shot07",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Balaam+Balak",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.28
+  }
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "Your highness. I have good news and bad news.",
+  "side": "left",
+  "hold": 1.62,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balak",
+  "text": "Give me the curse!",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "The bad news is that God says \"no\" to cursing the Jews.",
+  "side": "left",
+  "hold": 2.16,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "And I'm not asking him again --",
+  "side": "left",
+  "hold": 1.26,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "frankly, he's getting annoyed.",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.5
+ },
+ {
+  "_comment": "# CUE s04_twitch (5 steps): Balak's left eye twitches."
+ },
+ {
+  "action": "morph",
+  "who": "balak",
+  "pose": "look_down_left",
+  "frames": 1
+ },
+ {
+  "action": "morph",
+  "who": "balak",
+  "pose": "standing_side_left",
+  "frames": 1
+ },
+ {
+  "action": "morph",
+  "who": "balak",
+  "pose": "look_down_left",
+  "frames": 1
+ },
+ {
+  "action": "morph",
+  "who": "balak",
+  "pose": "standing_side_left",
+  "frames": 2
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "The good news is you've earned three points on",
+  "side": "left",
+  "hold": 1.62,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "your Balaam Buddies loyalty card!",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.5
+ },
+ {
+  "_comment": "# CUE s04_presents_card (3 steps): Balaam presents a small rectangle of papyrus with a flourish. Balak snat"
+ },
+ {
+  "action": "parallel",
+  "id": "s05_card",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "card",
+    "attached": {
+     "to": "balaam",
+     "joint": "rwrist"
+    },
+    "frames": 6
+   },
+   {
+    "action": "morph",
+    "who": "balaam",
+    "pose": "offer_r",
+    "frames": 8,
+    "at": 4
+   }
+  ]
+ },
+ {
+  "action": "give",
+  "who": "balaam",
+  "prop": "card",
+  "to": "balak",
+  "to_hand": "lwrist"
+ },
+ {
+  "action": "parallel",
+  "id": "s05_holds_up",
+  "do": [
+   {
+    "action": "constrain",
+    "id": "s05_card_up",
+    "type": "joint_to_point",
+    "who": "balak",
+    "joint": "lwrist",
+    "point": [
+     3.8,
+     0.2
+    ],
+    "blend": 8
+   },
+   {
+    "action": "wait",
+    "frames": 10
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene7_shot08",
+  "_shot_meta": {
+   "framing": "insert",
+   "subject": "card",
+   "move": "static",
+   "transition": "hold",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.08
+  }
+ },
+ {
+  "_comment": "# CUE s04_card_insert (1 step): INSERT - LOYALTY CARD: \"BALAAM BUDDIES CLUB.\" Ten little lightning-bolt "
+ },
+ {
+  "action": "wait",
+  "frames": 27,
+  "beat": "card"
+ },
+ {
+  "_subscene_marker": "scene7_shot09",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Balaam+Balak",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.28
+  }
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "Seven more points and your tenth curse is on the house!",
+  "side": "left",
+  "hold": 1.98,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balak",
+  "text": "You give me a stupid punch card?!",
+  "side": "right",
+  "hold": 1.26,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balak",
+  "text": "I gave you all my food and still no curse!",
+  "side": "right",
+  "hold": 1.8,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balak",
+  "text": "You thief! I'm going to kill you!",
+  "side": "right",
+  "hold": 1.26,
+  "bubble_scale": 0.5
+ },
+ {
+  "_comment": "# CUE s04_yanks_sandal (4 steps): Balak hops on one foot, yanks off his royal sandal, and cocks his arm."
+ },
+ {
+  "action": "release",
+  "id": "s05_card_up"
+ },
+ {
+  "action": "take_off",
+  "who": "balak",
+  "garment": "balak_sandals.r",
+  "hand": "rwrist"
+ },
+ {
+  "action": "morph",
+  "who": "balak",
+  "pose": "hop_one_left",
+  "frames": 4
+ },
+ {
+  "action": "morph",
+  "who": "balak",
+  "pose": "cock_arm_left",
+  "frames": 6
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "I always strive for the best service.",
+  "side": "left",
+  "hold": 1.26,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "The donkey has your bill!",
+  "side": "left",
+  "hold": 0.9,
+  "bubble_scale": 0.5
+ },
+ {
+  "_subscene_marker": "scene7_shot10",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "ensemble",
    "move": "pan-follow",
    "transition": "cut",
    "lighting": null,
@@ -271,65 +941,555 @@
   }
  },
  {
-  "_comment": "# CUE s03_road_home (2 steps): The Donkey carries Balaam past two smoking hills. Zophar and Kemuel wadd"
+  "_comment": "# CUE s04_hurls_sandal (1 step): Balak hurls the sandal. It whistles past Balaam's ear and lands at the f"
  },
  {
   "action": "parallel",
-  "id": "s03_home",
+  "id": "s05_throw",
   "do": [
    {
-    "action": "ride_to",
-    "who": "balaam",
-    "x": 0.6,
-    "frames_ride": 44
-   },
-   {
-    "action": "walk_to",
-    "who": "kemuel",
-    "x": -2.2,
-    "frames": 65
-   },
-   {
-    "action": "walk_to",
-    "who": "zophar",
-    "x": -1.4,
-    "frames": 67,
-    "at": 4
+    "action": "morph",
+    "who": "balak",
+    "pose": "throw_follow_left",
+    "frames": 4
    },
    {
     "action": "prop_transition",
-    "prop": "meter",
-    "display": {
-     "tick": 96
+    "prop": "balak_sandals.r",
+    "attached": {
+     "to": null,
+     "x": -1.75,
+     "y": -2.6,
+     "angle": 300
     },
-    "frames": 44
+    "frames": 16,
+    "rate": "linear",
+    "arc": 2.3,
+    "spin": 720,
+    "at": 2
+   },
+   {
+    "action": "morph",
+    "who": "balaam",
+    "pose": "look_down",
+    "frames": 3,
+    "at": 7
+   },
+   {
+    "action": "morph",
+    "who": "balaam",
+    "pose": "standing_side",
+    "frames": 4,
+    "at": 12
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s04_bolts (1 step): Balaam bolts down the terrace steps. Despite their bulk, Zophar and Kemu"
+ },
+ {
+  "action": "parallel",
+  "id": "s05_bolt",
+  "do": [
+   {
+    "action": "climb",
+    "who": "balaam",
+    "prop": "steps",
+    "gait": "run"
+   },
+   {
+    "action": "climb",
+    "who": "kemuel",
+    "prop": "steps",
+    "gait": "run",
+    "at": 3
+   },
+   {
+    "action": "climb",
+    "who": "zophar",
+    "prop": "steps",
+    "gait": "run",
+    "at": 6
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene7_shot11",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Donkey+stand_wall",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.2
+  }
+ },
+ {
+  "_comment": "# CUE s04_runs_past (1 step): The Donkey stands ready, ears up. Balaam races straight past her without"
+ },
+ {
+  "action": "parallel",
+  "id": "s04_past",
+  "do": [
+   {
+    "action": "run_to",
+    "who": "balaam",
+    "x": -6.3,
+    "frames": 16
+   },
+   {
+    "action": "run_to",
+    "who": "kemuel",
+    "x": -4.6,
+    "frames": 14,
+    "at": 3
+   },
+   {
+    "action": "run_to",
+    "who": "zophar",
+    "x": -5.4,
+    "frames": 16,
+    "at": 5
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene7_shot12",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "ensemble",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false
+  }
+ },
+ {
+  "_comment": "# CUE s04_calling_back (2 steps): Sorry things didn't work out! Don't forget to rate me five stars on the "
+ },
+ {
+  "action": "say",
+  "who": "balaam",
+  "text": "Sorry things didn't work out!",
+  "frames": 26,
+  "frames_in": 3,
+  "frames_out": 3,
+  "side": "left"
+ },
+ {
+  "action": "parallel",
+  "id": "s05_away",
+  "do": [
+   {
+    "action": "say",
+    "who": "balaam",
+    "text": "Don't forget to rate me five stars on the survey you'll be getting by email tomorrow!",
+    "frames": 54,
+    "frames_in": 3,
+    "frames_out": 3,
+    "side": "left"
+   },
+   {
+    "action": "run_to",
+    "who": "kemuel",
+    "x": -9.6,
+    "frames": 24,
+    "at": 30
+   },
+   {
+    "action": "run_to",
+    "who": "zophar",
+    "x": -9.8,
+    "frames": 24,
+    "at": 32
+   },
+   {
+    "action": "run_to",
+    "who": "balaam",
+    "x": -9.8,
+    "frames": 22,
+    "at": 30
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s04_abandoned_donkey (1 step): All three disappear down the road on foot. The Donkey, still ready, watc"
+ },
+ {
+  "action": "parallel",
+  "id": "s04_watch",
+  "do": [
+   {
+    "action": "face",
+    "who": "donkey",
+    "look": [
+     -1.0,
+     0.0
+    ],
+    "frames": 4
+   },
+   {
+    "action": "face",
+    "who": "donkey",
+    "ears": "back",
+    "frames": 6,
+    "at": 8
+   },
+   {
+    "action": "wait",
+    "frames": 18,
+    "beat": "watches_them_go"
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene7_shot13",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Donkey+Guard1+stand_wall",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.22
+  }
+ },
+ {
+  "_comment": "# CUE s04_guard_approaches (6 steps): Guard 1 steps toward the Donkey and flicks a short whip against her rump"
+ },
+ {
+  "action": "parallel",
+  "id": "s04_guard_down",
+  "do": [
+   {
+    "action": "face",
+    "who": "donkey",
+    "look": [
+     0.0,
+     0.0
+    ],
+    "frames": 4
+   }
+  ]
+ },
+ {
+  "action": "climb",
+  "who": "guard1",
+  "prop": "steps",
+  "to": "foot"
+ },
+ {
+  "action": "parallel",
+  "id": "walk_guard1_s04",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "guard1",
+    "x": -1.75,
+    "frames": 10
    }
   ]
  },
  {
   "action": "parallel",
-  "id": "s03_peel_off",
+  "id": "s04_flick",
+  "do": [
+   {
+    "action": "morph",
+    "who": "guard1",
+    "pose": "cock_arm_left",
+    "frames": 4
+   },
+   {
+    "action": "morph",
+    "who": "guard1",
+    "pose": "throw_follow_left",
+    "frames": 3,
+    "at": 5
+   },
+   {
+    "action": "morph",
+    "who": "donkey",
+    "pose": "dog_hoof_up_left",
+    "frames": 3,
+    "at": 8
+   },
+   {
+    "action": "morph",
+    "who": "donkey",
+    "pose": "dog_standing_left",
+    "frames": 4,
+    "at": 12
+   },
+   {
+    "action": "morph",
+    "who": "guard1",
+    "pose": "standing_side_left",
+    "frames": 5,
+    "at": 12
+   }
+  ]
+ },
+ {
+  "action": "parallel",
+  "id": "walk_guard1_s04b0",
   "do": [
    {
     "action": "walk_to",
-    "who": "kemuel",
-    "x": -9.0,
-    "frames": 52
+    "who": "guard1",
+    "x": -3.65,
+    "frames": 18
+   }
+  ]
+ },
+ {
+  "action": "morph",
+  "who": "guard1",
+  "pose": "standing_side",
+  "frames": 4
+ },
+ {
+  "action": "say",
+  "who": "donkey",
+  "text": "Hey! What are you whipping me for?",
+  "side": "right",
+  "hold": 1.26,
+  "bubble_scale": 0.6
+ },
+ {
+  "action": "say",
+  "who": "donkey",
+  "text": "I'm parked here.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.6
+ },
+ {
+  "action": "say",
+  "who": "guard1",
+  "text": "Move it.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.6
+ },
+ {
+  "_comment": "# CUE s04_hoof (5 steps): The Donkey raises a hoof over his toes."
+ },
+ {
+  "action": "morph",
+  "who": "donkey",
+  "pose": "dog_look_down_left",
+  "frames": 6
+ },
+ {
+  "action": "wait",
+  "frames": 10,
+  "beat": "his_foot"
+ },
+ {
+  "action": "morph",
+  "who": "donkey",
+  "pose": "dog_lean_in_left",
+  "frames": 8
+ },
+ {
+  "action": "hoof_over",
+  "who": "donkey",
+  "target": "guard1",
+  "pose": "dog_lean_in",
+  "frames_lift": 6,
+  "release": false,
+  "id": "s03_hoof"
+ },
+ {
+  "action": "wait",
+  "frames": 6,
+  "beat": "hoof_over_toes"
+ },
+ {
+  "_comment": "# CUE s04_whisper (1 step): I've been known to accidentally crush a foot."
+ },
+ {
+  "action": "say",
+  "who": "donkey",
+  "text": "I've been known to accidentally crush a foot.",
+  "frames": 40,
+  "frames_in": 3,
+  "frames_out": 3,
+  "side": "right",
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "say",
+  "who": "donkey",
+  "text": "\"A righteous man cares about his animal's health.\" Proverbs.",
+  "side": "right",
+  "hold": 1.62,
+  "bubble_scale": 0.6
+ },
+ {
+  "_comment": "# CUE s04_guard_retreats (2 steps): Guard 1 snatches his foot away and retreats toward the steps."
+ },
+ {
+  "action": "parallel",
+  "id": "s03_snatch",
+  "do": [
+   {
+    "action": "morph",
+    "who": "guard1",
+    "pose": "hop_one",
+    "frames": 3
    },
    {
-    "action": "walk_to",
-    "who": "zophar",
-    "x": -9.4,
-    "frames": 57,
+    "action": "release",
+    "id": "s03_hoof.hoof",
+    "at": 3
+   },
+   {
+    "action": "face",
+    "who": "donkey",
+    "look": [
+     0.0,
+     0.0
+    ],
+    "frames": 4,
+    "at": 3
+   },
+   {
+    "action": "morph",
+    "who": "donkey",
+    "pose": "dog_standing_left",
+    "frames": 6,
     "at": 3
    }
   ]
  },
  {
-  "_subscene_marker": "scene7_shot02",
+  "action": "climb",
+  "who": "guard1",
+  "angle": 0,
+  "x": -5.2,
+  "backward": true
+ },
+ {
+  "action": "say",
+  "who": "guard1",
+  "text": "Stubborn mule.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.6
+ },
+ {
+  "action": "say",
+  "who": "donkey",
+  "text": "Word.",
+  "side": "right",
+  "hold": 0.9,
+  "bubble_scale": 0.6
+ },
+ {
+  "_subscene_marker": "scene7_shot14",
   "_shot_meta": {
    "framing": "medium",
-   "subject": "Donkey+Balaam",
+   "subject": "Donkey+stand_wall",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.2
+  }
+ },
+ {
+  "_comment": "# CUE s04_receipt (2 steps): The Donkey shakes her head and nudges the brass meter flag down against "
+ },
+ {
+  "action": "parallel",
+  "id": "s04_toss",
+  "do": [
+   {
+    "action": "face",
+    "who": "donkey",
+    "look": [
+     0.0,
+     0.0
+    ],
+    "frames": 3
+   },
+   {
+    "action": "morph",
+    "who": "donkey",
+    "pose": "dog_look_down_left",
+    "frames": 4
+   },
+   {
+    "action": "morph",
+    "who": "donkey",
+    "pose": "dog_bark_left",
+    "frames": 3,
+    "at": 5
+   },
+   {
+    "action": "prop_transition",
+    "prop": "meter",
+    "to": "stopped",
+    "frames": 2,
+    "at": 6,
+    "beat": "flag_down"
+   },
+   {
+    "action": "morph",
+    "who": "donkey",
+    "pose": "dog_standing_left",
+    "frames": 5,
+    "at": 12
+   }
+  ]
+ },
+ {
+  "action": "produce",
+  "prop": "receipt",
+  "from": "meter",
+  "to": "balak",
+  "socket": "head",
+  "spin": 360,
+  "frames_fly": 24
+ },
+ {
+  "action": "say",
+  "who": "donkey",
+  "text": "Bill it to the Moabites. And I'm a Donkey!",
+  "side": "right",
+  "hold": 1.62,
+  "bubble_scale": 0.6
+ },
+ {
+  "_subscene_marker": "scene7_shot15",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "ensemble",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false
+  }
+ },
+ {
+  "_comment": "# CUE s04_donkey_exits (1 step): The Donkey trots off down the road, alone. She exits."
+ },
+ {
+  "action": "trot_to",
+  "who": "donkey",
+  "x": -9.8
+ },
+ {
+  "_subscene_marker": "scene7_shot16",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Balak",
    "move": "static",
    "transition": "cut",
    "lighting": null,
@@ -339,86 +1499,214 @@
   }
  },
  {
+  "_comment": "# CUE s04_receipt_face (4 steps): The papyrus receipt slaps across Balak's face. He peels it off. The rece"
+ },
+ {
+  "action": "wait",
+  "frames": 6,
+  "beat": "slapped"
+ },
+ {
+  "action": "parallel",
+  "id": "s05_peel_off",
+  "do": [
+   {
+    "action": "prop_transition",
+    "prop": "receipt",
+    "attached": {
+     "to": "balak",
+     "joint": "rwrist"
+    },
+    "frames": 6
+   },
+   {
+    "action": "morph",
+    "who": "balak",
+    "pose": "offer_r_left",
+    "frames": 6
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 15,
+  "beat": "four_day_fare"
+ },
+ {
+  "action": "parallel",
+  "id": "s05_hop",
+  "do": [
+   {
+    "action": "morph",
+    "who": "balak",
+    "pose": "hop_one_left",
+    "frames": 3,
+    "dy": 0.12
+   },
+   {
+    "action": "morph",
+    "who": "balak",
+    "pose": "hop_one_left",
+    "frames": 3,
+    "at": 3,
+    "dy": -0.12
+   },
+   {
+    "action": "morph",
+    "who": "balak",
+    "pose": "hop_one_left",
+    "frames": 3,
+    "at": 6,
+    "dy": 0.12
+   },
+   {
+    "action": "morph",
+    "who": "balak",
+    "pose": "hop_one_left",
+    "frames": 3,
+    "at": 9,
+    "dy": -0.12
+   },
+   {
+    "action": "morph",
+    "who": "balak",
+    "pose": "hop_one_left",
+    "frames": 3,
+    "at": 12,
+    "dy": 0.12
+   },
+   {
+    "action": "morph",
+    "who": "balak",
+    "pose": "hop_one_left",
+    "frames": 3,
+    "at": 15,
+    "dy": -0.12
+   }
+  ]
+ },
+ {
   "action": "say",
-  "who": "balaam",
-  "text": "Tomorrow I give him the bad news and the",
+  "who": "balak",
+  "text": "Balaam billed me for four days!",
+  "side": "right",
+  "hold": 1.08,
+  "bubble_scale": 0.5
+ },
+ {
+  "_subscene_marker": "scene7_shot17",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "ensemble",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false
+  }
+ },
+ {
+  "_comment": "# CUE s04_retrieves_sandal (4 steps): Guard 1 retrieves Balak's sandal from the foot of the steps and climbs u"
+ },
+ {
+  "action": "parallel",
+  "id": "walk_guard1_s04b",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "guard1",
+    "x": -1.75,
+    "frames": 22
+   }
+  ]
+ },
+ {
+  "action": "pick_up",
+  "who": "guard1",
+  "prop": "balak_sandals.r",
+  "hand": "rwrist"
+ },
+ {
+  "action": "climb",
+  "who": "guard1",
+  "prop": "steps",
+  "gait": "run"
+ },
+ {
+  "action": "parallel",
+  "id": "walk_guard1_s04c",
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "guard1",
+    "x": 3.55,
+    "frames": 14
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene7_shot18",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Balak+Guard1",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.18
+  }
+ },
+ {
+  "_comment": "# CUE s04_notices (3 steps): Guard 1 offers the sandal to the king, then notices the receipt."
+ },
+ {
+  "action": "morph",
+  "who": "guard1",
+  "pose": "offer_r",
+  "frames": 5
+ },
+ {
+  "action": "morph",
+  "who": "guard1",
+  "pose": "look_down",
+  "frames": 4
+ },
+ {
+  "action": "wait",
+  "frames": 6,
+  "beat": "notices"
+ },
+ {
+  "action": "say",
+  "who": "guard1",
+  "text": "Your highness. That Donkey also charged you for parking.",
   "side": "right",
   "hold": 1.62,
   "bubble_scale": 0.5
  },
  {
-  "action": "say",
-  "who": "balaam",
-  "text": "loyalty card, and we're out of there.",
-  "side": "right",
-  "hold": 1.26,
-  "bubble_scale": 0.5
- },
- {
-  "action": "say",
-  "who": "balaam",
-  "text": "When I come down those steps, be ready to go.",
-  "side": "right",
-  "hold": 1.8,
-  "bubble_scale": 0.5
- },
- {
-  "action": "say",
-  "who": "donkey",
-  "text": "I'm always ready.",
-  "side": "left",
-  "hold": 0.9,
-  "bubble_scale": 0.5
- },
- {
-  "action": "say",
-  "who": "balaam",
-  "text": "Fast.",
-  "side": "right",
-  "hold": 0.9,
-  "bubble_scale": 0.5
- },
- {
-  "action": "say",
-  "who": "donkey",
-  "text": "I'm a donkey.",
-  "side": "left",
-  "hold": 0.9,
-  "bubble_scale": 0.5
- },
- {
-  "_comment": "# CUE s03_road_ding (2 steps): Her meter DINGS."
+  "_comment": "# CUE s04_scream (1 step): Balak shakes the receipt and the punch card at the sky and SCREAMS."
  },
  {
   "action": "parallel",
-  "id": "s03_road_ding",
+  "id": "s05_scream",
   "do": [
    {
-    "action": "prop_transition",
-    "prop": "meter",
-    "display": {
-     "tick": 100,
-     "fare": 90,
-     "flip": 400
-    },
-    "frames": 6
+    "action": "morph",
+    "who": "balak",
+    "pose": "headline_left",
+    "frames": 4
    },
    {
-    "action": "wait",
-    "frames": 8,
-    "beat": "ding"
+    "action": "say",
+    "who": "balak",
+    "text": "AAAAAAAGH!",
+    "frames": 30,
+    "frames_in": 3,
+    "frames_out": 3,
+    "side": "right",
+    "at": 2
    }
   ]
- },
- {
-  "action": "ride_to",
-  "who": "balaam",
-  "x": -9.6,
-  "frames_ride": 50
- },
- {
-  "action": "wait",
-  "frames": 4,
-  "beat": "s03_road_end_hold"
  }
 ]

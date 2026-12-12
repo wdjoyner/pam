@@ -1,4 +1,4 @@
-Title: Balak and Balaam
+Title: The Donkey and Balaam
 Credit: Written by
 Author: David Joyner with AI-assistance
 Draft date: 2026-12-11
@@ -25,6 +25,9 @@ A dusty road runs between low stone vineyard walls. A DONKEY plods along carryin
 [[ CAMERA: FRAMING=medium | SUBJECT=Donkey | MOVE=static | TRANSITION=cut | MARGIN=0.3 | BUBBLE=0.5 ]]
 
 The Donkey stops dead. Her ears go flat. [[beat: s00_stops]]
+
+DONKEY
+Buckle your seatbelt, Mr. Balaam.
 
 [[ CAMERA: FRAMING=ots-left | SUBJECT=Donkey+Angel | MOVE=static | TRANSITION=cut | MARGIN=0.2 ]]
 
@@ -53,6 +56,12 @@ He smacks her again. She steps clear. He shakes out his foot. [[beat: s00_smack2
 [[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
 
 The walls close in until there is no room to turn. The Angel stands in the road a third time. The Donkey lies down in the road, with Balaam still on her. [[beat: s00_lies_down]]
+
+DONKEY
+I brake for angels.
+
+BALAAM
+I don't see anything, you lazy donkey!
 
 Balaam raises the tablet over his head and brings it down on her rump. THWACK. [[beat: s00_smack3]]
 
@@ -122,16 +131,22 @@ Your highness, King Balak. What can I do for you?
 BALAK
 Balaam. I want to curse all the Jews.
 
+BALAAM
+Technically speaking, aren't you Jewish?
+
+BALAK
+I want you to curse my rivals like you did with Sihon. Can you do that, yes or no?
+
+BALAAM
+You know me too well, your highness. Yes, of course I can curse your rivals. However, your highness, I do see that your Balaam Buddies membership has expired.
+
+BALAK
+Do you have any specials?
+
 Balaam pulls the wax tablet and stylus from his sash. [[beat: s01_tablet]]
 
 BALAAM
-Wonderful. Are you a member of the Balaam Buddies Frequent Curser Club?
-
-BALAK
-No.
-
-BALAAM
-Then let's get you started with the Deluxe Curse Number Two. Club members earn free points on every smiting.
+Yes, let's get you started with the Deluxe Curse Number Two. Club members earn free points on every smiting.
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Donkey+stand_wall | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.6 ]]
 
@@ -153,7 +168,7 @@ Fine, sign me up. What's Deluxe Curse Number Two?
 Balaam gestures dramatically toward the first bare hill. [[beat: s01_first_hill]]
 
 BALAAM
-Look over there. On that hill, build seven altars of stone. On each altar, sacrifice one bull and one ram. Then I'll pray to God to deliver that curse you want.
+Look over there. On that hill, build seven altars of stone. On each altar, sacrifice one bull and one ram. Then I'll pray to God to deliver that curse you want. How does that sound, your highness?
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Balak | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.5 ]]
 
@@ -166,10 +181,13 @@ Zophar licks his lips. Kemuel discreetly takes a linen napkin from his sash, "NA
 
 Kemuel quickly unties the napkin and stuffs it into his sash. [[beat: s01_napkin_away]]
 
+BALAAM
+None shall appear before the altar empty-handed. You know the way God is.
+
 [[ CAMERA: FRAMING=medium | SUBJECT=Balak | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.5 ]]
 
 BALAK
-Okay. This is important. Get to your prayers and meet me back here tomorrow.
+Okay. We have a deal. Get to your prayers and meet me back here tomorrow.
 
 [[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
 
@@ -270,7 +288,7 @@ BALAK
 I paid for a negative outcome!
 
 BALAAM
-Of course. I completely understand your frustration.
+I'm so sorry. God did not approve a curse at this time. I completely understand your frustration.
 
 BALAK
 What went wrong?
@@ -400,7 +418,7 @@ BALAK
 Got it. Wait -- I'm almost out of animals.
 
 BALAAM
-If you can't pay, you can't play.
+If you can't pay, you can't pray.
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Balaam+Zophar+Kemuel | MOVE=static | TRANSITION=cut | MARGIN=0.25 | BUBBLE=0.6 ]]
 
@@ -441,28 +459,6 @@ Love the commitment. See you tomorrow, your highness. [[beat: s03_see_you]]
 
 Balaam, Zophar and Kemuel go down the steps. Balaam mounts the Donkey. She carries him off, the two associates following. All four exit. [[beat: s03_leave]]
 
-EXT. ROAD BELOW THE HILLS - CONTINUOUS
-
-[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=pan-follow | TRANSITION=cut ]]
-
-The Donkey carries Balaam past two smoking hills. Zophar and Kemuel waddle off toward the third. [[beat: s03_road_home]]
-
-[[ CAMERA: FRAMING=medium | SUBJECT=Donkey+Balaam | MOVE=static | TRANSITION=cut | MARGIN=0.25 | BUBBLE=0.5 ]]
-
-BALAAM
-Tomorrow I give him the bad news and the loyalty card, and we're out of there. When I come down those steps, be ready to go.
-
-DONKEY
-I'm always ready.
-
-BALAAM
-Fast.
-
-DONKEY
-I'm a donkey.
-
-Her meter DINGS. [[beat: s03_road_ding]]
-
 # 4. LOYALTY REWARDS
 
 EXT. PALACE TERRACE OF MOAB - NEXT DAY
@@ -491,7 +487,7 @@ Kemuel's tunic is held together by his napkin. The word "NAPKIN" is still visibl
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Donkey+stand_wall | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.6 ]]
 
-The Donkey does not read her scroll today. She turns to face the road, ready to go, as promised, her meter ticking. [[beat: s04_ready]]
+The Donkey does not read her scroll today. She turns to face the road, ready to go, her meter ticking. [[beat: s04_ready]]
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Balaam+Balak | MOVE=static | TRANSITION=cut | MARGIN=0.28 | BUBBLE=0.5 ]]
 
@@ -526,7 +522,7 @@ You give me a stupid punch card?! I gave you all my food and still no curse! You
 Balak hops on one foot, yanks off his royal sandal, and cocks his arm. [[beat: s04_yanks_sandal]]
 
 BALAAM
-I always strive for the best service.
+I always strive for the best service. The donkey has your bill!
 
 [[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=pan-follow | TRANSITION=cut ]]
 
@@ -548,7 +544,10 @@ All three disappear down the road on foot. The Donkey, still ready, watches them
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Donkey+Guard1+stand_wall | MOVE=static | TRANSITION=cut | MARGIN=0.22 | BUBBLE=0.6 ]]
 
-Guard 1 steps toward the Donkey, gesturing toward the road. He stands beside her, his sandaled feet in clear view. [[beat: s04_guard_approaches]]
+Guard 1 steps toward the Donkey and flicks a short whip against her rump. He stands beside her, his sandaled feet in clear view. [[beat: s04_guard_approaches]]
+
+DONKEY
+Hey! What are you whipping me for? I'm parked here.
 
 GUARD 1
 Move it.
@@ -556,12 +555,19 @@ Move it.
 The Donkey raises a hoof over his toes. [[beat: s04_hoof]]
 
 DONKEY
-I've been known to accidentally crush a foot.
+(whispering)
+I've been known to accidentally crush a foot. [[beat: s04_whisper]]
+
+DONKEY (CONT'D)
+"A righteous man cares about his animal's health." Proverbs.
 
 Guard 1 snatches his foot away and retreats toward the steps. [[beat: s04_guard_retreats]]
 
 GUARD 1
 Stubborn mule.
+
+DONKEY
+Word.
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Donkey+stand_wall | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.6 ]]
 
@@ -576,10 +582,10 @@ The Donkey trots off down the road, alone. She exits. [[beat: s04_donkey_exits]]
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Balak | MOVE=static | TRANSITION=cut | MARGIN=0.25 | BUBBLE=0.5 ]]
 
-The papyrus receipt slaps across Balak's face. He peels it off. The receipt keeps unrolling until it reaches the ground. Balak struggles to read the bill for four days of taxi service while hopping on one bare foot, still clutching his loyalty card. [[beat: s04_receipt_face]]
+The papyrus receipt slaps across Balak's face. He peels it off. The receipt keeps unrolling until it reaches the ground. Balak struggles to read the bill for four days of priestly service while hopping on one bare foot, still clutching his loyalty card. [[beat: s04_receipt_face]]
 
 BALAK
-He billed me for four days!
+Balaam billed me for four days!
 
 [[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
 
