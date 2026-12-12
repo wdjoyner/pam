@@ -1,11 +1,11 @@
 """
-Balak and Balaam, Draft 6 (Dec 2026): the film told from the Donkey's
+The Donkey and Balaam (formerly Balak and Balaam), Draft 6 (Dec 2026): the film told from the Donkey's
 point of view, checked without rendering.
 
-* Nine scene files, one per scene heading: the cold open on the vineyard
-  road (scene1), the four days on the terrace (scenes 2, 4, 6, 8) with a
-  ride home after the first three (scenes 3, 5, 7), and the ending on the
-  vineyard road (scene9).  The continuity ledger carries the terrace
+* Eight scene files, one per scene heading: the cold open on the
+  vineyard road (scene1), the four days on the terrace (scenes 2, 4, 6,
+  7) with a ride home after the first two (scenes 3, 5), and the ending
+  on the vineyard road (scene8).  (The ride home after Day 3 was cut.)  The continuity ledger carries the terrace
   days only; the road scenes declare their own props.
 * The donkey carries Balaam onto the terrace every morning and off it
   after every visit but the last; on the last day the three run off on
@@ -30,8 +30,8 @@ import trace_tools as tt
 from pam.validate import validate_file
 
 PROJECT = tt.REPO / "projects" / "balak-balaam"
-TERRACE = (2, 4, 6, 8)
-ROAD = (3, 5, 7)
+TERRACE = (2, 4, 6, 7)
+ROAD = (3, 5)
 
 
 def _scene(n):
@@ -54,18 +54,18 @@ def _acts(n, action, **match):
 
 # ── the project ──────────────────────────────────────────────────────────
 
-def test_nine_scenes_one_per_heading():
+def test_eight_scenes_one_per_heading():
     pj = json.loads((PROJECT / "project.json").read_text())
-    assert pj["scenes"] == [f"scene{i}.json" for i in range(1, 10)]
+    assert pj["scenes"] == [f"scene{i}.json" for i in range(1, 9)]
     heads = [ln for ln in (PROJECT / "source" / "script.fountain")
              .read_text().splitlines() if ln.startswith(("EXT.", "INT."))]
-    assert len(heads) == 9
+    assert len(heads) == 8
     side = json.loads((PROJECT / "pam_sidecar.json").read_text())
     cont = [b for b in side if b.get("action") == "continuity"][0]
     assert cont["scenes"] == [f"scene{n}" for n in TERRACE]
 
 
-@pytest.mark.parametrize("n", (1, 3, 5, 7, 9))
+@pytest.mark.parametrize("n", (1, 3, 5, 8))
 def test_the_road_scenes_validate(n):
     """The project validator walks the ledger's scenes (the terrace);
     the road scenes, outside the ledger, are validated here."""
@@ -83,7 +83,7 @@ def test_the_road_scenes_declare_what_they_carry():
     # the altars smoke on the hills behind them: none, seven, fourteen
     shown = [[s for s in _scene(n) if s.get("action") == "props"][0]
              ["items"]["altars"]["display"]["shown"] for n in ROAD]
-    assert shown == [0, 7, 14]
+    assert shown == [0, 7]
 
 
 # ── the donkey and Balaam ────────────────────────────────────────────────
@@ -94,7 +94,7 @@ def test_she_brings_him_each_morning_and_carries_him_home():
         dismounts = _acts(n, "dismount", who="balaam")
         rides = _acts(n, "ride_to", who="balaam")
         assert mounts and dismounts, n          # she brings him in
-        if n != 8:
+        if n != 7:
             assert len(mounts) == 2, n          # and carries him off
             assert min(r["x"] for r in rides) < -9.0, n
         else:
@@ -103,7 +103,7 @@ def test_she_brings_him_each_morning_and_carries_him_home():
         assert len(_acts(n, "mount", who="balaam")) == 1
         assert min(r["x"] for r in _acts(n, "ride_to", who="balaam")) < -9
     # the last day: the three run off on foot, then she trots off alone
-    s8 = list(_walk(_scene(8)))
+    s8 = list(_walk(_scene(7)))
     runs = {s["who"] for s in s8 if s.get("action") == "run_to"
             and s.get("x", 0) < -9.0}
     assert runs == {"balaam", "kemuel", "zophar"}
@@ -137,9 +137,9 @@ def test_every_turn_round_is_on_a_cut_but_the_last():
                                if "action" in x]
                     assert shot == off_shot.get(n) or not between, (n, i)
         assert turns == 1, n
-    turns = _acts(8, "turn", who="donkey")
+    turns = _acts(7, "turn", who="donkey")
     assert len(turns) == 1 and turns[0]["pose"] == "dog_standing_left"
-    assert not _acts(8, "body", who="donkey")
+    assert not _acts(7, "body", who="donkey")
 
 
 def test_the_ram_stares_each_morning():
@@ -148,14 +148,14 @@ def test_the_ram_stares_each_morning():
         looks = [s for s in _acts(n, "face", who="ram")
                  if s.get("look") == [-1.0, 0.0]]
         assert looks, n
-    assert not _acts(8, "fade_in", who="ram")
+    assert not _acts(7, "fade_in", who="ram")
     # Day 3: she tells him "I just drive."
     says = _acts(6, "say", who="donkey")
     assert [s["text"] for s in says] == ["I just drive."]
 
 
 def test_the_parking_line_is_said_in_its_two_shot():
-    sc = _scene(8)
+    sc = _scene(7)
     i = [k for k, s in enumerate(sc) if s.get("action") == "say"
          and s.get("who") == "guard1"
          and "parking" in s.get("text", "")][0]
@@ -199,7 +199,7 @@ def test_the_cold_open():
 
 
 def test_the_ending():
-    s9 = list(_walk(_scene(9)))
+    s9 = list(_walk(_scene(8)))
     assert [s for s in s9 if s.get("action") == "mount"
             and s.get("who") == "angel" and s.get("on") == "donkey"]
     says = [(s["who"], s["text"]) for s in s9 if s.get("action") == "say"]

@@ -1,14 +1,14 @@
 {
  "project": "balak-balaam",
- "title": "Balak and Balaam",
+ "title": "The Donkey and Balaam",
  "source": {
   "file": "source/script.fountain",
   "copy_of": {
    "repository": "wdjoyner/writing-guides",
    "path": "shorts/balak-and-balaam/balak-and-balaam.fountain",
-   "commit": "b98bb14a229da63ed391db69473e4cc8a65ff0fb",
-   "sha256": "e550fecf0020ad9c26a8476e5151992f3d7e89d3dedca6f10ce7d730a7b73dab",
-   "_comment": "The commit is the head of the writing-guides pull request with the author's line edits to Draft 6 (branch balak-donkey-lines); once it is merged, nothing in the file changes."
+   "commit": "a925fe4bc33d660c7280d3b718d2db547ff44be3",
+   "sha256": "8fe4f779a003a8ac82c0670f074b2be34eb322e8b290e15b62e4d2793546313d",
+   "_comment": "The commit is the head of the writing-guides pull request that retitles the short The Donkey and Balaam, adds three lines to the cold open, restores the author's lines and cuts the Day 3 ride home (branch balak-title-lines); once it is merged, nothing in the file changes."
   },
   "_comment": "The script in writing-guides is the authoritative literary version; this is a copy of it with the commit it was taken from.  To update it, copy the file again and record the new commit and sha256."
  },
@@ -22,7 +22,6 @@
   "scene5.json",
   "scene6.json",
   "scene7.json",
-  "scene8.json",
-  "scene9.json"
+  "scene8.json"
  ]
 }

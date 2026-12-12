@@ -1,11 +1,13 @@
-# Balak and Balaam: the PAM project
+# The Donkey and Balaam: the PAM project
+
+(Formerly *Balak and Balaam*; the project folder keeps its name.)
 
 Draft 6 of the short (Dec 2026), told from the Donkey's point of view:
 a cold open on the vineyard road (Numbers 22:22–35, the Angel in the
 road), the four days on the palace terrace, a ride home along the road
-below the hills after each of the first three, and an ending back on
-the vineyard road.  The screenplay has nine scene headings, so the
-project has nine scene files, compiled from the screenplay with
+below the hills after each of the first two, and an ending back on
+the vineyard road.  The screenplay has eight scene headings, so the
+project has eight scene files, compiled from the screenplay with
 choreography cues.  The terrace choreography is Draft 3's (Phase C4b2 of
 `pam-characters-wardrobe-props_plan.tex`, test film 2, with the real
 donkey of Phase C5a and the cape of Phase C7b), moved to Draft 6's
@@ -17,7 +19,7 @@ scenes; see the scene table below.
 | `source/script.fountain` | a copy of the screenplay; the authoritative literary version is `shorts/balak-and-balaam/balak-and-balaam.fountain` in `writing-guides`, and `project.json` records the commit it was copied from and its sha256 |
 | `cues/animation_cues.json` | the hand-authored choreography, keyed by the beat notes in the screenplay (`[[beat: s04_hoof]]`), what each scene starts and ends with, and which side each character's uncued lines put their bubble |
 | `pam_sidecar.json` | the cast (in the stock outfits `king`, `seer`, `palace_guard` and `peasant`, the associates' tunics and the Angel's white robe; the donkey and the featured ram, `"figure_type": "quadruped"`), and the `continuity` block: the props that carry over from one terrace day to the next and the ledger PAM writes |
-| `scene1.json` ... `scene9.json` | the scenes, **compiled**: edit the screenplay or the cues, not these |
+| `scene1.json` ... `scene8.json` | the scenes, **compiled**: edit the screenplay or the cues, not these |
 
 ```bash
 # from the repository root
@@ -44,12 +46,12 @@ none of the terrace's props), so validate them one at a time;
 | 4 | EXT. PALACE TERRACE OF MOAB - NEXT DAY | `s02_*` | Day 2 (Draft 3's scene 2) |
 | 5 | EXT. ROAD BELOW THE HILLS - CONTINUOUS | `s02_road_*` | the ride home (new) |
 | 6 | EXT. PALACE TERRACE OF MOAB - NEXT DAY | `s03_*` | Day 3 (Draft 3's scene 3 arrival, scene 4) |
-| 7 | EXT. ROAD BELOW THE HILLS - CONTINUOUS | `s03_road_*` | the ride home (new) |
-| 8 | EXT. PALACE TERRACE OF MOAB - NEXT DAY | `s04_*` | Day 4 (Draft 3's scene 5, and scene 3's hoof) |
-| 9 | EXT. VINEYARD ROAD - CONTINUOUS | `s04_road_alone`, `s04_angel_again`, `s04_hails`, `s04_fade_out` | the ending (new) |
+| 7 | EXT. PALACE TERRACE OF MOAB - NEXT DAY | `s04_*` | Day 4 (Draft 3's scene 5, and scene 3's whip, hoof and Proverbs line) |
+| 8 | EXT. VINEYARD ROAD - CONTINUOUS | `s04_road_alone`, `s04_angel_again`, `s04_hails`, `s04_fade_out` | the ending (new) |
 
-Draft 3's Scene 3 (No Parking: the whip, the pedestrians) is gone;
-its hoof over Guard 1's toes is in Scene 8.  Every cue has a note
+Draft 3's Scene 3 (No Parking) is gone as a scene; its whip, its
+hoof over Guard 1's toes and the Donkey's lines are in Scene 7.  The
+ride home after Day 3 was cut (Dec 11).  Every cue has a note
 saying what it plays.
 
 ## The terrace
@@ -92,7 +94,7 @@ shot.  The script's `CHARACTER` lines keep their numbers.
 ## The road below the hills
 
 The same hills and altars as the terrace's backdrop (none, seven,
-fourteen smoking), a road along the bottom.  The donkey comes in from
+seven smoking), a road along the bottom.  The donkey comes in from
 the right carrying Balaam, stops in the middle of the road for the
 dialogue, and leaves to the left; the associates walk on past her toward
 the hills.  On Day 1 Kemuel, small in the distance on the first hill
@@ -118,7 +120,7 @@ vines behind.  The Angel (`angel`, white robe, gold sash) holds a sword
   off, she gets up, he hops on his sore foot and gets back on; the
   associates dust themselves off; a toss of her head and the meter
   starts (its state `running`, flag up), and she plods on to the right.
-* Scene 9: she trots in alone from the right, going home.  The Angel in
+* Scene 8: she trots in alone from the right, going home.  The Angel in
   the road; she stops; he puts the sword in his sash and raises a hand,
   hailing a cab; he climbs on (`mount`) and she carries him off to the
   left; the frame fades out.
@@ -126,7 +128,7 @@ vines behind.  The Angel (`angel`, white robe, gold sash) holds a sword
 ## Continuity
 
 `pam_sidecar.json`'s continuity block lists the four terrace days
-(`scene2`, `scene4`, `scene6`, `scene8`) and carries the wall and its
+(`scene2`, `scene4`, `scene6`, `scene7`) and carries the wall and its
 notice, the meter and the receipt waiting inside it, the punch card in
 Balaam's sash, the tablet and stylus, the altars, the bulls and the
 rams, and the garments of every outfit.  The ledger the scenes write

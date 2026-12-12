@@ -404,7 +404,7 @@
       "scene2",
       "scene4",
       "scene6",
-      "scene8"
+      "scene7"
     ],
     "props": {
       "stand_wall": {
@@ -3410,7 +3410,7 @@
           }
         }
       },
-      "scene8": {
+      "scene7": {
         "opens_from": "scene6",
         "props": {
           "balak_robe": {
