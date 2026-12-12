@@ -681,15 +681,34 @@ Speech bubble for a prop, dog, or Governor.
 
 ## `on_screen_text`
 
-Centered text card overlay.
+Text card overlay: by default a centered card on a dark backing. Set `backing` to false and `fade` to `"opacity"` for titles and credits drawn straight over the scene.
 
 ### Keys
-- `text`
+- `text` — the card's text; `\n` starts a new line
+- `lines` — instead of `text`: a list of lines, each a string or a dict that overrides `text`, `font`, `font_fallback`, `font_size`, `color`, `slant` (`"italic"`) and `gap_before` for that line (for example a URL in a smaller serif face under a title)
 - `hold` — default 2.0
 - `font_size` — default 20
 - `color` — default `#e8c547`
+- `font` — default `Courier New`
+- `font_fallback` — a face name or a list of them, tried in order when `font` is not installed (Pango would otherwise substitute a default face without warning); default none
+- `backing` — draw the dark rectangle behind the text; default true
+- `position` — `center` (default), `upper_center`, `lower_center`, or `[x, y]` in frame units
+- `line_gap` — space between lines; default 0.15
+- `fade` — `scale` (default: fades in growing slightly) or `opacity` (a plain fade)
 - `rt_in` — default 0.4
 - `rt_out` — default 0.3
+
+### Example: a title over the scene
+
+```json
+{"action": "on_screen_text", "lines": ["The Donkey", "and Balaam"],
+ "font": "Papyrus", "font_fallback": ["Cinzel", "DejaVu Serif"],
+ "font_size": 80, "color": "#624224", "backing": false,
+ "fade": "opacity", "position": "upper_center",
+ "rt_in": 1.5, "hold": 3.0, "rt_out": 1.5}
+```
+
+The card is drawn on the screen, not the stage, so camera moves don't carry it; traces record it as an outline (`"screen": true`), so the font does not have to exist where the trace is replayed.
 
 ---
 

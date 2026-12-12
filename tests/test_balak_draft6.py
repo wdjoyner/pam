@@ -16,6 +16,9 @@ point of view, checked without rendering.
   jams Balaam's foot and lies down with him on her back
   (dog_lying, new); he smacks her three times; the meter starts.
 * The ending: the Angel hails her; she carries him off.
+* The opening title and closing credits: on_screen_text cards over the
+  vineyard road, the title before the cast enters, the credits after
+  the Donkey and the Angel have gone, then the fade to black.
 * The new poses: dog_lying and hands_mouth, both ways.
 
 The traced checks of the film are in ``test_c4b2.py``.
@@ -207,6 +210,48 @@ def test_the_ending():
                     ("donkey", "For you, the meter's off.")]
     assert [s for s in s9 if s.get("action") == "screen_fade"
             and s.get("to") == "out"]
+
+
+# ── the title and the credits ───────────────────────────────────────────
+
+def _cards(n):
+    return [s for s in _walk(_scene(n)) if s.get("action") == "on_screen_text"]
+
+
+def test_the_opening_title():
+    s1 = list(_walk(_scene(1)))
+    cards = _cards(1)
+    assert len(cards) == 1
+    t = cards[0]
+    assert t["lines"] == ["The Donkey", "and Balaam"]
+    assert t["backing"] is False and t["fade"] == "opacity"
+    assert t["font"] == "Papyrus" and t["font_fallback"]
+    # over the empty road: after the cast is placed off-stage, before
+    # the plod in
+    i = s1.index(t)
+    assert [s for s in s1[:i] if s.get("action") == "mount"]
+    assert [s for s in s1[i:] if s.get("action") == "ride_to"]
+
+
+def test_the_closing_credits_come_before_the_fade():
+    s8 = list(_walk(_scene(8)))
+    cards = _cards(8)
+    assert len(cards) == 5
+    text = " ".join(l if isinstance(l, str) else l["text"]
+                    for c in cards for l in c["lines"])
+    for must in ("David Joyner", "Claude, ChatGPT and Gemini",
+                 "Directed and edited by", "Numbers 22",
+                 "https://github.com/wdjoyner/pam",
+                 "https://www.manim.community/"):
+        assert must in text
+    first = s8.index(cards[0])
+    fades = [k for k, s in enumerate(s8) if s.get("action") == "screen_fade"
+             and s.get("to") == "out"]
+    assert fades and min(fades) > s8.index(cards[-1])
+    # the Angel rides off before the credits
+    rides = [k for k, s in enumerate(s8) if s.get("action") == "ride_to"
+             and s.get("who") == "angel"]
+    assert rides and max(rides) < first
 
 
 # ── the new poses ────────────────────────────────────────────────────────

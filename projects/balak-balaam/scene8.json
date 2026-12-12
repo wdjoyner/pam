@@ -284,17 +284,186 @@
     "who": "angel",
     "x": -9.6,
     "frames_ride": 60
-   },
-   {
-    "action": "screen_fade",
-    "to": "out",
-    "frames": 15,
-    "at": 48
    }
   ]
  },
  {
   "action": "fade_out",
   "who": "all"
+ },
+ {
+  "action": "on_screen_text",
+  "beat": "credits_1",
+  "lines": [
+   {
+    "text": "Written by",
+    "font_size": 30
+   },
+   {
+    "text": "David Joyner",
+    "gap_before": 0.25
+   },
+   {
+    "text": "with AI assistance from",
+    "font_size": 30
+   },
+   "Claude, ChatGPT and Gemini"
+  ],
+  "font_size": 40,
+  "color": "#624224",
+  "backing": false,
+  "fade": "opacity",
+  "position": "upper_center",
+  "line_gap": 0.2,
+  "rt_in": 1.5,
+  "hold": 3.0,
+  "rt_out": 1.5,
+  "font": "Papyrus",
+  "font_fallback": [
+   "Cinzel",
+   "DejaVu Serif"
+  ]
+ },
+ {
+  "action": "on_screen_text",
+  "beat": "credits_2",
+  "lines": [
+   {
+    "text": "Directed and edited by",
+    "font_size": 30
+   },
+   {
+    "text": "David Joyner",
+    "gap_before": 0.25
+   }
+  ],
+  "font_size": 40,
+  "color": "#624224",
+  "backing": false,
+  "fade": "opacity",
+  "position": "upper_center",
+  "line_gap": 0.2,
+  "rt_in": 1.5,
+  "hold": 3.0,
+  "rt_out": 1.5,
+  "font": "Papyrus",
+  "font_fallback": [
+   "Cinzel",
+   "DejaVu Serif"
+  ]
+ },
+ {
+  "action": "on_screen_text",
+  "beat": "credits_3",
+  "lines": [
+   {
+    "text": "Based on",
+    "font_size": 30
+   },
+   {
+    "text": "Numbers 22–24",
+    "gap_before": 0.25
+   }
+  ],
+  "font_size": 40,
+  "color": "#624224",
+  "backing": false,
+  "fade": "opacity",
+  "position": "upper_center",
+  "line_gap": 0.2,
+  "rt_in": 1.5,
+  "hold": 3.0,
+  "rt_out": 1.5,
+  "font": "Papyrus",
+  "font_fallback": [
+   "Cinzel",
+   "DejaVu Serif"
+  ]
+ },
+ {
+  "action": "on_screen_text",
+  "beat": "credits_4",
+  "lines": [
+   {
+    "text": "Animated with",
+    "font_size": 30
+   },
+   {
+    "text": "PAM (Pose And Motion)",
+    "gap_before": 0.25
+   },
+   {
+    "font": "Times New Roman",
+    "font_fallback": [
+     "Liberation Serif",
+     "DejaVu Serif"
+    ],
+    "font_size": 24,
+    "gap_before": 0.3,
+    "text": "https://github.com/wdjoyner/pam"
+   }
+  ],
+  "font_size": 40,
+  "color": "#624224",
+  "backing": false,
+  "fade": "opacity",
+  "position": "upper_center",
+  "line_gap": 0.2,
+  "rt_in": 1.5,
+  "hold": 3.0,
+  "rt_out": 1.5,
+  "font": "Papyrus",
+  "font_fallback": [
+   "Cinzel",
+   "DejaVu Serif"
+  ]
+ },
+ {
+  "action": "on_screen_text",
+  "beat": "credits_5",
+  "lines": [
+   {
+    "text": "Rendered with",
+    "font_size": 30
+   },
+   {
+    "text": "Manim Community",
+    "gap_before": 0.25
+   },
+   {
+    "font": "Times New Roman",
+    "font_fallback": [
+     "Liberation Serif",
+     "DejaVu Serif"
+    ],
+    "font_size": 24,
+    "gap_before": 0.3,
+    "text": "https://www.manim.community/"
+   }
+  ],
+  "font_size": 40,
+  "color": "#624224",
+  "backing": false,
+  "fade": "opacity",
+  "position": "upper_center",
+  "line_gap": 0.2,
+  "rt_in": 1.5,
+  "hold": 3.0,
+  "rt_out": 1.5,
+  "font": "Papyrus",
+  "font_fallback": [
+   "Cinzel",
+   "DejaVu Serif"
+  ]
+ },
+ {
+  "action": "screen_fade",
+  "to": "out",
+  "frames": 30,
+  "beat": "credits_fade_out"
+ },
+ {
+  "action": "wait",
+  "frames": 8
  }
 ]

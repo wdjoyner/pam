@@ -182,6 +182,28 @@
   "frames_vault": 4
  },
  {
+  "action": "on_screen_text",
+  "beat": "title",
+  "lines": [
+   "The Donkey",
+   "and Balaam"
+  ],
+  "font_size": 80,
+  "color": "#624224",
+  "backing": false,
+  "fade": "opacity",
+  "position": "upper_center",
+  "line_gap": 0.2,
+  "rt_in": 1.5,
+  "hold": 3.0,
+  "rt_out": 1.5,
+  "font": "Papyrus",
+  "font_fallback": [
+   "Cinzel",
+   "DejaVu Serif"
+  ]
+ },
+ {
   "_subscene_marker": "scene1_shot01",
   "_shot_meta": {
    "framing": "wide",

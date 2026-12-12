@@ -592,6 +592,41 @@ from pam import panels as _pam_panels
 from pam.grid_camera import GridCamera, GridStage
 from pam.grid_camera import mark_screen as _mark_screen
 
+_FONT_CACHE: dict = {}
+
+
+def _resolve_font(font, fallback=None):
+    """The first installed face among *font* and the *fallback* list.
+    Pango silently substitutes a missing face, so a title asked for in
+    Papyrus on a machine without it would come out in a default sans;
+    the fallback list lets a project choose what it gets instead.  If
+    none is installed, *font* is returned unchanged (Pango's choice)."""
+    names = [font] + ([fallback] if isinstance(fallback, str)
+                      else list(fallback or []))
+    key = tuple(names)
+    if key not in _FONT_CACHE:
+        try:
+            import manimpango
+            have = {f.lower() for f in manimpango.list_fonts()}
+        except Exception:
+            have = set()
+        _FONT_CACHE[key] = next(
+            (n for n in names if n and n.lower() in have), font)
+    return _FONT_CACHE[key]
+
+
+_TEXT_POSITIONS = {"center": 0.0, "upper_center": 2.1,
+                   "lower_center": -2.4}
+
+
+def _screen_text_point(position, mob):
+    """Where an on_screen_text card's centre goes: a named place
+    ("center", "upper_center", "lower_center") or [x, y] in frame
+    units (the frame is 14.2 x 8 at 16:9)."""
+    if isinstance(position, (list, tuple)) and len(position) >= 2:
+        return np.array([float(position[0]), float(position[1]), 0.0])
+    return np.array([0.0, _TEXT_POSITIONS.get(str(position), 0.0), 0.0])
+
 
 BG_COLOR    = "#0a0e1a"
 LABEL_COLOR = "#4a7ab5"
@@ -6081,24 +6116,60 @@ class PAMPlayer(MovingCameraScene):
                 color = step.get("color", "#e8c547")
                 rt_in  = step.get("rt_in",  0.4)
                 rt_out = step.get("rt_out", 0.3)
-                if text:
-                    lines = text.split("\n") if "\n" in text else [text]
-                    # stack Text objects centred on screen
-                    text_mobs = VGroup(*[
-                        Text(ln.strip(), font="Courier New",
-                             font_size=font_size, color=color)
-                        for ln in lines if ln.strip()
-                    ]).arrange(DOWN, buff=0.15).move_to(ORIGIN)
-                    # dark backing rectangle
-                    pad = 0.35
-                    backing = Rectangle(
-                        width=text_mobs.width + pad * 2,
-                        height=text_mobs.height + pad * 2,
-                        color=color, fill_color="#0a0e1a",
-                        fill_opacity=0.92, stroke_width=1.5,
-                    ).move_to(text_mobs.get_center())
-                    card = _mark_screen(VGroup(backing, text_mobs))
-                    self.play(FadeIn(card, scale=0.9), run_time=rt_in)
+                font = _resolve_font(step.get("font", "Courier New"),
+                                     step.get("font_fallback"))
+                # "lines": strings, or dicts that override text, font,
+                # font_size, color, slant ("italic") and gap_before
+                # for that line (e.g. a URL in a smaller serif face).
+                specs = step.get("lines")
+                if specs is None:
+                    specs = text.split("\n") if text else []
+                rows = []
+                for sp in specs:
+                    if isinstance(sp, str):
+                        sp = {"text": sp}
+                    t = str(sp.get("text", "")).strip()
+                    if not t:
+                        continue
+                    rows.append((Text(
+                        t,
+                        font=_resolve_font(sp["font"],
+                                           sp.get("font_fallback"))
+                        if "font" in sp else font,
+                        font_size=sp.get("font_size", font_size),
+                        color=sp.get("color", color),
+                        slant=ITALIC if sp.get("slant") == "italic"
+                        else NORMAL), sp.get("gap_before")))
+                if rows:
+                    gap = step.get("line_gap", 0.15)
+                    text_mobs = VGroup(*[m for m, _ in rows])
+                    text_mobs.arrange(DOWN, buff=gap)
+                    for i in range(1, len(rows)):   # per-line gaps
+                        g = rows[i][1]
+                        if g is not None:
+                            shift = g - gap
+                            for m, _ in rows[i:]:
+                                m.shift(DOWN * shift)
+                    text_mobs.move_to(_screen_text_point(
+                        step.get("position", "center"), text_mobs))
+                    parts = [text_mobs]
+                    if step.get("backing", True):
+                        # dark backing rectangle
+                        pad = 0.35
+                        backing = Rectangle(
+                            width=text_mobs.width + pad * 2,
+                            height=text_mobs.height + pad * 2,
+                            color=color, fill_color="#0a0e1a",
+                            fill_opacity=0.92, stroke_width=1.5,
+                        ).move_to(text_mobs.get_center())
+                        parts = [backing, text_mobs]
+                    card = _mark_screen(VGroup(*parts))
+                    # "fade": "scale" (the original grow-in) or
+                    # "opacity" (a plain fade, for titles and credits)
+                    if step.get("fade", "scale") == "opacity":
+                        self.play(FadeIn(card), run_time=rt_in)
+                    else:
+                        self.play(FadeIn(card, scale=0.9), run_time=rt_in)
                     self.wait(hold)
                     self.play(FadeOut(card), run_time=rt_out)
                 continue
