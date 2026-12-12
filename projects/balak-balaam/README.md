@@ -126,7 +126,7 @@ fade, about 6 seconds (1.5 s in, 3 s held, 1.5 s out); the two URLs are
 in a smaller serif. Where Papyrus is not installed (most Linux
 machines), the cards fall back to Cinzel, then DejaVu Serif.
 
-1. *The Donkey and Balaam*
+1. *The Donkey and Balaam*, with "(a biblical comedy)" smaller below it
 2. Written by David Joyner, with AI assistance from Claude, ChatGPT and
    Gemini
 3. Directed and edited by David Joyner

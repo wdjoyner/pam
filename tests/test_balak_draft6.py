@@ -207,7 +207,9 @@ def test_the_opening_title():
     cards = _cards(1)
     assert len(cards) == 1
     t = cards[0]
-    assert t["lines"] == ["The Donkey", "and Balaam"]
+    assert t["lines"][:2] == ["The Donkey", "and Balaam"]
+    assert t["lines"][2]["text"] == "(a biblical comedy)"
+    assert t["lines"][2]["font_size"] < t["font_size"]
     assert t["backing"] is False and t["fade"] == "opacity"
     assert t["font"] == "Papyrus" and t["font_fallback"]
     # over the empty road: after the cast is placed off-stage, before

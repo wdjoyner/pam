@@ -6,9 +6,9 @@
   "copy_of": {
    "repository": "wdjoyner/writing-guides",
    "path": "shorts/balak-and-balaam/balak-and-balaam.fountain",
-   "commit": "d0ee23a443ed463b64f04bc9ce8375b79fecd770",
-   "sha256": "a9e3c4f39a11241f94d6aa8e86cb50a1fcd2fd94e0401c7e403addb8b9756fb2",
-   "_comment": "The commit is the head of the writing-guides pull request that cuts the rides home and the Day 2 blessing and has Balak ask about his rivals (branch cut-day1-ride); once it is merged, nothing in the file changes."
+   "commit": "e36aef6f9131c2e0a687f0f820fdb32463380914",
+   "sha256": "8b7c13405a6955bf1d979e5a820c5c297c4b06a42d4024eed87b83e51abcaae2",
+   "_comment": "The commit is the head of the writing-guides pull request with \"rivals\" on Days 1 and 3 (branch rivals-pov); once it is merged, nothing in the file changes."
   },
   "_comment": "The script in writing-guides is the authoritative literary version; this is a copy of it with the commit it was taken from.  To update it, copy the file again and record the new commit and sha256."
  },
