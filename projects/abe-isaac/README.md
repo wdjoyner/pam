@@ -176,6 +176,39 @@ Isaac on top, in front of the altar. The prop transitions of both
 scenes are the Milestone 4 steps, in the same order: the ledger is
 unchanged.
 
+## Shepard (Draft 5)
+
+Draft 5 of the script (writing-guides pull request #45, replacing the
+Draft 4 of Dec 11) gives Isaac a new dog: Shepard, a sheepdog puppy who
+looks like a lamb. He does not speak; he watches Isaac and follows him,
+and Abraham never looks at him until the top of the mountain. He is a
+new quadruped build, `sheepdog` in `library/builds/quadrupeds.json`
+(white, woolly, floppy ears, a short tail), cast at scale 0.45 with
+follow-through on his ears and tail.
+
+| Beat | What is acted |
+|---|---|
+| `s02_shepard_intro` | sitting right of the barbell (fades in there), he looks up at Isaac and wags |
+| `s02_holds_out_shepard`, `s02_this_is_shep` | Isaac turns and presents him with both hands (`palms_up`); he stands and wags; "And look -- this is Shep--" is cut off by Abraham's next line |
+| `s02_sets_shepard_down` | Isaac drops his hands; Shepard sits, ears back |
+| `s02_shepard_follows` | (in `s02_into_satchel`) he trots out after Isaac |
+| `s03_climb` ... `s03_catch_breath` | he trots a step behind Isaac and sits when they stop |
+| `s03_bounds_over_rock` | he hops the rock after Isaac (two `morph` steps with `dx`, `dy`) and trots to his feet |
+| `s03_shepard_pov` | a low point-of-view shot of Isaac (`FRAMING=pov`, `FROM=Shepard`) |
+| `s03_sets_down` | he trots off after Isaac |
+| `s04_heroic_pose` | he comes over beside the altar and stands up tall, ears up |
+| `s05_blade` | he flattens himself (`dog_lying`), ears back |
+| `s06_rope_snaps` | he trots to the altar and wags at the pile |
+| `s06_notices_shepard` ... `s06_ocean_city` | he trots round to Abraham's feet and sits; Abraham turns and starts; "What about sacrificing the lamb?" with a point down at him (he wags); "No, Shepard's a dog..."; "When God talks, Abraham listens."; "Cool. So... Ocean City Friday?" |
+| `s06_shepard_races` | (in `s06_banner`) he races off after Isaac |
+
+The fitted wide shot of Scene 5 and the second of Scene 6 include him in
+their `SUBJECT`. The first of Scene 6 does not: he lies still there, and
+framing him would push Abraham's bubbles out of the frame.
+`s03_nose_in_scroll` (Abraham reading as he walks) has an empty cue.
+Shepard is a character, not a prop, so the continuity ledger is
+unchanged; each scene places him with a `fade_in` in its `before` list.
+
 ## How the scenes are compiled
 
 Each scene heading of the screenplay is one scene file. A paragraph or a

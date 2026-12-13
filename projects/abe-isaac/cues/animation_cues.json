@@ -93,6 +93,13 @@
      "who": "isaac",
      "rt": 0.2,
      "x": 3.6
+    },
+    {
+     "action": "fade_in",
+     "who": "shepard",
+     "rt": 0.2,
+     "x": 5.3,
+     "pose": "dog_sitting"
     }
    ],
    "after": [
@@ -155,6 +162,13 @@
      "rt": 0.2,
      "x": 10.4,
      "pose": "stagger_left"
+    },
+    {
+     "action": "fade_in",
+     "who": "shepard",
+     "rt": 0.2,
+     "x": 9.9,
+     "pose": "dog_standing"
     }
    ],
    "after": [
@@ -204,6 +218,13 @@
      "rt": 0.2,
      "x": -1.2,
      "pose": "catch_breath"
+    },
+    {
+     "action": "fade_in",
+     "who": "shepard",
+     "rt": 0.2,
+     "x": 4.7,
+     "pose": "dog_sitting"
     }
    ],
    "after": [
@@ -254,6 +275,13 @@
      "rt": 0.2,
      "x": 1.08,
      "pose": "recline_elbows_left"
+    },
+    {
+     "action": "fade_in",
+     "who": "shepard",
+     "rt": 0.2,
+     "x": 3.5,
+     "pose": "dog_standing"
     }
    ],
    "after": [
@@ -304,6 +332,13 @@
      "rt": 0.2,
      "x": -1.208,
      "pose": "standing_side_left"
+    },
+    {
+     "action": "fade_in",
+     "who": "shepard",
+     "rt": 0.2,
+     "x": 3.5,
+     "pose": "dog_lying"
     }
    ],
    "say": {
@@ -744,7 +779,7 @@
      "frames": 9
     }
    ],
-   "note": "Isaac lifts the barbell overhead, sets it down (THUD! \u2014 the noise Abraham heard in Scene 1), takes out his phone and strolls to his spot by the magazines, watching it."
+   "note": "Isaac lifts the barbell overhead, sets it down (THUD! — the noise Abraham heard in Scene 1), takes out his phone and strolls to his spot by the magazines, watching it."
   },
   "s02_rope_by_entrance": {
    "scene": "scene2",
@@ -1116,6 +1151,13 @@
          "frames": 6
         }
        ]
+      },
+      {
+       "action": "trot_to",
+       "who": "shepard",
+       "x": -9.6,
+       "at": 20,
+       "frames": 22
       }
      ]
     }
@@ -1278,6 +1320,14 @@
        "phase": "reaction",
        "action": "wait",
        "until": "reaction"
+      },
+      {
+       "action": "trot_to",
+       "who": "shepard",
+       "x": 4.4,
+       "phase": "action",
+       "at": 2,
+       "frames": 36
       }
      ]
     }
@@ -1937,6 +1987,22 @@
        "action": "wait",
        "until": "recovery",
        "beat": "silence"
+      },
+      {
+       "action": "morph",
+       "who": "shepard",
+       "pose": "dog_lying",
+       "frames": 4,
+       "phase": "action",
+       "at": 2
+      },
+      {
+       "action": "face",
+       "who": "shepard",
+       "frames": 3,
+       "ears": "back",
+       "phase": "action",
+       "at": 2
       }
      ]
     }
@@ -2091,6 +2157,31 @@
        "action": "wait",
        "until": "recovery",
        "beat": "still_hugging"
+      },
+      {
+       "phase": "reaction",
+       "action": "sequence",
+       "id": "shepard_piles_on",
+       "do": [
+        {
+         "action": "morph",
+         "who": "shepard",
+         "pose": "dog_standing",
+         "frames": 3
+        },
+        {
+         "action": "trot_to",
+         "who": "shepard",
+         "x": 1.6,
+         "frames": 10
+        },
+        {
+         "action": "wag",
+         "who": "shepard",
+         "cycles": 4,
+         "frames": 20
+        }
+       ]
       }
      ]
     }
@@ -4286,6 +4377,12 @@
        ]
       }
      ]
+    },
+    {
+     "action": "trot_to",
+     "who": "shepard",
+     "x": 2.0,
+     "stride": 0.35
     }
    ],
    "note": "Isaac lays out the plan, looking back at his father, and strolls on; Abraham plods after him, stopping hunched over."
@@ -4331,6 +4428,23 @@
        "action": "wait",
        "until": "reaction",
        "beat": "isaac_not_breathing"
+      },
+      {
+       "action": "morph",
+       "who": "shepard",
+       "pose": "dog_sitting",
+       "frames": 4,
+       "phase": "anticipation"
+      },
+      {
+       "action": "face",
+       "who": "shepard",
+       "frames": 3,
+       "look": [
+        -0.5,
+        0.7
+       ],
+       "phase": "action"
       }
      ]
     }
@@ -4604,6 +4718,47 @@
        "who": "abraham",
        "x": -0.5,
        "until": "recovery"
+      },
+      {
+       "phase": "recovery",
+       "action": "sequence",
+       "id": "shepard_bounds",
+       "do": [
+        {
+         "action": "morph",
+         "who": "shepard",
+         "pose": "dog_standing",
+         "frames": 3
+        },
+        {
+         "action": "trot_to",
+         "who": "shepard",
+         "x": 0.6,
+         "frames": 6
+        },
+        {
+         "action": "morph",
+         "who": "shepard",
+         "pose": "dog_trot_a",
+         "frames": 3,
+         "dx": -1.5,
+         "dy": 0.9
+        },
+        {
+         "action": "morph",
+         "who": "shepard",
+         "pose": "dog_standing",
+         "frames": 3,
+         "dx": -1.5,
+         "dy": -0.9
+        },
+        {
+         "action": "trot_to",
+         "who": "shepard",
+         "x": -5.9,
+         "frames": 9
+        }
+       ]
       }
      ]
     }
@@ -5030,6 +5185,14 @@
          "frames": 28
         }
        ]
+      },
+      {
+       "action": "trot_to",
+       "who": "shepard",
+       "x": -10.6,
+       "phase": "recovery",
+       "at": 4,
+       "frames": 24
       }
      ]
     }
@@ -5101,6 +5264,43 @@
        "action": "wait",
        "until": "recovery",
        "beat": "both_posed"
+      },
+      {
+       "phase": "anticipation",
+       "action": "sequence",
+       "id": "shepard_comes_over",
+       "do": [
+        {
+         "action": "morph",
+         "who": "shepard",
+         "pose": "dog_standing",
+         "frames": 3
+        },
+        {
+         "action": "trot_to",
+         "who": "shepard",
+         "x": 3.5,
+         "frames": 12
+        }
+       ]
+      },
+      {
+       "action": "morph",
+       "who": "shepard",
+       "pose": "dog_standing",
+       "frames": 3,
+       "phase": "action"
+      },
+      {
+       "action": "face",
+       "who": "shepard",
+       "frames": 3,
+       "ears": "up",
+       "look": [
+        -0.6,
+        0.6
+       ],
+       "phase": "action"
       }
      ]
     }
@@ -6377,26 +6577,42 @@
      "action": "perform",
      "id": "s06_preferred_lamb",
      "phases": {
-      "anticipation": 3,
-      "action": 22
+      "anticipation": 4,
+      "action": 30,
+      "recovery": 4
      },
      "do": [
       {
        "phase": "anticipation",
-       "action": "turn",
+       "action": "morph",
        "who": "abraham",
-       "pose": "standing_side",
+       "pose": "point_dn30_left",
        "until": "anticipation"
       },
       {
        "phase": "action",
        "action": "say",
        "who": "abraham",
-       "text": "I preferred the lamb.",
-       "frames": 22,
+       "text": "What about sacrificing the lamb?",
+       "frames": 30,
        "frames_in": 3,
        "frames_out": 3,
        "side": "left"
+      },
+      {
+       "action": "wag",
+       "who": "shepard",
+       "cycles": 4,
+       "frames": 24,
+       "phase": "action",
+       "at": 4
+      },
+      {
+       "phase": "recovery",
+       "action": "morph",
+       "who": "abraham",
+       "pose": "standing_side_left",
+       "until": "recovery"
       }
      ]
     }
@@ -6410,15 +6626,15 @@
      "action": "perform",
      "id": "s06_ocean_city",
      "phases": {
-      "action": 28
+      "action": 34
      },
      "do": [
       {
        "phase": "action",
        "action": "say",
        "who": "isaac",
-       "text": "So... Ocean City Friday?",
-       "frames": 28,
+       "text": "Cool. So... Ocean City Friday?",
+       "frames": 34,
        "frames_in": 3,
        "frames_out": 3,
        "side": "right"
@@ -6428,7 +6644,7 @@
        "action": "react",
        "who": "isaac",
        "fragment": "shrug",
-       "at": 12,
+       "at": 16,
        "frames": 10,
        "beat": "hopeful"
       }
@@ -6747,6 +6963,15 @@
        "at": 12,
        "frames": 28,
        "beat": "fade_out"
+      },
+      {
+       "action": "trot_to",
+       "who": "shepard",
+       "x": -8.6,
+       "phase": "action",
+       "at": 4,
+       "frames": 30,
+       "stride": 0.5
       }
      ]
     }
@@ -6757,6 +6982,337 @@
    "scene": "scene6",
    "steps": [],
    "note": "FADE OUT.: the fade is a step of s06_banner, over the end of the run."
+  },
+  "s02_shepard_intro": {
+   "scene": "scene2",
+   "note": "Shepard sits by the barbell and looks up at Isaac, his tail going.",
+   "steps": [
+    {
+     "action": "perform",
+     "id": "s02_shepard_intro",
+     "phases": {
+      "action": 18,
+      "recovery": 4
+     },
+     "do": [
+      {
+       "action": "face",
+       "who": "shepard",
+       "frames": 3,
+       "look": [
+        -0.5,
+        0.6
+       ],
+       "ears": "up",
+       "phase": "action"
+      },
+      {
+       "action": "wag",
+       "who": "shepard",
+       "cycles": 3,
+       "frames": 18,
+       "phase": "action"
+      }
+     ]
+    }
+   ]
+  },
+  "s02_holds_out_shepard": {
+   "scene": "scene2",
+   "note": "Isaac turns to his puppy and presents him with both hands, like a ring announcer; Shepard stands up, wagging.",
+   "steps": [
+    {
+     "action": "perform",
+     "id": "s02_presents",
+     "phases": {
+      "anticipation": 4,
+      "action": 6,
+      "reaction": 12
+     },
+     "do": [
+      {
+       "phase": "anticipation",
+       "action": "turn",
+       "who": "isaac",
+       "pose": "standing_side",
+       "until": "anticipation"
+      },
+      {
+       "phase": "action",
+       "action": "morph",
+       "who": "isaac",
+       "pose": "palms_up",
+       "until": "action"
+      },
+      {
+       "action": "morph",
+       "who": "shepard",
+       "pose": "dog_standing",
+       "frames": 4,
+       "phase": "action"
+      },
+      {
+       "action": "wag",
+       "who": "shepard",
+       "cycles": 2,
+       "frames": 12,
+       "phase": "reaction"
+      }
+     ]
+    }
+   ]
+  },
+  "s02_this_is_shep": {
+   "scene": "scene2",
+   "steps": [
+    {
+     "action": "say",
+     "who": "isaac",
+     "text": "And look -- this is Shep--",
+     "side": "right",
+     "frames": 22,
+     "frames_in": 3,
+     "frames_out": 0
+    }
+   ]
+  },
+  "s02_sets_shepard_down": {
+   "scene": "scene2",
+   "note": "Isaac gives up and drops his hands; Shepard sits back down, ears drooping.",
+   "steps": [
+    {
+     "action": "perform",
+     "id": "s02_isaac_drops_hands",
+     "phases": {
+      "action": 6,
+      "reaction": 4
+     },
+     "do": [
+      {
+       "phase": "action",
+       "action": "morph",
+       "who": "isaac",
+       "pose": "standing_front",
+       "until": "action"
+      },
+      {
+       "action": "morph",
+       "who": "shepard",
+       "pose": "dog_sitting",
+       "frames": 4,
+       "phase": "action"
+      },
+      {
+       "action": "face",
+       "who": "shepard",
+       "frames": 3,
+       "ears": "back",
+       "phase": "reaction"
+      }
+     ]
+    }
+   ]
+  },
+  "s02_shepard_follows": {
+   "scene": "scene2",
+   "steps": [],
+   "note": "Shepard's trot out is in s02_into_satchel."
+  },
+  "s03_shepard_pov": {
+   "scene": "scene3",
+   "note": "Shepard's view: Isaac seen from the ground at his feet, the barbell on his shoulders.  The low angle cuts Shepard himself out of the frame.",
+   "steps": [
+    {
+     "action": "wait",
+     "frames": 24
+    }
+   ]
+  },
+  "s03_nose_in_scroll": {
+   "scene": "scene3",
+   "steps": [],
+   "note": "The scroll reading is not acted yet."
+  },
+  "s05_shepard_hides": {
+   "scene": "scene5",
+   "steps": []
+  },
+  "s06_shepard_piles_on": {
+   "scene": "scene6",
+   "steps": []
+  },
+  "s06_notices_shepard": {
+   "scene": "scene6",
+   "note": "Shepard trots round to Abraham's feet and sits looking up at him; Abraham turns, looks down and, for the first time, sees him.",
+   "steps": [
+    {
+     "action": "trot_to",
+     "who": "shepard",
+     "x": -2.6
+    },
+    {
+     "action": "turn",
+     "who": "shepard",
+     "pose": "dog_standing"
+    },
+    {
+     "action": "perform",
+     "id": "s06_notices",
+     "phases": {
+      "anticipation": 4,
+      "action": 12
+     },
+     "do": [
+      {
+       "action": "morph",
+       "who": "shepard",
+       "pose": "dog_sitting",
+       "frames": 4,
+       "phase": "anticipation"
+      },
+      {
+       "action": "face",
+       "who": "shepard",
+       "frames": 3,
+       "look": [
+        0.5,
+        0.7
+       ],
+       "ears": "up",
+       "phase": "anticipation"
+      },
+      {
+       "phase": "action",
+       "action": "turn",
+       "who": "abraham",
+       "pose": "standing_side_left",
+       "frames": 3
+      },
+      {
+       "phase": "action",
+       "action": "react",
+       "who": "abraham",
+       "fragment": "startle",
+       "at": 3,
+       "frames": 6
+      },
+      {
+       "action": "wag",
+       "who": "shepard",
+       "cycles": 2,
+       "frames": 12,
+       "phase": "action"
+      }
+     ]
+    }
+   ]
+  },
+  "s06_shepards_a_dog": {
+   "scene": "scene6",
+   "steps": [
+    {
+     "action": "perform",
+     "id": "s06_shepards_a_dog",
+     "phases": {
+      "anticipation": 3,
+      "action": 62
+     },
+     "do": [
+      {
+       "phase": "anticipation",
+       "action": "turn",
+       "who": "isaac",
+       "pose": "standing_side_left",
+       "until": "anticipation"
+      },
+      {
+       "phase": "action",
+       "action": "say",
+       "who": "isaac",
+       "text": "No, Shepard's a dog.",
+       "frames": 22,
+       "frames_in": 3,
+       "frames_out": 3,
+       "side": "right"
+      },
+      {
+       "phase": "action",
+       "action": "say",
+       "who": "isaac",
+       "text": "I tried to tell you back at the house but you were too focused on --",
+       "frames": 40,
+       "frames_in": 3,
+       "frames_out": 0,
+       "side": "right",
+       "at": 22
+      },
+      {
+       "phase": "action",
+       "action": "react",
+       "who": "isaac",
+       "fragment": "shrug",
+       "at": 26,
+       "frames": 8
+      },
+      {
+       "action": "face",
+       "who": "shepard",
+       "frames": 3,
+       "look": [
+        0.6,
+        0.5
+       ],
+       "phase": "action",
+       "at": 2
+      }
+     ]
+    }
+   ]
+  },
+  "s06_abraham_listens": {
+   "scene": "scene6",
+   "steps": [
+    {
+     "action": "perform",
+     "id": "s06_abraham_listens",
+     "phases": {
+      "action": 34,
+      "recovery": 4
+     },
+     "do": [
+      {
+       "phase": "action",
+       "action": "say",
+       "who": "abraham",
+       "text": "When God talks, Abraham listens.",
+       "frames": 34,
+       "frames_in": 3,
+       "frames_out": 3,
+       "side": "left"
+      },
+      {
+       "phase": "action",
+       "action": "morph",
+       "who": "abraham",
+       "pose": "proud",
+       "at": 4,
+       "frames": 6
+      },
+      {
+       "phase": "recovery",
+       "action": "morph",
+       "who": "abraham",
+       "pose": "standing_side_left",
+       "until": "recovery"
+      }
+     ]
+    }
+   ]
+  },
+  "s06_shepard_races": {
+   "scene": "scene6",
+   "steps": [],
+   "note": "Shepard's run is in s06_banner."
   }
  }
 }

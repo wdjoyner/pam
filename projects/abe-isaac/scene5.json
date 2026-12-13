@@ -49,6 +49,13 @@
   "pose": "recline_elbows_left"
  },
  {
+  "action": "fade_in",
+  "who": "shepard",
+  "rt": 0.2,
+  "x": 3.5,
+  "pose": "dog_standing"
+ },
+ {
   "_comment": "# CUE s05_goes_live (1 step): The phone slips in Abraham's shaking hands. He catches it. His thumb lan"
  },
  {
@@ -117,7 +124,7 @@
   "_subscene_marker": "scene5_shot02",
   "_shot_meta": {
    "framing": "wide",
-   "subject": "Isaac+Abraham+rock+barbell",
+   "subject": "Isaac+Abraham+rock+barbell+Shepard",
    "move": "static",
    "transition": "cut",
    "lighting": null,
@@ -618,8 +625,27 @@
     "action": "wait",
     "until": "recovery",
     "beat": "silence"
+   },
+   {
+    "action": "morph",
+    "who": "shepard",
+    "pose": "dog_lying",
+    "frames": 4,
+    "phase": "action",
+    "at": 2
+   },
+   {
+    "action": "face",
+    "who": "shepard",
+    "frames": 3,
+    "ears": "back",
+    "phase": "action",
+    "at": 2
    }
   ]
+ },
+ {
+  "_comment": "# CUE s05_shepard_hides (0 steps): The satchel slips from his shoulder. The blade slides out, CLATTERS acro"
  },
  {
   "_subscene_marker": "scene5_shot03",

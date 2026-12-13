@@ -53,6 +53,13 @@
   "x": 3.6
  },
  {
+  "action": "fade_in",
+  "who": "shepard",
+  "rt": 0.2,
+  "x": 5.3,
+  "pose": "dog_sitting"
+ },
+ {
   "_subscene_marker": "scene2_shot01",
   "_shot_meta": {
    "framing": "wide",
@@ -226,6 +233,37 @@
   }
  },
  {
+  "_comment": "# CUE s02_shepard_intro (1 step): Beside the barbell sits SHEPARD, Isaac's new sheepdog puppy: small, whit"
+ },
+ {
+  "action": "perform",
+  "id": "s02_shepard_intro",
+  "phases": {
+   "action": 18,
+   "recovery": 4
+  },
+  "do": [
+   {
+    "action": "face",
+    "who": "shepard",
+    "frames": 3,
+    "look": [
+     -0.5,
+     0.6
+    ],
+    "ears": "up",
+    "phase": "action"
+   },
+   {
+    "action": "wag",
+    "who": "shepard",
+    "cycles": 3,
+    "frames": 18,
+    "phase": "action"
+   }
+  ]
+ },
+ {
   "_comment": "# CUE s02_abraham_enters (2 steps): Abraham enters without knocking, a satchel over his shoulder and the scr"
  },
  {
@@ -294,6 +332,60 @@
   ]
  },
  {
+  "_comment": "# CUE s02_holds_out_shepard (1 step): Isaac turns and sweeps both hands toward Shepard, like a ring announcer."
+ },
+ {
+  "action": "perform",
+  "id": "s02_presents",
+  "phases": {
+   "anticipation": 4,
+   "action": 6,
+   "reaction": 12
+  },
+  "do": [
+   {
+    "phase": "anticipation",
+    "action": "turn",
+    "who": "isaac",
+    "pose": "standing_side",
+    "until": "anticipation"
+   },
+   {
+    "phase": "action",
+    "action": "morph",
+    "who": "isaac",
+    "pose": "palms_up",
+    "until": "action"
+   },
+   {
+    "action": "morph",
+    "who": "shepard",
+    "pose": "dog_standing",
+    "frames": 4,
+    "phase": "action"
+   },
+   {
+    "action": "wag",
+    "who": "shepard",
+    "cycles": 2,
+    "frames": 12,
+    "phase": "reaction"
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s02_this_is_shep (1 step): And look -- this is Shep--"
+ },
+ {
+  "action": "say",
+  "who": "isaac",
+  "text": "And look -- this is Shep--",
+  "side": "right",
+  "frames": 22,
+  "frames_in": 3,
+  "frames_out": 0
+ },
+ {
   "_comment": "# CUE s02_must_talk (1 step): I've been working on the Torah. Isaac, we must talk."
  },
  {
@@ -347,6 +439,40 @@
     "who": "abraham",
     "pose": "standing_side",
     "until": "recovery"
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s02_sets_shepard_down (1 step): Isaac drops his hands. Shepard sits back down."
+ },
+ {
+  "action": "perform",
+  "id": "s02_isaac_drops_hands",
+  "phases": {
+   "action": 6,
+   "reaction": 4
+  },
+  "do": [
+   {
+    "phase": "action",
+    "action": "morph",
+    "who": "isaac",
+    "pose": "standing_front",
+    "until": "action"
+   },
+   {
+    "action": "morph",
+    "who": "shepard",
+    "pose": "dog_sitting",
+    "frames": 4,
+    "phase": "action"
+   },
+   {
+    "action": "face",
+    "who": "shepard",
+    "frames": 3,
+    "ears": "back",
+    "phase": "reaction"
    }
   ]
  },
@@ -1694,7 +1820,7 @@
   "hold": 0.9
  },
  {
-  "_comment": "# CUE s02_into_satchel (1 step): Isaac tucks the barbell under one arm and strides out of the cave. Abrah"
+  "_comment": "# CUE s02_into_satchel (1 step): Isaac tucks the barbell under one arm and strides out of the cave. Shepa"
  },
  {
   "action": "parallel",
@@ -1801,11 +1927,18 @@
       "frames": 6
      }
     ]
+   },
+   {
+    "action": "trot_to",
+    "who": "shepard",
+    "x": -9.6,
+    "at": 20,
+    "frames": 22
    }
   ]
  },
  {
-  "_comment": "# CUE s02_slings_rope (1 step): Isaac tucks the barbell under one arm and strides out of the cave. Abrah"
+  "_comment": "# CUE s02_slings_rope (1 step): Isaac tucks the barbell under one arm and strides out of the cave. Shepa"
  },
  {
   "action": "parallel",
@@ -1847,7 +1980,7 @@
   ]
  },
  {
-  "_comment": "# CUE s02_pockets_phone (2 steps): Isaac tucks the barbell under one arm and strides out of the cave. Abrah"
+  "_comment": "# CUE s02_pockets_phone (2 steps): Isaac tucks the barbell under one arm and strides out of the cave. Shepa"
  },
  {
   "action": "prop_transition",
@@ -1872,6 +2005,9 @@
     "frames": 15
    }
   ]
+ },
+ {
+  "_comment": "# CUE s02_shepard_follows (0 steps): Isaac tucks the barbell under one arm and strides out of the cave. Shepa"
  },
  {
   "action": "wait",
