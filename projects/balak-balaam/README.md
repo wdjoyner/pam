@@ -67,7 +67,15 @@ its bulls and rams (two `herd`s, 21 each, fewer each day).  In front of
 the pen's rail stands the featured ram (`ram`, a cast quadruped of the
 `ram` build, size 0.2), who stares at the donkey as she passes each
 morning (`face`, `look`); there is no ram on Day 4, when the pen is
-empty.
+empty.  On Day 3 (scene 4) he has come down to the roadside instead: he
+stands just beyond the end of the taxi-stand wall (x = -2.6, a little
+behind the road, size 0.65 on the `fade_in`), she stops nose to nose
+with him, and the shot of "I just drive." is a two-shot of the pair
+(`s03_ram_stares`, `s03_just_drive`); the insert on the pen before it
+shows the seven of each without him.  Before she walks on to the stand he
+slinks off to the left, behind her and then behind the wall (`trot_to`,
+a step of its own, not part of the timed block), which hides him for
+the rest of the day.
 
 On the terrace (a person's offset y 1.6): Guard 2 at x = 3.7, Balak
 pacing between x = 4.25 and 5.3, Guard 1 at x = 6.4.  Each morning the

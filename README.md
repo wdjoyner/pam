@@ -508,65 +508,35 @@ Pause the video, read the slate, and find the place on the page: line 219, marke
 - This repository, set up as in [Installation](#installation) (Manim, ffmpeg).
 - A copy of [fountain2latex](https://github.com/wdjoyner/fountain2latex) (`git clone https://github.com/wdjoyner/fountain2latex.git`), its one requirement (`pip install screenplain`), and a LaTeX installation with `pdflatex`.
 
-### Set up (once per Terminal window)
-
-Copy this into a Terminal window. Change the two folder names on the `PAM=` and `F2L=` lines to wherever your copies of the two repositories are. It defines a command, `pam_review`, but does not run anything yet.
-
-The first line matters on a Mac: zsh, the Mac's shell, does not treat `#` as the start of a comment in pasted commands until it is told to.
-
-```bash
-setopt interactive_comments 2>/dev/null
-PAM=~/path/to/pam                         # your copy of this repository
-F2L=~/path/to/fountain2latex              # your copy of fountain2latex
-
-pam_review() {     # pam_review PROJECT FILE_NAME "Title"
-  local PROJECT=$1 NAME=$2 TITLE=$3 n=1
-  local videos=()
-  cd "$PAM" || return 1
-
-  # 1. Stop if the scene files are not what the script compiles to.
-  python3 fountain2pam.py --project projects/$PROJECT --check || return 1
-
-  # 2. The review PDF, from the copy of the script in the project.
-  python3 "$F2L/fountain2latex.py" projects/$PROJECT/source/script.fountain \
-      --markers --title "$TITLE" -o ${NAME}_review.tex || return 1
-  pdflatex -interaction=nonstopmode -halt-on-error ${NAME}_review.tex > /dev/null || return 1
-  pdflatex -interaction=nonstopmode -halt-on-error ${NAME}_review.tex > /dev/null || return 1
-  rm -f ${NAME}_review.aux ${NAME}_review.log
-
-  # 3. Render every scene, recording its markers.
-  while [ -f projects/$PROJECT/scene$n.json ]; do
-    PAM_MARKERS=1 PAM_SCRIPT=projects/$PROJECT/scene$n.json \
-      manim -qh --fps 15 --media_dir media_${PROJECT}_$n -o scene$n.mp4 \
-      pam_player.py PAMPlayer || return 1
-    videos+=( media_${PROJECT}_$n/videos/pam_player/*/scene$n.mp4 )
-    n=$((n+1))
-  done
-
-  # 4. Join the scenes: the film, the review video, the Final Cut file.
-  python3 pam_markers.py ${NAME}.mp4 "${videos[@]}" \
-      --title "$TITLE" --project projects/$PROJECT || return 1
-
-  ls -lh ${NAME}_review.pdf ${NAME}_review.mp4
-}
-```
-
-To have `pam_review` in every new Terminal window, paste the same text at the end of `~/.zshrc` (or `~/.bashrc` on Linux) instead.
+The command is a script in this repository, `pam-review`, so there is nothing to set up and nothing to paste. It looks for fountain2latex in a folder named `fountain2latex` beside this repository (`~/Projects/pam` and `~/Projects/fountain2latex`, say). If your copy is somewhere else, add `--f2l ~/path/to/fountain2latex` to the command, or put `export F2L=~/path/to/fountain2latex` in `~/.zshrc` (`~/.bashrc` on Linux).
 
 ### Render
 
+From this repository's folder, in the Terminal window where Manim works (its environment active):
+
 ```bash
-pam_review balak-balaam The_Donkey_and_Balaam "The Donkey and Balaam"
+./pam-review balak-balaam The_Donkey_and_Balaam "The Donkey and Balaam"
 ```
 
 The three arguments are the project's folder name under `projects/`, the name for the output files (no spaces), and the title for the title page and the video's metadata. Other films:
 
 ```bash
-pam_review abe-isaac Abraham_and_Isaac "Abraham and Isaac, Revisited"
-pam_review quarantine-dogs Quarantine_Dogs "Quarantine Dogs"
+./pam-review abe-isaac Abraham_and_Isaac "Abraham and Isaac, Revisited"
+./pam-review quarantine-dogs Quarantine_Dogs "Quarantine Dogs"
 ```
 
 Rendering takes a while (every scene at full quality, then the review video is re-encoded). The PDF is made first, in a few seconds, so it is ready to read while the film renders.
+
+It works the same from zsh and from bash, with or without a conda environment in the prompt: the script runs as its own bash process and takes nothing from the shell it is started in but the `PATH`. It prints the `python3` and `manim` it found at the start; if those are not the ones you expect, activate the right environment and run it again.
+
+Options:
+
+| Option | What it does |
+|---|---|
+| `--join-only` | Skips the renders and joins the scene videos already in `media_PROJECT_1`, `media_PROJECT_2`, ... again. For when the renders finished but the last step did not (it takes minutes, not the whole render). |
+| `--quality l` (or `m`, `h`, `k`) | Manim's quality; `h` (1080p) is the default. `l` is much faster, for a rough look. |
+| `--fps N` | Frames per second; 15 is the default. |
+| `--f2l DIR` | Your copy of fountain2latex. |
 
 ### What it does
 
@@ -575,7 +545,7 @@ Rendering takes a while (every scene at full quality, then the review video is r
 3. **Renders each scene** (`scene1.json`, `scene2.json`, ... until there is no next one) with `PAM_MARKERS=1`, which records the frame of every scene, shot, beat and line of dialogue.
 4. **Joins the scenes** with `pam_markers.py`, which writes the film, the review video, a Final Cut Pro timeline and subtitles.
 
-It stops at the first step that fails and says why.
+Each step is announced before it starts (`pam-review: step 3 of 4: rendering scene 2 of 6`). The script stops at the first step that fails, says which step it was (`pam-review: STOPPED: step 4: ...`) and goes no further; it never skips a step and carries on. It ends with `pam-review: done` and a listing of the five files only when all five were written by this run. Before the long render starts it checks that everything it will need is there (`python3`, `manim`, `pdflatex`, `ffmpeg`, fountain2latex), and after each render that the scene's video and its markers file exist.
 
 ### What you get
 
@@ -589,7 +559,7 @@ All in the top folder of this repository:
 | `NAME.fcpxml` | A Final Cut Pro timeline with a marker at every beat and shot (File > Import > XML...) |
 | `NAME.srt` | The subtitles as a file |
 
-The scene renders are kept in `media_PROJECT_1`, `media_PROJECT_2`, ...; running `pam_review` again overwrites them.
+The scene renders are kept in `media_PROJECT_1`, `media_PROJECT_2`, ...; running `pam-review` again overwrites them, and `./pam-review ... --join-only` joins them again without rendering.
 
 ### Reading the two together
 
@@ -601,11 +571,14 @@ Edit the project's copy of the script, or edit the authoritative copy (in writin
 
 | Message | What to do |
 |---|---|
-| `N scene file(s) out of date` | The script changed since the scenes were compiled. Run `python fountain2pam.py --project projects/PROJECT`, then `pam_review` again. |
-| `zsh: command not found: #`, or a `quote>` prompt | The `setopt interactive_comments` line was not run first. Press Ctrl-C and paste the setup again, whole. |
-| `can't open file '.../fountain2latex.py'` | `F2L` does not point at your copy of fountain2latex. |
-| `pam_review: command not found` | The setup was pasted into a different Terminal window. Paste it again, or put it in `~/.zshrc`. |
-| `LaTeX Error: Unicode character ...` | The script contains a character `pdflatex` cannot print (often a zero-width space pasted from a word processor). Delete it from the script. |
+| `STOPPED: step 1: the scene files are out of date` | The script changed since the scenes were compiled. Run `python3 fountain2pam.py --project projects/PROJECT`, then `./pam-review` again. |
+| `STOPPED: no fountain2latex.py in ...` | The script did not find your copy of fountain2latex. Add `--f2l ~/path/to/fountain2latex`. |
+| `STOPPED: "manim" is not on the PATH` | Manim's environment is not active in this Terminal window. Activate it and run the command again. |
+| `STOPPED: python3 (...) cannot import Pillow` | `python3` is not the Python that Manim is installed in (a conda `(base)` environment in front of it, for example). Activate Manim's environment. |
+| `STOPPED: step 2: pdflatex failed` with `LaTeX Error: Unicode character ...` | The script contains a character `pdflatex` cannot print (often a zero-width space pasted from a word processor). Delete it from the script. |
+| `STOPPED: step 3: the render of scene N failed` | Manim's own messages are just above. After fixing the scene, run the command again. |
+| `STOPPED: step 4: ...` | The renders are kept. After fixing the problem, run the same command with `--join-only`. |
+| `permission denied: ./pam-review` | Run `chmod +x pam-review` once, or start it as `bash pam-review ...`. |
 
 ---
 

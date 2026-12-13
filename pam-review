@@ -1,0 +1,190 @@
+#!/bin/bash
+# pam-review — render a PAM project as a film with its two review copies.
+#
+#   ./pam-review PROJECT FILE_NAME "Title" [options]
+#   ./pam-review balak-balaam The_Donkey_and_Balaam "The Donkey and Balaam"
+#
+# PROJECT    the project's folder name under projects/ (or a path to it)
+# FILE_NAME  the name for the output files (no spaces)
+# "Title"    the title for the PDF's title page and the video's metadata
+#
+# Options:
+#   --join-only     skip the renders: join the scene videos already in
+#                   media_PROJECT_1, media_PROJECT_2, ... again
+#   --quality Q     Manim quality: l, m, h (the default) or k
+#   --fps N         frames per second (default 15)
+#   --f2l DIR       your copy of fountain2latex (default: $F2L, or the
+#                   folder "fountain2latex" beside this repository)
+#   -h, --help      show this text
+#
+# It makes, in the top folder of this repository:
+#   FILE_NAME_review.pdf   the screenplay with line numbers, scenes, shots
+#                          and beat ids in the margin (fountain2latex --markers)
+#   FILE_NAME_review.mp4   the film with the slate burned in
+#   FILE_NAME.mp4          the clean film, with chapters and subtitles
+#   FILE_NAME.fcpxml       a Final Cut Pro timeline with markers
+#   FILE_NAME.srt          the subtitles as a file
+#
+# Every step is announced before it runs.  The script stops at the first
+# step that fails, says which one, and exits with a status other than 0;
+# it never goes on to a later step, and it ends with "pam-review: done"
+# only when all five files above were written by this run.
+#
+# It runs as its own bash process, so it does not depend on the shell it
+# is started from (zsh or bash), on that shell's options, or on anything
+# pasted into a Terminal window.  Written for the bash 3.2 that macOS
+# ships as /bin/bash as well as for newer ones.
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+say()  { printf '\npam-review: %s\n' "$*"; }
+die()  { printf '\npam-review: STOPPED: %s\n' "$*" >&2; exit 1; }
+usage() { sed -n '2,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+
+PROJECT="" ; NAME="" ; TITLE=""
+QUALITY="h" ; FPS="15" ; JOIN_ONLY=0
+F2L_DIR="${F2L:-}"
+npos=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h|--help)    usage; exit 0 ;;
+    --join-only)  JOIN_ONLY=1; shift ;;
+    --quality|-q) [ $# -ge 2 ] || die "$1 needs a value (l, m, h or k)"
+                  QUALITY="$2"; shift 2 ;;
+    --fps)        [ $# -ge 2 ] || die "--fps needs a number"
+                  FPS="$2"; shift 2 ;;
+    --f2l)        [ $# -ge 2 ] || die "--f2l needs a folder"
+                  F2L_DIR="$2"; shift 2 ;;
+    --*)          die "unknown option $1 (try ./pam-review --help)" ;;
+    *)            npos=$((npos+1))
+                  case $npos in
+                    1) PROJECT="$1" ;;
+                    2) NAME="$1" ;;
+                    3) TITLE="$1" ;;
+                    *) die "too many arguments: \"$1\" (is the title in quotes?)" ;;
+                  esac
+                  shift ;;
+  esac
+done
+
+[ $npos -eq 3 ] || { usage >&2; die "expected PROJECT, FILE_NAME and \"Title\" (got $npos argument(s))"; }
+case "$QUALITY" in l|m|h|k) ;; *) die "--quality must be l, m, h or k, not \"$QUALITY\"" ;; esac
+case "$FPS" in ''|*[!0-9]*) die "--fps must be a whole number, not \"$FPS\"" ;; esac
+case "$NAME" in *[[:space:]/]*) die "FILE_NAME must not contain spaces or slashes: \"$NAME\"" ;; esac
+
+cd "$DIR" || die "cannot enter $DIR"
+
+# The project: a folder name under projects/, or a path to the folder.
+case "$PROJECT" in
+  */*) PROJ_DIR="${PROJECT%/}" ;;
+  *)   PROJ_DIR="projects/$PROJECT" ;;
+esac
+SLUG="$(basename "$PROJ_DIR")"
+[ -f "$PROJ_DIR/project.json" ] || die "no project at $PROJ_DIR (no project.json there)"
+[ -f "$PROJ_DIR/source/script.fountain" ] || die "no script at $PROJ_DIR/source/script.fountain"
+
+# fountain2latex: --f2l, else $F2L, else the folder beside this repository.
+[ -n "$F2L_DIR" ] || F2L_DIR="$DIR/../fountain2latex"
+case "$F2L_DIR" in "~"/*) F2L_DIR="$HOME/${F2L_DIR#\~/}" ;; esac
+[ -f "$F2L_DIR/fountain2latex.py" ] || die "no fountain2latex.py in $F2L_DIR
+  Say where your copy of fountain2latex is:  ./pam-review ... --f2l ~/path/to/fountain2latex
+  (or  export F2L=~/path/to/fountain2latex ), or clone it beside this repository."
+
+# Everything the run needs, checked before the long render starts.
+for tool in python3 pdflatex ffmpeg ffprobe; do
+  command -v "$tool" > /dev/null 2>&1 || die "\"$tool\" is not on the PATH"
+done
+if [ $JOIN_ONLY -eq 0 ]; then
+  command -v manim > /dev/null 2>&1 || die "\"manim\" is not on the PATH (is its environment active?)"
+fi
+python3 -c 'import PIL' > /dev/null 2>&1 \
+  || die "python3 ($(command -v python3)) cannot import Pillow, which the slate needs.
+  Is this the Python that Manim is installed in?  ( python3 -m pip install pillow )"
+
+say "project $PROJ_DIR -> ${NAME}_review.pdf, ${NAME}_review.mp4, ${NAME}.mp4"
+echo "            python3: $(command -v python3)"
+[ $JOIN_ONLY -eq 1 ] || echo "            manim:   $(command -v manim)"
+
+# ── 1. the scene files are what the script compiles to ──────────────────
+say "step 1 of 4: checking that the scene files are up to date"
+python3 fountain2pam.py --project "$PROJ_DIR" --check < /dev/null \
+  || die "step 1: the scene files are out of date (or the check failed).
+  Recompile with:  python3 fountain2pam.py --project $PROJ_DIR"
+
+# ── 2. the review PDF ───────────────────────────────────────────────────
+say "step 2 of 4: the review PDF"
+rm -f "${NAME}_review.pdf"
+python3 "$F2L_DIR/fountain2latex.py" "$PROJ_DIR/source/script.fountain" \
+    --markers --title "$TITLE" -o "${NAME}_review.tex" < /dev/null \
+  || die "step 2: fountain2latex failed"
+for pass in 1 2; do
+  pdflatex -interaction=nonstopmode -halt-on-error "${NAME}_review.tex" \
+      > "${NAME}_review.pdflatex.out" 2>&1 < /dev/null \
+    || { tail -n 25 "${NAME}_review.pdflatex.out" >&2
+         die "step 2: pdflatex failed (its output is in ${NAME}_review.pdflatex.out)"; }
+done
+rm -f "${NAME}_review.aux" "${NAME}_review.log" "${NAME}_review.pdflatex.out"
+[ -s "${NAME}_review.pdf" ] || die "step 2: ${NAME}_review.pdf was not written"
+echo "pam-review: wrote ${NAME}_review.pdf"
+
+# ── 3. render every scene, recording its markers ────────────────────────
+# The scenes are scene1.json, scene2.json, ... until there is no next one.
+nscenes=0
+while [ -f "$PROJ_DIR/scene$((nscenes+1)).json" ]; do nscenes=$((nscenes+1)); done
+[ $nscenes -gt 0 ] || die "step 3: no $PROJ_DIR/scene1.json"
+
+videos=()
+n=1
+while [ $n -le $nscenes ]; do
+  media="media_${SLUG}_$n"
+  if [ $JOIN_ONLY -eq 0 ]; then
+    say "step 3 of 4: rendering scene $n of $nscenes"
+    # an old render of this scene must not be mistaken for the new one
+    rm -f "$media"/videos/pam_player/*/"scene$n.mp4" \
+          "$media"/videos/pam_player/*/"scene$n.markers.json"
+    PAM_MARKERS=1 PAM_SCRIPT="$PROJ_DIR/scene$n.json" \
+      manim "-q$QUALITY" --fps "$FPS" --media_dir "$media" -o "scene$n.mp4" \
+      pam_player.py PAMPlayer < /dev/null \
+      || die "step 3: the render of scene $n failed (manim's messages are above)"
+  fi
+  video=""
+  for f in "$media"/videos/pam_player/*/"scene$n.mp4"; do
+    [ -f "$f" ] || continue
+    [ -z "$video" ] || die "step 3: two videos of scene $n ($video and $f).
+  Delete the folder $media and run again."
+    video="$f"
+  done
+  if [ -z "$video" ]; then
+    if [ $JOIN_ONLY -eq 1 ]; then
+      die "step 3: no render of scene $n in $media (run without --join-only)"
+    fi
+    die "step 3: manim finished, but there is no scene$n.mp4 in $media"
+  fi
+  [ -s "${video%.mp4}.markers.json" ] \
+    || die "step 3: no markers beside $video (${video%.mp4}.markers.json).
+  The scene was rendered without PAM_MARKERS=1; run without --join-only."
+  videos[${#videos[@]}]="$video"
+  n=$((n+1))
+done
+[ ${#videos[@]} -eq $nscenes ] || die "step 3: $nscenes scenes but ${#videos[@]} videos"
+
+# ── 4. join the scenes: the film, the review video, the Final Cut file ──
+say "step 4 of 4: joining $nscenes scenes (pam_markers.py)"
+printf '            %s\n' "${videos[@]}"
+rm -f "${NAME}.mp4" "${NAME}_review.mp4" "${NAME}.fcpxml" "${NAME}.srt"
+python3 pam_markers.py "${NAME}.mp4" "${videos[@]}" \
+    --title "$TITLE" --project "$PROJ_DIR" < /dev/null \
+  || die "step 4: pam_markers.py failed (its messages are above).
+  The scene renders are kept; after fixing the problem, join them again with
+    ./pam-review $PROJECT $NAME \"$TITLE\" --join-only"
+
+missing=""
+for f in "${NAME}_review.pdf" "${NAME}_review.mp4" "${NAME}.mp4" \
+         "${NAME}.fcpxml" "${NAME}.srt"; do
+  [ -s "$f" ] || missing="$missing $f"
+done
+[ -z "$missing" ] || die "step 4: pam_markers.py ended without writing:$missing"
+
+say "done"
+ls -lh "${NAME}_review.pdf" "${NAME}_review.mp4" "${NAME}.mp4" \
+       "${NAME}.fcpxml" "${NAME}.srt"

@@ -143,6 +143,33 @@ def test_the_ram_stares_each_morning():
     # Day 3: she tells him "I just drive."
     says = _acts(4, "say", who="donkey")
     assert [s["text"] for s in says] == ["I just drive."]
+    # ... and he has come down to the road to hear it (Dec 13): larger
+    # and lower than by the pen on Days 1 and 2, and off behind the
+    # taxi-stand wall when she walks on
+    by_pen = _acts(3, "fade_in", who="ram")[0]
+    by_road = _acts(4, "fade_in", who="ram")[0]
+    assert "size" not in by_pen and by_pen["y"] > 0
+    assert by_road["size"] >= 0.6 and by_road["y"] < -1.5
+    assert by_road["x"] > -3.6                  # past the end of the wall
+    off = _acts(4, "trot_to", who="ram")
+    assert len(off) == 1 and -7.2 < off[0]["x"] < -4.5
+    # the pen insert has no ram in it; the shot after it is the two-shot
+    shots = [s["_shot_meta"] for s in _scene(4) if "_shot_meta" in s]
+    assert shots[1]["framing"] == "insert" and shots[1]["subject"] == "pen"
+    assert shots[2]["subject"] == "Donkey+Ram"
+
+
+def test_a_cue_line_in_a_fitted_shot_has_the_shots_bubble_size():
+    """Dec 13: a shot's BUBBLE sizes its uncued lines only; a cue's own
+    ``say`` steps keep what they say, so in a shot with BUBBLE the cue
+    must say it too, or its bubble is magnified with the shot and can
+    leave the frame.  Balaam's goodbyes on Days 2 and 3 are the cue
+    lines in medium shots of Balaam and Balak (BUBBLE=0.5)."""
+    for n, text in ((3, "Same as before. See you back here tomorrow."),
+                    (4, "Love the commitment."),
+                    (4, "See you tomorrow, your highness.")):
+        (say,) = _acts(n, "say", who="balaam", text=text)
+        assert say.get("bubble_scale") == 0.5, text
 
 
 def test_the_parking_line_is_said_in_its_two_shot():

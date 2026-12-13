@@ -1632,7 +1632,7 @@
   "text": "Balaam billed me for four days!",
   "side": "right",
   "hold": 1.08,
-  "bubble_scale": 0.5
+  "bubble_scale": 0.35
  },
  {
   "_subscene_marker": "scene5_shot18",
