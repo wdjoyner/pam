@@ -49,6 +49,13 @@
   "pose": "stagger_left"
  },
  {
+  "action": "fade_in",
+  "who": "shepard",
+  "rt": 0.2,
+  "x": 9.9,
+  "pose": "dog_standing"
+ },
+ {
   "_subscene_marker": "scene3_shot01",
   "_shot_meta": {
    "framing": "wide",
@@ -60,7 +67,7 @@
   }
  },
  {
-  "_comment": "# CUE s03_climb (1 step): Isaac carries the log barbell on his shoulders. Abraham staggers after h"
+  "_comment": "# CUE s03_climb (1 step): Isaac carries the log barbell on his shoulders. Shepard trots at his hee"
  },
  {
   "action": "perform",
@@ -140,11 +147,19 @@
     "phase": "reaction",
     "action": "wait",
     "until": "reaction"
+   },
+   {
+    "action": "trot_to",
+    "who": "shepard",
+    "x": 4.4,
+    "phase": "action",
+    "at": 2,
+    "frames": 36
    }
   ]
  },
  {
-  "_comment": "# CUE s03_the_plan (1 step): We go up the mountain. I build the altar. You tie me up. You raise what'"
+  "_comment": "# CUE s03_the_plan (2 steps): We go up the mountain. I build the altar. You tie me up. You raise what'"
  },
  {
   "action": "perform",
@@ -332,6 +347,12 @@
   ]
  },
  {
+  "action": "trot_to",
+  "who": "shepard",
+  "x": 2.0,
+  "stride": 0.35
+ },
+ {
   "_comment": "# CUE s03_catch_breath (1 step): Abraham stops to catch his breath. Isaac stops with him, not breathing h"
  },
  {
@@ -372,6 +393,23 @@
     "action": "wait",
     "until": "reaction",
     "beat": "isaac_not_breathing"
+   },
+   {
+    "action": "morph",
+    "who": "shepard",
+    "pose": "dog_sitting",
+    "frames": 4,
+    "phase": "anticipation"
+   },
+   {
+    "action": "face",
+    "who": "shepard",
+    "frames": 3,
+    "look": [
+     -0.5,
+     0.7
+    ],
+    "phase": "action"
    }
   ]
  },
@@ -529,7 +567,7 @@
   ]
  },
  {
-  "_comment": "# CUE s03_bounds_over_rock (1 step): They walk on. Isaac bounds over a rock. Abraham climbs it on his hands a"
+  "_comment": "# CUE s03_bounds_over_rock (1 step): They walk on. Isaac bounds over a rock. Shepard bounds after him. Abraha"
  },
  {
   "action": "perform",
@@ -634,11 +672,52 @@
     "who": "abraham",
     "x": -0.5,
     "until": "recovery"
+   },
+   {
+    "phase": "recovery",
+    "action": "sequence",
+    "id": "shepard_bounds",
+    "do": [
+     {
+      "action": "morph",
+      "who": "shepard",
+      "pose": "dog_standing",
+      "frames": 3
+     },
+     {
+      "action": "trot_to",
+      "who": "shepard",
+      "x": 0.6,
+      "frames": 6
+     },
+     {
+      "action": "morph",
+      "who": "shepard",
+      "pose": "dog_trot_a",
+      "frames": 3,
+      "dx": -1.5,
+      "dy": 0.9
+     },
+     {
+      "action": "morph",
+      "who": "shepard",
+      "pose": "dog_standing",
+      "frames": 3,
+      "dx": -1.5,
+      "dy": -0.9
+     },
+     {
+      "action": "trot_to",
+      "who": "shepard",
+      "x": -5.9,
+      "frames": 9
+     }
+    ]
    }
   ]
  },
  {
-  "_comment": "# CUE s03_climbs_rock (1 step): They walk on. Isaac bounds over a rock. Abraham climbs it on his hands a"
+  "_comment": "# CUE s03_climbs_rock (1 step): They walk on. Isaac bounds over a rock. Shepard bounds after him. Abraha"
  },
  {
   "action": "perform",
@@ -716,6 +795,39 @@
     "until": "reaction"
    }
   ]
+ },
+ {
+  "_subscene_marker": "scene3_shot02",
+  "_shot_meta": {
+   "framing": "pov",
+   "subject": "Isaac",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.1,
+   "pov_from": "Shepard",
+   "pov_angle": "low"
+  }
+ },
+ {
+  "_comment": "# CUE s03_shepard_pov (1 step): SHEPARD'S POV - low, from beside Isaac's sandals: Isaac towers against t"
+ },
+ {
+  "action": "wait",
+  "frames": 24
+ },
+ {
+  "_subscene_marker": "scene3_shot03",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "ensemble",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false
+  }
  },
  {
   "_comment": "# CUE s03_up_for_this (1 step): You sure you're up for this, Dad?"
@@ -972,7 +1084,7 @@
   "hold": 0.9
  },
  {
-  "_comment": "# CUE s03_sets_down (1 step): Isaac sets his father on the path and walks on."
+  "_comment": "# CUE s03_sets_down (1 step): Isaac sets his father on the path and walks on. Shepard follows Isaac. A"
  },
  {
   "action": "perform",
@@ -1041,8 +1153,19 @@
       "frames": 28
      }
     ]
+   },
+   {
+    "action": "trot_to",
+    "who": "shepard",
+    "x": -10.6,
+    "phase": "recovery",
+    "at": 4,
+    "frames": 24
    }
   ]
+ },
+ {
+  "_comment": "# CUE s03_nose_in_scroll (0 steps): Isaac sets his father on the path and walks on. Shepard follows Isaac. A"
  },
  {
   "action": "wait",

@@ -271,6 +271,52 @@
         "leg": "#4a3a2c",
         "outline": "#9c927c"
       }
+    },
+    "sheepdog": {
+      "family": "quadruped",
+      "withers": 1.1,
+      "proportions": {
+        "length": 0.9,
+        "height": 0.9,
+        "neck": 0.9,
+        "tail": 0.4
+      },
+      "head": {
+        "radius": 0.24,
+        "muzzle": [
+          0.8,
+          0.5
+        ],
+        "droop": 20
+      },
+      "body": {
+        "top": 0.12,
+        "belly": 0.18,
+        "round": 0.2,
+        "wool": true
+      },
+      "legs": {
+        "width": 6.0
+      },
+      "ears": {
+        "style": "floppy",
+        "length": 0.7,
+        "width": 0.5
+      },
+      "tail": {
+        "style": "hang",
+        "length": 0.22
+      },
+      "standing": "dog_standing",
+      "colors": {
+        "coat": "#f4efe2",
+        "muzzle": "#f4efe2",
+        "head": "#f4efe2",
+        "nose": "#2a1f1f",
+        "ear": "#e9e1cf",
+        "leg": "#efe8d8",
+        "outline": "#a99f8a"
+      }
     }
   }
 }

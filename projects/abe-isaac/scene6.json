@@ -37,6 +37,13 @@
   "pose": "standing_side_left"
  },
  {
+  "action": "fade_in",
+  "who": "shepard",
+  "rt": 0.2,
+  "x": 3.5,
+  "pose": "dog_lying"
+ },
+ {
   "_subscene_marker": "scene6_shot01",
   "_shot_meta": {
    "framing": "wide",
@@ -203,7 +210,7 @@
   "_subscene_marker": "scene6_shot02",
   "_shot_meta": {
    "framing": "wide",
-   "subject": "Isaac+Abraham+rock+barbell",
+   "subject": "Isaac+Abraham+rock+barbell+Shepard",
    "move": "static",
    "transition": "cut",
    "lighting": null,
@@ -497,8 +504,36 @@
     "action": "wait",
     "until": "recovery",
     "beat": "still_hugging"
+   },
+   {
+    "phase": "reaction",
+    "action": "sequence",
+    "id": "shepard_piles_on",
+    "do": [
+     {
+      "action": "morph",
+      "who": "shepard",
+      "pose": "dog_standing",
+      "frames": 3
+     },
+     {
+      "action": "trot_to",
+      "who": "shepard",
+      "x": 1.6,
+      "frames": 10
+     },
+     {
+      "action": "wag",
+      "who": "shepard",
+      "cycles": 4,
+      "frames": 20
+     }
+    ]
    }
   ]
+ },
+ {
+  "_comment": "# CUE s06_shepard_piles_on (0 steps): Abraham puts his arms around Isaac's shoulders, as far as they will go. "
  },
  {
   "_subscene_marker": "scene6_shot03",
@@ -729,51 +764,228 @@
   ]
  },
  {
-  "_comment": "# CUE s06_preferred_lamb (1 step): I preferred the lamb."
+  "_comment": "# CUE s06_notices_shepard (3 steps): Shepard trots over and sits at Abraham's feet. Abraham looks down and, f"
+ },
+ {
+  "action": "trot_to",
+  "who": "shepard",
+  "x": -2.6
+ },
+ {
+  "action": "turn",
+  "who": "shepard",
+  "pose": "dog_standing"
+ },
+ {
+  "action": "perform",
+  "id": "s06_notices",
+  "phases": {
+   "anticipation": 4,
+   "action": 12
+  },
+  "do": [
+   {
+    "action": "morph",
+    "who": "shepard",
+    "pose": "dog_sitting",
+    "frames": 4,
+    "phase": "anticipation"
+   },
+   {
+    "action": "face",
+    "who": "shepard",
+    "frames": 3,
+    "look": [
+     0.5,
+     0.7
+    ],
+    "ears": "up",
+    "phase": "anticipation"
+   },
+   {
+    "phase": "action",
+    "action": "turn",
+    "who": "abraham",
+    "pose": "standing_side_left",
+    "frames": 3
+   },
+   {
+    "phase": "action",
+    "action": "react",
+    "who": "abraham",
+    "fragment": "startle",
+    "at": 3,
+    "frames": 6
+   },
+   {
+    "action": "wag",
+    "who": "shepard",
+    "cycles": 2,
+    "frames": 12,
+    "phase": "action"
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s06_preferred_lamb (1 step): What about sacrificing the lamb?"
  },
  {
   "action": "perform",
   "id": "s06_preferred_lamb",
   "phases": {
-   "anticipation": 3,
-   "action": 22
+   "anticipation": 4,
+   "action": 30,
+   "recovery": 4
   },
   "do": [
    {
     "phase": "anticipation",
-    "action": "turn",
+    "action": "morph",
     "who": "abraham",
-    "pose": "standing_side",
+    "pose": "point_dn30_left",
     "until": "anticipation"
    },
    {
     "phase": "action",
     "action": "say",
     "who": "abraham",
-    "text": "I preferred the lamb.",
-    "frames": 22,
+    "text": "What about sacrificing the lamb?",
+    "frames": 30,
     "frames_in": 3,
     "frames_out": 3,
     "side": "left"
+   },
+   {
+    "action": "wag",
+    "who": "shepard",
+    "cycles": 4,
+    "frames": 24,
+    "phase": "action",
+    "at": 4
+   },
+   {
+    "phase": "recovery",
+    "action": "morph",
+    "who": "abraham",
+    "pose": "standing_side_left",
+    "until": "recovery"
    }
   ]
  },
  {
-  "_comment": "# CUE s06_ocean_city (1 step): So... Ocean City Friday?"
+  "_comment": "# CUE s06_shepards_a_dog (1 step): No, Shepard's a dog. I tried to tell you back at the house but you were "
+ },
+ {
+  "action": "perform",
+  "id": "s06_shepards_a_dog",
+  "phases": {
+   "anticipation": 3,
+   "action": 62
+  },
+  "do": [
+   {
+    "phase": "anticipation",
+    "action": "turn",
+    "who": "isaac",
+    "pose": "standing_side_left",
+    "until": "anticipation"
+   },
+   {
+    "phase": "action",
+    "action": "say",
+    "who": "isaac",
+    "text": "No, Shepard's a dog.",
+    "frames": 22,
+    "frames_in": 3,
+    "frames_out": 3,
+    "side": "right"
+   },
+   {
+    "phase": "action",
+    "action": "say",
+    "who": "isaac",
+    "text": "I tried to tell you back at the house but you were too focused on --",
+    "frames": 40,
+    "frames_in": 3,
+    "frames_out": 0,
+    "side": "right",
+    "at": 22
+   },
+   {
+    "phase": "action",
+    "action": "react",
+    "who": "isaac",
+    "fragment": "shrug",
+    "at": 26,
+    "frames": 8
+   },
+   {
+    "action": "face",
+    "who": "shepard",
+    "frames": 3,
+    "look": [
+     0.6,
+     0.5
+    ],
+    "phase": "action",
+    "at": 2
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s06_abraham_listens (1 step): When God talks, Abraham listens."
+ },
+ {
+  "action": "perform",
+  "id": "s06_abraham_listens",
+  "phases": {
+   "action": 34,
+   "recovery": 4
+  },
+  "do": [
+   {
+    "phase": "action",
+    "action": "say",
+    "who": "abraham",
+    "text": "When God talks, Abraham listens.",
+    "frames": 34,
+    "frames_in": 3,
+    "frames_out": 3,
+    "side": "left"
+   },
+   {
+    "phase": "action",
+    "action": "morph",
+    "who": "abraham",
+    "pose": "proud",
+    "at": 4,
+    "frames": 6
+   },
+   {
+    "phase": "recovery",
+    "action": "morph",
+    "who": "abraham",
+    "pose": "standing_side_left",
+    "until": "recovery"
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s06_ocean_city (1 step): Cool. So... Ocean City Friday?"
  },
  {
   "action": "perform",
   "id": "s06_ocean_city",
   "phases": {
-   "action": 28
+   "action": 34
   },
   "do": [
    {
     "phase": "action",
     "action": "say",
     "who": "isaac",
-    "text": "So... Ocean City Friday?",
-    "frames": 28,
+    "text": "Cool. So... Ocean City Friday?",
+    "frames": 34,
     "frames_in": 3,
     "frames_out": 3,
     "side": "right"
@@ -783,7 +995,7 @@
     "action": "react",
     "who": "isaac",
     "fragment": "shrug",
-    "at": 12,
+    "at": 16,
     "frames": 10,
     "beat": "hopeful"
    }
@@ -1028,7 +1240,7 @@
   "_subscene_marker": "scene6_shot05",
   "_shot_meta": {
    "framing": "wide",
-   "subject": "Isaac+Abraham+rock+barbell",
+   "subject": "Isaac+Abraham+rock+barbell+Shepard",
    "move": "static",
    "transition": "cut",
    "lighting": null,
@@ -1313,6 +1525,9 @@
   ]
  },
  {
+  "_comment": "# CUE s06_shepard_races (0 steps): Abraham bolts up the mountain, away from home, the open scroll in his ha"
+ },
+ {
   "_comment": "# CUE s06_banner (1 step): The scroll trails behind them like a banner."
  },
  {
@@ -1341,6 +1556,15 @@
     "at": 12,
     "frames": 28,
     "beat": "fade_out"
+   },
+   {
+    "action": "trot_to",
+    "who": "shepard",
+    "x": -8.6,
+    "phase": "action",
+    "at": 4,
+    "frames": 30,
+    "stride": 0.5
    }
   ]
  },

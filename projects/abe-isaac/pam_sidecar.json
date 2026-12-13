@@ -98,6 +98,21 @@
             }
           }
         ]
+      },
+      "shepard": {
+        "figure_type": "quadruped",
+        "build": "sheepdog",
+        "gender": "male",
+        "scale": 0.45,
+        "facing": "left",
+        "offset": [
+          4.75,
+          -1.95,
+          0
+        ],
+        "talk": false,
+        "shot_fit": true,
+        "follow": true
       }
     }
   },

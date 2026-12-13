@@ -36,6 +36,13 @@
   "pose": "catch_breath"
  },
  {
+  "action": "fade_in",
+  "who": "shepard",
+  "rt": 0.2,
+  "x": 4.7,
+  "pose": "dog_sitting"
+ },
+ {
   "_subscene_marker": "scene4_shot01",
   "_shot_meta": {
    "framing": "wide",
@@ -458,6 +465,43 @@
     "action": "wait",
     "until": "recovery",
     "beat": "both_posed"
+   },
+   {
+    "phase": "anticipation",
+    "action": "sequence",
+    "id": "shepard_comes_over",
+    "do": [
+     {
+      "action": "morph",
+      "who": "shepard",
+      "pose": "dog_standing",
+      "frames": 3
+     },
+     {
+      "action": "trot_to",
+      "who": "shepard",
+      "x": 3.5,
+      "frames": 12
+     }
+    ]
+   },
+   {
+    "action": "morph",
+    "who": "shepard",
+    "pose": "dog_standing",
+    "frames": 3,
+    "phase": "action"
+   },
+   {
+    "action": "face",
+    "who": "shepard",
+    "frames": 3,
+    "ears": "up",
+    "look": [
+     -0.6,
+     0.6
+    ],
+    "phase": "action"
    }
   ]
  },
