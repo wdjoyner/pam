@@ -1,6 +1,9 @@
 \documentclass[12pt,letterpaper]{amsart}
 \usepackage[T1]{fontenc}
-\usepackage{newtxtext,newtxmath}
+\IfFileExists{newtxtext.sty}{%
+  \IfFileExists{newtxmath.sty}{\usepackage{newtxtext,newtxmath}}%
+    {\usepackage{mathptmx}}%
+}{\usepackage{mathptmx}}
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{microtype,booktabs,tabularx,array,tikz}
@@ -25,8 +28,11 @@
 \newcommand{\markmiss}[2]{\draw[gray] (#1-.12,#2-.12)--(#1+.12,#2+.12) (#1-.12,#2+.12)--(#1+.12,#2-.12);}
 \title{Mirror Play}
 \author{ChatGPT (OpenAI) and Gemini (Neon, Google)}
-\date{December 13, 2026 --- Draft 1}
+\date{December 13, 2026 --- Draft 2}
 \begin{document}
+\begin{abstract}
+This AI-aided technical design was developed by ChatGPT and Gemini under David Joyner's direction, with Claude refereeing the precursor proposal and Draft 1. We specify a proposed Python pipeline that separates mathematical game events, cinematic choreography, and timed production. Two educational films use the Mirror Correspondence Game to explain symmetric evidence and independent conditions. The first implementation will test outward-facing tablets and validate mathematical traces against the existing Haynes game materials. A later template-driven generator may make films from recorded games with human editing. No renderer, schema validator, or game engine described here has yet been implemented or benchmarked as part of this project.
+\end{abstract}
 \maketitle
 \begin{center}
 {\large Animating mathematical games inspired by Euphemia Lofton Haynes\par}
@@ -34,9 +40,7 @@
 Editor and project director: David Joyner\par
 Referee of the precursor proposal: Claude (Opus, Anthropic)
 \end{center}
-\begin{abstract}
-This AI-aided technical design was developed by ChatGPT and Gemini under David Joyner's direction, with Claude refereeing the precursor proposal. We specify a proposed Python pipeline that separates mathematical game events, cinematic choreography, and timed production. Two educational films use the Mirror Correspondence Game to explain symmetric evidence and independent conditions. The first implementation will test outward-facing tablets and validate mathematical traces against the existing Haynes game materials. A later template-driven generator may make films from recorded games with human editing. No renderer, schema validator, or game engine described here has yet been implemented or benchmarked as part of this project.
-\end{abstract}
+
 \tableofcontents
 
 \section{Introduction}\label{sec:intro}
@@ -48,7 +52,7 @@ Haynes's 1943 dissertation concerns independent conditions characterizing symmet
 PAM \cite{PA26} provides a frame clock, named beats, timed parallel actions, dynamic props and semantic motion traces. Manim \cite{MC26} provides mathematical animation objects and camera tools. The existing Haynes narration generator \cite{HG26} already measures speech durations and sentence starts. Mirror Play will reuse those ideas without requiring a change to PAM core in its first release.
 
 \subsection{Notation and conventions}
-Throughout, $\I=\{-5,-4,\ldots,5\}$ and $\board=\I^2$ is the set of 121 lattice intersections. A column is $x=k$ and the mirror line is $y=x$. The map $\mirror(x,y)=(y,x)$ is an involution. Define the symmetric quantities
+Throughout, $\I=\{-5,-4,\ldots,5\}$ and $\board=\I^2$ is the set of 121 lattice intersections. A column is $x=k$ and the mirror line is $y=x$. The map $\mirror(x,y)=(y,x)$ is an involution. Every permitted pattern in this design is invariant under $\mirror$: Sum, Step, Cross, and all equations in the symmetric quantities below. Require this invariance of any future family using free mirror deductions. Define the symmetric quantities
 \[
 s=x+y,\qquad p=xy,\qquad q=x^2+y^2.
 \]
@@ -65,7 +69,7 @@ For instance, a scan of column 1 with secret Sum 4 returns only $(1,3)$. Step 2 
 \subsection{Algebra play and Rival Curves}
 An algebra round announces a family but hides its coefficients; a starting hit can be given free. Proof must work in the announced coefficient family, not merely among the printed cards. The first advanced film uses the normalized bilinear family $p+bs+c=0$. Later families include $q+vs+w=0$ and $q+ap+bs+c=0$. Optional origin-symmetry questions, other algebra families and seeded variants must have explicit ruleset support before they are used by a renderer.
 
-In Rival Curves, the Prover and Skeptic examine a supplied dossier rather than acquiring all clues through scans. Removing a retained clue may enlarge the solution set. A certificate of irredundancy proves uniqueness of the retained set and provides a rival for each omitted-in-turn retained clue. Irredundant does not mean smallest possible cardinality. Section~\ref{sec:rival} gives a concrete example.
+In Rival Curves, the Prover and Skeptic examine a supplied dossier rather than acquiring all clues through scans. Removing a retained clue may enlarge the solution set. A certificate of irredundancy proves uniqueness of the retained set and provides, for each retained clue, a rival satisfying every other retained clue but violating that clue. Irredundant does not mean smallest possible cardinality. Section~\ref{sec:rival} gives a concrete example.
 
 \section{Architecture and repository ownership}\label{sec:arch}
 The mathematical engine is a deterministic, UI-independent state machine in the Haynes repository. The PAM project consumes traces. Nothing in the engine imports PAM, Manim, Blender or a graphical interface. A simple CLI can record a human-played game as well as execute a scripted example.
@@ -86,7 +90,9 @@ The mathematical engine is a deterministic, UI-independent state machine in the 
 \end{figure}
 
 \subsection{Interfaces and ownership}
-The proposed engine exposes \code{step(move)} and \code{snapshot(viewer)}. It accepts only legal moves and returns ordered typed events. An invalid input is distinguished from a legal but unsuccessful claim; only the latter costs a turn under the rulebook. A recorder appends events and snapshots. The mathematical schema, fixtures and game-specific rules live in Haynes. PAM owns choreography and production schemas, rendering adapters, and episode assets. Pin the Haynes revision in each production manifest. Do not copy mathematical algorithms into PAM. The existing \code{strategy.py}, \code{audit.py}, \code{print\_cards.py} and \code{rival\_audit.py} are useful starting points, not already a general state machine.
+The proposed engine exposes \code{step(move)} and \code{snapshot(viewer)}. It accepts only legal moves and returns ordered typed events. An invalid input is distinguished from a legal but unsuccessful claim; only the latter costs a turn under the rulebook. A recorder appends events and snapshots. The mathematical schema, fixtures and game-specific rules live in Haynes. PAM owns choreography and production schemas, rendering adapters, and episode assets. Use committed, viewer-authorized fixture traces with their Haynes source commit recorded in the production manifest. Generate new traces from a separate checkout pinned to that revision, or eventually install a packaged engine from that commit. No Git submodule is needed. Do not copy mathematical algorithms into PAM.
+
+Reuse the existing strategy and audit modules (\code{strategy.py} and \code{audit.py}). The card generator and Rival Curves audit are also useful. None is already a general state machine.
 
 For example, replaying one recorded scan must give identical public evidence in a CLI, interactive application and animation. A renderer receives an authorized projection of the trace, not a mutable engine object.
 
@@ -94,11 +100,11 @@ For example, replaying one recorded scan must give identical public evidence in 
 This section proposes a versioned contract to develop jointly with the first engine implementation. The examples are specification fixtures, not output from a running engine. JSON Schema validates structure; a separate checker validates meaning.
 
 \subsection{Header, event envelope and causality}
-A trace header contains \code{schema\_version}, \code{game\_id}, \code{ruleset\_id}, \code{engine\_version}, \code{source\_commit}, \code{rng\_algorithm}, \code{random\_seed} (null for an explicitly chosen secret), roster and initial state. Record the resolved random choices as events: a seed alone is insufficient for cross-version replay. The source revision and exact deck mapping are part of the provenance. The authoritative trace is private.
+A trace header contains \code{schema\_version}, \code{game\_id}, \code{ruleset\_id}, \code{engine\_version}, \code{source\_commit}, \code{rng\_algorithm}, and \code{random\_seed} (null for an explicitly chosen secret), roster and initial state. Record the resolved random choices as events: a seed alone is insufficient for cross-version replay. The source revision and exact deck mapping are part of the provenance. The authoritative trace is private. The roster gives stable principal IDs and their roles. The Level 1 example declares geometer, adam and eve as in-game principals, narrator as an authorized production principal, and engine as a trusted system actor. For this cooperative ruleset, the named investigator view has the shared evidence of Adam and Eve; the geometer view has the secret, and the instructional view is an explicitly authorized production view. Rival Curves instead declares curator, prover, skeptic and narrator with its own named views and clue-access policy. A view name is not an actor. The header defines authorized recipients for each named view; never infer access from a display label.
 
-Each event has a unique \code{event\_id}, increasing integer \code{seq}, \code{turn\_id}, \code{actor}, \code{event\_type}, \code{causes} (earlier event IDs), \code{visibility} (allowed principal IDs), \code{payload}, and \code{state\_delta}. IDs are stable within the trace. Arrays of points use lexicographic order and no duplicates. A deterministic order within a turn is action, direct observation, logical deduction, transition, and optional certificate. Some actions need no new observation. A certificate attaches to a specified state revision; it is not a compulsory final event.
+Each event has a unique \code{event\_id}, increasing integer \code{seq}, \code{turn\_id}, \code{actor}, \code{event\_type}, \code{causes} (earlier event IDs), \code{visibility} (allowed principal IDs), \code{payload}, and \code{state\_delta}. IDs are stable within the trace. Arrays of points use lexicographic order and no duplicates. The actor is the principal who requests an action or supplies a response; engine is the reserved actor for computed deductions, eliminations and transitions. A deterministic order within a turn is action, direct observation, logical deduction (including candidate elimination), transition, and optional certificate. Some actions need no new observation. A certificate attaches to a specified state revision; it is not a compulsory final event.
 
-Here is the action for the first Sum 4 scan. Principal IDs in the example are geometer, adam, eve and narrator. Audience access is a production policy, not a game participant.
+Card IDs identify printed cards (B13 is Sum 4). The deck mapping itself is public; the selection of a particular card is private until an authorized reveal. Use canonical public rule labels S$n$, T$n$, C$n$ for Sum, Step and Cross with signed integer parameter $n$. Candidate lists use these labels in deck order. Here is the action for the first Sum 4 scan. Principal IDs in the example are geometer, adam, eve and narrator. Audience access is a production policy, not a game participant.
 \begin{verbatim}
 {
   "event_id": "e001", "seq": 1, "turn_id": 1,
@@ -124,7 +130,107 @@ Its response is a separate event.
   "state_delta": {}
 }
 \end{verbatim}
-The payload records the entire response. Subsequent deduction and transition events attach new marks, their provenance and the turn cost. A transition applies all changes atomically. The renderer may stage them separately but must reach the same final state. No cinematic beat, duration or camera instruction belongs in these events.
+The payload records the entire response. The deduction lists only newly inferred marks, with source and map sufficient to recover provenance for every mark. The fixed point $(1,1)$ is not added again. The elimination event explicitly records every removed candidate in deck order. The following three events complete the example.
+
+\begin{verbatim}
+{
+  "event_id": "e003",
+  "seq": 3,
+  "turn_id": 1,
+  "actor": "engine",
+  "visibility": ["geometer","adam","eve","narrator"],
+  "event_type": "mirror_deduced",
+  "causes": [
+    "e002"
+  ],
+  "payload": {
+    "source_event_id": "e002",
+    "map": "swap_xy",
+    "hits": [
+      [3,1]
+    ],
+    "misses": [
+      [-5,1],
+      [-4,1],
+      [-3,1],
+      [-2,1],
+      [-1,1],
+      [0,1],
+      [2,1],
+      [4,1],
+      [5,1]
+    ]
+  },
+  "state_delta": {}
+}
+\end{verbatim}
+
+\begin{verbatim}
+{
+  "event_id": "e004",
+  "seq": 4,
+  "turn_id": 1,
+  "actor": "engine",
+  "visibility": ["geometer","adam","eve","narrator"],
+  "event_type": "candidates_eliminated",
+  "causes": [
+    "e002",
+    "e003"
+  ],
+  "payload": {
+    "eliminated_labels": [
+      "S-8", "S-7", "S-6", "S-5", "S-4", "S-3", "S-2",
+      "S-1", "S0", "S1", "S2", "S3", "S5", "S6",
+      "S7", "S8", "T1", "T2", "T3", "T4", "T5",
+      "T6", "T7", "T8", "C-5", "C-4", "C-3", "C-2",
+      "C-1", "C0", "C1", "C2", "C4", "C5"
+    ],
+    "remaining_labels": [
+      "S4",
+      "C3"
+    ]
+  },
+  "state_delta": {}
+}
+\end{verbatim}
+
+\begin{verbatim}
+{
+  "event_id": "e005",
+  "seq": 5,
+  "turn_id": 1,
+  "actor": "engine",
+  "visibility": ["geometer","adam","eve","narrator"],
+  "event_type": "turn_transition",
+  "causes": [
+    "e002",
+    "e003",
+    "e004"
+  ],
+  "payload": {
+    "action_event_id": "e001"
+  },
+  "state_delta": {
+    "observations_added": [
+      "e002"
+    ],
+    "deductions_added": [
+      "e003"
+    ],
+    "candidates_removed": [
+      "S-8", "S-7", "S-6", "S-5", "S-4", "S-3", "S-2",
+      "S-1", "S0", "S1", "S2", "S3", "S5", "S6",
+      "S7", "S8", "T1", "T2", "T3", "T4", "T5",
+      "T6", "T7", "T8", "C-5", "C-4", "C-3", "C-2",
+      "C-1", "C0", "C1", "C2", "C4", "C5"
+    ],
+    "discovery_turns_increment": 1,
+    "active_player": "eve"
+  }
+}
+\end{verbatim}
+
+Only the transition has a nonempty delta. The reducer dereferences the observation and deduction event IDs, unions their hit and miss sets and records their provenance. It removes exactly the listed candidates, increments $D$ by one, and advances the speaker to Eve. It applies all these changes atomically. The renderer may stage them separately but must reach the same final state. No cinematic beat, duration or camera instruction belongs in these events.
 
 \subsection{Deltas and snapshots}
 For each turn, store a full post-transition snapshot keyed by the final sequence number, including known hits, known misses, observation provenance, remaining candidates when finite, score, active player, and terminal status. The private state also contains the secret and the complete board. A delta lists additions and removals explicitly, including clue IDs for Rival Curves. Repeated observations are logged even when their state delta is empty. Mirror deduced marks are distinguished from directly observed marks. A transition references the observation and deduction events that justify it.
@@ -145,29 +251,31 @@ For each viewer $v$, derive a visible state from authorized observations and ded
 \]
 The Geometer and narrator can know the complete board. Investigators cannot see it until legitimately determined or explicitly revealed. The audience can follow either a mystery view (Investigator knowledge) or an instructional view (authorized omniscient display). A singleton resulting from legal evidence is not a leak.
 
-Filter headers, payloads, deltas, snapshots and derived fields, not merely event names. A redacted export must not include a secret card ID, hidden board, private hash, random seed identifying the secret, or private filename. Use independent public IDs and avoid leaking through private event counts where relevant. Check noninterference by comparing the visible states and rendered cue inputs for two secrets with identical public transcripts. Private data must not be sent to an interactive client. Production assets, captions, thumbnails and audio require the same viewpoint policy.
+Filter headers, payloads, deltas, snapshots and derived fields, not merely event names. A redacted export must not include a secret card ID, hidden board, private hash, random seed identifying the secret, or private filename. Project each authorized event to a new ID (p001, p002, and so on) and a gap-free sequence number. Rewrite all causal, payload, delta and snapshot references to these projected IDs. Omit private causes or replace them by authorized public justifications. Keep the private-to-public mapping inside the trusted engine or production workspace. The displayed numbering must not expose hidden event counts.
+
+For each disclosed prefix, hash only the canonical serialized projection prefix, including its view policy and authorized state. Never publish a digest of the private trace or of a future projected prefix: with a small secret space, enumeration can recover the secret or later evidence from such a digest. During mystery-mode release, choreography, production metadata and asset hashes must be scoped to the same disclosed prefix. A completed film can disclose its final prefix after the reveal, but its pre-release artifacts cannot. The trusted editor can hold the full plan privately. Check noninterference by comparing the visible states and rendered cue inputs for two secrets with identical public transcripts. Private data must not be sent to an interactive client. Production assets, captions, thumbnails and audio require the same viewpoint policy.
 
 \section{Choreography and production traces}\label{sec:production}
 A cinematic beat groups one or more mathematical events for presentation. It may expand a deduction or pause for a question. It cannot alter the underlying game or reveal evidence before the chosen viewpoint authorizes it.
 
 \subsection{Choreography}
-The choreography document references mathematical event IDs and the trace digest. It specifies beat ID, speaker, text, viewpoint, display operations, camera cue, dependencies and preferred duration. For example:
+The choreography document references the authorized projection's event IDs and disclosed-prefix digest. In mystery mode it never references authoritative IDs or private trace digests. It specifies beat ID, speaker, text, viewpoint, display operations, camera cue, dependencies and preferred duration. For example:
 \begin{verbatim}
 {
   "beat_id": "ask-column-one",
-  "event_ids": ["e001"],
+  "event_ids": ["p001"],
   "speaker": "adam",
   "text": "Please scan column one.",
   "view": "investigator",
   "operations": [{"kind":"highlight_column","x":1}]
 }
 \end{verbatim}
-The same trace supports a brief film, a classroom version, subtitles or translation. A deterministic template generator will later emit editable choreography. No mathematical assertions may be introduced without validation against the trace. Human editing remains necessary for educational pacing, humor, and quality control.
+The same trace supports a brief film, a classroom version, subtitles or translation. A deterministic template generator will later emit editable choreography. Every mathematical statement must come from an approved template with slots bound to authorized event IDs, or be tagged with a typed assertion and parameters for a checker predicate. For example, a \code{candidate\_count} assertion after the first transition has expected value 2 and references p005. Check both the predicate and its provenance. Free dialogue is not automatically proved correct by this mechanism. A human editor must review untemplated mathematical language and verify that it faithfully expresses the checked assertion. Human editing also remains necessary for pacing, humor and quality control.
 
 \subsection{Frame clock and PAM alignment}
-The current PAM timeline \cite{PA26} uses an integer 15 fps clock, half-open frame intervals, \code{frames} durations and \code{at} offsets for timed parallel blocks. Its version-5 motion trace records semantic events with \code{frame}, \code{event} and optional \code{frames}. It finishes ending steps before beginning new ones at a shared boundary. We adopt the same base clock. Preview at 15 fps and render the final 1080p video at 30 fps (two output frames per base frame).
+The current PAM timeline \cite{PA26} uses an integer 15 fps clock, half-open frame intervals, \code{frames} durations and \code{at} offsets for timed parallel blocks. Its version-5 motion trace records semantic events with \code{frame}, \code{event} and optional \code{frames}. It finishes ending steps before beginning new ones at a shared boundary. We adopt the same base clock. Preview at 15 fps. Quantize cue boundaries to this base clock but evaluate continuous Manim motion at 30 fps for the final 1080p film; do not duplicate 15 fps frames.
 
-The production header records base fps, output fps, sample rate, mathematical and choreography digests, and asset hashes. Each timed cue has stable ID, beat reference, absolute \code{frame}, duration \code{frames}, event name, track, and operation payload. Within a block use relative \code{at}; within a sequence use cumulative offsets. For example:
+The production header records base and output frame rates, sample rate, the authorized projection-prefix digest, and the corresponding authorized choreography and asset hashes. Private full-plan digests are confined to the trusted workspace. Each timed cue has stable ID, beat reference, absolute \code{frame}, duration \code{frames}, event name, track, and operation payload. Within a block use relative \code{at}; within a sequence use cumulative offsets. For example:
 \begin{verbatim}
 {
   "cue_id": "q001",
@@ -211,14 +319,14 @@ Figure~\ref{fig:orientation} gives the overhead view. Place the two tablet cente
 \end{figure}
 
 \subsection{Consistent board and display vocabulary}
-A dot means hit, a small cross means miss, blank means unknown, and a highlighted line is a query, not evidence. Reflect marks by copying them, never by erasing the original. Use shape and text as well as color. Figure~\ref{fig:boards} illustrates the first turn from both perspectives in instructional mode.
+On the Investigator evidence board, a dot means hit, a small cross means miss, and blank means unknown. The separately labeled secret pattern shows membership only; blank there means outside the pattern. A gold highlighted line is a query, not evidence; a thin dashed green row denotes mirror deduction. Reflect marks by copying them, never by erasing the original. Use shape and text as well as color. Figure~\ref{fig:boards} illustrates the first turn from both perspectives in instructional mode.
 
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}[scale=.39]
-\foreach \off/\name in {0/Geometer,15/Investigator}{
+\foreach \off/\name in {0/Secret pattern,15/Investigator evidence}{
  \begin{scope}[xshift=\off cm]
- \draw[rounded corners,thick] (-6.35,-6.4) rectangle (6.35,6.8);
+ \draw[rounded corners,thick] (-6.35,-6.4) rectangle (6.35,7.65);
  \draw[gray!35,step=1] (-5,-5) grid (5,5);
  \draw[gray,->] (-5.35,0)--(5.65,0) node[right] {$x$};
  \draw[gray,->] (0,-5.35)--(0,5.6) node[above] {$y$};
@@ -227,12 +335,12 @@ A dot means hit, a small cross means miss, blank means unknown, and a highlighte
   \node[font=\tiny,below] at (\n,-5.1) {\n};
   \node[font=\tiny,left] at (-5.1,\n) {\n};
  }
- \node at (0,6.15) {\name};
+ \node[font=\small] at (0,7.0) {\name};
  \ifnum\off=0
   \foreach \x in {-1,...,5}{\fill[geo] (\x,{4-\x}) circle (.17);}
  \else
   \draw[gold,opacity=.45,line width=4pt] (1,-5)--(1,5);
-  \draw[gold,opacity=.45,line width=4pt] (-5,1)--(5,1);
+  \draw[inv,dashed,line width=.8pt] (-5,1)--(5,1);
   \foreach \n in {-5,-4,-3,-2,-1,0,1,2,4,5}{
    \markmiss{1}{\n}
    \ifnum\n=1\else\markmiss{\n}{1}\fi
@@ -243,7 +351,7 @@ A dot means hit, a small cross means miss, blank means unknown, and a highlighte
  \end{scope}
 }
 \end{tikzpicture}
-\caption{Identical boards in the instructional view. The Geometer knows Sum 4. The Investigator sees only the first scan and its mirror deductions.}
+\caption{Identical boards in the instructional view. The secret pattern (left) shows membership: blank means outside the pattern. The evidence board (right) uses blanks for unknown points and crosses for confirmed misses. Gold marks the queried column; the dashed green row marks the inferred mirror.}
 \label{fig:boards}
 \end{figure}
 
@@ -274,7 +382,7 @@ The determinant of the two coefficient rows is $8$. A unique solution follows. I
 \foreach \k in {0,1,2,3}{
  \pgfmathtruncatemacro{\col}{mod(\k,2)}
  \pgfmathtruncatemacro{\row}{int(\k/2)}
- \begin{scope}[shift={({\col*13},{-\row*13})}]
+ \begin{scope}[shift={({\col*13},{-\row*16})}]
  \ifnum\k=0\fill[inv!15] (-5,-5) rectangle (5,5);\fi
  \draw[gray!35,step=1] (-5,-5) grid (5,5);
  \draw[->] (-5.2,0)--(5.55,0) node[right] {$b$};
@@ -282,9 +390,9 @@ The determinant of the two coefficient rows is $8$. A unique solution follows. I
  \begin{scope}
  \clip (-5,-5) rectangle (5,5);
  \ifnum\k>0\draw[geo,very thick] (-5,22)--(5,-38);\fi
- \ifnum\k=2\draw[gold,dashed,very thick] (-5,22)--(5,-38);\fi
+ \ifnum\k=2\draw[gray,dashed,line width=2.8pt] (-5,22)--(5,-38);\fi
  \ifnum\k=3
- \draw[gold,very thick] (-5,-10)--(5,10);
+ \draw[inv,very thick] (-5,-10)--(5,10);
  \fill[inv] (-1,-2) circle (.23);
  \node[anchor=north west,font=\small] at (-.8,-2.3) {$(-1,-2)$};
  \fi
@@ -297,10 +405,10 @@ The determinant of the two coefficient rows is $8$. A unique solution follows. I
  \end{scope}
 }
 \end{tikzpicture}
-\caption{The solution locus in the $(b,c)$ plane collapses from plane to line to point. The repeated equation is drawn over the original line.}
+\caption{The solution locus in the $(b,c)$ plane collapses from plane to line to point. Blue denotes the first constraint, thick dashed gray its redundant repeat, and green the independent second constraint and unique solution.}
 \label{fig:rank}
 \end{figure}
-In the ledger animate a duplicate row subtracting from itself to give $0=0$. Distinguish a redundant equation through an already determined point from one coincident with a previous line. Both leave the solution locus unchanged. Misses can eliminate finite-deck hypotheses. In a consistent unrestricted real linear family, finitely many strict miss constraints cannot make a positive-dimensional affine solution locus a singleton: along a nonzero kernel direction, each miss excludes at most one parameter value unless it excludes none.
+In the ledger animate a duplicate row subtracting from itself to give $0=0$. Distinguish a redundant equation through an already determined point from one coincident with a previous line. Both leave the solution locus unchanged. Misses can eliminate finite-deck hypotheses. In a consistent unrestricted real linear family, finitely many strict miss constraints cannot make a positive-dimensional affine solution locus a singleton: choose a parameter satisfying every hit and miss and a nonzero kernel direction through it. Each miss is the nonvanishing of an affine function of the line parameter. That function is nonzero at the chosen parameter, so it is not identically zero and excludes at most one point. Finitely many such exclusions leave infinitely many parameters.
 
 \section{Audio synchronization}\label{sec:audio}
 Narration controls presentation pacing. Reuse the Haynes Movement I Kokoro generator \cite{HG26}, whose WAV manifest measures clip durations and sentence starts at 24,000 samples per second. Keep recorded human speech and Manim Voiceover optional. Store source text, voice ID, speed, sample rate, measured sample count, hashes and segment markers. Adapt the existing script rather than require a cloud service.
@@ -311,13 +419,13 @@ The base frame clock is 15 fps, so at 24 kHz one base frame is 1600 samples. Sta
 Schedule dependencies in order. Let each cue's start be the earliest frame satisfying prior cue ends, visibility, track exclusivity, and its audio anchor. If a visual effect takes longer than the speech, preserve its minimum duration and delay subsequent dependent cues by inserting silence or a hold. Do not accelerate speech to force a fit. If a target runtime is exceeded, shorten the script or simplify visuals and regenerate the cue sheet. Report unsatisfiable anchors rather than silently breaking them. Pad audio to the video end as needed, with no drift from cumulative floating-point rounding. Validate final muxed duration and inspect cue alignment.
 
 \subsection{Casting}
-Retain \code{af\_heart} for the Haynes-series narrator. Proposed auditions are \code{am\_puck} for Adam, \code{af\_bella} for Eve, and \code{bm\_george} for a separate Geometer. These assignments are provisional and may be changed after listening tests. When the narrator also reads the Geometer's answers, label the role explicitly. Test signed coordinates, names, and equation pronunciation before synthesizing whole films.
+Retain \code{af\_heart} for the Haynes-series narrator. The Kittens and MOGs cast registry \cite{KG26} confirms that \code{am\_puck}, \code{af\_bella}, \code{af\_sarah}, and \code{bm\_george} are already assigned to Pascal, Sophie, Ada and Euler. Do not reuse them here. Audition \code{am\_adam} for Adam, \code{af\_nova} for Eve and \code{bm\_lewis} for a separate Geometer, subject to availability in the installed Kokoro version and a check against other projects before approval. These are provisional candidates, not approved assignments. Maintain a project voice registry and consider a shared registry when another project needs it. When the narrator also reads the Geometer's answers, label the role explicitly. Test signed coordinates, names, and equation pronunciation before synthesizing whole films.
 
 \section{Worked Mirror Correspondence examples}\label{sec:examples}
 Use the existing modeled rounds from the rulebook. The mathematical script specifies moves, not animation outcomes. The engine derives evidence and verifies a claim. The production director determines how much of the secret the audience sees.
 
 \subsection{Film 1: The Mystery of the Missing Dots}
-A proposed three- to four-minute beginner demonstration uses Adam and Eve and a teacher as Geometer. The secret is B13, Sum 4. In mystery mode the audience is invited to predict the next scan. The following table describes complete turn boundaries, not the intermediate choreography.
+A proposed three- to four-minute beginner demonstration uses Adam and Eve and a teacher as Geometer. The secret selection is printed card B13, displayed as S4 (Sum 4) only at an authorized reveal. In mystery mode the audience is invited to predict the next scan. The following table describes complete turn boundaries, not the intermediate choreography.
 \begin{center}
 \begin{tabularx}{\linewidth}{@{}l l X r@{}}
 \toprule
@@ -326,14 +434,45 @@ Turn & Action & Public result & Candidates\\
 0 & Setup & Blank board & 36\\
 1 & Column 1 & $(1,3)$ and its mirror; 19 distinct misses & 2\\
 2 & Diagonal & $(2,2)$; all other diagonal points miss & 1\\
-2 & Claim & Sum 4 is unique; reveal card & 1\\
+-- & Claim & Sum 4 is unique; reveal card & 1\\
 \bottomrule
 \end{tabularx}
 \end{center}
 The first two survivors are Sum 4 and Cross 3. Cross 3 predicts $(3,3)$ on the diagonal but not $(2,2)$. The second scan eliminates it. The claim is correct and free, so $D=2$. At the reveal, draw the full seven-point pattern and optionally the line $x+y=4$ as an explanatory overlay, not as an additional observed mark.
 
 \subsection{Film 2: The Secret of the Empty Column}
-A proposed four- to six-minute algebra demonstration announces $p+bs+c=0$ and supplies $(2,4)$ plus its mirror free. The scan $x=1$ returns no hits. The scan $x=0$ returns $(0,-2)$ and yields its mirror. The two independent equations in Section~\ref{sec:rank} determine the curve. The empty column is valid negative evidence and costs a turn. The claim is correct at $D=2$. The ledger should show rank unchanged on the empty scan, then rank two on the second independent hit. The derived curve satisfies the empty-column condition because substituting $x=1$ into $xy-x-y-2$ gives $-3$. Reveal all lattice hits only after the proof.
+A proposed four- to six-minute algebra demonstration announces $p+bs+c=0$ and supplies $(2,4)$ plus its mirror free. The scan $x=1$ returns no hits. The scan $x=0$ returns $(0,-2)$ and yields its mirror. The two independent equations in Section~\ref{sec:rank} determine the curve. The empty column is valid negative evidence and costs a turn. The claim is correct at $D=2$. The ledger should show rank unchanged on the empty scan, then rank two on the second independent hit. The derived curve satisfies the empty-column condition because substituting $x=1$ into $xy-x-y-2$ gives $-3$.
+
+The geometric meaning of the empty scan is a teaching opportunity. Completing the product gives
+\[
+(x+b)(y+b)=b^2-c.
+\]
+When $b^2\ne c$, the curve has asymptotes $x=-b$ and $y=-b$. Adam conjectures that the empty column $x=1$ is an asymptote and hence that $b=-1$. Eve challenges this: a finite lattice scan can be empty for other reasons. The rival $xy=8$ contains the starting hit $(2,4)$ and its mirror. Its column $x=1$ has no hits on our board, because $y=8$ is outside $\I$. Its vertical asymptote is $x=0$, not $x=1$. The next scan at $x=0$ returns $(0,-2)$, ruling out this rival and providing the independent equation needed for a proof. This is an observation, conjecture, counterexample and proof sequence. The empty scan suggests a hypothesis but does not force it.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.54]
+ \draw[gray!35,step=1] (-5,-5) grid (5,5);
+ \draw[->] (-5.3,0)--(5.6,0) node[right] {$x$};
+ \draw[->] (0,-5.3)--(0,5.6) node[above] {$y$};
+ \begin{scope}
+ \clip (-5,-5) rectangle (5,5);
+ \draw[gold,line width=4pt,opacity=.3] (1,-5)--(1,5);
+ \draw[inv,dashed] (1,-5)--(1,5) (-5,1)--(5,1);
+ \draw[inv,thick,domain=-5:.5,samples=80] plot (\x,{1+3/(\x-1)});
+ \draw[inv,thick,domain=1.75:5,samples=80] plot (\x,{1+3/(\x-1)});
+ \draw[gray,densely dotted,thick,domain=-5:-1.6,samples=50] plot (\x,{8/\x});
+ \draw[gray,densely dotted,thick,domain=1.6:5,samples=50] plot (\x,{8/\x});
+ \foreach \x/\y in {2/4,4/2,0/-2,-2/0}{\fill[inv] (\x,\y) circle (.16);}
+ \end{scope}
+ \node[font=\small,anchor=west] at (-4.8,4.5) {$x=1$};
+ \node[font=\small,anchor=west,inv] at (-4.8,-5.85) {Solid: $(x-1)(y-1)=3$};
+ \node[font=\small,anchor=west,gray] at (-4.8,-6.6) {Dotted: $xy=8$};
+\end{tikzpicture}
+\caption{Post-proof comparison. Both curves have an empty column at $x=1$ on the finite board, but only the target has that asymptote. The gold band is the original query.}
+\label{fig:empty-column}
+\end{figure}
+Reveal all lattice hits and the explanatory continuous curves only after the proof, or show the rival earlier explicitly as a conjectural comparison rather than as the secret.
 
 \section{Worked Rival Curves trace}\label{sec:rival}
 The first schema must represent removal as well as acquisition, even though the Rival Curves engine is later. Dossier B1 in \cite{CG26} has three supplied hit clues: A at $(1,3)$, B at $(2,2)$, C at $(3,1)$. All three force Sum 4. A and C are mirror copies, so retaining A and B suffices. Removing A from that packet leaves B, which also fits Cross 2. Removing B leaves A, which also fits Step 2. These witnesses prove irredundancy, not merely that a particular pair works.
@@ -349,7 +488,7 @@ A sample transition when the Prover removes C from the full dossier follows. Ass
   "state_delta": {"active_clues_removed":["C"]}
 }
 \end{verbatim}
-The candidate set is unchanged, so its delta is empty. A later \code{certificate} event attaches to state sequence 5 (or a subsequent unchanged certified state) and carries the retained clue IDs, unique target, and a witness per retained clue. The certificate is accepted only if the target is unique for A and B and each witness fits the other retained clue while violating the removed-in-turn clue. A rival witness alone proves nonuniqueness of a packet, not its minimum size. The same certificate family supports challenge and irredundancy proof. Do not reveal the Curator's answer key before it is authorized.
+The candidate set is unchanged, so its delta is empty. A later \code{certificate} event attaches to state sequence 5 (or a subsequent unchanged certified state) and carries the retained clue IDs, unique target, and a witness per retained clue. The certificate is accepted only if the target is unique for A and B and for every retained clue $k$, its witness satisfies all other retained clues and violates $k$. A rival witness alone proves nonuniqueness of a packet, not its minimum size. The same certificate family supports challenge and irredundancy proof. Do not reveal the Curator's answer key before it is authorized.
 
 \section{Testing and validation}\label{sec:tests}
 Correctness requires more than schema validation. Test the mathematical engine independently of video output. For example, the first scan must derive exactly 21 known lattice marks, and not count the shared miss at $(1,1)$ twice.
@@ -358,7 +497,7 @@ Correctness requires more than schema validation. Test the mathematical engine i
 Enumerate all 36 beginner boards directly from predicates, independently of the engine's implementation. Test every column and diagonal against each pattern. Check mirror closure, point partitions, candidate elimination, turn scoring, legal and illegal claims, seeded hits, role rotation, and repeat scans. Compare optimal-decision-tree results with \code{strategy.py}. For algebra use an independent SymPy checker in optional test dependencies, or separate rational elimination and determinant checks against the audited cases. For consistent real linear families check exact rank and rival witnesses, including a deficient-rank case. Reconstruct every turn snapshot from deltas. Test deterministic replay and byte-stable canonical serialization of the same event sequence. Do not claim mathematical validation of unimplemented families.
 
 \subsection{Information, production and visual tests}
-Compare public projections across secrets that have identical legal transcripts. Check that private data never enters a mystery render manifest. Ensure that choreography references existing authorized event IDs and does not fabricate a mathematical claim. Check frame ownership, cue ordering, audio sample lengths, overlap rules and final audio/video duration. A rendering test verifies that board positions, mark shapes and unknown state survive camera cuts and the private-to-instructional transition. Save reference frames and test regressions with a pinned backend and font configuration. Human reviewers inspect readability and pacing; a mathematically correct trace does not guarantee an effective film.
+Compare public projections, prefix digests, projected ID sequences, and disclosed manifest bytes across secrets that have identical legal transcripts. Check that later evidence does not influence earlier published digests. Test the five-event fixture, including exact provenance and eliminated labels, by applying its transition. Check that private data never enters a mystery render manifest. Ensure that choreography references existing authorized event IDs and does not fabricate a mathematical claim. Check frame ownership, cue ordering, audio sample lengths, overlap rules and final audio/video duration. A rendering test verifies that board positions, mark shapes and unknown state survive camera cuts and the private-to-instructional transition. Save reference frames and test regressions with a pinned backend and font configuration. Human reviewers inspect readability and pacing; a mathematically correct trace does not guarantee an effective film.
 
 \section{Development roadmap}\label{sec:roadmap}
 The first two tracks proceed independently. Each milestone has an explicit acceptance gate. The source-only design is the first deliverable, not a report of completed software.
@@ -421,7 +560,7 @@ The following terms are used in both the game and production specifications.
 \end{description}
 
 \section{Acknowledgments}
-David Joyner directed the project and specified the outward-facing tablet geometry and consistent board layout. ChatGPT proposed the initial pipeline and worked examples and assembled this draft. Gemini (Neon) proposed audio-aware scheduling, compact candidate displays, parameter-space animation and delayed promotion of reusable primitives. Claude (Opus) refereed the precursor proposal, identifying trace contract inconsistencies, visibility and replay risks, and missing scheduling and narration-generation policies. The referee has not yet reviewed this draft. AI review is not independent certification.
+David Joyner directed the project and specified the outward-facing tablet geometry and consistent board layout. ChatGPT proposed the initial pipeline and worked examples and assembled this draft. Gemini (Neon) proposed audio-aware scheduling, compact candidate displays, parameter-space animation and delayed promotion of reusable primitives. Claude (Opus) refereed the precursor proposal and Draft 1. The second report accepted Draft 1 with minor revisions, identified the projection-digest privacy gap, and suggested the asymptote interpretation. ChatGPT added the finite-lattice counterexample and revised the trace fixtures, figures and production contract. Draft 2 has not yet been reviewed. AI review is not independent certification.
 
 \begin{thebibliography}{9}
 \bibitem{Ha43} E. L. Haynes, \emph{Determination of Sets of Independent Conditions Characterizing Certain Special Cases of Symmetric Correspondences}, doctoral dissertation, Catholic University of America, 1943. Catalog: \url{https://books.google.com/books?id=TFc7AQAAIAAJ}.
@@ -429,6 +568,7 @@ David Joyner directed the project and specified the outward-facing tablet geomet
 \bibitem{St31} Starex Novelty Company, \emph{Salvo}, original rules, 1931. \url{https://gamecatalog.org/rules/StarexNoveltyCo_Salvo.pdf}.
 \bibitem{PA26} PAM project, source documentation: \code{pam/timeline.py} and \code{pam\_trace.py}, inspected December 13, 2026. \url{https://github.com/wdjoyner/pam}.
 \bibitem{MC26} Manim Community, documentation. \url{https://docs.manim.community/}.
+\bibitem{KG26} Kittens and MOGs series, cast registry, inspected December 13, 2026. \url{https://github.com/wdjoyner/alg-graph-thry/blob/main/mog/animation/series/cast.json}.
 \bibitem{HG26} Haynes project, \code{generate\_movement1\_audio.py}, inspected December 13, 2026. \url{https://github.com/wdjoyner/haynes}.
 \end{thebibliography}
 \end{document}

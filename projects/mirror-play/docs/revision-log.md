@@ -1,5 +1,35 @@
 # Mirror Play revision log
 
+## Draft 2 — December 13, 2026
+
+Claude Opus accepted Draft 1 with minor revisions. Responses to all 21 items:
+
+| Item | Response |
+|---|---|
+| 1 | Explicit mirror invariance and future-family requirement. |
+| 2 | Choose a surviving parameter on the kernel line; each nonzero affine miss excludes at most one value. |
+| 3 | Added asymptote conjecture, finite-grid counterexample xy=8, confirming scan and TikZ comparison. |
+| 4 | Clear per-clue rival witness must satisfy all others and violate the tested clue. |
+| 5 | Free claim row marked with a dash. |
+| 6 | Only authorized projection-prefix digests and scoped asset hashes may leave the trusted workspace. |
+| 7 | Projected IDs and gap-free sequences; rewrite all references; private mapping stays private. |
+| 8 | Five-event worked example, explicit elimination payload, atomic turn delta and hand-authored JSON fixture; enumerated the 36 patterns to verify the 34 eliminations and mark counts. |
+| 9 | Defined principal actors and reserved engine actor. |
+| 10 | Ruleset roster and named view policies defined. |
+| 11 | Typed checked assertions or validated template slots; human review of free dialogue. |
+| 12 | 15 fps cue clock, continuous 30 fps final evaluation, not frame duplication. |
+| 13 | Commit authorized fixtures with Haynes revision; pinned checkout or future git install, no submodule. |
+| 14 | Printed card IDs vs public S/T/C rule labels; selection remains private. |
+| 15 | Checked actual Kittens cast registry; avoided assigned voices, proposed new auditions pending cross-project and availability checks. |
+| 16 | Gold scan vs dashed green deduced row. |
+| 17 | Secret pattern vs Investigator evidence with explicit blank semantics. |
+| 18 | Raised board titles and expanded tablet frame. |
+| 19 | Increased vertical shift of rank panels. |
+| 20 | Blue first constraint, gray redundant repeat, green independent condition; gold reserved for queries. |
+| 21 | Abstract before maketitle, automatic Times fallback, reflowed long prose; PDF compilation and figure inspection still pending. |
+
+Status: this is a revised design source and specification fixture, not an implemented engine. The second report was based on a 13-page Draft 1 compiled by Claude with mathptmx. Draft 2 has not been compiled or visually inspected in this session. No production code or PAM core changes.
+
 ## Draft 1 — December 13, 2026
 
 First formal design, consolidating ChatGPT's initial proposal, Neon's assessment and Claude Opus's 27-point review of ChatGPT's follow-up. David Joyner specified outward-facing private tablets with identical board geometry. All decisions below are design commitments or proposed tests, not completed implementation.
