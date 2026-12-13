@@ -18,9 +18,10 @@ writes, beside the first argument:
     player) showing the scene, shot, cue and line of each moment;
 ``The_Donkey_and_Balaam_review.mp4``
     the same film with a **slate burned in** along the bottom: scene,
-    shot, cue and the film's timecode, and under them the line being
-    spoken or the cue's note (``--no-review`` to skip; it is re-encoded,
-    so it takes a few minutes);
+    shot, cue, the **line number in the Fountain+ file** and the film's
+    timecode, and under them the line being spoken or the script's words
+    on the cue's line (``--no-review`` to skip; it is re-encoded, so it
+    takes a few minutes);
 ``The_Donkey_and_Balaam.fcpxml``
     a **Final Cut Pro** timeline (FCPXML 1.10): the film as one clip,
     with a chapter marker at each scene and a marker at each cue and shot
@@ -31,8 +32,10 @@ writes, beside the first argument:
     the subtitle track as a file, for an editor that wants it separately.
 
 ``--project`` (the PAM project folder) fills in each cue's full note
-from ``cues/animation_cues.json``; without it the notes are the
-compiled scene's (shortened) ones.  A scene without a markers file is
+from ``cues/animation_cues.json`` and reads the project's copy of the
+screenplay, ``source/script.fountain`` (``--script`` names another), for
+the line numbers; without them the notes are the compiled scene's
+(shortened) ones and there are no line numbers.  A scene without a markers file is
 joined all the same, with no markers.
 
 Needs ``ffmpeg`` and ``ffprobe``; the slate is drawn with Pillow (which
@@ -122,6 +125,71 @@ def film_markers(scenes: list[dict], notes: dict | None = None) -> list:
     return out
 
 
+_HEADING = re.compile(r"^\s*\.?(INT|EXT|EST|INT\./EXT|I/E)[ .]", re.I)
+
+
+def _norm(text: str) -> str:
+    """Text as a bubble shows it: no Fountain emphasis, spaces folded."""
+    return " ".join(re.sub(r"[*_]", "", str(text)).split()).lower()
+
+
+def locate(script: str, marks: list) -> None:
+    """Give each marker the line of the Fountain+ file it comes from
+    (``src_line``, counted from 1): a scene its heading, a shot its
+    CAMERA note (the n-th of the scene), a cue its ``[[beat: id]]``, a
+    line of dialogue the first line of the script, after the cue or shot
+    it plays in, that holds its words.  A marker that can't be found is
+    left without one."""
+    lines = script.splitlines()
+    heads = [i for i, ln in enumerate(lines) if _HEADING.match(ln)]
+    if not heads:
+        return
+    bounds = {n: (h, heads[n] if n < len(heads) else len(lines))
+              for n, h in enumerate(heads, 1)}
+    cams = {n: [i for i in range(a, b) if "[[" in lines[i]
+                and re.search(r"\[\[\s*CAMERA\s*:", lines[i], re.I)]
+            for n, (a, b) in bounds.items()}
+    cursor: dict[int, int] = {}
+    for m in marks:
+        # "scene3" is the script's third heading, wherever it falls in
+        # this join (a film can be joined from some of its scenes)
+        num = re.fullmatch(r"scene(\d+)", str(m.get("scene") or ""))
+        n = int(num.group(1)) if num else m.get("scene_index")
+        if n not in bounds:
+            continue
+        a, b = bounds[n]
+        at = None
+        if m["kind"] == "scene":
+            at = a
+        elif m["kind"] == "shot":
+            k = re.search(r"(\d+)", m["label"])
+            k = int(k.group(1)) if k else 0
+            if 1 <= k <= len(cams[n]):
+                at = cams[n][k - 1]
+        elif m["kind"] == "cue":
+            tag = re.compile(r"\[\[\s*beat\s*:\s*" + re.escape(m["label"])
+                             + r"\s*\]\]")
+            at = next((i for i in range(a, b) if tag.search(lines[i])), None)
+        elif m["kind"] == "line":
+            want = _norm(m["note"])[:28]
+            start = cursor.get((n, m.get("scene_index")), a)
+            for lo in (start, a):
+                at = next((i for i in range(lo, b)
+                           if want and want in _norm(lines[i])), None)
+                if at is not None:
+                    break
+        if at is not None:
+            m["src_line"] = at + 1
+            if m["kind"] == "cue":
+                # the script's own words on that line, its notes taken out
+                m["src_text"] = " ".join(
+                    re.sub(r"\[\[.*?\]\]", "", lines[at]).split())
+            if m["kind"] in ("cue", "shot", "line"):
+                key = (n, m.get("scene_index"))
+                cursor[key] = max(cursor.get(key, a),
+                                  at if m["kind"] != "line" else at + 1)
+
+
 LINE_FRAMES_MAX = 4.0   # seconds a line stays in the slate at most
 
 
@@ -135,7 +203,8 @@ def states(marks: list, total: int, fps: float) -> list[tuple]:
                      for m in marks if m["kind"] == "line"})
     st = {"scene": "", "scene_index": 0, "heading": "", "shot": "",
           "shot_note": "", "cue": "", "cue_note": "", "who": "",
-          "text": "", "line_end": -1}
+          "text": "", "line_end": -1, "scene_src": 0, "shot_src": 0,
+          "cue_src": 0, "text_src": 0, "cue_text": ""}
     by_frame: dict[int, list] = {}
     for m in marks:
         by_frame.setdefault(m["film_frame"], []).append(m)
@@ -147,19 +216,25 @@ def states(marks: list, total: int, fps: float) -> list[tuple]:
             if m["kind"] == "scene" or m["scene_index"] != st["scene_index"]:
                 st.update(scene=m["scene"], scene_index=m["scene_index"],
                           shot="", shot_note="", cue="", cue_note="",
-                          who="", text="", line_end=-1)
+                          who="", text="", line_end=-1, scene_src=0,
+                          shot_src=0, cue_src=0, text_src=0, cue_text="")
                 if m["kind"] == "scene":
-                    st["heading"] = m["note"]
+                    st.update(heading=m["note"],
+                              scene_src=m.get("src_line", 0))
             if m["kind"] == "shot":
-                st.update(shot=m["label"], shot_note=m["note"])
+                st.update(shot=m["label"], shot_note=m["note"],
+                          shot_src=m.get("src_line", 0))
             elif m["kind"] == "cue":
                 st.update(cue=m["label"], cue_note=m["note"],
-                          who="", text="", line_end=-1)
+                          cue_src=m.get("src_line", 0),
+                          cue_text=m.get("src_text", ""),
+                          who="", text="", line_end=-1, text_src=0)
             elif m["kind"] == "line":
                 st.update(who=m["label"], text=m["note"],
+                          text_src=m.get("src_line", 0),
                           line_end=a + int(LINE_FRAMES_MAX * fps))
         if st["line_end"] >= 0 and a >= st["line_end"]:
-            st.update(who="", text="", line_end=-1)
+            st.update(who="", text="", line_end=-1, text_src=0)
         out.append((a, b, dict(st)))
     return out
 
@@ -183,17 +258,35 @@ def srt_time(frame: int, fps: float) -> str:
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
+def source_line(st: dict) -> int:
+    """The script line of the most particular thing on screen: the line
+    being spoken, else the cue, else the shot's CAMERA note, else the
+    scene heading (0 if not known)."""
+    if st.get("text"):
+        return st.get("text_src") or st.get("cue_src") or 0
+    return (st.get("cue_src") or st.get("shot_src")
+            or st.get("scene_src") or 0)
+
+
 def slate_lines(st: dict) -> tuple[str, str]:
-    """The slate's two lines for a state."""
+    """The slate's two lines for a state: ``Scene 3 · shot 07 ·
+    s02_splinter · line 312`` (the line of the Fountain+ file that the
+    lower line comes from), and under it the line being spoken, or the
+    script's words on the cue's line (the cue's note if the script was
+    not given)."""
     top = scene_title(st["scene"])
     if st["shot"]:
         top += f" · {st['shot']}"
     if st["cue"]:
         top += f" · {st['cue']}"
+    src = source_line(st)
+    if src:
+        top += f" · line {src}"
     if st["text"]:
         low = f"{st['who']}: {st['text']}" if st["who"] else st["text"]
     else:
-        low = st["cue_note"] or st["shot_note"] or st["heading"]
+        low = (st.get("cue_text") or st["cue_note"] or st["shot_note"]
+               or st["heading"])
     return top, low
 
 
@@ -260,29 +353,36 @@ def fcp_markers(marks: list) -> list[tuple]:
     """``(film frame, scene title, kind, value, note)`` for Final Cut
     Pro: a chapter marker at each scene; one marker at each cue and each
     shot, a shot and a cue that start on the same frame made one
-    ("shot 03 · s02_stops", the cue's note, then the shot's framing)."""
+    ("shot 03 · s02_stops · line 212": the cue's note, then the shot's
+    framing; the script line is the cue's, else the shot's)."""
     out, at = [], {}
     for m in marks:
         sc = scene_title(m["scene"])
         if m["kind"] == "scene":
-            out.append((m["film_frame"], sc, "chapter", m["note"], ""))
+            out.append([m["film_frame"], sc, "chapter", m["note"], "",
+                        m.get("src_line", 0), "scene"])
         elif m["kind"] in ("shot", "cue"):
             key = (m["film_frame"], m["scene_index"])
             if key in at:
-                i = at[key]
-                f, s_, k, value, note = out[i]
+                e = out[at[key]]
                 if m["kind"] == "cue":
-                    out[i] = (f, s_, k, f"{value} · {m['label']}",
-                              f"{m['note']}  [{note}]" if note
-                              else m["note"])
+                    e[3] = f"{e[3]} · {m['label']}"
+                    e[4] = (f"{m['note']}  [{e[4]}]" if e[4] else m["note"])
+                    e[5] = m.get("src_line") or e[5]
                 else:
-                    out[i] = (f, s_, k, f"{m['label']} · {value}",
-                              f"{note}  [{m['note']}]")
+                    e[3] = f"{m['label']} · {e[3]}"
+                    e[4] = f"{e[4]}  [{m['note']}]"
+                    e[5] = e[5] or m.get("src_line", 0)
             else:
                 at[key] = len(out)
-                out.append((m["film_frame"], sc, "marker", m["label"],
-                            m["note"]))
-    return out
+                out.append([m["film_frame"], sc, "marker", m["label"],
+                            m["note"], m.get("src_line", 0), m["kind"]])
+    res = []
+    for f, sc, kind, value, note, src, _ in out:
+        if src and kind == "marker":
+            value = f"{value} · line {src}"
+        res.append((f, sc, kind, value, note))
+    return res
 
 
 def fcpxml(marks: list, info: dict, film: Path, title: str) -> str:
@@ -450,6 +550,9 @@ def main(argv=None) -> int:
                     "output's name)")
     ap.add_argument("--project", help="PAM project folder, for the "
                     "cues' full notes")
+    ap.add_argument("--script", help="the Fountain+ file, for its line "
+                    "numbers on the slate and markers (default: the "
+                    "project's source/script.fountain)")
     ap.add_argument("--no-review", action="store_true",
                     help="skip the copy with the slate burned in")
     ap.add_argument("--no-fcpxml", action="store_true",
@@ -476,6 +579,17 @@ def main(argv=None) -> int:
     fps = scenes[0]["info"]["fps"]
     total = sum(s["frames"] for s in scenes)
     marks = film_markers(scenes, full_cue_notes(a.project))
+    script = Path(a.script) if a.script else (
+        Path(a.project) / "source" / "script.fountain" if a.project
+        else None)
+    if script and script.exists():
+        locate(script.read_text(), marks)
+        found = sum(1 for m in marks if m.get("src_line"))
+        print(f"pam_markers: {found} of {len(marks)} markers found in "
+              f"{script}")
+    elif script:
+        print(f"pam_markers: no script at {script}; no line numbers",
+              file=sys.stderr)
     spans = states(marks, total, fps)
 
     with tempfile.TemporaryDirectory() as tmp:

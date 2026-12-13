@@ -179,3 +179,45 @@ def test_joining_two_scene_videos(tmp_path):
     assert (tmp_path / "Film.srt").exists()
     review = tmp_path / "Film_review.mp4"
     assert pm.probe(review)["frames"] == 120
+
+
+_FOUNTAIN = """Title: A Film
+
+EXT. VINEYARD ROAD - DAY
+
+[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static ]]
+
+The Donkey plods in. [[beat: s00_plod]]
+
+DONKEY
+Hello.
+
+[[ CAMERA: FRAMING=pov | SUBJECT=Angel | FROM=Donkey ]]
+
+ANGEL
+*Taxi?*
+"""
+
+
+def test_each_marker_finds_its_line_in_the_script():
+    marks = pm.film_markers([{"frames": 60,
+                              "markers": _record().to_dict()}])
+    pm.locate(_FOUNTAIN, marks)
+    got = {(m["kind"], m["label"]): m.get("src_line") for m in marks}
+    assert got[("scene", "scene1")] == 3
+    assert got[("shot", "shot 01")] == 5
+    assert got[("cue", "s00_plod")] == 7
+    assert got[("line", "DONKEY")] == 10
+    assert got[("shot", "shot 02")] == 12
+    assert got[("line", "ANGEL")] == 15          # emphasis ignored
+    spans = pm.states(marks, 60, 15)
+    at = {a: st for a, b, st in spans}
+    top, low = pm.slate_lines(at[16])
+    assert top == "Scene 1 · shot 01 · s00_plod · line 10"
+    assert low == "DONKEY: Hello."
+    top, low = pm.slate_lines(at[10])
+    assert top.endswith("· line 7")             # the cue, before the line
+    assert low == "The Donkey plods in."        # the script's own words
+    fm = pm.fcp_markers(marks)
+    assert any(v.endswith("s00_plod · line 7") for _, _, k, v, _ in fm
+               if k == "marker")
