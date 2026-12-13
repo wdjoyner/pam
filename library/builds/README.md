@@ -17,6 +17,7 @@ no build, or with a build that is not here, is drawn as before.
 | `donkey` | quadruped | 3.4 | long muzzle, long ears (inner ear), mane, hooves, tufted tail |
 | `bull` | quadruped | 4.0 | horns, hooves, tufted tail, heavy body |
 | `ram` | quadruped | 2.6 | curled horns, woolly body, dark face and legs, hooves |
+| `sheepdog` | quadruped | 1.1 | woolly white body and head (a lamb at a glance), floppy ears, short hanging tail; Shepard in `projects/abe-isaac` |
 
 ## Keys
 

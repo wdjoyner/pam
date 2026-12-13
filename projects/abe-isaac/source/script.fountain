@@ -2,11 +2,11 @@ Title: Abraham and Isaac, Revisited
 Credit: Written by
 Author: David Joyner
 Draft date: 2026-12-13
-Notes: Draft 4 — animated short (adds Shepard, Isaac's new dog)
+Notes: Draft 5 — animated short (Shepard, Isaac's new dog; replaces Draft 4)
 
 [[ CHARACTER: name=abraham type=human gender=male build=narrow scale=0.48 label=Abraham ]]
 [[ CHARACTER: name=isaac type=human gender=male build=broad scale=0.80 label=Isaac ]]
-[[ CHARACTER: name=shepard type=dog gender=male build=sheepdog scale=0.45 label=Shepard ]]
+[[ CHARACTER: name=shepard type=quadruped gender=male build=sheepdog scale=0.45 label=Shepard ]]
 
 # 1. THE MANUSCRIPT
 
@@ -328,7 +328,7 @@ Abraham sets the handle on the ground, far from the blade. He turns his back on 
 ABRAHAM
 I can't remember what God said next. So I'll say it. And then I take my son home. [[beat: s06_say_it]]
 
-[[ CAMERA: FRAMING=wide | SUBJECT=Isaac+Abraham+rock+barbell+Shepard | MOVE=static | TRANSITION=cut | MARGIN=0.08 ]]
+[[ CAMERA: FRAMING=wide | SUBJECT=Isaac+Abraham+rock+barbell | MOVE=static | TRANSITION=cut | MARGIN=0.08 ]]
 
 He pulls at Isaac's knot. It will not budge. He tries with his teeth. [[beat: s06_pulls_knot]]
 

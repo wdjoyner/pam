@@ -52,7 +52,7 @@ DOG_POSES = sorted(n for n, p in POSES.items() if "spine_mid" in p
 # ── builds ───────────────────────────────────────────────────────────────
 
 def test_every_build_is_complete():
-    assert set(QUAD) == {"poodle", "retriever", "donkey", "bull", "ram"}
+    assert set(QUAD) == {"poodle", "retriever", "donkey", "bull", "ram", "sheepdog"}
     assert set(CATS) == {"kitten", "cat", "siamese"}
     for n in QUAD:
         B = S.build(n)
