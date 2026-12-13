@@ -1,11 +1,12 @@
 \documentclass[12pt,letterpaper]{amsart}
 \usepackage[T1]{fontenc}
+% Load AMS symbols before newtxmath to avoid duplicate \Bbbk definitions.
+\usepackage{amsmath,amssymb}
 \IfFileExists{newtxtext.sty}{%
   \IfFileExists{newtxmath.sty}{\usepackage{newtxtext,newtxmath}}%
     {\usepackage{mathptmx}}%
 }{\usepackage{mathptmx}}
 \usepackage[letterpaper,margin=1in]{geometry}
-\usepackage{amsmath,amssymb}
 \usepackage{microtype,booktabs,tabularx,array,tikz}
 \usepackage[hidelinks]{hyperref}
 \usetikzlibrary{arrows.meta,positioning}

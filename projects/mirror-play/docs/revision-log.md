@@ -2,6 +2,8 @@
 
 ## Draft 3 — December 13, 2026
 
+**Build correction:** Load `amsmath,amssymb` before the conditional Times font packages to prevent the duplicate `\Bbbk` definition reported by the editor. Minimal pdfLaTeX tests passed for both newtx and mathptmx. Full document compilation remains to be checked. No change to the design specification.
+
 Gemini (Neon) reviewed Draft 2 and recommended acceptance with minor revisions. The editor agreed to adopt Draft 3 as the initial implementation baseline.
 
 | Item | Response |
