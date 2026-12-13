@@ -1,0 +1,434 @@
+\documentclass[12pt,letterpaper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype,booktabs,tabularx,array,tikz}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\makeatletter
+\def\l@subsection{\@tocline{2}{0pt}{2.5em}{4em}{}}
+\makeatother
+\numberwithin{equation}{section}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\mirror}{\rho}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\I}{\mathcal I}
+\newcommand{\board}{\mathcal B}
+\newcommand{\cand}{\mathcal C}
+\definecolor{geo}{RGB}{42,91,147}
+\definecolor{inv}{RGB}{27,115,86}
+\definecolor{gold}{RGB}{183,126,32}
+\newcommand{\markmiss}[2]{\draw[gray] (#1-.12,#2-.12)--(#1+.12,#2+.12) (#1-.12,#2+.12)--(#1+.12,#2-.12);}
+\title{Mirror Play}
+\author{ChatGPT (OpenAI) and Gemini (Neon, Google)}
+\date{December 13, 2026 --- Draft 1}
+\begin{document}
+\maketitle
+\begin{center}
+{\large Animating mathematical games inspired by Euphemia Lofton Haynes\par}
+\medskip
+Editor and project director: David Joyner\par
+Referee of the precursor proposal: Claude (Opus, Anthropic)
+\end{center}
+\begin{abstract}
+This AI-aided technical design was developed by ChatGPT and Gemini under David Joyner's direction, with Claude refereeing the precursor proposal. We specify a proposed Python pipeline that separates mathematical game events, cinematic choreography, and timed production. Two educational films use the Mirror Correspondence Game to explain symmetric evidence and independent conditions. The first implementation will test outward-facing tablets and validate mathematical traces against the existing Haynes game materials. A later template-driven generator may make films from recorded games with human editing. No renderer, schema validator, or game engine described here has yet been implemented or benchmarked as part of this project.
+\end{abstract}
+\tableofcontents
+
+\section{Introduction}\label{sec:intro}
+Mirror Play is an animation project in PAM. Its mathematical source of truth is the separate Haynes repository. The objective is to teach students how to infer a hidden rule from observations, and why more observations do not always give more independent conditions. For example, a scan revealing $(1,3)$ also reveals $(3,1)$ by symmetry, at no extra discovery-turn cost.
+
+\subsection{Literature review and related projects}
+Haynes's 1943 dissertation concerns independent conditions characterizing symmetric correspondences \cite{Ha43}. The present games are modern finite-lattice analogues, not reconstructions of her dissertation or teaching methods. The rulebook, paper and companion Rival Curves materials \cite{CG26} provide the actual game definitions. Salvo \cite{St31} supplies a historical hidden-board analogy, but the Mirror investigators cooperate rather than sink ships. Rival Curves asks which supplied clues are necessary. These distinctions motivate an event architecture more general than a Battleship simulator.
+
+PAM \cite{PA26} provides a frame clock, named beats, timed parallel actions, dynamic props and semantic motion traces. Manim \cite{MC26} provides mathematical animation objects and camera tools. The existing Haynes narration generator \cite{HG26} already measures speech durations and sentence starts. Mirror Play will reuse those ideas without requiring a change to PAM core in its first release.
+
+\subsection{Notation and conventions}
+Throughout, $\I=\{-5,-4,\ldots,5\}$ and $\board=\I^2$ is the set of 121 lattice intersections. A column is $x=k$ and the mirror line is $y=x$. The map $\mirror(x,y)=(y,x)$ is an involution. Define the symmetric quantities
+\[
+s=x+y,\qquad p=xy,\qquad q=x^2+y^2.
+\]
+We use $D$ for the discovery-turn count, $\cand_t$ for the candidate set after event $t$, and $A$ for a matrix of coefficient rows. For example, $(2,4)$ and $(4,2)$ both have $(s,p,q)=(6,8,20)$. Mathematical events are indexed by integers, not by film time. All coefficient calculations in the implemented subset will use exact rational arithmetic.
+
+\section{Background and game requirements}\label{sec:rules}
+We distinguish the hidden board from the evidence board. The renderer must not confuse an unknown point with a confirmed miss. A Geometer answers questions about a secret card; one or more Investigators cooperate to identify it and justify uniqueness.
+
+\subsection{Beginner play}
+The Level 1 deck has 36 patterns: 17 Sum rules $x+y=n$ for $-8\le n\le8$, eight Step rules $|x-y|=n$ for $1\le n\le8$, and 11 Cross rules $x=n$ or $y=n$ for $n\in\I$. An Investigator requests an entire column or the diagonal. Every point on that line is answered, including misses and previously known marks. Reflect both hits and misses for free. Unknown points remain blank. Each scan or unsuccessful claim costs one discovery turn. A correct, complete proof wins for free. Revealing a card without a proof does not count as solved. A round ends before roles rotate. The standard beginner game starts with a blank board.
+
+For instance, a scan of column 1 with secret Sum 4 returns only $(1,3)$. Step 2 would also hit $(1,-1)$, while Cross 1 would fill the column. Neither is consistent with the observed reply. Only Sum 4 and Cross 3 survive.
+
+\subsection{Algebra play and Rival Curves}
+An algebra round announces a family but hides its coefficients; a starting hit can be given free. Proof must work in the announced coefficient family, not merely among the printed cards. The first advanced film uses the normalized bilinear family $p+bs+c=0$. Later families include $q+vs+w=0$ and $q+ap+bs+c=0$. Optional origin-symmetry questions, other algebra families and seeded variants must have explicit ruleset support before they are used by a renderer.
+
+In Rival Curves, the Prover and Skeptic examine a supplied dossier rather than acquiring all clues through scans. Removing a retained clue may enlarge the solution set. A certificate of irredundancy proves uniqueness of the retained set and provides a rival for each omitted-in-turn retained clue. Irredundant does not mean smallest possible cardinality. Section~\ref{sec:rival} gives a concrete example.
+
+\section{Architecture and repository ownership}\label{sec:arch}
+The mathematical engine is a deterministic, UI-independent state machine in the Haynes repository. The PAM project consumes traces. Nothing in the engine imports PAM, Manim, Blender or a graphical interface. A simple CLI can record a human-played game as well as execute a scripted example.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=6mm, >=Latex,
+ n/.style={draw,rounded corners,align=center,text width=10.2cm,inner sep=6pt}]
+\node[n] (h) {Haynes: rules, cards, engine, CLI, independent checker};
+\node[n,below=of h] (m) {Mathematical trace: events and turn snapshots};
+\node[n,below=of m] (c) {PAM project: choreography, views, dialogue and beats};
+\node[n,below=of c] (p) {Production trace: measured audio, frame clock, cue sheet};
+\node[n,below=of p] (r) {Manim renderer; optional PAM and Blender adapters later};
+\foreach \a/\b in {h/m,m/c,c/p,p/r}{\draw[->] (\a)--(\b);}
+\end{tikzpicture}
+\caption{One-way dependency from mathematical source to film.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Interfaces and ownership}
+The proposed engine exposes \code{step(move)} and \code{snapshot(viewer)}. It accepts only legal moves and returns ordered typed events. An invalid input is distinguished from a legal but unsuccessful claim; only the latter costs a turn under the rulebook. A recorder appends events and snapshots. The mathematical schema, fixtures and game-specific rules live in Haynes. PAM owns choreography and production schemas, rendering adapters, and episode assets. Pin the Haynes revision in each production manifest. Do not copy mathematical algorithms into PAM. The existing \code{strategy.py}, \code{audit.py}, \code{print\_cards.py} and \code{rival\_audit.py} are useful starting points, not already a general state machine.
+
+For example, replaying one recorded scan must give identical public evidence in a CLI, interactive application and animation. A renderer receives an authorized projection of the trace, not a mutable engine object.
+
+\section{Mathematical trace specification}\label{sec:trace}
+This section proposes a versioned contract to develop jointly with the first engine implementation. The examples are specification fixtures, not output from a running engine. JSON Schema validates structure; a separate checker validates meaning.
+
+\subsection{Header, event envelope and causality}
+A trace header contains \code{schema\_version}, \code{game\_id}, \code{ruleset\_id}, \code{engine\_version}, \code{source\_commit}, \code{rng\_algorithm}, \code{random\_seed} (null for an explicitly chosen secret), roster and initial state. Record the resolved random choices as events: a seed alone is insufficient for cross-version replay. The source revision and exact deck mapping are part of the provenance. The authoritative trace is private.
+
+Each event has a unique \code{event\_id}, increasing integer \code{seq}, \code{turn\_id}, \code{actor}, \code{event\_type}, \code{causes} (earlier event IDs), \code{visibility} (allowed principal IDs), \code{payload}, and \code{state\_delta}. IDs are stable within the trace. Arrays of points use lexicographic order and no duplicates. A deterministic order within a turn is action, direct observation, logical deduction, transition, and optional certificate. Some actions need no new observation. A certificate attaches to a specified state revision; it is not a compulsory final event.
+
+Here is the action for the first Sum 4 scan. Principal IDs in the example are geometer, adam, eve and narrator. Audience access is a production policy, not a game participant.
+\begin{verbatim}
+{
+  "event_id": "e001", "seq": 1, "turn_id": 1,
+  "actor": "adam", "event_type": "scan_requested",
+  "causes": [],
+  "visibility": ["geometer","adam","eve","narrator"],
+  "payload": {"axis": "x", "coordinate": 1},
+  "state_delta": {}
+}
+\end{verbatim}
+Its response is a separate event.
+\begin{verbatim}
+{
+  "event_id": "e002", "seq": 2, "turn_id": 1,
+  "actor": "geometer", "event_type": "scan_observed",
+  "causes": ["e001"],
+  "visibility": ["geometer","adam","eve","narrator"],
+  "payload": {
+    "hits": [[1,3]],
+    "misses": [[1,-5],[1,-4],[1,-3],[1,-2],
+               [1,-1],[1,0],[1,1],[1,2],[1,4],[1,5]]
+  },
+  "state_delta": {}
+}
+\end{verbatim}
+The payload records the entire response. Subsequent deduction and transition events attach new marks, their provenance and the turn cost. A transition applies all changes atomically. The renderer may stage them separately but must reach the same final state. No cinematic beat, duration or camera instruction belongs in these events.
+
+\subsection{Deltas and snapshots}
+For each turn, store a full post-transition snapshot keyed by the final sequence number, including known hits, known misses, observation provenance, remaining candidates when finite, score, active player, and terminal status. The private state also contains the secret and the complete board. A delta lists additions and removals explicitly, including clue IDs for Rival Curves. Repeated observations are logged even when their state delta is empty. Mirror deduced marks are distinguished from directly observed marks. A transition references the observation and deduction events that justify it.
+
+For example, after turn 1 of Sum 4, the public snapshot contains two hits, 19 distinct misses, two candidate rules and $D=1$. The diagonal point $(1,1)$ is counted only once. After each transition, replay all deltas from the initial state and compare with the stored snapshot. Continuous integration (CI) must reject divergence. Unknown marks are the complement of the union of known hits and misses, which are disjoint.
+
+\subsection{Exact numbers and validation}
+Coordinates and counts are JSON integers. Rational coefficients and parameter points use objects of the form
+\begin{verbatim}
+{"numerator": -8, "denominator": 3}
+\end{verbatim}
+in lowest terms, with positive denominator and zero encoded as $0/1$. Python uses \code{fractions.Fraction}. Floats are forbidden in mathematical payloads. Rational computations exactly decide rank for rational rows. For a consistent rational linear system, rational elimination also decides uniqueness over $\R$. It produces rational rival witnesses when the solution is not unique. This does not imply support for arbitrary irrational secrets or nonlinear real families; those are outside the first engine's declared coverage. The renderer may approximate rational coordinates for drawing only.
+
+\subsection{Viewer-specific projections}
+For each viewer $v$, derive a visible state from authorized observations and deductions. A finite-deck state obeys
+\[
+\cand_t(v)=\{c\in\cand_0: c\text{ agrees with all evidence available to }v\}.
+\]
+The Geometer and narrator can know the complete board. Investigators cannot see it until legitimately determined or explicitly revealed. The audience can follow either a mystery view (Investigator knowledge) or an instructional view (authorized omniscient display). A singleton resulting from legal evidence is not a leak.
+
+Filter headers, payloads, deltas, snapshots and derived fields, not merely event names. A redacted export must not include a secret card ID, hidden board, private hash, random seed identifying the secret, or private filename. Use independent public IDs and avoid leaking through private event counts where relevant. Check noninterference by comparing the visible states and rendered cue inputs for two secrets with identical public transcripts. Private data must not be sent to an interactive client. Production assets, captions, thumbnails and audio require the same viewpoint policy.
+
+\section{Choreography and production traces}\label{sec:production}
+A cinematic beat groups one or more mathematical events for presentation. It may expand a deduction or pause for a question. It cannot alter the underlying game or reveal evidence before the chosen viewpoint authorizes it.
+
+\subsection{Choreography}
+The choreography document references mathematical event IDs and the trace digest. It specifies beat ID, speaker, text, viewpoint, display operations, camera cue, dependencies and preferred duration. For example:
+\begin{verbatim}
+{
+  "beat_id": "ask-column-one",
+  "event_ids": ["e001"],
+  "speaker": "adam",
+  "text": "Please scan column one.",
+  "view": "investigator",
+  "operations": [{"kind":"highlight_column","x":1}]
+}
+\end{verbatim}
+The same trace supports a brief film, a classroom version, subtitles or translation. A deterministic template generator will later emit editable choreography. No mathematical assertions may be introduced without validation against the trace. Human editing remains necessary for educational pacing, humor, and quality control.
+
+\subsection{Frame clock and PAM alignment}
+The current PAM timeline \cite{PA26} uses an integer 15 fps clock, half-open frame intervals, \code{frames} durations and \code{at} offsets for timed parallel blocks. Its version-5 motion trace records semantic events with \code{frame}, \code{event} and optional \code{frames}. It finishes ending steps before beginning new ones at a shared boundary. We adopt the same base clock. Preview at 15 fps and render the final 1080p video at 30 fps (two output frames per base frame).
+
+The production header records base fps, output fps, sample rate, mathematical and choreography digests, and asset hashes. Each timed cue has stable ID, beat reference, absolute \code{frame}, duration \code{frames}, event name, track, and operation payload. Within a block use relative \code{at}; within a sequence use cumulative offsets. For example:
+\begin{verbatim}
+{
+  "cue_id": "q001",
+  "beat_id": "ask-column-one",
+  "frame": 30, "frames": 15,
+  "event": "highlight_column",
+  "track": "investigator_board",
+  "payload": {"x":1}
+}
+\end{verbatim}
+This occupies base frames 30 through 44 and ends at frame 45. End events precede start events, then ties follow declared cue order. Reject overlapping incompatible writes to the same display or camera track. Independent audio and display tracks may overlap. This is a proposed production format aligned with PAM, not a claim that PAM can ingest it directly. An adapter and versioned compatibility tests are required.
+
+\section{Visual design}\label{sec:visual}
+Two identical private tablets are the central prop. Their boards have the same aspect ratio, dimensions, labeled axes and lattice intersections in every layout. A tablet's screen faces its owner and its opaque back faces the other tablet. No physical character model is needed for the first films.
+
+\subsection{Private and instructional views}
+Figure~\ref{fig:orientation} gives the overhead view. Place the two tablet centers at $(-a,0,0)$ and $(a,0,0)$ with $a>0$ and outward screen normals $(-1,0,0)$ and $(1,0,0)$. The players are farther out on the same axis. Their gaze directions point inward toward their own screens. A single spectator camera cannot see both opposite-facing screens face-on simultaneously. Use cuts between the two viewpoints or a split-screen composite. A transition to the omniscient instructional view rotates the tablets only after leaving the private game view. The board geometry does not change.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Latex,scale=.86]
+\draw[rounded corners,gray!50] (-6,-1.45) rectangle (6,1.45);
+\node[draw=geo,circle,minimum size=10mm] (g) at (-4.8,0) {G};
+\node[draw=inv,circle,minimum size=10mm] (i) at (4.8,0) {I};
+\fill[gray!55] (-2.3,-.85) rectangle (-2.05,.85);
+\fill[geo] (-2.39,-.85) rectangle (-2.3,.85);
+\fill[gray!55] (2.05,-.85) rectangle (2.3,.85);
+\fill[inv] (2.3,-.85) rectangle (2.39,.85);
+\draw[->,dashed] (g)--(-2.5,0);
+\draw[->,dashed] (i)--(2.5,0);
+\draw[geo,very thick,->] (-2.4,.72)--(-3.55,.72);
+\draw[inv,very thick,->] (2.4,.72)--(3.55,.72);
+\node[align=center] at (0,0) {Opaque backs\\face each other};
+\node[geo] at (-4.6,-1.12) {Geometer};
+\node[inv] at (4.6,-1.12) {Investigator};
+\node[geo] at (-3.25,1.12) {Screen};
+\node[inv] at (3.25,1.12) {Screen};
+\end{tikzpicture}
+\caption{Overhead private-play geometry. Solid arrows are outward screen normals. Dashed arrows are player sight lines.}
+\label{fig:orientation}
+\end{figure}
+
+\subsection{Consistent board and display vocabulary}
+A dot means hit, a small cross means miss, blank means unknown, and a highlighted line is a query, not evidence. Reflect marks by copying them, never by erasing the original. Use shape and text as well as color. Figure~\ref{fig:boards} illustrates the first turn from both perspectives in instructional mode.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.39]
+\foreach \off/\name in {0/Geometer,15/Investigator}{
+ \begin{scope}[xshift=\off cm]
+ \draw[rounded corners,thick] (-6.35,-6.4) rectangle (6.35,6.8);
+ \draw[gray!35,step=1] (-5,-5) grid (5,5);
+ \draw[gray,->] (-5.35,0)--(5.65,0) node[right] {$x$};
+ \draw[gray,->] (0,-5.35)--(0,5.6) node[above] {$y$};
+ \draw[dashed,geo] (-5,-5)--(5,5);
+ \foreach \n in {-5,...,5}{
+  \node[font=\tiny,below] at (\n,-5.1) {\n};
+  \node[font=\tiny,left] at (-5.1,\n) {\n};
+ }
+ \node at (0,6.15) {\name};
+ \ifnum\off=0
+  \foreach \x in {-1,...,5}{\fill[geo] (\x,{4-\x}) circle (.17);}
+ \else
+  \draw[gold,opacity=.45,line width=4pt] (1,-5)--(1,5);
+  \draw[gold,opacity=.45,line width=4pt] (-5,1)--(5,1);
+  \foreach \n in {-5,-4,-3,-2,-1,0,1,2,4,5}{
+   \markmiss{1}{\n}
+   \ifnum\n=1\else\markmiss{\n}{1}\fi
+  }
+  \fill[inv] (1,3) circle (.20);
+  \fill[inv] (3,1) circle (.20);
+ \fi
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{Identical boards in the instructional view. The Geometer knows Sum 4. The Investigator sees only the first scan and its mirror deductions.}
+\label{fig:boards}
+\end{figure}
+
+The candidate display uses three family counters and, on demand, a compact $6\times6$ tile grid. Use labels such as S4, T2 and C3 with a legend, dim eliminated tiles, and expand only the surviving few rules into readable equations. Candidate tiles are not an alternative hidden board. Use an inset or full-frame cut for a proof rather than crowding both tablets and 36 equations onto one frame.
+
+\subsection{Visual spike and acceptance criteria}
+Run a five-second experiment before or concurrently with schema work. Compare a projective 2.5D card with cuts, Manim Cairo, and Manim OpenGL using the same fixture. A 2.5D option uses a projective transform of a square face with explicit front/back visibility and no mirrored text. A true 3D option uses opaque backs, offsets for display layers, and camera motion. Blender animated textures are a fallback, not an initial dependency.
+
+The fixture includes 121 lattice intersections, all axis labels, at least 20 distinct marks, one equation and a diagonal. It shows private views and a flattening transition. Acceptance at 1920 by 1080: every coordinate maps to its intended intersection (within 2 pixels in face-on shots); labels have at least 20 pixel character height and are legible at tilts up to $45^\circ$ in designated instructional shots; no backwards text, secret exposure, flickering or wrong occlusion; fixed display geometry and correct screen normals in private play. Inspect all 150 output frames or a contact sheet plus suspect frames individually. Provisional render budget is 60 seconds for five seconds of final film on the editor's Mac Studio M2 Max. Record backend, versions, resolution, frame rate, elapsed time and failures. These are targets, not measured results. If rotation fails, cut between static views. Do not block the first film on genuine 3D.
+
+\section{Animating independent conditions}\label{sec:rank}
+The advanced film will synchronize a coordinate board, a parameter plane and an equation ledger. A point $(x,y)$ on the normalized bilinear curve gives
+\begin{equation}\label{eq:row}
+s b+c=-p .
+\end{equation}
+The associated coefficient row is $(s,1)$. The rank is the dimension of the span of rows, not the number of marks. Since $s$ and $p$ are invariant under $\mirror$, a mirrored hit yields exactly the same equation.
+
+\subsection{Four stages of a proof}
+The first hit $(2,4)$ gives $6b+c=-8$. Its reflection $(4,2)$ adds no independent equation. The hit $(0,-2)$ gives $-2b+c=0$. Subtracting the second independent equation from the first gives $8b=-8$. Thus
+\[
+ b=-1,\qquad c=-2,\qquad (x-1)(y-1)=3.
+\]
+The determinant of the two coefficient rows is $8$. A unique solution follows. In general for this consistent two-parameter family, solution dimension is $2-\operatorname{rank}A$. Inconsistent evidence requires separate handling and cannot be assigned this dimension.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.43]
+\foreach \k in {0,1,2,3}{
+ \pgfmathtruncatemacro{\col}{mod(\k,2)}
+ \pgfmathtruncatemacro{\row}{int(\k/2)}
+ \begin{scope}[shift={({\col*13},{-\row*13})}]
+ \ifnum\k=0\fill[inv!15] (-5,-5) rectangle (5,5);\fi
+ \draw[gray!35,step=1] (-5,-5) grid (5,5);
+ \draw[->] (-5.2,0)--(5.55,0) node[right] {$b$};
+ \draw[->] (0,-5.2)--(0,5.55) node[above] {$c$};
+ \begin{scope}
+ \clip (-5,-5) rectangle (5,5);
+ \ifnum\k>0\draw[geo,very thick] (-5,22)--(5,-38);\fi
+ \ifnum\k=2\draw[gold,dashed,very thick] (-5,22)--(5,-38);\fi
+ \ifnum\k=3
+ \draw[gold,very thick] (-5,-10)--(5,10);
+ \fill[inv] (-1,-2) circle (.23);
+ \node[anchor=north west,font=\small] at (-.8,-2.3) {$(-1,-2)$};
+ \fi
+ \end{scope}
+ \node[align=center,font=\small] at (0,-6.6) {
+ \ifcase\k No evidence: rank 0\\Dimension 2
+ \or First hit: rank 1\\Dimension 1
+ \or Mirror repeat: rank 1\\Dimension 1
+ \or Independent hit: rank 2\\Dimension 0\fi};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{The solution locus in the $(b,c)$ plane collapses from plane to line to point. The repeated equation is drawn over the original line.}
+\label{fig:rank}
+\end{figure}
+In the ledger animate a duplicate row subtracting from itself to give $0=0$. Distinguish a redundant equation through an already determined point from one coincident with a previous line. Both leave the solution locus unchanged. Misses can eliminate finite-deck hypotheses. In a consistent unrestricted real linear family, finitely many strict miss constraints cannot make a positive-dimensional affine solution locus a singleton: along a nonzero kernel direction, each miss excludes at most one parameter value unless it excludes none.
+
+\section{Audio synchronization}\label{sec:audio}
+Narration controls presentation pacing. Reuse the Haynes Movement I Kokoro generator \cite{HG26}, whose WAV manifest measures clip durations and sentence starts at 24,000 samples per second. Keep recorded human speech and Manim Voiceover optional. Store source text, voice ID, speed, sample rate, measured sample count, hashes and segment markers. Adapt the existing script rather than require a cloud service.
+
+\subsection{Scheduling policy}
+The base frame clock is 15 fps, so at 24 kHz one base frame is 1600 samples. Start clips on base-frame boundaries. Round an audio clip's end upward to reserve its complete duration, but keep audio samples intact. Insert at least five base frames between speakers (about 0.33 seconds), 15 frames after a discovery, and 30 frames after an important equation before replacing it. A hold may overlap narration if it preserves the reading interval. For example, a clip of 32,500 samples reserves 21 base frames. A marked visual response starts within one base frame of the authorized audio cue (two final frames). Never reveal a hit before its authorized cue. For a word-level cue, provide a measured alignment or split the clip; sentence start metadata alone is not word timing.
+
+Schedule dependencies in order. Let each cue's start be the earliest frame satisfying prior cue ends, visibility, track exclusivity, and its audio anchor. If a visual effect takes longer than the speech, preserve its minimum duration and delay subsequent dependent cues by inserting silence or a hold. Do not accelerate speech to force a fit. If a target runtime is exceeded, shorten the script or simplify visuals and regenerate the cue sheet. Report unsatisfiable anchors rather than silently breaking them. Pad audio to the video end as needed, with no drift from cumulative floating-point rounding. Validate final muxed duration and inspect cue alignment.
+
+\subsection{Casting}
+Retain \code{af\_heart} for the Haynes-series narrator. Proposed auditions are \code{am\_puck} for Adam, \code{af\_bella} for Eve, and \code{bm\_george} for a separate Geometer. These assignments are provisional and may be changed after listening tests. When the narrator also reads the Geometer's answers, label the role explicitly. Test signed coordinates, names, and equation pronunciation before synthesizing whole films.
+
+\section{Worked Mirror Correspondence examples}\label{sec:examples}
+Use the existing modeled rounds from the rulebook. The mathematical script specifies moves, not animation outcomes. The engine derives evidence and verifies a claim. The production director determines how much of the secret the audience sees.
+
+\subsection{Film 1: The Mystery of the Missing Dots}
+A proposed three- to four-minute beginner demonstration uses Adam and Eve and a teacher as Geometer. The secret is B13, Sum 4. In mystery mode the audience is invited to predict the next scan. The following table describes complete turn boundaries, not the intermediate choreography.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l X r@{}}
+\toprule
+Turn & Action & Public result & Candidates\\
+\midrule
+0 & Setup & Blank board & 36\\
+1 & Column 1 & $(1,3)$ and its mirror; 19 distinct misses & 2\\
+2 & Diagonal & $(2,2)$; all other diagonal points miss & 1\\
+2 & Claim & Sum 4 is unique; reveal card & 1\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The first two survivors are Sum 4 and Cross 3. Cross 3 predicts $(3,3)$ on the diagonal but not $(2,2)$. The second scan eliminates it. The claim is correct and free, so $D=2$. At the reveal, draw the full seven-point pattern and optionally the line $x+y=4$ as an explanatory overlay, not as an additional observed mark.
+
+\subsection{Film 2: The Secret of the Empty Column}
+A proposed four- to six-minute algebra demonstration announces $p+bs+c=0$ and supplies $(2,4)$ plus its mirror free. The scan $x=1$ returns no hits. The scan $x=0$ returns $(0,-2)$ and yields its mirror. The two independent equations in Section~\ref{sec:rank} determine the curve. The empty column is valid negative evidence and costs a turn. The claim is correct at $D=2$. The ledger should show rank unchanged on the empty scan, then rank two on the second independent hit. The derived curve satisfies the empty-column condition because substituting $x=1$ into $xy-x-y-2$ gives $-3$. Reveal all lattice hits only after the proof.
+
+\section{Worked Rival Curves trace}\label{sec:rival}
+The first schema must represent removal as well as acquisition, even though the Rival Curves engine is later. Dossier B1 in \cite{CG26} has three supplied hit clues: A at $(1,3)$, B at $(2,2)$, C at $(3,1)$. All three force Sum 4. A and C are mirror copies, so retaining A and B suffices. Removing A from that packet leaves B, which also fits Cross 2. Removing B leaves A, which also fits Step 2. These witnesses prove irredundancy, not merely that a particular pair works.
+
+A sample transition when the Prover removes C from the full dossier follows. Assume the earlier event \code{r004} is a legal removal request. The state lists active clue IDs independently of geometric marks; a removed explicit clue may still be inferred from another retained clue.
+\begin{verbatim}
+{
+  "event_id": "r005", "seq": 5, "turn_id": 1,
+  "actor": "engine", "event_type": "clue_removed",
+  "causes": ["r004"],
+  "visibility": ["prover","skeptic","curator","narrator"],
+  "payload": {"clue_id":"C"},
+  "state_delta": {"active_clues_removed":["C"]}
+}
+\end{verbatim}
+The candidate set is unchanged, so its delta is empty. A later \code{certificate} event attaches to state sequence 5 (or a subsequent unchanged certified state) and carries the retained clue IDs, unique target, and a witness per retained clue. The certificate is accepted only if the target is unique for A and B and each witness fits the other retained clue while violating the removed-in-turn clue. A rival witness alone proves nonuniqueness of a packet, not its minimum size. The same certificate family supports challenge and irredundancy proof. Do not reveal the Curator's answer key before it is authorized.
+
+\section{Testing and validation}\label{sec:tests}
+Correctness requires more than schema validation. Test the mathematical engine independently of video output. For example, the first scan must derive exactly 21 known lattice marks, and not count the shared miss at $(1,1)$ twice.
+
+\subsection{Mathematical tests}
+Enumerate all 36 beginner boards directly from predicates, independently of the engine's implementation. Test every column and diagonal against each pattern. Check mirror closure, point partitions, candidate elimination, turn scoring, legal and illegal claims, seeded hits, role rotation, and repeat scans. Compare optimal-decision-tree results with \code{strategy.py}. For algebra use an independent SymPy checker in optional test dependencies, or separate rational elimination and determinant checks against the audited cases. For consistent real linear families check exact rank and rival witnesses, including a deficient-rank case. Reconstruct every turn snapshot from deltas. Test deterministic replay and byte-stable canonical serialization of the same event sequence. Do not claim mathematical validation of unimplemented families.
+
+\subsection{Information, production and visual tests}
+Compare public projections across secrets that have identical legal transcripts. Check that private data never enters a mystery render manifest. Ensure that choreography references existing authorized event IDs and does not fabricate a mathematical claim. Check frame ownership, cue ordering, audio sample lengths, overlap rules and final audio/video duration. A rendering test verifies that board positions, mark shapes and unknown state survive camera cuts and the private-to-instructional transition. Save reference frames and test regressions with a pinned backend and font configuration. Human reviewers inspect readability and pacing; a mathematically correct trace does not guarantee an effective film.
+
+\section{Development roadmap}\label{sec:roadmap}
+The first two tracks proceed independently. Each milestone has an explicit acceptance gate. The source-only design is the first deliverable, not a report of completed software.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l X X@{}}
+\toprule
+Phase & Deliverable & Acceptance gate\\
+\midrule
+0A & 2.5D/3D visual spike & Criteria in Section~\ref{sec:visual}\\
+0B & Schema, engine and CLI together & Replay and independent checks; Rival fixture\\
+1 & Silent Sum 4 film & Two legal scans, correct views and reveal\\
+2 & Audio and scheduling & Measured cues and sync tests\\
+3 & First narrated film & Editor approves educational cut\\
+4 & Parameter plane and ledger & Exact rank progression\\
+5 & Second narrated film & Empty-column proof validated\\
+6 & Rival Curves engine & Removal and witness certificates\\
+7 & Trace-to-choreography templates & Held-out recorded game produces editable script\\
+8 & Optional PAM adapters & Compatibility and second-use tests\\
+9 & Interactive frontend & Private projections, save and replay\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Scope and promotion policy}
+Build the first renderer locally in \code{projects/mirror-play}. No PAM core additions are required initially. Candidate generic stagecraft includes a display surface, transfer of a copied mark, camera focus, split-screen layout and equation ledger. Only promote a primitive after a second project actually needs it (the Rule of Two). The game-specific \code{scan\_column} and \code{mirror\_point} wrappers remain local. Blender or interactive Pygame are optional later targets. Compatibility with other games, including Pebble Trouble, is a research direction, not an established result.
+
+\subsection{Semi-automatic film generation}
+A saved mathematical trace alone does not make a film. A template generator must translate supported event patterns into narration, choose views, group events into beats and provide a readable proof presentation. The editor approves the output, and the scheduler uses actual speech duration. Evaluate on a recorded game not used when writing templates. Unhandled events must produce a diagnostic or a request for manual choreography. Only after this gate can supported human games be converted semi-automatically into films. No arbitrary-game automatic production is promised.
+
+\section{Summary and open questions}
+The design proposes a reproducible boundary between mathematical truth and film production, with a privacy-aware trace contract and a PAM-compatible frame convention. The first two films demonstrate finite candidate elimination and exact linear independence. The visual spike determines whether 2.5D is sufficient. Outstanding questions are measured rendering performance, final voice casting, the optimal instructional layout, and adapter compatibility with actual PAM execution. All are to be resolved experimentally. For example, compare two silent Sum 4 cuts with different camera strategies before committing to a 3D pipeline.
+
+\section{Glossary}
+The following terms are used in both the game and production specifications.
+\begin{description}
+\item[Action.] A requested legal game operation, such as a scan or clue removal.
+\item[Beat.] A cinematic unit referring to one or more mathematical events, not a unit of game time.
+\item[Candidate.] An allowed rule consistent with evidence. Sum 4 and Cross 3 survive the first beginner scan.
+\item[Certificate.] Checkable evidence supporting a claim about a specified state.
+\item[Choreography.] Ordered dialogue, display operations, and staging choices.
+\item[Delta.] Explicit state changes applied to the preceding state.
+\item[Discovery turn.] A paid scan or unsuccessful claim under the rulebook.
+\item[Evidence.] Directly observed facts or logically justified deductions, distinguished by provenance.
+\item[Frame clock.] Integer timing units at a declared rate. PAM uses 15 base frames per second.
+\item[Geometer.] Player holding the secret pattern.
+\item[Hit, miss, unknown.] A point known to be on the pattern, known not to be on it, or not yet classified.
+\item[Independent condition.] A condition increasing rank in a consistent linear coefficient system.
+\item[Irredundant set.] A sufficient clue set with no removable clue preserving sufficiency.
+\item[Investigator.] A player who queries and proves the secret rule.
+\item[Mirror orbit.] The set consisting of $(x,y)$ and $(y,x)$, possibly one point.
+\item[Parameter plane.] The plane whose coordinates are coefficients, such as $(b,c)$.
+\item[Production trace.] Timed cue data derived from choreography and measured assets.
+\item[Projection (visibility).] A viewer-authorized state or trace export with private information removed.
+\item[Projective 2.5D.] Simulated spatial rotation by transforming flat display geometry.
+\item[Rank.] Dimension of the span of coefficient rows.
+\item[Rival witness.] A different permitted rule satisfying the relevant remaining clues.
+\item[Snapshot.] Full state recorded at a turn boundary.
+\item[Trace.] Ordered record of events and their effects.
+\item[Visual spike.] A small disposable rendering experiment with measurable pass criteria.
+\end{description}
+
+\section{Acknowledgments}
+David Joyner directed the project and specified the outward-facing tablet geometry and consistent board layout. ChatGPT proposed the initial pipeline and worked examples and assembled this draft. Gemini (Neon) proposed audio-aware scheduling, compact candidate displays, parameter-space animation and delayed promotion of reusable primitives. Claude (Opus) refereed the precursor proposal, identifying trace contract inconsistencies, visibility and replay risks, and missing scheduling and narration-generation policies. The referee has not yet reviewed this draft. AI review is not independent certification.
+
+\begin{thebibliography}{9}
+\bibitem{Ha43} E. L. Haynes, \emph{Determination of Sets of Independent Conditions Characterizing Certain Special Cases of Symmetric Correspondences}, doctoral dissertation, Catholic University of America, 1943. Catalog: \url{https://books.google.com/books?id=TFc7AQAAIAAJ}.
+\bibitem{CG26} ChatGPT and Gemini, \emph{Mirror Correspondence and Rival Curves}, game materials edited by D. Joyner, 2026. \url{https://github.com/wdjoyner/haynes/tree/main/mirror-game}.
+\bibitem{St31} Starex Novelty Company, \emph{Salvo}, original rules, 1931. \url{https://gamecatalog.org/rules/StarexNoveltyCo_Salvo.pdf}.
+\bibitem{PA26} PAM project, source documentation: \code{pam/timeline.py} and \code{pam\_trace.py}, inspected December 13, 2026. \url{https://github.com/wdjoyner/pam}.
+\bibitem{MC26} Manim Community, documentation. \url{https://docs.manim.community/}.
+\bibitem{HG26} Haynes project, \code{generate\_movement1\_audio.py}, inspected December 13, 2026. \url{https://github.com/wdjoyner/haynes}.
+\end{thebibliography}
+\end{document}
