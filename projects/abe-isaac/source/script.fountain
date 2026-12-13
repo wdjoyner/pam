@@ -2,7 +2,7 @@ Title: Abraham and Isaac, Revisited
 Credit: Written by
 Author: David Joyner
 Draft date: 2026-12-13
-Notes: Draft 5 — animated short (Shepard, Isaac's new dog; replaces Draft 4)
+Notes: Draft 5b — animated short (Shepard follows Abraham home; "Dinner's the other way")
 
 [[ CHARACTER: name=abraham type=human gender=male build=narrow scale=0.48 label=Abraham ]]
 [[ CHARACTER: name=isaac type=human gender=male build=broad scale=0.80 label=Isaac ]]
@@ -12,11 +12,25 @@ Notes: Draft 5 — animated short (Shepard, Isaac's new dog; replaces Draft 4)
 
 EXT. DESERT - OUTSIDE ABRAHAM'S CAVE - DAY
 
-[[#1 | BEAT: Normal World / Opening Image | OBJ: Abraham perfects his account | SETUP: S01 manuscript]]
+[[#1 | BEAT: Normal World / Opening Image | OBJ: Abraham perfects his account | SETUP: S01 manuscript / S11 Shepard / S12 Shepard's gut]]
+
+[[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
+
+ABRAHAM (50s), a small, serious man with a scholar's posture, in sandals and a belted robe, a satchel over his shoulder, walks toward the mouth of a cave. His nose is buried in an open scroll headed GENESIS / B'RESHIT. [[beat: s01_walks]]
+
+A few paces behind him trots SHEPARD, a sheepdog puppy: small, white, and so curly he could pass for a lamb. He follows Abraham's footprints, nose to the sand. Abraham never looks back. [[beat: s01_shepard_follows]]
+
+[[ CAMERA: FRAMING=medium | SUBJECT=Shepard+Abraham | MOVE=static | TRANSITION=cut | MARGIN=0.12 ]]
+
+SHEPARD
+(to himself)
+It's dinnertime. I just have that feeling in my gut. [[beat: s01_dinner_time]]
+(sniffs)
+Or are those hunger pangs? [[beat: s01_hunger_pangs]]
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Abraham | MOVE=static | TRANSITION=cut | MARGIN=0.2 ]]
 
-ABRAHAM (50s), a small, serious man with a scholar's posture, in sandals and a belted robe, sits on a rock. He writes on a scroll headed GENESIS / B'RESHIT. [[beat: s01_takes_quill]] [[beat: s01_writes]]
+Abraham stops at a flat rock beside the cave entrance, spreads the scroll on it, and takes a quill from his satchel. Behind him, Shepard stops too and sits, waiting. [[beat: s01_stops]] [[beat: s01_takes_quill]] [[beat: s01_writes]]
 
 [[ CAMERA: FRAMING=insert | SUBJECT=scroll | MOVE=static | TRANSITION=cut ]]
 
@@ -32,7 +46,11 @@ INSERT - THE SCROLL: He turns the period into a question mark: "AND ABRAHAM RAIS
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Abraham | MOVE=static | TRANSITION=cut | MARGIN=0.2 ]]
 
-From inside the cave: a tremendous THUD. He rolls up the scroll and tucks it into his belt. [[beat: s01_thud]]
+ABRAHAM
+(to himself)
+I need to see Isaac about this. [[beat: s01_see_isaac]]
+
+From inside the cave: a tremendous THUD. He rolls up the scroll, tucks it into his belt, and marches inside. Shepard trots in after him. [[beat: s01_thud]] [[beat: s01_enters]]
 
 # 2. THE INVINCIBLE
 
@@ -44,22 +62,13 @@ INT. ABRAHAM'S CAVE - DAY
 
 ISAAC (18), an enormous, cheerful wrestler in sandals and a gaudy championship belt, lifts a barbell made of two boulders and a log. He sets it down. THUD. He checks wrestling clips on his phone beside a stack of magazines. The top cover reads ISAAC THE INVINCIBLE. A coil of rope lies by the entrance. [[beat: s02_checks_clips]] [[beat: s02_rope_by_entrance]]
 
-Beside the barbell sits SHEPARD, Isaac's new sheepdog puppy: small, white, and so curly he could pass for a lamb. Shepard watches Isaac's every move. [[beat: s02_shepard_intro]]
-
-Abraham enters without knocking, a satchel over his shoulder and the scroll in his belt. He never so much as glances at Shepard. [[beat: s02_abraham_enters]]
+Abraham enters without knocking, the satchel over his shoulder and the scroll in his belt. Shepard slips in at his heels, circles once, and sits down behind Isaac. Abraham doesn't notice. [[beat: s02_abraham_enters]] [[beat: s02_shepard_intro]]
 
 ISAAC
 Dad! What about knocking? What if I was changing? [[beat: s02_knocking]]
 
-Isaac turns and sweeps both hands toward Shepard, like a ring announcer. [[beat: s02_holds_out_shepard]]
-
-ISAAC
-And look -- this is Shep-- [[beat: s02_this_is_shep]]
-
 ABRAHAM
 I've been working on the Torah. Isaac, we must talk. [[beat: s02_must_talk]]
-
-Isaac drops his hands. Shepard sits back down. [[beat: s02_sets_shepard_down]]
 
 ISAAC
 Can it wait? I have a match to study. [[beat: s02_match]]
@@ -75,6 +84,9 @@ Watch that attitude. He says I have to sacrifice a son. [[beat: s02_attitude]]
 
 Isaac finally looks up. [[beat: s02_looks_up]]
 
+SHEPARD
+Say what? [[beat: s02_shepard_say_what]]
+
 ISAAC
 What about Ishmael? [[beat: s02_ishmael]]
 
@@ -88,6 +100,9 @@ ABRAHAM
 Sarah's gathering rocks. [[beat: s02_rocks]]
 
 Isaac holds up his magazine cover. [[beat: s02_magazine]]
+
+SHEPARD
+My master, the rock star! Or something. [[beat: s02_shepard_rock_star]]
 
 ISAAC
 Dad, I'm Isaac the Invincible. "Sacrificial lamb" doesn't fit my online persona. [[beat: s02_persona]]
@@ -178,6 +193,9 @@ A morality lesson? [[beat: s03_morality]]
 ISAAC
 A challenge! "Sacrifice a Lamb for God." It'll be huge on TikTok. [[beat: s03_challenge]]
 
+SHEPARD
+Just to be perfectly clear, I am not a lamb. I'm a sheepdog. [[beat: s03_shepard_not_a_lamb]]
+
 ABRAHAM
 We'll try it. But no improvising. [[beat: s03_no_improvising]]
 
@@ -185,7 +203,7 @@ They walk on. Isaac bounds over a rock. Shepard bounds after him. Abraham climbs
 
 [[ CAMERA: FRAMING=pov | SUBJECT=Isaac | FROM=Shepard | ANGLE=low | MOVE=static | TRANSITION=cut | MARGIN=0.1 ]]
 
-SHEPARD'S POV - low, from beside Isaac's sandals: Isaac towers against the sky, the barbell across his shoulders like a hero's yoke. [[beat: s03_shepard_pov]]
+SHEPARD'S POV - low, from the top of the rock: Isaac towers against the sky, the barbell across his shoulders like a hero's yoke. [[beat: s03_shepard_pov]]
 
 [[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
 
@@ -222,7 +240,7 @@ EXT. MOUNT MORIAH - DAY
 
 [[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
 
-Isaac drops the barbell. THUD. He pulls the two boulders off the log, sets them apart, and lays the log across them: a low altar. Abraham straightens a boulder; Isaac moves it back. They agree to leave it crooked. Shepard sits nearby, watching Isaac. [[beat: s04_builds_altar]]
+Isaac drops the barbell. THUD. He pulls the two boulders off the log, sets them apart, and lays the log across them: a low altar. Abraham straightens a boulder; Isaac moves it back. They agree to leave it crooked. Shepard sits beside the altar, watching Isaac. [[beat: s04_builds_altar]]
 
 Isaac props his phone vertically against a smaller rock, its camera aimed at the altar. He strikes a heroic pose for the screen: fists on hips, chin up. Shepard sits up tall beside him. Abraham tries the same pose. One fist finds a hip; the other hand ends up shading his eyes. [[beat: s04_props_phone]] [[beat: s04_heroic_pose]]
 
@@ -292,7 +310,7 @@ Abraham faces the phone. He raises the wooden handle in one hand and counts on t
 ABRAHAM
 People of Israel. God said to me: go to Mount Moriah. Build an altar. Tie down my son. Raise my knife -- [[beat: s05_speech]]
 
-The satchel slips from his shoulder. The blade slides out, CLATTERS across the altar, and sticks point-first in the log, inches from Isaac's arm. Shepard flattens himself on the ground, ears back. [[beat: s05_blade]] [[beat: s05_shepard_hides]]
+The satchel slips from his shoulder. The blade slides out, CLATTERS across the altar, and sticks point-first in the log, inches from Isaac's arm. Shepard flattens himself under the altar. [[beat: s05_blade]] [[beat: s05_shepard_hides]]
 
 [[ CAMERA: FRAMING=medium | SUBJECT=Isaac | MOVE=static | TRANSITION=hold | MARGIN=0.1 ]]
 
@@ -319,7 +337,7 @@ And then? [[beat: s05_and_then_quietly]]
 
 EXT. MOUNT MORIAH - CONTINUOUS
 
-[[#6 | BEAT: Race to the Finish / Finale / Final Image | OBJ: Abraham chooses his son | PAYOFF: S01 manuscript / S03 knife / S05 rope / S07 livestream / S10 arms too short / S08 relatives / S11 Shepard]]
+[[#6 | BEAT: Race to the Finish / Finale / Final Image | OBJ: Abraham chooses his son | PAYOFF: S01 manuscript / S03 knife / S05 rope / S07 livestream / S10 arms too short / S08 relatives / S11 Shepard / S12 Shepard's gut]]
 
 [[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
 
@@ -345,7 +363,7 @@ Dad, you're still live. [[beat: s06_still_live]]
 ABRAHAM
 Then let them hear it. God doesn't want us sacrificing one another. [[beat: s06_let_them_hear]]
 
-Abraham puts his arms around Isaac's shoulders, as far as they will go. Isaac flexes -- the rope snaps, and its two halves fly off his wrists and land in the dirt on either side of the altar. His arms close all the way around his father. They tumble backward off the low altar, still hugging: Abraham lands on his back in the dirt, with Isaac on top of him. Shepard bounds over and piles on. [[beat: s06_rope_snaps]] [[beat: s06_shepard_piles_on]]
+Abraham puts his arms around Isaac's shoulders, as far as they will go. Isaac flexes -- the rope snaps, and its two halves fly off his wrists and land in the dirt on either side of the altar. His arms close all the way around his father. They tumble backward off the low altar, still hugging: Abraham lands on his back in the dirt, with Isaac on top of him. Shepard scrambles out from under the altar and piles on. [[beat: s06_rope_snaps]] [[beat: s06_shepard_piles_on]]
 
 [[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
 
@@ -354,7 +372,7 @@ Isaac recovers the phone. The viewer count climbs again. [[beat: s06_recovers_ph
 ISAAC
 That was awesome. I'm calling it the "Don't Sacrifice Your Son" challenge. [[beat: s06_awesome]]
 
-Shepard trots over and sits at Abraham's feet. Abraham looks down and, for the first time, notices him. [[beat: s06_notices_shepard]]
+Abraham sits up and, for the first time, notices Shepard. [[beat: s06_notices_shepard]]
 
 ABRAHAM
 (points to Shepard)
@@ -393,10 +411,31 @@ They're at the cave? [[beat: s06_at_the_cave]]
 ISAAC
 With luggage. [[beat: s06_luggage]]
 
+Isaac points down the path. [[beat: s06_points_downhill]]
+
+ISAAC
+Home's that way. [[beat: s06_homes_that_way]]
+
+[[ CAMERA: FRAMING=wide | SUBJECT=cave+nahor+milcah | MOVE=static | TRANSITION=cut | MARGIN=0.15 ]]
+
+Far below, at the foot of the mountain: the cave. Two tiny figures stand at its mouth beside a towering pile of luggage. One of them waves. [[beat: s06_cave_below]]
+
 [[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
 
-Abraham bolts up the mountain, away from home, the open scroll in his hand. Isaac catches him in three easy strides, hoists him overhead like a championship belt, and keeps running. Shepard races after Isaac. [[beat: s06_quill_away]] [[beat: s06_bolts]] [[beat: s06_hoists]] [[beat: s06_shepard_races]]
+ABRAHAM
+I know. [[beat: s06_i_know]]
+
+Abraham turns his back on the cave and bolts up the mountain, the open scroll in his hand. Isaac catches him in three easy strides, hoists him overhead like a championship belt, and keeps running uphill. [[beat: s06_quill_away]] [[beat: s06_bolts]] [[beat: s06_hoists]]
 
 The scroll trails behind them like a banner. [[beat: s06_banner]]
+
+[[ CAMERA: FRAMING=wide | SUBJECT=Shepard | MOVE=static | TRANSITION=cut ]]
+
+Shepard starts after them, then stops. He looks down the path toward the cave. He looks up the path toward Isaac and Abraham, getting smaller. [[beat: s06_shepard_stops]] [[beat: s06_shepard_looks_down]] [[beat: s06_shepard_looks_up]]
+
+SHEPARD
+Guys? Dinner's the other way. [[beat: s06_dinner_other_way]]
+
+No answer. Shepard sighs and trots uphill after them. [[beat: s06_shepard_sighs]] [[beat: s06_shepard_follows_uphill]]
 
 FADE OUT. [[beat: s06_fade_out]]

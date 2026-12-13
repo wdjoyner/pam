@@ -29,7 +29,20 @@
      "action": "fade_in",
      "who": "abraham",
      "rt": 0.2,
-     "pose": "sit_write"
+     "x": -7.6,
+     "pose": "standing_side"
+    },
+    {
+     "action": "fade_in",
+     "who": "shepard",
+     "rt": 0.2,
+     "x": -9.6,
+     "pose": "dog_standing"
+    },
+    {
+     "action": "turn",
+     "who": "shepard",
+     "pose": "dog_standing"
     }
    ],
    "after": [
@@ -37,6 +50,11 @@
      "action": "wait",
      "frames": 6,
      "beat": "s01_end_hold"
+    },
+    {
+     "action": "fade_out",
+     "who": "shepard",
+     "rt": 0.2
     },
     {
      "action": "fade_out",
@@ -93,13 +111,6 @@
      "who": "isaac",
      "rt": 0.2,
      "x": 3.6
-    },
-    {
-     "action": "fade_in",
-     "who": "shepard",
-     "rt": 0.2,
-     "x": 5.3,
-     "pose": "dog_sitting"
     }
    ],
    "after": [
@@ -316,6 +327,70 @@
        "y": -2.6,
        "width": 0.5,
        "height": 0.45
+      },
+      "cave": {
+       "type": "hill",
+       "x": 4.2,
+       "y": -7.4,
+       "width": 4.6,
+       "height": 2.2,
+       "color": "#c9a86a"
+      },
+      "cave_mouth": {
+       "type": "hill",
+       "x": 4.2,
+       "y": -7.4,
+       "width": 1.0,
+       "height": 0.85,
+       "color": "#3b2f2a"
+      },
+      "luggage1": {
+       "type": "box",
+       "x": 5.75,
+       "y": -7.4,
+       "width": 0.42,
+       "height": 0.3,
+       "color": "#7a4a2a"
+      },
+      "luggage2": {
+       "type": "box",
+       "x": 5.75,
+       "y": -7.1,
+       "width": 0.38,
+       "height": 0.26,
+       "color": "#2f5d7a"
+      },
+      "luggage3": {
+       "type": "box",
+       "x": 5.75,
+       "y": -6.84,
+       "width": 0.36,
+       "height": 0.28,
+       "color": "#8a2f2f"
+      },
+      "luggage4": {
+       "type": "box",
+       "x": 5.75,
+       "y": -6.56,
+       "width": 0.32,
+       "height": 0.24,
+       "color": "#5a6b2f"
+      },
+      "luggage5": {
+       "type": "box",
+       "x": 5.75,
+       "y": -6.32,
+       "width": 0.28,
+       "height": 0.22,
+       "color": "#7a4a2a"
+      },
+      "luggage6": {
+       "type": "box",
+       "x": 5.75,
+       "y": -6.1,
+       "width": 0.24,
+       "height": 0.2,
+       "color": "#2f5d7a"
       }
      }
     },
@@ -339,6 +414,16 @@
      "rt": 0.2,
      "x": 3.5,
      "pose": "dog_lying"
+    },
+    {
+     "action": "fade_in",
+     "who": "nahor",
+     "rt": 0.2
+    },
+    {
+     "action": "fade_in",
+     "who": "milcah",
+     "rt": 0.2
     }
    ],
    "say": {
@@ -798,12 +883,25 @@
   },
   "s02_abraham_enters": {
    "scene": "scene2",
+   "note": "He walks in from off stage left, past the rope by the entrance; Shepard slips in at his heels and goes on past Isaac.",
    "steps": [
     {
      "action": "fade_in",
      "who": "abraham",
      "rt": 0.2,
      "x": -7.6
+    },
+    {
+     "action": "fade_in",
+     "who": "shepard",
+     "rt": 0.2,
+     "x": -9.2,
+     "pose": "dog_standing"
+    },
+    {
+     "action": "turn",
+     "who": "shepard",
+     "pose": "dog_standing"
     },
     {
      "action": "parallel",
@@ -815,11 +913,17 @@
        "who": "abraham",
        "x": -1.2,
        "frames": 24
+      },
+      {
+       "action": "trot_to",
+       "who": "shepard",
+       "x": 5.3,
+       "at": 2,
+       "frames": 25
       }
      ]
     }
-   ],
-   "note": "He walks in from off stage left, past the rope by the entrance."
+   ]
   },
   "s02_sacrificing_with": {
    "scene": "scene2",
@@ -6953,40 +7057,51 @@
        "frames_grab": 0,
        "frames_lift": 0,
        "frames_carry": "action",
-       "x": -8.4,
+       "x": -12.5,
        "release": false,
        "beat": "runs_off"
-      },
-      {
-       "phase": "action",
-       "action": "screen_fade",
-       "at": 12,
-       "frames": 28,
-       "beat": "fade_out"
-      },
-      {
-       "action": "trot_to",
-       "who": "shepard",
-       "x": -8.6,
-       "phase": "action",
-       "at": 4,
-       "frames": 30,
-       "stride": 0.5
       }
      ]
     }
    ],
-   "note": "hoist_overhead, its carry: he keeps running up the mountain with his father overhead, the scroll trailing behind them like a banner, and the frame fades out as they go."
+   "note": "hoist_overhead, its carry: he keeps running up the mountain with his father overhead, the scroll trailing behind them like a banner, until they are gone."
   },
   "s06_fade_out": {
    "scene": "scene6",
-   "steps": [],
-   "note": "FADE OUT.: the fade is a step of s06_banner, over the end of the run."
+   "note": "FADE OUT., on the empty path after Shepard has gone.",
+   "steps": [
+    {
+     "action": "perform",
+     "id": "s06_fade_out",
+     "phases": {
+      "action": 28
+     },
+     "do": [
+      {
+       "phase": "action",
+       "action": "screen_fade",
+       "frames": 28,
+       "beat": "fade_out"
+      }
+     ]
+    }
+   ]
   },
   "s02_shepard_intro": {
    "scene": "scene2",
-   "note": "Shepard sits by the barbell and looks up at Isaac, his tail going.",
+   "note": "Behind Isaac, Shepard circles once (turns round) and sits, looking up at Isaac, his tail going; Abraham doesn't notice.",
    "steps": [
+    {
+     "action": "turn",
+     "who": "shepard",
+     "pose": "dog_standing_left"
+    },
+    {
+     "action": "morph",
+     "who": "shepard",
+     "pose": "dog_sitting",
+     "frames": 4
+    },
     {
      "action": "perform",
      "id": "s02_shepard_intro",
@@ -7012,102 +7127,6 @@
        "cycles": 3,
        "frames": 18,
        "phase": "action"
-      }
-     ]
-    }
-   ]
-  },
-  "s02_holds_out_shepard": {
-   "scene": "scene2",
-   "note": "Isaac turns to his puppy and presents him with both hands, like a ring announcer; Shepard stands up, wagging.",
-   "steps": [
-    {
-     "action": "perform",
-     "id": "s02_presents",
-     "phases": {
-      "anticipation": 4,
-      "action": 6,
-      "reaction": 12
-     },
-     "do": [
-      {
-       "phase": "anticipation",
-       "action": "turn",
-       "who": "isaac",
-       "pose": "standing_side",
-       "until": "anticipation"
-      },
-      {
-       "phase": "action",
-       "action": "morph",
-       "who": "isaac",
-       "pose": "palms_up",
-       "until": "action"
-      },
-      {
-       "action": "morph",
-       "who": "shepard",
-       "pose": "dog_standing",
-       "frames": 4,
-       "phase": "action"
-      },
-      {
-       "action": "wag",
-       "who": "shepard",
-       "cycles": 2,
-       "frames": 12,
-       "phase": "reaction"
-      }
-     ]
-    }
-   ]
-  },
-  "s02_this_is_shep": {
-   "scene": "scene2",
-   "steps": [
-    {
-     "action": "say",
-     "who": "isaac",
-     "text": "And look -- this is Shep--",
-     "side": "right",
-     "frames": 22,
-     "frames_in": 3,
-     "frames_out": 0
-    }
-   ]
-  },
-  "s02_sets_shepard_down": {
-   "scene": "scene2",
-   "note": "Isaac gives up and drops his hands; Shepard sits back down, ears drooping.",
-   "steps": [
-    {
-     "action": "perform",
-     "id": "s02_isaac_drops_hands",
-     "phases": {
-      "action": 6,
-      "reaction": 4
-     },
-     "do": [
-      {
-       "phase": "action",
-       "action": "morph",
-       "who": "isaac",
-       "pose": "standing_front",
-       "until": "action"
-      },
-      {
-       "action": "morph",
-       "who": "shepard",
-       "pose": "dog_sitting",
-       "frames": 4,
-       "phase": "action"
-      },
-      {
-       "action": "face",
-       "who": "shepard",
-       "frames": 3,
-       "ears": "back",
-       "phase": "reaction"
       }
      ]
     }
@@ -7309,10 +7328,605 @@
     }
    ]
   },
-  "s06_shepard_races": {
+  "s01_walks": {
+   "scene": "scene1",
+   "note": "Abraham walks in from the left toward the cave (to the right), reading the open scroll; Shepard trots a few paces behind him.",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01_walk_in",
+     "frames": 36,
+     "do": [
+      {
+       "action": "walk_to",
+       "who": "abraham",
+       "x": -1.2,
+       "frames": 36
+      },
+      {
+       "action": "trot_to",
+       "who": "shepard",
+       "x": -4.0,
+       "at": 2,
+       "frames": 34
+      }
+     ]
+    }
+   ]
+  },
+  "s01_shepard_follows": {
+   "scene": "scene1",
+   "note": "Nose to the sand; Abraham never looks back.",
+   "steps": [
+    {
+     "action": "perform",
+     "id": "s01_shepard_follows",
+     "phases": {
+      "action": 9
+     },
+     "do": [
+      {
+       "phase": "action",
+       "action": "face",
+       "who": "shepard",
+       "frames": 3,
+       "look": [
+        0.4,
+        -0.7
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "s01_dinner_time": {
+   "scene": "scene1",
+   "note": "To himself.",
+   "steps": [
+    {
+     "action": "perform",
+     "id": "s01_dinner_time",
+     "phases": {
+      "action": 44
+     },
+     "do": [
+      {
+       "phase": "action",
+       "action": "face",
+       "who": "shepard",
+       "frames": 3,
+       "look": [
+        0.3,
+        0.4
+       ],
+       "ears": "up"
+      },
+      {
+       "phase": "action",
+       "action": "say",
+       "who": "shepard",
+       "text": "It's dinnertime. I just have that feeling in my gut.",
+       "frames": 44,
+       "frames_in": 3,
+       "frames_out": 3,
+       "side": "right",
+       "bubble_scale": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  "s01_hunger_pangs": {
+   "scene": "scene1",
+   "note": "(sniffs) and the second thought.",
+   "steps": [
+    {
+     "action": "perform",
+     "id": "s01_hunger_pangs",
+     "phases": {
+      "anticipation": 8,
+      "action": 30
+     },
+     "do": [
+      {
+       "phase": "anticipation",
+       "action": "face",
+       "who": "shepard",
+       "frames": 3,
+       "look": [
+        0.5,
+        -0.6
+       ]
+      },
+      {
+       "phase": "action",
+       "action": "face",
+       "who": "shepard",
+       "frames": 3,
+       "look": [
+        0.0,
+        0.5
+       ]
+      },
+      {
+       "phase": "action",
+       "action": "say",
+       "who": "shepard",
+       "text": "Or are those hunger pangs?",
+       "frames": 30,
+       "frames_in": 3,
+       "frames_out": 3,
+       "side": "right",
+       "bubble_scale": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  "s01_stops": {
+   "scene": "scene1",
+   "note": "He sits down on the rock with the scroll; Shepard stops and sits behind him, waiting.",
+   "steps": [
+    {
+     "action": "perform",
+     "id": "s01_stops",
+     "phases": {
+      "action": 10
+     },
+     "do": [
+      {
+       "phase": "action",
+       "action": "morph",
+       "who": "abraham",
+       "pose": "sitting_down",
+       "frames": 6
+      },
+      {
+       "phase": "action",
+       "action": "morph",
+       "who": "abraham",
+       "pose": "sit_write",
+       "at": 6,
+       "until": "action"
+      },
+      {
+       "phase": "action",
+       "action": "morph",
+       "who": "shepard",
+       "pose": "dog_sitting",
+       "frames": 4
+      }
+     ]
+    }
+   ]
+  },
+  "s01_see_isaac": {
+   "scene": "scene1",
+   "note": "To himself, still looking at the question mark.",
+   "steps": [
+    {
+     "action": "perform",
+     "id": "s01_see_isaac",
+     "phases": {
+      "action": 30
+     },
+     "do": [
+      {
+       "phase": "action",
+       "action": "say",
+       "who": "abraham",
+       "text": "I need to see Isaac about this.",
+       "frames": 30,
+       "frames_in": 3,
+       "frames_out": 3,
+       "side": "right",
+       "bubble_scale": 0.75
+      },
+      {
+       "phase": "action",
+       "action": "react",
+       "who": "abraham",
+       "fragment": "nod",
+       "at": 10,
+       "frames": 6
+      }
+     ]
+    }
+   ]
+  },
+  "s01_enters": {
+   "scene": "scene1",
+   "note": "He gets up and marches into the cave (off to the right); Shepard trots in after him.",
+   "steps": [
+    {
+     "action": "parallel",
+     "id": "s01_into_cave",
+     "frames": 36,
+     "do": [
+      {
+       "action": "morph",
+       "who": "abraham",
+       "pose": "standing_side",
+       "frames": 6
+      },
+      {
+       "action": "walk_to",
+       "who": "abraham",
+       "x": 8.2,
+       "at": 6,
+       "frames": 28
+      },
+      {
+       "action": "morph",
+       "who": "shepard",
+       "pose": "dog_standing",
+       "at": 8,
+       "frames": 3
+      },
+      {
+       "action": "trot_to",
+       "who": "shepard",
+       "x": 8.4,
+       "at": 11,
+       "frames": 24
+      }
+     ]
+    }
+   ]
+  },
+  "s02_shepard_say_what": {
+   "scene": "scene2",
+   "note": "Ears up.",
+   "steps": [
+    {
+     "action": "perform",
+     "id": "s02_shepard_say_what",
+     "phases": {
+      "action": 16
+     },
+     "do": [
+      {
+       "phase": "action",
+       "action": "face",
+       "who": "shepard",
+       "frames": 3,
+       "ears": "up",
+       "look": [
+        -0.6,
+        0.5
+       ]
+      },
+      {
+       "phase": "action",
+       "action": "say",
+       "who": "shepard",
+       "text": "Say what?",
+       "frames": 16,
+       "frames_in": 3,
+       "frames_out": 3,
+       "side": "right",
+       "bubble_scale": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  "s02_shepard_rock_star": {
+   "scene": "scene2",
+   "note": "A wag at the magazine cover.",
+   "steps": [
+    {
+     "action": "perform",
+     "id": "s02_shepard_rock_star",
+     "phases": {
+      "action": 36
+     },
+     "do": [
+      {
+       "phase": "action",
+       "action": "say",
+       "who": "shepard",
+       "text": "My master, the rock star! Or something.",
+       "frames": 36,
+       "frames_in": 3,
+       "frames_out": 3,
+       "side": "right",
+       "bubble_scale": 0.6
+      },
+      {
+       "phase": "action",
+       "action": "wag",
+       "who": "shepard",
+       "cycles": 3,
+       "frames": 18
+      }
+     ]
+    }
+   ]
+  },
+  "s03_shepard_not_a_lamb": {
+   "scene": "scene3",
+   "note": "Firmly, to nobody in particular.",
+   "steps": [
+    {
+     "action": "perform",
+     "id": "s03_shepard_not_a_lamb",
+     "phases": {
+      "action": 46
+     },
+     "do": [
+      {
+       "phase": "action",
+       "action": "face",
+       "who": "shepard",
+       "frames": 3,
+       "ears": "back"
+      },
+      {
+       "phase": "action",
+       "action": "say",
+       "who": "shepard",
+       "text": "Just to be perfectly clear, I am not a lamb.",
+       "frames": 28,
+       "frames_in": 3,
+       "frames_out": 3,
+       "side": "left",
+       "bubble_scale": 0.6
+      },
+      {
+       "phase": "action",
+       "action": "say",
+       "who": "shepard",
+       "text": "I'm a sheepdog.",
+       "frames": 18,
+       "frames_in": 3,
+       "frames_out": 3,
+       "side": "left",
+       "at": 28,
+       "bubble_scale": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  "s06_points_downhill": {
    "scene": "scene6",
-   "steps": [],
-   "note": "Shepard's run is in s06_banner."
+   "note": "Down the path, back toward the cave (to the right, below).",
+   "steps": [
+    {
+     "action": "point",
+     "who": "isaac",
+     "target": [
+      7.0,
+      -3.4
+     ]
+    }
+   ]
+  },
+  "s06_homes_that_way": {
+   "scene": "scene6",
+   "steps": [
+    {
+     "action": "perform",
+     "id": "s06_homes_that_way",
+     "phases": {
+      "action": 18
+     },
+     "do": [
+      {
+       "phase": "action",
+       "action": "say",
+       "who": "isaac",
+       "text": "Home's that way.",
+       "frames": 18,
+       "frames_in": 3,
+       "frames_out": 3,
+       "side": "right",
+       "bubble_scale": 0.7
+      }
+     ]
+    }
+   ]
+  },
+  "s06_cave_below": {
+   "scene": "scene6",
+   "note": "The cave far below: Nahor and Milcah at its mouth with their luggage; Milcah waves up the mountain.",
+   "steps": [
+    {
+     "action": "wait",
+     "frames": 6,
+     "beat": "cave_below"
+    },
+    {
+     "action": "wave",
+     "who": "milcah",
+     "cycles": 3,
+     "direction": "left"
+    },
+    {
+     "action": "wait",
+     "frames": 6
+    }
+   ]
+  },
+  "s06_i_know": {
+   "scene": "scene6",
+   "note": "He knows.  Then he runs the other way.",
+   "steps": [
+    {
+     "action": "perform",
+     "id": "s06_i_know",
+     "phases": {
+      "action": 14
+     },
+     "do": [
+      {
+       "phase": "action",
+       "action": "say",
+       "who": "abraham",
+       "text": "I know.",
+       "frames": 14,
+       "frames_in": 3,
+       "frames_out": 3,
+       "side": "left",
+       "bubble_scale": 0.75
+      },
+      {
+       "phase": "action",
+       "action": "react",
+       "who": "abraham",
+       "fragment": "nod",
+       "at": 3,
+       "frames": 6
+      }
+     ]
+    }
+   ]
+  },
+  "s06_shepard_stops": {
+   "scene": "scene6",
+   "note": "He starts after them, facing up the mountain (left) this time, and stops.",
+   "steps": [
+    {
+     "action": "morph",
+     "who": "shepard",
+     "pose": "dog_standing",
+     "frames": 3
+    },
+    {
+     "action": "turn",
+     "who": "shepard",
+     "pose": "dog_standing_left"
+    },
+    {
+     "action": "trot_to",
+     "who": "shepard",
+     "x": -3.2
+    },
+    {
+     "action": "wait",
+     "frames": 4
+    }
+   ]
+  },
+  "s06_shepard_looks_down": {
+   "scene": "scene6",
+   "note": "Back down the path, toward the cave.",
+   "steps": [
+    {
+     "action": "turn",
+     "who": "shepard",
+     "pose": "dog_standing"
+    },
+    {
+     "action": "face",
+     "who": "shepard",
+     "frames": 3,
+     "look": [
+      0.6,
+      -0.4
+     ],
+     "ears": "up"
+    },
+    {
+     "action": "wait",
+     "frames": 10
+    }
+   ]
+  },
+  "s06_shepard_looks_up": {
+   "scene": "scene6",
+   "note": "Up the path, after them.",
+   "steps": [
+    {
+     "action": "turn",
+     "who": "shepard",
+     "pose": "dog_standing_left"
+    },
+    {
+     "action": "face",
+     "who": "shepard",
+     "frames": 3,
+     "look": [
+      -0.6,
+      0.5
+     ]
+    },
+    {
+     "action": "wait",
+     "frames": 8
+    }
+   ]
+  },
+  "s06_dinner_other_way": {
+   "scene": "scene6",
+   "steps": [
+    {
+     "action": "perform",
+     "id": "s06_dinner_other_way",
+     "phases": {
+      "action": 30
+     },
+     "do": [
+      {
+       "phase": "action",
+       "action": "say",
+       "who": "shepard",
+       "text": "Guys? Dinner's the other way.",
+       "frames": 30,
+       "frames_in": 3,
+       "frames_out": 3,
+       "side": "right",
+       "bubble_scale": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  "s06_shepard_sighs": {
+   "scene": "scene6",
+   "note": "No answer.  A sigh: ears down.",
+   "steps": [
+    {
+     "action": "wait",
+     "frames": 6
+    },
+    {
+     "action": "face",
+     "who": "shepard",
+     "frames": 4,
+     "ears": "back",
+     "look": [
+      -0.3,
+      -0.4
+     ]
+    },
+    {
+     "action": "wait",
+     "frames": 6
+    }
+   ]
+  },
+  "s06_shepard_follows_uphill": {
+   "scene": "scene6",
+   "note": "He trots off up the mountain after them, head first.",
+   "steps": [
+    {
+     "action": "face",
+     "who": "shepard",
+     "frames": 3,
+     "ears": "up",
+     "look": [
+      -0.6,
+      0.2
+     ]
+    },
+    {
+     "action": "trot_to",
+     "who": "shepard",
+     "x": -9.4
+    }
+   ]
   }
  }
 }

@@ -6,8 +6,8 @@
   "copy_of": {
    "repository": "wdjoyner/writing-guides",
    "path": "shorts/abe-and-isaac/script.fountain",
-   "commit": "58c29aa1b928e28b814ebf86a18b8f4990c1c23a",
-   "sha256": "f525aa576b08e6208ac9346223bcc1d05561402b21804654a80feb433ace42cc"
+   "commit": "f8686fa05864b22bba8824cc05b907cbd7935ca8",
+   "sha256": "f8b08ba96386693b134cd3f7251c15bba3734fd1e8010197a4c617a87e62cc17"
   },
   "_comment": "The script in writing-guides is the authoritative literary version; this is a copy of it with the commit it was taken from.  To update it, copy the file again and record the new commit and sha256."
  },

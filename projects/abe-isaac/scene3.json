@@ -501,6 +501,48 @@
   ]
  },
  {
+  "_comment": "# CUE s03_shepard_not_a_lamb (1 step): Just to be perfectly clear, I am not a lamb. I'm a sheepdog."
+ },
+ {
+  "action": "perform",
+  "id": "s03_shepard_not_a_lamb",
+  "phases": {
+   "action": 46
+  },
+  "do": [
+   {
+    "phase": "action",
+    "action": "face",
+    "who": "shepard",
+    "frames": 3,
+    "ears": "back"
+   },
+   {
+    "phase": "action",
+    "action": "say",
+    "who": "shepard",
+    "text": "Just to be perfectly clear, I am not a lamb.",
+    "frames": 28,
+    "frames_in": 3,
+    "frames_out": 3,
+    "side": "left",
+    "bubble_scale": 0.6
+   },
+   {
+    "phase": "action",
+    "action": "say",
+    "who": "shepard",
+    "text": "I'm a sheepdog.",
+    "frames": 18,
+    "frames_in": 3,
+    "frames_out": 3,
+    "side": "left",
+    "at": 28,
+    "bubble_scale": 0.6
+   }
+  ]
+ },
+ {
   "_comment": "# CUE s03_no_improvising (1 step): We'll try it. But no improvising."
  },
  {
@@ -812,7 +854,7 @@
   }
  },
  {
-  "_comment": "# CUE s03_shepard_pov (1 step): SHEPARD'S POV - low, from beside Isaac's sandals: Isaac towers against t"
+  "_comment": "# CUE s03_shepard_pov (1 step): SHEPARD'S POV - low, from the top of the rock: Isaac towers against the "
  },
  {
   "action": "wait",

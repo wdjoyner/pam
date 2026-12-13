@@ -725,15 +725,23 @@ def test_scene_2_the_knife_breaks(scenes):
 
 def test_scenes_1_and_2_speak_every_line_in_a_bubble(scenes):
     script = (tt.PROJECT / "source" / "script.fountain").read_text()
-    s2 = script.split("# 2. THE INVINCIBLE")[1].split("# 3.")[0]
-    lines = re.findall(r"\n(?:ISAAC|ABRAHAM)\n([^\n]+)", s2)
-    spoken = " ".join(b["text"] for b in scenes[2]["bubbles"])
-    spoken = " ".join(spoken.split())
-    for ln in lines:
-        text = re.sub(r"\s*\[\[.*?\]\]", "", ln).strip()
-        for sentence in re.split(r"(?<=[.?!])\s+", text):
-            assert sentence in spoken, sentence
-    assert not scenes[1]["bubbles"], "Scene 1 has no dialogue"
+    parts = {1: script.split("# 1. THE MANUSCRIPT")[1].split("# 2.")[0],
+             2: script.split("# 2. THE INVINCIBLE")[1].split("# 3.")[0]}
+    for n, part in parts.items():
+        # every line of a speech (ISAAC, ABRAHAM or, since Draft 5b,
+        # SHEPARD), parentheticals left out
+        lines = []
+        for block in re.findall(r"\n(?:ISAAC|ABRAHAM|SHEPARD)\n((?:[^\n]+\n?)+)",
+                                part):
+            lines += [ln for ln in block.splitlines()
+                      if ln.strip() and not ln.startswith("(")]
+        assert lines, n
+        spoken = " ".join(b["text"] for b in scenes[n]["bubbles"])
+        spoken = " ".join(spoken.split())
+        for ln in lines:
+            text = re.sub(r"\s*\[\[.*?\]\]", "", ln).strip()
+            for sentence in re.split(r"(?<=[.?!])\s+", text):
+                assert sentence in spoken, (n, sentence)
 
 
 def test_scenes_1_and_2_end_where_the_ledger_says(scenes):
