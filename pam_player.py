@@ -372,6 +372,7 @@ will fall back to sequential execution with a warning.
 
 from __future__ import annotations
 import json, os, sys, atexit, shutil, subprocess, tempfile
+from pathlib import Path
 
 
 # ── console logging (v0.9.21, backburner item 6) ─────────────────────────
@@ -583,6 +584,7 @@ from pam import macros as _pam_macros
 from pam.tics import fragment_applies as _fragment_applies
 from pam.tics import get_fragment as _get_fragment
 from pam import hooks as _pam_hooks
+from pam import markers as _pam_markers   # PAM_MARKERS=1: editing markers
 from pam import timeline as _pam_timeline
 from pam import prop_states as _pam_prop_states
 from pam import constraints as _pam_constraints
@@ -2328,6 +2330,14 @@ class PAMPlayer(MovingCameraScene):
         the PAM JSON.  Only used when PAM_CAMERA_MODE=1.  Default:
         ``<PAM_SCRIPT stem>_prompts.json`` (auto-derived from PAM_SCRIPT).
 
+    PAM_MARKERS
+        Set to ``1`` to record editing markers (scene headings, shots,
+        cues, lines of dialogue, each with its frame) and write them
+        beside the video as ``<video>.markers.json``; ``pam_markers.py``
+        joins the scenes and turns them into chapters, subtitles, a
+        burned-in slate and a Final Cut Pro timeline (pam/markers.py).
+        Default: off.
+
     PAM_SHOW_CLOCK
         Set to ``1`` to display a live render-time clock in the upper-right
         corner of the frame, adjacent to the title bar.  The clock shows
@@ -2502,6 +2512,23 @@ class PAMPlayer(MovingCameraScene):
         if stage is not None and stage.is_open():
             return list(self.mobjects)
         return super().get_moving_mobjects(*animations)
+
+    def tear_down(self):
+        """Write the editing markers (PAM_MARKERS=1) next to the video."""
+        rec = getattr(self, "_pam_marker_rec", None)
+        if rec is not None:
+            try:
+                rec.frames = _pam_timeline.frame_of(float(self.renderer.time))
+                fw = getattr(self.renderer, "file_writer", None)
+                movie = getattr(fw, "movie_file_path", None)
+                target = (_pam_markers.path_for(movie) if movie else
+                          Path(os.environ.get("PAM_SCRIPT", "scene"))
+                          .with_suffix(".markers.json"))
+                print(f"PAMPlayer: editing markers -> "
+                      f"{rec.save(target)}")
+            except Exception as exc:           # never spoil a render
+                print(f"PAMPlayer: editing markers not written ({exc})")
+        super().tear_down()
 
     def construct(self):
         self.camera.background_color = BG_COLOR
@@ -4574,9 +4601,19 @@ class PAMPlayer(MovingCameraScene):
                 _init_frame.width = 14.2
                 _init_frame.move_to(np.array([0.0, -0.5, 0]))
 
+        # ── editing markers (PAM_MARKERS=1; pam/markers.py) ─────────────
+        self._pam_marker_rec = None
+        if _pam_markers.enabled():
+            self._pam_marker_rec = _pam_markers.Recorder(
+                scene=Path(os.environ.get("PAM_SCRIPT", "scene")).stem,
+                fps=float(config.frame_rate))
+
         # ── main dispatch loop ───────────────────────────────────────────
         _legacy_prop_step = None    # see "stateful props" in the loop
         for _step_idx, step in enumerate(actions):
+            if self._pam_marker_rec is not None:
+                self._pam_marker_rec.observe(
+                    step, _pam_timeline.frame_of(float(self.renderer.time)))
             # v0.9.23 (item 6 Option C): keep the structured warning
             # registry's cursor pointing at the step being executed, so
             # any PAM warning printed below is attributable to it.

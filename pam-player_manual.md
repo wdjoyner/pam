@@ -202,6 +202,30 @@ It is strictly an on-screen diagnostic overlay.
 
 ---
 
+## `PAM_MARKERS`
+
+Editing markers: set to `1` and the player records, as it plays the scene, the frame of every scene heading, shot (`_subscene_marker`, with its framing and subject), cue (the `# CUE <id> (n steps): <note>` comments of a compiled project scene) and line of dialogue (`say`, in a parallel block too, at its `at` frame). When the scene is done it writes them beside the video, `scene3.mp4` → `scene3.markers.json` (format: `pam/markers.py`). Nothing else about the render changes; without `PAM_MARKERS` nothing is recorded.
+
+`pam_markers.py` then joins the scene videos into one film:
+
+```bash
+python3 pam_markers.py The_Donkey_and_Balaam.mp4 scene1.mp4 scene2.mp4 ... \
+    --title "The Donkey and Balaam" --project projects/balak-balaam
+```
+
+and writes, beside the film:
+
+| File | What it is |
+|---|---|
+| `The_Donkey_and_Balaam.mp4` | the scenes joined without re-encoding, with a chapter at each scene and cue (QuickTime Player, IINA, VLC) and a subtitle track, off unless switched on, showing the scene, shot, cue and line of each moment |
+| `The_Donkey_and_Balaam_review.mp4` | the same film with a slate burned in along the bottom: scene · shot · cue and the film's timecode (HH:MM:SS:FF), and under them the line being spoken or the cue's note (re-encoded; `--no-review` skips it) |
+| `The_Donkey_and_Balaam.fcpxml` | a Final Cut Pro timeline (FCPXML 1.10): the film as one clip in a 30 fps project (a 15 fps film plays each frame twice), a chapter marker at each scene and a marker at each cue and shot, named by the cue id (`Scene 3 · shot 07 · s02_unwanted_blessing`), its note the cue's note and the shot's framing. In Final Cut Pro: **File › Import › XML…**; the markers are in the timeline index (Tags). `--no-fcpxml` skips it |
+| `The_Donkey_and_Balaam.srt` | the subtitle track as a file |
+
+`--project` fills in each cue's full note from the project's `cues/animation_cues.json` (the compiled scenes carry shortened ones). A scene video with no markers file is joined all the same, without markers. The FCPXML points at the film where it was written: move the two together, or relink in Final Cut Pro.
+
+---
+
 ## 4. Recommended command recipes
 
 ### Fast preview
