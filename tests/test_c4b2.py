@@ -550,6 +550,78 @@ def crowded(T, min_run=8, gap=0.6):
     return out
 
 
+def bubbles_off_frame(T):
+    """The speech bubbles of trace *T* whose box leaves the camera's
+    frame on a frame they show on: ``[(owner, text, side, by, frame),
+    ...]``, *by* in stage units at the worst frame."""
+    import trace_replay as tr
+    r = tr.Replay(T)
+    aspect = T["frame"]["width"] / T["frame"]["height"]
+    out = []
+    for b in T.get("bubbles") or []:
+        worst = None
+        for f in range(int(round(T["duration"] * 15)) + 1):
+            if r.bubble_opacity(b["id"], f) <= 0.01:
+                continue
+            cam = r.camera(f)
+            w, h = cam["width"], cam["width"] / aspect
+            (cx, cy), (x, y) = cam["center"], r.bubble_position(b["id"], f)
+            over = {"left": (cx - w / 2) - (x - b["w"] / 2),
+                    "right": (x + b["w"] / 2) - (cx + w / 2),
+                    "top": (y + b["h"] / 2) - (cy + h / 2),
+                    "bottom": (cy - h / 2) - (y - b["h"] / 2)}
+            side = max(over, key=over.get)
+            if over[side] > 0 and (worst is None or over[side] > worst[3]):
+                worst = (b.get("owner"), b["text"], side, over[side], f)
+        if worst:
+            out.append(worst)
+    return out
+
+
+def test_no_speech_bubble_leaves_the_frame(film):
+    """Dec 13: every speech bubble of the film is inside the frame for
+    as long as it shows.  (A fitted shot magnifies its bubbles; the
+    shot's BUBBLE sizes the uncued lines, and a cue's own ``say`` steps
+    must carry the same ``bubble_scale``.  Two of Balaam's goodbyes,
+    "See you back here tomorrow." on Day 2 and "See you tomorrow, your
+    highness." on Day 3, did not, and ran off the left of the frame.)"""
+    bad = [(s,) + row for s in SCENES
+           for row in bubbles_off_frame(film[s][0])]
+    assert bad == []
+
+
+def test_the_ram_is_within_earshot_on_day_3(film):
+    """Dec 13: on Day 3 (scene4) the featured ram has come down to the
+    roadside.  While "I just drive." shows he is in front of the
+    Donkey, a head's reach from hers and not a fifth of her size up by
+    the pen; afterwards the taxi-stand wall hides him."""
+    import trace_replay as tr
+    T, _ = film["scene4"]
+    r = tr.Replay(T)
+    line = [b for b in T["bubbles"] if b.get("owner") == "donkey"]
+    assert [b["text"] for b in line] == ["I just drive."]
+    shown = [f for f in range(int(T["duration"] * 15) + 1)
+             if r.bubble_opacity(line[0]["id"], f) > 0.01]
+    assert shown
+    for f in (shown[0], shown[-1]):
+        don, ram = r.joints("donkey", f), r.joints("ram", f)
+        # in front of her (she faces right), nose to nose
+        assert don["head"][0] < ram["head"][0] < don["head"][0] + 1.0
+        assert math.dist(don["head"], ram["head"]) < 1.0
+        # on the road with her, give or take a step back from it
+        assert abs(ram["fl_paw"][1] - don["fl_paw"][1]) < 0.25
+    # more than half her size (he was a fifth of it, up by the pen)
+    size = {w: T["cast"][w]["animal"]["size"] for w in ("donkey", "ram")}
+    assert size["ram"] > 0.5 * size["donkey"]
+    # at the end of the day he is behind the wall: inside its span and
+    # lower than its top
+    wall = r.prop(tt.prop_object(T, "stand_wall"), 0)["box"]
+    last = r.joints("ram", int(T["duration"] * 15))
+    xs = [p[0] for p in last.values()]
+    assert wall[0] - wall[2] / 2 < min(xs) and max(xs) < wall[0] + wall[2] / 2
+    assert max(p[1] for p in last.values()) < wall[1] + wall[3] / 2 - 0.2
+
+
 def test_nobody_crowds_anybody(film):
     """Phase C5a: the spacing between the people of the film.  Nobody
     standing still on the terrace, on the steps or in the street stands

@@ -189,10 +189,11 @@
   "action": "fade_in",
   "who": "ram",
   "rt": 0.2,
-  "x": -3.55,
-  "y": 0.12,
+  "x": -2.6,
+  "y": -1.85,
   "facing": "left",
-  "z_index": -1
+  "z_index": -1,
+  "size": 0.65
  },
  {
   "action": "mount",
@@ -301,7 +302,28 @@
   }
  },
  {
-  "_comment": "# CUE s03_pen_insert (1 step): As she passes the pen: just seven skinny bulls and seven nervous rams. T"
+  "_comment": "# CUE s03_pen_insert (1 step): As she passes the pen: just seven skinny bulls and seven nervous rams."
+ },
+ {
+  "action": "wait",
+  "frames": 20,
+  "beat": "seven_of_each"
+ },
+ {
+  "_subscene_marker": "scene4_shot03",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Donkey+Ram",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.12
+  }
+ },
+ {
+  "_comment": "# CUE s03_ram_stares (1 step): One ram has come down from the pen to the roadside, by the end of the ta"
  },
  {
   "action": "parallel",
@@ -318,41 +340,23 @@
    },
    {
     "action": "wait",
-    "frames": 20,
+    "frames": 16,
     "beat": "the_ram_stares"
    },
    {
-    "action": "ride_to",
-    "who": "balaam",
-    "x": -4.6,
-    "frames_ride": 16
+    "action": "face",
+    "who": "donkey",
+    "look": [
+     1.0,
+     -0.4
+    ],
+    "frames": 4,
+    "at": 8
    }
   ]
  },
  {
-  "_subscene_marker": "scene4_shot03",
-  "_shot_meta": {
-   "framing": "medium",
-   "subject": "Donkey+Ram",
-   "move": "static",
-   "transition": "cut",
-   "lighting": null,
-   "freeform": false,
-   "fit": "bounds",
-   "margin": 0.2
-  }
- },
- {
-  "_comment": "# CUE s03_just_drive (3 steps): I just drive."
- },
- {
-  "action": "face",
-  "who": "donkey",
-  "look": [
-   0.3,
-   0.6
-  ],
-  "frames": 3
+  "_comment": "# CUE s03_just_drive (2 steps): I just drive."
  },
  {
   "action": "say",
@@ -385,7 +389,13 @@
   }
  },
  {
-  "_comment": "# CUE s03_stops (3 steps): She stops at the taxi stand. Balaam dismounts."
+  "_comment": "# CUE s03_stops (4 steps): The ram slinks away behind the wall. She walks on to the taxi stand. Bal"
+ },
+ {
+  "action": "trot_to",
+  "who": "ram",
+  "x": -5.6,
+  "stride": 0.5
  },
  {
   "action": "parallel",
@@ -408,15 +418,6 @@
     "who": "zophar",
     "x": -5.3,
     "frames": 14
-   },
-   {
-    "action": "face",
-    "who": "ram",
-    "look": [
-     0.0,
-     0.0
-    ],
-    "frames": 4
    },
    {
     "action": "prop_transition",
@@ -1140,7 +1141,8 @@
   "frames": 22,
   "frames_in": 3,
   "frames_out": 3,
-  "side": "left"
+  "side": "left",
+  "bubble_scale": 0.5
  },
  {
   "action": "parallel",
@@ -1153,7 +1155,8 @@
     "frames": 28,
     "frames_in": 3,
     "frames_out": 3,
-    "side": "left"
+    "side": "left",
+    "bubble_scale": 0.5
    },
    {
     "action": "morph",

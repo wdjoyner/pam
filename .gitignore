@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 media/
+# the scene renders pam-review keeps (media_PROJECT_1, ...) and its pdflatex output
+media_*/
+*.pdflatex.out

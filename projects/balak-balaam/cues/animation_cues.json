@@ -846,10 +846,11 @@
      "action": "fade_in",
      "who": "ram",
      "rt": 0.2,
-     "x": -3.55,
-     "y": 0.12,
+     "x": -2.6,
+     "y": -1.85,
      "facing": "left",
-     "z_index": -1
+     "z_index": -1,
+     "size": 0.65
     },
     {
      "action": "mount",
@@ -2784,7 +2785,7 @@
   },
   "s02_see_you": {
    "scene": "scene3",
-   "note": "The line, turning back from the hills (the donkey already faces the street).",
+   "note": "The line, turning back from the hills (the donkey already faces the street).  Its bubble at the shot's size (BUBBLE=0.5), as the lines before it (Dec 13: at full size it ran off the left of the frame).",
    "steps": [
     {
      "action": "parallel",
@@ -2803,7 +2804,8 @@
        "frames": 36,
        "frames_in": 3,
        "frames_out": 3,
-       "side": "left"
+       "side": "left",
+       "bubble_scale": 0.5
       }
      ]
     }
@@ -3004,7 +3006,18 @@
   },
   "s03_pen_insert": {
    "scene": "scene4",
-   "note": "(The insert on the pen: seven of each.) The ram stares at the donkey.  She stops short of him, so that he is beside her head, not behind her (Dec 12).",
+   "note": "(The insert on the pen: seven of each.)  The featured ram is not in it: on Day 3 he has come down to the road (Dec 13).",
+   "steps": [
+    {
+     "action": "wait",
+     "frames": 20,
+     "beat": "seven_of_each"
+    }
+   ]
+  },
+  "s03_ram_stares": {
+   "scene": "scene4",
+   "note": "(The two-shot.) The ram, at the roadside by the end of the taxi-stand wall, stares at her; she has stopped nose to nose with him and looks down at him (Dec 13: he was up by the pen, too far away to be spoken to).",
    "steps": [
     {
      "action": "parallel",
@@ -3021,14 +3034,18 @@
       },
       {
        "action": "wait",
-       "frames": 20,
+       "frames": 16,
        "beat": "the_ram_stares"
       },
       {
-       "action": "ride_to",
-       "who": "balaam",
-       "x": -4.6,
-       "frames_ride": 16
+       "action": "face",
+       "who": "donkey",
+       "look": [
+        1.0,
+        -0.4
+       ],
+       "frames": 4,
+       "at": 8
       }
      ]
     }
@@ -3036,17 +3053,8 @@
   },
   "s03_just_drive": {
    "scene": "scene4",
-   "note": "(The medium on the donkey.) She turns her head up to the ram behind the rail and says it to him.",
+   "note": "(The two-shot.) She says it to the ram in front of her, then looks ahead again.",
    "steps": [
-    {
-     "action": "face",
-     "who": "donkey",
-     "look": [
-      0.3,
-      0.6
-     ],
-     "frames": 3
-    },
     {
      "action": "say",
      "who": "donkey",
@@ -3070,8 +3078,14 @@
   },
   "s03_stops": {
    "scene": "scene4",
-   "note": "She stops at the foot of the steps and he drops off.",
+   "note": "The ram slinks away to the left, behind her and then behind the taxi-stand wall, which hides him for the rest of the day (Dec 13; a step of its own before the block: a trot inside a timed block would draw him at the plain dog's size).  Then she walks on to the foot of the steps and he drops off.",
    "steps": [
+    {
+     "action": "trot_to",
+     "who": "ram",
+     "x": -5.6,
+     "stride": 0.5
+    },
     {
      "action": "parallel",
      "id": "s03_stop",
@@ -3093,15 +3107,6 @@
        "who": "zophar",
        "x": -5.3,
        "frames": 14
-      },
-      {
-       "action": "face",
-       "who": "ram",
-       "look": [
-        0.0,
-        0.0
-       ],
-       "frames": 4
       },
       {
        "action": "prop_transition",
@@ -3519,7 +3524,7 @@
   },
   "s03_see_you": {
    "scene": "scene4",
-   "note": "",
+   "note": "The two lines and the bow, their bubbles at the shot's size (BUBBLE=0.5), as the lines before them (Dec 13: at full size the second ran off the left of the frame).",
    "steps": [
     {
      "action": "say",
@@ -3528,7 +3533,8 @@
      "frames": 22,
      "frames_in": 3,
      "frames_out": 3,
-     "side": "left"
+     "side": "left",
+     "bubble_scale": 0.5
     },
     {
      "action": "parallel",
@@ -3541,7 +3547,8 @@
        "frames": 28,
        "frames_in": 3,
        "frames_out": 3,
-       "side": "left"
+       "side": "left",
+       "bubble_scale": 0.5
       },
       {
        "action": "morph",

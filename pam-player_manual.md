@@ -206,6 +206,8 @@ It is strictly an on-screen diagnostic overlay.
 
 Editing markers: set to `1` and the player records, as it plays the scene, the frame of every scene heading, shot (`_subscene_marker`, with its framing and subject), cue (the `# CUE <id> (n steps): <note>` comments of a compiled project scene) and line of dialogue (`say`, in a parallel block too, at its `at` frame). When the scene is done it writes them beside the video, `scene3.mp4` → `scene3.markers.json` (format: `pam/markers.py`). Nothing else about the render changes; without `PAM_MARKERS` nothing is recorded.
 
+For a film kept as a project, `./pam-review PROJECT FILE_NAME "Title"` does all of this in one command, every scene's render and the join below (README, "Render a film with its review copies").
+
 `pam_markers.py` then joins the scene videos into one film:
 
 ```bash

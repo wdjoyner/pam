@@ -767,7 +767,8 @@
     "frames": 36,
     "frames_in": 3,
     "frames_out": 3,
-    "side": "left"
+    "side": "left",
+    "bubble_scale": 0.5
    }
   ]
  },

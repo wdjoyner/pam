@@ -289,9 +289,11 @@ The Donkey enters carrying Balaam, followed by Zophar and Kemuel. Their bellies 
 
 [[ CAMERA: FRAMING=insert | SUBJECT=pen | MOVE=static | TRANSITION=cut | MARGIN=0.15 ]]
 
-As she passes the pen: just seven skinny bulls and seven nervous rams. The ram stares at the Donkey. [[beat: s03_pen_insert]]
+As she passes the pen: just seven skinny bulls and seven nervous rams. [[beat: s03_pen_insert]]
 
-[[ CAMERA: FRAMING=medium | SUBJECT=Donkey+Ram | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.5 ]]
+[[ CAMERA: FRAMING=medium | SUBJECT=Donkey+Ram | MOVE=static | TRANSITION=cut | MARGIN=0.12 | BUBBLE=0.5 ]]
+
+One ram has come down from the pen to the roadside, by the end of the taxi-stand wall. He stares up at the Donkey, nose to nose. [[beat: s03_ram_stares]]
 
 DONKEY
 (to the ram)
@@ -299,7 +301,7 @@ I just drive. [[beat: s03_just_drive]]
 
 [[ CAMERA: FRAMING=wide | SUBJECT=ensemble | MOVE=static | TRANSITION=cut ]]
 
-She stops at the taxi stand. Balaam dismounts. [[beat: s03_stops]]
+The ram slinks away behind the wall. She walks on to the taxi stand. Balaam dismounts. [[beat: s03_stops]]
 
 [[ CAMERA: FRAMING=ots-left | SUBJECT=Donkey+Balaam+Balak | MOVE=pan-up | TRANSITION=cut | MARGIN=0.15 ]]
 
@@ -513,7 +515,7 @@ A ridiculously long papyrus receipt shoots out of the meter, unrolling like a ri
 DONKEY
 Bill it to the Moabites. And I'm a *Donkey*!
 
-[[ CAMERA: FRAMING=pov | SUBJECT=Balak | FROM=Donkey | ANGLE=low | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.5 ]]
+[[ CAMERA: FRAMING=pov | SUBJECT=Balak | FROM=Donkey | ANGLE=low | MOVE=static | TRANSITION=cut | MARGIN=0.2 | BUBBLE=0.35 ]]
 
 The Donkey's view, looking up: far above on the terrace, the papyrus receipt slaps across Balak's face. He peels it off. The receipt keeps unrolling until it reaches the ground. Balak struggles to read the same bill while hopping on one bare foot, still clutching his loyalty card. [[beat: s04_receipt_face]]
 
