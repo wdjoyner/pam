@@ -2,6 +2,8 @@
 
 (Formerly *Balak and Balaam*; the project folder keeps its name.)
 
+**Watch it:** [The Donkey and Balaam on YouTube](https://www.youtube.com/watch?v=JmWfPXPKCUk) (posted December 13, 2026).
+
 Draft 6 of the short (Dec 2026), told from the Donkey's point of view:
 a cold open on the vineyard road (Numbers 22:22–35, the Angel in the
 road), the four days on the palace terrace, and an ending back on the
