@@ -202,6 +202,39 @@ It is strictly an on-screen diagnostic overlay.
 
 ---
 
+## `PAM_MARKERS`
+
+Editing markers: set to `1` and the player records, as it plays the scene, the frame of every scene heading, shot (`_subscene_marker`, with its framing and subject), cue (the `# CUE <id> (n steps): <note>` comments of a compiled project scene) and line of dialogue (`say`, in a parallel block too, at its `at` frame). When the scene is done it writes them beside the video, `scene3.mp4` → `scene3.markers.json` (format: `pam/markers.py`). Nothing else about the render changes; without `PAM_MARKERS` nothing is recorded.
+
+`pam_markers.py` then joins the scene videos into one film:
+
+```bash
+python3 pam_markers.py The_Donkey_and_Balaam.mp4 scene1.mp4 scene2.mp4 ... \
+    --title "The Donkey and Balaam" --project projects/balak-balaam
+```
+
+and writes, beside the film:
+
+| File | What it is |
+|---|---|
+| `The_Donkey_and_Balaam.mp4` | the scenes joined without re-encoding, with a chapter at each scene and cue (QuickTime Player, IINA, VLC) and a subtitle track, off unless switched on, showing the scene, shot, cue and line of each moment |
+| `The_Donkey_and_Balaam_review.mp4` | the same film with a slate burned in along the bottom: scene · shot · cue and the film's timecode (HH:MM:SS:FF), and under them the line being spoken or the cue's note (re-encoded; `--no-review` skips it) |
+| `The_Donkey_and_Balaam.fcpxml` | a Final Cut Pro timeline (FCPXML 1.10): the film as one clip in a 30 fps project (a 15 fps film plays each frame twice), a chapter marker at each scene and a marker at each cue and shot, named by the cue id (`Scene 3 · shot 07 · s02_unwanted_blessing`), its note the cue's note and the shot's framing. In Final Cut Pro: **File › Import › XML…**; the markers are in the timeline index (Tags). `--no-fcpxml` skips it |
+| `The_Donkey_and_Balaam.srt` | the subtitle track as a file |
+
+`--project` fills in each cue's full note from the project's `cues/animation_cues.json` (the compiled scenes carry shortened ones), and reads the project's copy of the screenplay, `source/script.fountain` (or give `--script` another Fountain+ file).
+
+**Finding the place in the script.** With the script, the slate ends its top line with the **line number in the Fountain+ file** of what it shows below: `Scene 3 · shot 04 · s02_climbs_steps · line 223`. Under it is the line being spoken, word for word (its own line number), or, between lines, the script's words on the cue's line (its `[[beat: ...]]` tag taken out). To change a word: note the line number, open the .fountain file, Go to Line, edit. The Final Cut Pro markers carry the same `line N`. How each part maps:
+
+- *cue*: the id in the script's `[[beat: id]]` tag;
+- *shot*: the n-th `[[ CAMERA: ... ]]` note after the scene heading;
+- *scene*: the n-th scene heading (`sceneN.json`), not the script's own section numbers;
+- *line N*: the script line of the dialogue on screen, else of the cue, else of the CAMERA note. A bubble a cue adds that is not in the script (Balak's "AAAAAAAGH!") gets the cue's line.
+
+The numbers are those of the script the film was rendered from; they move when lines are added or cut above, until the next render. A scene video with no markers file is joined all the same, without markers. The FCPXML points at the film where it was written: move the two together, or relink in Final Cut Pro.
+
+---
+
 ## 4. Recommended command recipes
 
 ### Fast preview
