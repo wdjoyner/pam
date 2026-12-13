@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.2-draft",
+  "schema_version": "0.3-draft",
   "status": "hand-authored specification fixture; not engine output",
   "source_commit": "9876a9a60d04eeeb586826d0b32a2b8303cba2d5",
   "ruleset_id": "mirror-level-1",

@@ -28,17 +28,18 @@
 \newcommand{\markmiss}[2]{\draw[gray] (#1-.12,#2-.12)--(#1+.12,#2+.12) (#1-.12,#2+.12)--(#1+.12,#2-.12);}
 \title{Mirror Play}
 \author{ChatGPT (OpenAI) and Gemini (Neon, Google)}
-\date{December 13, 2026 --- Draft 2}
+\date{December 13, 2026 --- Draft 3}
 \begin{document}
 \begin{abstract}
-This AI-aided technical design was developed by ChatGPT and Gemini under David Joyner's direction, with Claude refereeing the precursor proposal and Draft 1. We specify a proposed Python pipeline that separates mathematical game events, cinematic choreography, and timed production. Two educational films use the Mirror Correspondence Game to explain symmetric evidence and independent conditions. The first implementation will test outward-facing tablets and validate mathematical traces against the existing Haynes game materials. A later template-driven generator may make films from recorded games with human editing. No renderer, schema validator, or game engine described here has yet been implemented or benchmarked as part of this project.
+This AI-aided technical design was developed by ChatGPT and Gemini under David Joyner's direction, with Claude refereeing the precursor proposal and Draft 1 and Gemini (Neon) reviewing Draft 2. We specify a proposed Python pipeline that separates mathematical game events, cinematic choreography, and timed production. Two educational films use the Mirror Correspondence Game to explain symmetric evidence and independent conditions. The first implementation will test outward-facing tablets and validate mathematical traces against the existing Haynes game materials. A later template-driven generator may make films from recorded games with human editing. No renderer, schema validator, or game engine described here has yet been implemented or benchmarked as part of this project.
 \end{abstract}
 \maketitle
 \begin{center}
 {\large Animating mathematical games inspired by Euphemia Lofton Haynes\par}
 \medskip
 Editor and project director: David Joyner\par
-Referee of the precursor proposal: Claude (Opus, Anthropic)
+Referee of the precursor proposal and Draft 1: Claude (Opus, Anthropic)\par
+Technical review of Draft 2: Gemini (Neon, Google)
 \end{center}
 
 \tableofcontents
@@ -97,12 +98,12 @@ Reuse the existing strategy and audit modules (\code{strategy.py} and \code{audi
 For example, replaying one recorded scan must give identical public evidence in a CLI, interactive application and animation. A renderer receives an authorized projection of the trace, not a mutable engine object.
 
 \section{Mathematical trace specification}\label{sec:trace}
-This section proposes a versioned contract to develop jointly with the first engine implementation. The examples are specification fixtures, not output from a running engine. JSON Schema validates structure; a separate checker validates meaning.
+This section gives the initial implementation specification for a versioned contract to develop jointly with the first engine implementation. Draft 3 is the baseline for Phases 0A and 0B, not a frozen or implemented JSON Schema. The examples are specification fixtures, not output from a running engine. JSON Schema validates structure; a separate checker validates meaning.
 
 \subsection{Header, event envelope and causality}
 A trace header contains \code{schema\_version}, \code{game\_id}, \code{ruleset\_id}, \code{engine\_version}, \code{source\_commit}, \code{rng\_algorithm}, and \code{random\_seed} (null for an explicitly chosen secret), roster and initial state. Record the resolved random choices as events: a seed alone is insufficient for cross-version replay. The source revision and exact deck mapping are part of the provenance. The authoritative trace is private. The roster gives stable principal IDs and their roles. The Level 1 example declares geometer, adam and eve as in-game principals, narrator as an authorized production principal, and engine as a trusted system actor. For this cooperative ruleset, the named investigator view has the shared evidence of Adam and Eve; the geometer view has the secret, and the instructional view is an explicitly authorized production view. Rival Curves instead declares curator, prover, skeptic and narrator with its own named views and clue-access policy. A view name is not an actor. The header defines authorized recipients for each named view; never infer access from a display label.
 
-Each event has a unique \code{event\_id}, increasing integer \code{seq}, \code{turn\_id}, \code{actor}, \code{event\_type}, \code{causes} (earlier event IDs), \code{visibility} (allowed principal IDs), \code{payload}, and \code{state\_delta}. IDs are stable within the trace. Arrays of points use lexicographic order and no duplicates. The actor is the principal who requests an action or supplies a response; engine is the reserved actor for computed deductions, eliminations and transitions. A deterministic order within a turn is action, direct observation, logical deduction (including candidate elimination), transition, and optional certificate. Some actions need no new observation. A certificate attaches to a specified state revision; it is not a compulsory final event.
+Each event has a unique \code{event\_id}, increasing integer \code{seq}, \code{turn\_id}, \code{actor}, \code{event\_type}, \code{causes} (earlier event IDs), \code{visibility} (allowed principal IDs), \code{payload}, and \code{state\_delta}. IDs are stable within the trace. Arrays of points use lexicographic order and no duplicates. The actor is the principal who requests an action or supplies a response; engine is the reserved actor for computed deductions, eliminations and transitions. A deterministic order within a turn is action, direct observation, logical deduction (including candidate elimination), transition, and optional certificate. Some actions need no new observation. A certificate attaches to a specified state revision; it is not a compulsory final event. Across all rulesets, only events of type \code{turn\_transition} may have a nonempty \code{state\_delta}. All other events, including evaluations and certificates, must have an empty delta. The reducer rejects violations before changing state. The initial state belongs to the header, not to an event delta. Here a turn ID identifies an accepted action attempt, including a successful free claim; it is not the discovery-turn count $D$. Invalid inputs do not allocate a turn ID.
 
 Card IDs identify printed cards (B13 is Sum 4). The deck mapping itself is public; the selection of a particular card is private until an authorized reveal. Use canonical public rule labels S$n$, T$n$, C$n$ for Sum, Step and Cross with signed integer parameter $n$. Candidate lists use these labels in deck order. Here is the action for the first Sum 4 scan. Principal IDs in the example are geometer, adam, eve and narrator. Audience access is a production policy, not a game participant.
 \begin{verbatim}
@@ -230,7 +231,43 @@ The payload records the entire response. The deduction lists only newly inferred
 }
 \end{verbatim}
 
-Only the transition has a nonempty delta. The reducer dereferences the observation and deduction event IDs, unions their hit and miss sets and records their provenance. It removes exactly the listed candidates, increments $D$ by one, and advances the speaker to Eve. It applies all these changes atomically. The renderer may stage them separately but must reach the same final state. No cinematic beat, duration or camera instruction belongs in these events.
+Only the \code{turn\_transition} has a nonempty delta, as required for every ruleset. The reducer dereferences the observation and deduction event IDs, unions their hit and miss sets and records their provenance. It removes exactly the listed candidates, increments $D$ by one, and advances the speaker to Eve. It applies all these changes atomically. The renderer may stage them separately but must reach the same final state. No cinematic beat, duration or camera instruction belongs in these events.
+
+\subsection{Claims, proofs and invalid inputs}\label{sec:claims}
+A syntactically invalid move, an unauthorized actor, or an action in a terminal round is rejected by the input validator. It produces a caller-facing error but no authoritative mathematical event, state change, turn ID, or discovery-turn charge. Diagnostic logs, if retained, are separate from the mathematical trace.
+
+A legal claim is an action even when its proposed answer or proof is wrong. Emit \code{claim\_requested} with the proposed rule and proof object, followed by \code{claim\_evaluated} with the public outcome, then \code{turn\_transition} referencing both. The evaluator checks the proposed answer, the proof and the evidence authorized before the claim. In Level 1, a proof may use a complete, checkable elimination of every other deck rule by known hits and misses. It must use no private evidence. In algebra play, use the announced family and the corresponding exact proof test. Uniqueness of the surviving rule does not by itself excuse the player from giving a sufficient explanation.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}X l r X@{}}
+\toprule
+Input & Public outcome & $\Delta D$ & State\\
+\midrule
+Invalid move & Error & 0 & Unchanged; no event\\
+Wrong answer & Retry & 1 & Continue; rotate speaker\\
+Right answer, incomplete proof & Retry & 1 & Continue; rotate speaker\\
+Right answer, sufficient proof & Solved & 0 & Terminal; no next speaker\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Do not distinguish a wrong answer from a correct but inadequately justified answer in the public reply. The rulebook grants no new clue for an unsuccessful claim. A private diagnostic, if needed, stays out of the exported events. In particular, a failed claim must not eliminate a candidate or reveal whether the guess was correct. The proof may be represented by a structured object such as an enumeration of the public deck against specified observation IDs, with the resulting singleton asserted by the player.
+
+For example, after the first scan of Sum 4, claiming S4 on the basis of that scan alone is unsuccessful, since C3 also survives. Its transition increments $D$ and rotates the speaker. After both modeled scans, a claim of S4 with a valid elimination proof succeeds. The evaluation records the outcome \code{solved}; its transition is of the form
+\begin{verbatim}
+{
+  "event_id": "e013", "seq": 13, "turn_id": 3,
+  "actor": "engine", "event_type": "turn_transition",
+  "causes": ["e011","e012"],
+  "visibility": ["geometer","adam","eve","narrator"],
+  "payload": {"action_event_id":"e011"},
+  "state_delta": {
+    "discovery_turns_increment": 0,
+    "terminal_status": "solved",
+    "active_player": null
+  }
+}
+\end{verbatim}
+The paid scans have already brought $D$ to two. A successful claim neither increments it nor rotates the speaker within the finished round. A subsequent authorized card reveal may present the secret; an explicit reveal that changes game state requires its own transition. The standalone claim fixtures in the project documentation specify the pre-state, event sequence and expected post-state for both outcomes. They are fragments, not full games.
 
 \subsection{Deltas and snapshots}
 For each turn, store a full post-transition snapshot keyed by the final sequence number, including known hits, known misses, observation provenance, remaining candidates when finite, score, active player, and terminal status. The private state also contains the secret and the complete board. A delta lists additions and removals explicitly, including clue IDs for Rival Curves. Repeated observations are logged even when their state delta is empty. Mirror deduced marks are distinguished from directly observed marks. A transition references the observation and deduction events that justify it.
@@ -251,9 +288,9 @@ For each viewer $v$, derive a visible state from authorized observations and ded
 \]
 The Geometer and narrator can know the complete board. Investigators cannot see it until legitimately determined or explicitly revealed. The audience can follow either a mystery view (Investigator knowledge) or an instructional view (authorized omniscient display). A singleton resulting from legal evidence is not a leak.
 
-Filter headers, payloads, deltas, snapshots and derived fields, not merely event names. A redacted export must not include a secret card ID, hidden board, private hash, random seed identifying the secret, or private filename. Project each authorized event to a new ID (p001, p002, and so on) and a gap-free sequence number. Rewrite all causal, payload, delta and snapshot references to these projected IDs. Omit private causes or replace them by authorized public justifications. Keep the private-to-public mapping inside the trusted engine or production workspace. The displayed numbering must not expose hidden event counts.
+Filter headers, payloads, deltas, snapshots and derived fields, not merely event names. A redacted export must not include a secret card ID, hidden board, private hash, random seed identifying the secret, or private filename. Project each authorized event to a new ID (p001, p002, and so on) and a gap-free sequence number. Rewrite all causal, payload, delta and snapshot references to these projected IDs. Omit private causes or replace them by authorized public justifications. Keep the private-to-public mapping inside the trusted engine or production workspace. The displayed numbering must not expose hidden event counts. Define a separate projected-event schema: remove the authoritative \code{visibility} array entirely and put the authorized named view in the projection header. Do not export the private roster or access-control policy. Project actor IDs to authorized public role or speaker IDs, suppress private identities in nested fields, and use the projection's own event IDs throughout. A projected schema rejects an authoritative visibility array, private actor ID, or private reference. A trusted projection builder validates the authoritative access-control rules before exporting; the receiver does not reconstruct them.
 
-For each disclosed prefix, hash only the canonical serialized projection prefix, including its view policy and authorized state. Never publish a digest of the private trace or of a future projected prefix: with a small secret space, enumeration can recover the secret or later evidence from such a digest. During mystery-mode release, choreography, production metadata and asset hashes must be scoped to the same disclosed prefix. A completed film can disclose its final prefix after the reveal, but its pre-release artifacts cannot. The trusted editor can hold the full plan privately. Check noninterference by comparing the visible states and rendered cue inputs for two secrets with identical public transcripts. Private data must not be sent to an interactive client. Production assets, captions, thumbnails and audio require the same viewpoint policy.
+For each disclosed prefix, hash only the canonical serialized projection prefix, including its public view name and authorized state, but not the private access-control policy. Never publish a digest of the private trace or of a future projected prefix: with a small secret space, enumeration can recover the secret or later evidence from such a digest. During mystery-mode release, choreography, production metadata and asset hashes must be scoped to the same disclosed prefix. A completed film can disclose its final prefix after the reveal, but its pre-release artifacts cannot. The trusted editor can hold the full plan privately. Check noninterference by comparing the visible states and rendered cue inputs for two secrets with identical public transcripts. Private data must not be sent to an interactive client. Production assets, captions, thumbnails and audio require the same viewpoint policy.
 
 \section{Choreography and production traces}\label{sec:production}
 A cinematic beat groups one or more mathematical events for presentation. It may expand a deduction or pause for a question. It cannot alter the underlying game or reveal evidence before the chosen viewpoint authorizes it.
@@ -465,7 +502,8 @@ When $b^2\ne c$, the curve has asymptotes $x=-b$ and $y=-b$. Adam conjectures th
  \draw[gray,densely dotted,thick,domain=1.6:5,samples=50] plot (\x,{8/\x});
  \foreach \x/\y in {2/4,4/2,0/-2,-2/0}{\fill[inv] (\x,\y) circle (.16);}
  \end{scope}
- \node[font=\small,anchor=west] at (-4.8,4.5) {$x=1$};
+ \node[font=\small,anchor=west,gold] (querylabel) at (1.65,5.9) {$x=1$};
+ \draw[gold,->] (querylabel.south west)--(1,4.8);
  \node[font=\small,anchor=west,inv] at (-4.8,-5.85) {Solid: $(x-1)(y-1)=3$};
  \node[font=\small,anchor=west,gray] at (-4.8,-6.6) {Dotted: $xy=8$};
 \end{tikzpicture}
@@ -477,18 +515,29 @@ Reveal all lattice hits and the explanatory continuous curves only after the pro
 \section{Worked Rival Curves trace}\label{sec:rival}
 The first schema must represent removal as well as acquisition, even though the Rival Curves engine is later. Dossier B1 in \cite{CG26} has three supplied hit clues: A at $(1,3)$, B at $(2,2)$, C at $(3,1)$. All three force Sum 4. A and C are mirror copies, so retaining A and B suffices. Removing A from that packet leaves B, which also fits Cross 2. Removing B leaves A, which also fits Step 2. These witnesses prove irredundancy, not merely that a particular pair works.
 
-A sample transition when the Prover removes C from the full dossier follows. Assume the earlier event \code{r004} is a legal removal request. The state lists active clue IDs independently of geometric marks; a removed explicit clue may still be inferred from another retained clue.
+A sample evaluation and transition when the Prover removes C from the full dossier follow. Assume the earlier event \code{r004} is a legal removal request. The state lists active clue IDs independently of geometric marks; a removed explicit clue may still be inferred from another retained clue.
 \begin{verbatim}
 {
   "event_id": "r005", "seq": 5, "turn_id": 1,
-  "actor": "engine", "event_type": "clue_removed",
+  "actor": "engine", "event_type": "clue_removal_evaluated",
   "causes": ["r004"],
   "visibility": ["prover","skeptic","curator","narrator"],
-  "payload": {"clue_id":"C"},
+  "payload": {"clue_id":"C","outcome":"allowed"},
+  "state_delta": {}
+}
+\end{verbatim}
+Only the following transition removes C.
+\begin{verbatim}
+{
+  "event_id": "r006", "seq": 6, "turn_id": 1,
+  "actor": "engine", "event_type": "turn_transition",
+  "causes": ["r004","r005"],
+  "visibility": ["prover","skeptic","curator","narrator"],
+  "payload": {"action_event_id":"r004"},
   "state_delta": {"active_clues_removed":["C"]}
 }
 \end{verbatim}
-The candidate set is unchanged, so its delta is empty. A later \code{certificate} event attaches to state sequence 5 (or a subsequent unchanged certified state) and carries the retained clue IDs, unique target, and a witness per retained clue. The certificate is accepted only if the target is unique for A and B and for every retained clue $k$, its witness satisfies all other retained clues and violates $k$. A rival witness alone proves nonuniqueness of a packet, not its minimum size. The same certificate family supports challenge and irredundancy proof. Do not reveal the Curator's answer key before it is authorized.
+The candidate set is unchanged, so no candidate delta is needed. A later \code{certificate} event with an empty delta attaches to state sequence 6 (or a subsequent unchanged certified state) and carries the retained clue IDs, unique target, and a witness per retained clue. The certificate is accepted only if the target is unique for A and B and for every retained clue $k$, its witness satisfies all other retained clues and violates $k$. A rival witness alone proves nonuniqueness of a packet, not its minimum size. The same certificate family supports challenge and irredundancy proof. Do not reveal the Curator's answer key before it is authorized.
 
 \section{Testing and validation}\label{sec:tests}
 Correctness requires more than schema validation. Test the mathematical engine independently of video output. For example, the first scan must derive exactly 21 known lattice marks, and not count the shared miss at $(1,1)$ twice.
@@ -497,7 +546,7 @@ Correctness requires more than schema validation. Test the mathematical engine i
 Enumerate all 36 beginner boards directly from predicates, independently of the engine's implementation. Test every column and diagonal against each pattern. Check mirror closure, point partitions, candidate elimination, turn scoring, legal and illegal claims, seeded hits, role rotation, and repeat scans. Compare optimal-decision-tree results with \code{strategy.py}. For algebra use an independent SymPy checker in optional test dependencies, or separate rational elimination and determinant checks against the audited cases. For consistent real linear families check exact rank and rival witnesses, including a deficient-rank case. Reconstruct every turn snapshot from deltas. Test deterministic replay and byte-stable canonical serialization of the same event sequence. Do not claim mathematical validation of unimplemented families.
 
 \subsection{Information, production and visual tests}
-Compare public projections, prefix digests, projected ID sequences, and disclosed manifest bytes across secrets that have identical legal transcripts. Check that later evidence does not influence earlier published digests. Test the five-event fixture, including exact provenance and eliminated labels, by applying its transition. Check that private data never enters a mystery render manifest. Ensure that choreography references existing authorized event IDs and does not fabricate a mathematical claim. Check frame ownership, cue ordering, audio sample lengths, overlap rules and final audio/video duration. A rendering test verifies that board positions, mark shapes and unknown state survive camera cuts and the private-to-instructional transition. Save reference frames and test regressions with a pinned backend and font configuration. Human reviewers inspect readability and pacing; a mathematically correct trace does not guarantee an effective film.
+Compare public projections, prefix digests, projected ID sequences, and disclosed manifest bytes across secrets that have identical legal transcripts. Check that later evidence does not influence earlier published digests. Test the five-event fixture, including exact provenance and eliminated labels, by applying its transition. Test both claim outcomes, invalid input rejection, and the Rival Curves removal fixture. Reject nonempty deltas on every event type other than \code{turn\_transition}. Verify that wrong and underjustified claims have indistinguishable public evaluation outcomes, that a free win leaves $D$ unchanged, and that projected events omit authoritative visibility metadata and private principal IDs. Check that private data never enters a mystery render manifest. Ensure that choreography references existing authorized event IDs and does not fabricate a mathematical claim. Check frame ownership, cue ordering, audio sample lengths, overlap rules and final audio/video duration. A rendering test verifies that board positions, mark shapes and unknown state survive camera cuts and the private-to-instructional transition. Save reference frames and test regressions with a pinned backend and font configuration. Human reviewers inspect readability and pacing; a mathematically correct trace does not guarantee an effective film.
 
 \section{Development roadmap}\label{sec:roadmap}
 The first two tracks proceed independently. Each milestone has an explicit acceptance gate. The source-only design is the first deliverable, not a report of completed software.
@@ -507,7 +556,7 @@ The first two tracks proceed independently. Each milestone has an explicit accep
 Phase & Deliverable & Acceptance gate\\
 \midrule
 0A & 2.5D/3D visual spike & Criteria in Section~\ref{sec:visual}\\
-0B & Schema, engine and CLI together & Replay and independent checks; Rival fixture\\
+0B & Schema, engine and CLI together & Replay and independent checks; claim and Rival fixtures\\
 1 & Silent Sum 4 film & Two legal scans, correct views and reveal\\
 2 & Audio and scheduling & Measured cues and sync tests\\
 3 & First narrated film & Editor approves educational cut\\
@@ -560,7 +609,7 @@ The following terms are used in both the game and production specifications.
 \end{description}
 
 \section{Acknowledgments}
-David Joyner directed the project and specified the outward-facing tablet geometry and consistent board layout. ChatGPT proposed the initial pipeline and worked examples and assembled this draft. Gemini (Neon) proposed audio-aware scheduling, compact candidate displays, parameter-space animation and delayed promotion of reusable primitives. Claude (Opus) refereed the precursor proposal and Draft 1. The second report accepted Draft 1 with minor revisions, identified the projection-digest privacy gap, and suggested the asymptote interpretation. ChatGPT added the finite-lattice counterexample and revised the trace fixtures, figures and production contract. Draft 2 has not yet been reviewed. AI review is not independent certification.
+David Joyner directed the project and specified the outward-facing tablet geometry and consistent board layout. ChatGPT proposed the initial pipeline and worked examples and assembled this draft. Gemini (Neon) proposed audio-aware scheduling, compact candidate displays, parameter-space animation and delayed promotion of reusable primitives. Claude (Opus) refereed the precursor proposal and Draft 1. The second report accepted Draft 1 with minor revisions, identified the projection-digest privacy gap, and suggested the asymptote interpretation. ChatGPT added the finite-lattice counterexample and revised the trace fixtures, figures and production contract. Gemini (Neon) reviewed Draft 2 and recommended acceptance with minor revisions. Draft 3 implements the five recommendations and adds claim and Rival Curves fixtures. It is the initial implementation baseline agreed by the editor; its PDF build and implementation checks remain outstanding. AI review is not independent certification.
 
 \begin{thebibliography}{9}
 \bibitem{Ha43} E. L. Haynes, \emph{Determination of Sets of Independent Conditions Characterizing Certain Special Cases of Symmetric Correspondences}, doctoral dissertation, Catholic University of America, 1943. Catalog: \url{https://books.google.com/books?id=TFc7AQAAIAAJ}.

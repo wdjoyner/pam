@@ -1,5 +1,19 @@
 # Mirror Play revision log
 
+## Draft 3 — December 13, 2026
+
+Gemini (Neon) reviewed Draft 2 and recommended acceptance with minor revisions. The editor agreed to adopt Draft 3 as the initial implementation baseline.
+
+| Item | Response |
+|---|---|
+| 1 | All rulesets use the same reducer invariant: only turn_transition events may mutate game state. Rival removal now has request, evaluation, transition and optional certificate, with a matching fixture. |
+| 2 | Specified invalid input (no events), unsuccessful claims (one paid turn, no new evidence, rotate speaker), and successful proved claims (free terminal transition). Added four fixture cases including incorrect and correct-but-underjustified claims with identical public retry replies. |
+| 3 | Separate projected-event schema; strip authoritative visibility and private roster, put the authorized public view name in the header, rewrite actor and causal IDs, and scope digests to the public projection. |
+| 4 | Moved the x=1 label adjacent to the gold band and added a pointer. |
+| 5 | Front matter, abstract and acknowledgments now distinguish Claude's precursor/Draft 1 referee role and Neon's Draft 2 review. |
+
+The fixture fragments are hand-authored design examples, not engine output. A direct predicate enumeration checked the candidate sets and Rival B1 witnesses; all fixtures obey the transition-only mutation invariant. Updated the first-turn fixture's schema version. The existing compiled Draft 2 PDF is retained unchanged; Draft 3 compilation and figure inspection are pending. No production code or PAM core changes.
+
 ## Draft 2 — December 13, 2026
 
 Claude Opus accepted Draft 1 with minor revisions. Responses to all 21 items:

@@ -1,0 +1,1146 @@
+{
+  "schema_version": "0.3-draft",
+  "status": "hand-authored specification fragment; not engine output",
+  "source_commit": "9876a9a60d04eeeb586826d0b32a2b8303cba2d5",
+  "ruleset_id": "mirror-level-1",
+  "note": "Independent branches; pre-states and prior evidence references represent earlier events outside each fragment. e007 is the modeled diagonal observation. The test harness supplies those prior events or verified equivalent evidence. The known hidden card is S4 in all branches; never expose this test context in a mystery client.",
+  "cases": {
+    "correct_but_underjustified": {
+      "initial_snapshot": {
+        "after_seq": 5,
+        "known_hits": [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "known_misses": [
+          [
+            -5,
+            1
+          ],
+          [
+            -4,
+            1
+          ],
+          [
+            -3,
+            1
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            -5
+          ],
+          [
+            1,
+            -4
+          ],
+          [
+            1,
+            -3
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        "remaining_candidates": [
+          "S4",
+          "C3"
+        ],
+        "discovery_turns": 1,
+        "active_player": "eve",
+        "terminal_status": "playing"
+      },
+      "prior_evidence_event_ids": [
+        "e002",
+        "e003"
+      ],
+      "expected_proof_survivors": [
+        "S4",
+        "C3"
+      ],
+      "events": [
+        {
+          "event_id": "e006",
+          "seq": 6,
+          "turn_id": 2,
+          "actor": "eve",
+          "event_type": "claim_requested",
+          "causes": [
+            "e002",
+            "e003"
+          ],
+          "visibility": [
+            "geometer",
+            "adam",
+            "eve",
+            "narrator"
+          ],
+          "payload": {
+            "rule_label": "S4",
+            "proof": {
+              "method": "enumerate_deck",
+              "evidence_event_ids": [
+                "e002",
+                "e003"
+              ],
+              "claimed_remaining_labels": [
+                "S4"
+              ]
+            }
+          },
+          "state_delta": {}
+        },
+        {
+          "event_id": "e007",
+          "seq": 7,
+          "turn_id": 2,
+          "actor": "engine",
+          "event_type": "claim_evaluated",
+          "causes": [
+            "e006"
+          ],
+          "visibility": [
+            "geometer",
+            "adam",
+            "eve",
+            "narrator"
+          ],
+          "payload": {
+            "outcome": "retry"
+          },
+          "state_delta": {}
+        },
+        {
+          "event_id": "e008",
+          "seq": 8,
+          "turn_id": 2,
+          "actor": "engine",
+          "event_type": "turn_transition",
+          "causes": [
+            "e006",
+            "e007"
+          ],
+          "visibility": [
+            "geometer",
+            "adam",
+            "eve",
+            "narrator"
+          ],
+          "payload": {
+            "action_event_id": "e006"
+          },
+          "state_delta": {
+            "discovery_turns_increment": 1,
+            "terminal_status": "playing",
+            "active_player": "adam"
+          }
+        }
+      ],
+      "expected_snapshot": {
+        "after_seq": 8,
+        "known_hits": [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "known_misses": [
+          [
+            -5,
+            1
+          ],
+          [
+            -4,
+            1
+          ],
+          [
+            -3,
+            1
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            -5
+          ],
+          [
+            1,
+            -4
+          ],
+          [
+            1,
+            -3
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        "remaining_candidates": [
+          "S4",
+          "C3"
+        ],
+        "discovery_turns": 2,
+        "active_player": "adam",
+        "terminal_status": "playing"
+      }
+    },
+    "wrong_answer": {
+      "initial_snapshot": {
+        "after_seq": 5,
+        "known_hits": [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "known_misses": [
+          [
+            -5,
+            1
+          ],
+          [
+            -4,
+            1
+          ],
+          [
+            -3,
+            1
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            -5
+          ],
+          [
+            1,
+            -4
+          ],
+          [
+            1,
+            -3
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        "remaining_candidates": [
+          "S4",
+          "C3"
+        ],
+        "discovery_turns": 1,
+        "active_player": "eve",
+        "terminal_status": "playing"
+      },
+      "prior_evidence_event_ids": [
+        "e002",
+        "e003"
+      ],
+      "expected_proof_survivors": [
+        "S4",
+        "C3"
+      ],
+      "events": [
+        {
+          "event_id": "e006",
+          "seq": 6,
+          "turn_id": 2,
+          "actor": "eve",
+          "event_type": "claim_requested",
+          "causes": [
+            "e002",
+            "e003"
+          ],
+          "visibility": [
+            "geometer",
+            "adam",
+            "eve",
+            "narrator"
+          ],
+          "payload": {
+            "rule_label": "T2",
+            "proof": {
+              "method": "enumerate_deck",
+              "evidence_event_ids": [
+                "e002",
+                "e003"
+              ],
+              "claimed_remaining_labels": [
+                "T2"
+              ]
+            }
+          },
+          "state_delta": {}
+        },
+        {
+          "event_id": "e007",
+          "seq": 7,
+          "turn_id": 2,
+          "actor": "engine",
+          "event_type": "claim_evaluated",
+          "causes": [
+            "e006"
+          ],
+          "visibility": [
+            "geometer",
+            "adam",
+            "eve",
+            "narrator"
+          ],
+          "payload": {
+            "outcome": "retry"
+          },
+          "state_delta": {}
+        },
+        {
+          "event_id": "e008",
+          "seq": 8,
+          "turn_id": 2,
+          "actor": "engine",
+          "event_type": "turn_transition",
+          "causes": [
+            "e006",
+            "e007"
+          ],
+          "visibility": [
+            "geometer",
+            "adam",
+            "eve",
+            "narrator"
+          ],
+          "payload": {
+            "action_event_id": "e006"
+          },
+          "state_delta": {
+            "discovery_turns_increment": 1,
+            "terminal_status": "playing",
+            "active_player": "adam"
+          }
+        }
+      ],
+      "expected_snapshot": {
+        "after_seq": 8,
+        "known_hits": [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "known_misses": [
+          [
+            -5,
+            1
+          ],
+          [
+            -4,
+            1
+          ],
+          [
+            -3,
+            1
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            -5
+          ],
+          [
+            1,
+            -4
+          ],
+          [
+            1,
+            -3
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        "remaining_candidates": [
+          "S4",
+          "C3"
+        ],
+        "discovery_turns": 2,
+        "active_player": "adam",
+        "terminal_status": "playing"
+      }
+    },
+    "successful": {
+      "initial_snapshot": {
+        "after_seq": 10,
+        "known_hits": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "known_misses": [
+          [
+            -5,
+            -5
+          ],
+          [
+            -5,
+            1
+          ],
+          [
+            -4,
+            -4
+          ],
+          [
+            -4,
+            1
+          ],
+          [
+            -3,
+            -3
+          ],
+          [
+            -3,
+            1
+          ],
+          [
+            -2,
+            -2
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            -5
+          ],
+          [
+            1,
+            -4
+          ],
+          [
+            1,
+            -3
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            5
+          ]
+        ],
+        "remaining_candidates": [
+          "S4"
+        ],
+        "discovery_turns": 2,
+        "active_player": "adam",
+        "terminal_status": "playing"
+      },
+      "prior_evidence_event_ids": [
+        "e002",
+        "e003",
+        "e007"
+      ],
+      "expected_proof_survivors": [
+        "S4"
+      ],
+      "events": [
+        {
+          "event_id": "e011",
+          "seq": 11,
+          "turn_id": 3,
+          "actor": "adam",
+          "event_type": "claim_requested",
+          "causes": [
+            "e002",
+            "e003",
+            "e007"
+          ],
+          "visibility": [
+            "geometer",
+            "adam",
+            "eve",
+            "narrator"
+          ],
+          "payload": {
+            "rule_label": "S4",
+            "proof": {
+              "method": "enumerate_deck",
+              "evidence_event_ids": [
+                "e002",
+                "e003",
+                "e007"
+              ],
+              "claimed_remaining_labels": [
+                "S4"
+              ]
+            }
+          },
+          "state_delta": {}
+        },
+        {
+          "event_id": "e012",
+          "seq": 12,
+          "turn_id": 3,
+          "actor": "engine",
+          "event_type": "claim_evaluated",
+          "causes": [
+            "e011"
+          ],
+          "visibility": [
+            "geometer",
+            "adam",
+            "eve",
+            "narrator"
+          ],
+          "payload": {
+            "outcome": "solved"
+          },
+          "state_delta": {}
+        },
+        {
+          "event_id": "e013",
+          "seq": 13,
+          "turn_id": 3,
+          "actor": "engine",
+          "event_type": "turn_transition",
+          "causes": [
+            "e011",
+            "e012"
+          ],
+          "visibility": [
+            "geometer",
+            "adam",
+            "eve",
+            "narrator"
+          ],
+          "payload": {
+            "action_event_id": "e011"
+          },
+          "state_delta": {
+            "discovery_turns_increment": 0,
+            "terminal_status": "solved",
+            "active_player": null
+          }
+        }
+      ],
+      "expected_snapshot": {
+        "after_seq": 13,
+        "known_hits": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "known_misses": [
+          [
+            -5,
+            -5
+          ],
+          [
+            -5,
+            1
+          ],
+          [
+            -4,
+            -4
+          ],
+          [
+            -4,
+            1
+          ],
+          [
+            -3,
+            -3
+          ],
+          [
+            -3,
+            1
+          ],
+          [
+            -2,
+            -2
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            -5
+          ],
+          [
+            1,
+            -4
+          ],
+          [
+            1,
+            -3
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            5
+          ]
+        ],
+        "remaining_candidates": [
+          "S4"
+        ],
+        "discovery_turns": 2,
+        "active_player": null,
+        "terminal_status": "solved"
+      }
+    },
+    "invalid_input": {
+      "initial_snapshot": {
+        "after_seq": 5,
+        "known_hits": [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "known_misses": [
+          [
+            -5,
+            1
+          ],
+          [
+            -4,
+            1
+          ],
+          [
+            -3,
+            1
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            -5
+          ],
+          [
+            1,
+            -4
+          ],
+          [
+            1,
+            -3
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        "remaining_candidates": [
+          "S4",
+          "C3"
+        ],
+        "discovery_turns": 1,
+        "active_player": "eve",
+        "terminal_status": "playing"
+      },
+      "input": {
+        "actor": "eve",
+        "action": "scan_column",
+        "x": 6
+      },
+      "expected_error": "invalid_move",
+      "events": [],
+      "expected_snapshot": {
+        "after_seq": 5,
+        "known_hits": [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "known_misses": [
+          [
+            -5,
+            1
+          ],
+          [
+            -4,
+            1
+          ],
+          [
+            -3,
+            1
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            -5
+          ],
+          [
+            1,
+            -4
+          ],
+          [
+            1,
+            -3
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        "remaining_candidates": [
+          "S4",
+          "C3"
+        ],
+        "discovery_turns": 1,
+        "active_player": "eve",
+        "terminal_status": "playing"
+      }
+    }
+  }
+}
