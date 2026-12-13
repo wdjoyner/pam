@@ -22,6 +22,7 @@ PAM was developed for the *Too Nice to Die* animated sci-fi production pipeline,
 - [Installation](#installation)
 - [Quick start: render a JSON scene](#quick-start-render-a-json-scene)
 - [Quick start: use Fountain+](#quick-start-use-fountain)
+- [Render a film with its review copies](#render-a-film-with-its-review-copies)
 - [Core concepts](#core-concepts)
 - [PAM JSON format](#pam-json-format)
 - [Characters](#characters)
@@ -490,6 +491,121 @@ Risky:
 SIDEL
 The Governor is waiting.
 ```
+
+---
+
+## Render a film with its review copies
+
+For a film kept as a PAM project (a folder under `projects/` with a `project.json`, such as `projects/balak-balaam`), one command renders the film and makes two review copies that point to each other:
+
+- **a review video**, with a slate along the bottom naming the scene, shot, beat and script line on screen, for example `Scene 3 · shot 03 · s02_stops · line 219`;
+- **a review PDF of the screenplay**, in screenplay format, with the same labels in the left margin beside the lines they belong to.
+
+Pause the video, read the slate, and find the place on the page: line 219, marked `s02_stops`, below `shot 03`. Then fix line 219 of the script.
+
+### What you need
+
+- This repository, set up as in [Installation](#installation) (Manim, ffmpeg).
+- A copy of [fountain2latex](https://github.com/wdjoyner/fountain2latex) (`git clone https://github.com/wdjoyner/fountain2latex.git`), its one requirement (`pip install screenplain`), and a LaTeX installation with `pdflatex`.
+
+### Set up (once per Terminal window)
+
+Copy this into a Terminal window. Change the two folder names on the `PAM=` and `F2L=` lines to wherever your copies of the two repositories are. It defines a command, `pam_review`, but does not run anything yet.
+
+The first line matters on a Mac: zsh, the Mac's shell, does not treat `#` as the start of a comment in pasted commands until it is told to.
+
+```bash
+setopt interactive_comments 2>/dev/null
+PAM=~/path/to/pam                         # your copy of this repository
+F2L=~/path/to/fountain2latex              # your copy of fountain2latex
+
+pam_review() {     # pam_review PROJECT FILE_NAME "Title"
+  local PROJECT=$1 NAME=$2 TITLE=$3 n=1
+  local videos=()
+  cd "$PAM" || return 1
+
+  # 1. Stop if the scene files are not what the script compiles to.
+  python3 fountain2pam.py --project projects/$PROJECT --check || return 1
+
+  # 2. The review PDF, from the copy of the script in the project.
+  python3 "$F2L/fountain2latex.py" projects/$PROJECT/source/script.fountain \
+      --markers --title "$TITLE" -o ${NAME}_review.tex || return 1
+  pdflatex -interaction=nonstopmode -halt-on-error ${NAME}_review.tex > /dev/null || return 1
+  pdflatex -interaction=nonstopmode -halt-on-error ${NAME}_review.tex > /dev/null || return 1
+  rm -f ${NAME}_review.aux ${NAME}_review.log
+
+  # 3. Render every scene, recording its markers.
+  while [ -f projects/$PROJECT/scene$n.json ]; do
+    PAM_MARKERS=1 PAM_SCRIPT=projects/$PROJECT/scene$n.json \
+      manim -qh --fps 15 --media_dir media_${PROJECT}_$n -o scene$n.mp4 \
+      pam_player.py PAMPlayer || return 1
+    videos+=( media_${PROJECT}_$n/videos/pam_player/*/scene$n.mp4 )
+    n=$((n+1))
+  done
+
+  # 4. Join the scenes: the film, the review video, the Final Cut file.
+  python3 pam_markers.py ${NAME}.mp4 "${videos[@]}" \
+      --title "$TITLE" --project projects/$PROJECT || return 1
+
+  ls -lh ${NAME}_review.pdf ${NAME}_review.mp4
+}
+```
+
+To have `pam_review` in every new Terminal window, paste the same text at the end of `~/.zshrc` (or `~/.bashrc` on Linux) instead.
+
+### Render
+
+```bash
+pam_review balak-balaam The_Donkey_and_Balaam "The Donkey and Balaam"
+```
+
+The three arguments are the project's folder name under `projects/`, the name for the output files (no spaces), and the title for the title page and the video's metadata. Other films:
+
+```bash
+pam_review abe-isaac Abraham_and_Isaac "Abraham and Isaac, Revisited"
+pam_review quarantine-dogs Quarantine_Dogs "Quarantine Dogs"
+```
+
+Rendering takes a while (every scene at full quality, then the review video is re-encoded). The PDF is made first, in a few seconds, so it is ready to read while the film renders.
+
+### What it does
+
+1. **Checks the project.** `fountain2pam.py --project ... --check` makes sure the scene files are what the screenplay and the cue file compile to. If the script was edited since the scenes were compiled, it stops here and prints the command to recompile (`python fountain2pam.py --project projects/PROJECT`). This is what keeps the two review copies in step: the PDF is made from the script, and the video from the scene files.
+2. **Makes the review PDF** with `fountain2latex.py --markers` from the project's copy of the script, `projects/PROJECT/source/script.fountain`.
+3. **Renders each scene** (`scene1.json`, `scene2.json`, ... until there is no next one) with `PAM_MARKERS=1`, which records the frame of every scene, shot, beat and line of dialogue.
+4. **Joins the scenes** with `pam_markers.py`, which writes the film, the review video, a Final Cut Pro timeline and subtitles.
+
+It stops at the first step that fails and says why.
+
+### What you get
+
+All in the top folder of this repository:
+
+| File | What it is |
+|---|---|
+| `NAME_review.pdf` | The screenplay with line numbers, scenes, shots and beat ids in the margin (and `NAME_review.tex`, its LaTeX) |
+| `NAME_review.mp4` | The film with the slate burned in |
+| `NAME.mp4` | The clean film, with chapters and a subtitle track (off unless switched on) |
+| `NAME.fcpxml` | A Final Cut Pro timeline with a marker at every beat and shot (File > Import > XML...) |
+| `NAME.srt` | The subtitles as a file |
+
+The scene renders are kept in `media_PROJECT_1`, `media_PROJECT_2`, ...; running `pam_review` again overwrites them.
+
+### Reading the two together
+
+The slate's line number is the line of `source/script.fountain`. It is the line of whatever is most particular on screen: the line being spoken if there is one, else the beat's line, else the CAMERA note's, else the scene heading's. Every one of these is numbered in the margin of the PDF. Shot numbers start again at `shot 01` in each scene, on the slate and on the page.
+
+Edit the project's copy of the script, or edit the authoritative copy (in writing-guides) and copy it into the project as `project.json` describes. Either way, recompile and render again before comparing: the old video and a new PDF would no longer match.
+
+### If something goes wrong
+
+| Message | What to do |
+|---|---|
+| `N scene file(s) out of date` | The script changed since the scenes were compiled. Run `python fountain2pam.py --project projects/PROJECT`, then `pam_review` again. |
+| `zsh: command not found: #`, or a `quote>` prompt | The `setopt interactive_comments` line was not run first. Press Ctrl-C and paste the setup again, whole. |
+| `can't open file '.../fountain2latex.py'` | `F2L` does not point at your copy of fountain2latex. |
+| `pam_review: command not found` | The setup was pasted into a different Terminal window. Paste it again, or put it in `~/.zshrc`. |
+| `LaTeX Error: Unicode character ...` | The script contains a character `pdflatex` cannot print (often a zero-width space pasted from a word processor). Delete it from the script. |
 
 ---
 
