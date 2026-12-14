@@ -53,13 +53,6 @@
   "x": 3.6
  },
  {
-  "action": "fade_in",
-  "who": "shepard",
-  "rt": 0.2,
-  "x": 5.3,
-  "pose": "dog_sitting"
- },
- {
   "_subscene_marker": "scene2_shot01",
   "_shot_meta": {
    "framing": "wide",
@@ -233,7 +226,59 @@
   }
  },
  {
-  "_comment": "# CUE s02_shepard_intro (1 step): Beside the barbell sits SHEPARD, Isaac's new sheepdog puppy: small, whit"
+  "_comment": "# CUE s02_abraham_enters (4 steps): Abraham enters without knocking, the satchel over his shoulder and the s"
+ },
+ {
+  "action": "fade_in",
+  "who": "abraham",
+  "rt": 0.2,
+  "x": -7.6
+ },
+ {
+  "action": "fade_in",
+  "who": "shepard",
+  "rt": 0.2,
+  "x": -9.2,
+  "pose": "dog_standing"
+ },
+ {
+  "action": "turn",
+  "who": "shepard",
+  "pose": "dog_standing"
+ },
+ {
+  "action": "parallel",
+  "id": "s02_enters",
+  "frames": 27,
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "abraham",
+    "x": -1.2,
+    "frames": 24
+   },
+   {
+    "action": "trot_to",
+    "who": "shepard",
+    "x": 5.3,
+    "at": 2,
+    "frames": 25
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s02_shepard_intro (3 steps): Abraham enters without knocking, the satchel over his shoulder and the s"
+ },
+ {
+  "action": "turn",
+  "who": "shepard",
+  "pose": "dog_standing_left"
+ },
+ {
+  "action": "morph",
+  "who": "shepard",
+  "pose": "dog_sitting",
+  "frames": 4
  },
  {
   "action": "perform",
@@ -260,28 +305,6 @@
     "cycles": 3,
     "frames": 18,
     "phase": "action"
-   }
-  ]
- },
- {
-  "_comment": "# CUE s02_abraham_enters (2 steps): Abraham enters without knocking, a satchel over his shoulder and the scr"
- },
- {
-  "action": "fade_in",
-  "who": "abraham",
-  "rt": 0.2,
-  "x": -7.6
- },
- {
-  "action": "parallel",
-  "id": "s02_enters",
-  "frames": 27,
-  "do": [
-   {
-    "action": "walk_to",
-    "who": "abraham",
-    "x": -1.2,
-    "frames": 24
    }
   ]
  },
@@ -330,60 +353,6 @@
     "until": "recovery"
    }
   ]
- },
- {
-  "_comment": "# CUE s02_holds_out_shepard (1 step): Isaac turns and sweeps both hands toward Shepard, like a ring announcer."
- },
- {
-  "action": "perform",
-  "id": "s02_presents",
-  "phases": {
-   "anticipation": 4,
-   "action": 6,
-   "reaction": 12
-  },
-  "do": [
-   {
-    "phase": "anticipation",
-    "action": "turn",
-    "who": "isaac",
-    "pose": "standing_side",
-    "until": "anticipation"
-   },
-   {
-    "phase": "action",
-    "action": "morph",
-    "who": "isaac",
-    "pose": "palms_up",
-    "until": "action"
-   },
-   {
-    "action": "morph",
-    "who": "shepard",
-    "pose": "dog_standing",
-    "frames": 4,
-    "phase": "action"
-   },
-   {
-    "action": "wag",
-    "who": "shepard",
-    "cycles": 2,
-    "frames": 12,
-    "phase": "reaction"
-   }
-  ]
- },
- {
-  "_comment": "# CUE s02_this_is_shep (1 step): And look -- this is Shep--"
- },
- {
-  "action": "say",
-  "who": "isaac",
-  "text": "And look -- this is Shep--",
-  "side": "right",
-  "frames": 22,
-  "frames_in": 3,
-  "frames_out": 0
  },
  {
   "_comment": "# CUE s02_must_talk (1 step): I've been working on the Torah. Isaac, we must talk."
@@ -439,40 +408,6 @@
     "who": "abraham",
     "pose": "standing_side",
     "until": "recovery"
-   }
-  ]
- },
- {
-  "_comment": "# CUE s02_sets_shepard_down (1 step): Isaac drops his hands. Shepard sits back down."
- },
- {
-  "action": "perform",
-  "id": "s02_isaac_drops_hands",
-  "phases": {
-   "action": 6,
-   "reaction": 4
-  },
-  "do": [
-   {
-    "phase": "action",
-    "action": "morph",
-    "who": "isaac",
-    "pose": "standing_front",
-    "until": "action"
-   },
-   {
-    "action": "morph",
-    "who": "shepard",
-    "pose": "dog_sitting",
-    "frames": 4,
-    "phase": "action"
-   },
-   {
-    "action": "face",
-    "who": "shepard",
-    "frames": 3,
-    "ears": "back",
-    "phase": "reaction"
    }
   ]
  },
@@ -662,6 +597,40 @@
     "action": "wait",
     "until": "reaction",
     "beat": "stares"
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s02_shepard_say_what (1 step): Say what?"
+ },
+ {
+  "action": "perform",
+  "id": "s02_shepard_say_what",
+  "phases": {
+   "action": 16
+  },
+  "do": [
+   {
+    "phase": "action",
+    "action": "face",
+    "who": "shepard",
+    "frames": 3,
+    "ears": "up",
+    "look": [
+     -0.6,
+     0.5
+    ]
+   },
+   {
+    "phase": "action",
+    "action": "say",
+    "who": "shepard",
+    "text": "Say what?",
+    "frames": 16,
+    "frames_in": 3,
+    "frames_out": 3,
+    "side": "right",
+    "bubble_scale": 0.6
    }
   ]
  },
@@ -864,6 +833,36 @@
     "action": "wait",
     "until": "reaction",
     "beat": "cover_hold"
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s02_shepard_rock_star (1 step): My master, the rock star! Or something."
+ },
+ {
+  "action": "perform",
+  "id": "s02_shepard_rock_star",
+  "phases": {
+   "action": 36
+  },
+  "do": [
+   {
+    "phase": "action",
+    "action": "say",
+    "who": "shepard",
+    "text": "My master, the rock star! Or something.",
+    "frames": 36,
+    "frames_in": 3,
+    "frames_out": 3,
+    "side": "right",
+    "bubble_scale": 0.6
+   },
+   {
+    "phase": "action",
+    "action": "wag",
+    "who": "shepard",
+    "cycles": 3,
+    "frames": 18
    }
   ]
  },

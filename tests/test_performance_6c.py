@@ -322,7 +322,8 @@ def test_every_cue_of_scenes_5_and_6_is_compiled():
                     if f"[[beat: {beat}]]" in ln)
         assert not line.isupper(), "an action line, not a character cue"
         assert routine in json.dumps(cues["cues"][beat]), beat
-    assert "screen_fade" in json.dumps(cues["cues"]["s06_banner"])
+    # (since Draft 5b the fade is its own cue, after Shepard's last line)
+    assert "screen_fade" in json.dumps(cues["cues"]["s06_fade_out"])
     # no prose left for the reader to stage
     for n in (5, 6):
         for a in json.loads((tt.PROJECT / f"scene{n}.json").read_text()):
@@ -927,7 +928,10 @@ def test_scene_6_the_hoist_and_the_final_image(scenes):
     for f in range(fc, fc + nc, 3):
         x, y, w, h = tt.prop_box(trace, scroll, f)
         assert dist((x, y), abe[f]["lwrist"]) < 0.05, "in his hand"
-    # the final image: both in frame with the banner before the fade
+    # (Draft 5b) they run on out of the frame; the last shot is
+    # Shepard's: "Guys? Dinner's the other way."  He trots off up the
+    # mountain head first (to the left, his head ahead of his tail), and
+    # the empty path fades to black
     fade = next(o for o in trace["overlays"] if o["kind"] == "card"
                 and o["initial"][2] > 14.0)
     ff = round(min(t for t, v, *_ in fade["visibility"] if v) * FPS)
@@ -935,8 +939,17 @@ def test_scene_6_the_hoist_and_the_final_image(scenes):
     c = _cam_at(trace, ff - 1)
     lo = c["center"][0] - c["width"] / 2
     for who in (isaac, abe):
-        assert min(p[0] for p in who[ff - 1].values()) > lo, \
-            "still in the frame when the fade begins"
+        assert max(p[0] for p in who[fc + nc - 1].values()) < lo, \
+            "gone up the mountain before Shepard's shot"
+    assert any("Dinner's the other way" in b["text"]
+               for b in trace["bubbles"])
+    shep = tt.figure_frames(trace, "shepard")
+    trot = next(e for e in trace["events"] if e.get("action") == "trot_to"
+                and e["params"].get("who") == "shepard"
+                and e["params"].get("x", 0) < -9)
+    for f in range(trot["frame"] + 2, trot["frame"] + trot["frames"] - 1):
+        assert shep[f]["head"][0] < shep[f]["tail"][0], \
+            ("head first", f)
     assert fade["colors"]["fill"].upper() == "#000000"
     assert fade["t1"] == pytest.approx(trace["duration"], abs=1e-3), \
         "faded out to the end"

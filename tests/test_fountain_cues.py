@@ -261,8 +261,10 @@ def test_a_project_scene_has_no_invented_props_or_cast(compiled):
         for a in f2p._walk_steps(scene):
             for k in ("prop", "on", "target"):
                 v = a.get(k)
-                if k == "target" and v in compiled["project"]["cast"]:
+                if k == "target" and isinstance(v, str) and \
+                        v in compiled["project"]["cast"]:
                     continue        # (a routine's target: a character)
+                # (a point's target may also be a place, [x, y])
                 if isinstance(v, str):      # (a prop, or a part of one)
                     assert v.split(".")[0] in \
                         compiled["project"]["props"], (sid, a)
@@ -465,7 +467,9 @@ def test_each_critical_insert_is_a_fitted_shot(traces):
         assert "nothing of" not in log, n
 
 
-CHARACTERS = ("abraham", "isaac")
+# (Shepard, and Nahor and Milcah of the cave shot in Scene 6, since
+# Draft 5b)
+CHARACTERS = ("abraham", "isaac", "shepard", "nahor", "milcah")
 
 
 def _fit_lines(log):

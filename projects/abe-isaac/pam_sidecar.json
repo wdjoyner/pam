@@ -110,9 +110,63 @@
           -1.95,
           0
         ],
-        "talk": false,
+        "talk": true,
         "shot_fit": true,
         "follow": true
+      },
+      "nahor": {
+        "figure_type": "human",
+        "build": "narrow",
+        "gender": "male",
+        "pose": "standing_front",
+        "scale": {
+          "sy": 0.22,
+          "sx": 0.22,
+          "anchor": "lankle"
+        },
+        "offset": [
+          3.25,
+          -4.8,
+          0
+        ],
+        "torso_color": "#6b4f2a",
+        "style": {
+          "head_label": "",
+          "edge_color": "#b07d48",
+          "edge_width": 4.0,
+          "node_color": "#a67c52",
+          "node_stroke": "#e0bc94",
+          "head_color": "#c69c6d",
+          "head_stroke": "#5a3b22",
+          "highlight_color": "#e0bc94"
+        }
+      },
+      "milcah": {
+        "figure_type": "human",
+        "build": "narrow",
+        "gender": "female",
+        "pose": "standing_front",
+        "scale": {
+          "sy": 0.22,
+          "sx": 0.22,
+          "anchor": "lankle"
+        },
+        "offset": [
+          5.15,
+          -4.8,
+          0
+        ],
+        "torso_color": "#7a3b5c",
+        "style": {
+          "head_label": "",
+          "edge_color": "#b07d48",
+          "edge_width": 4.0,
+          "node_color": "#a67c52",
+          "node_stroke": "#e0bc94",
+          "head_color": "#c69c6d",
+          "head_stroke": "#5a3b22",
+          "highlight_color": "#e0bc94"
+        }
       }
     }
   },

@@ -19,6 +19,70 @@
     "y": -2.6,
     "width": 0.5,
     "height": 0.45
+   },
+   "cave": {
+    "type": "hill",
+    "x": 4.2,
+    "y": -7.4,
+    "width": 4.6,
+    "height": 2.2,
+    "color": "#c9a86a"
+   },
+   "cave_mouth": {
+    "type": "hill",
+    "x": 4.2,
+    "y": -7.4,
+    "width": 1.0,
+    "height": 0.85,
+    "color": "#3b2f2a"
+   },
+   "luggage1": {
+    "type": "box",
+    "x": 5.75,
+    "y": -7.4,
+    "width": 0.42,
+    "height": 0.3,
+    "color": "#7a4a2a"
+   },
+   "luggage2": {
+    "type": "box",
+    "x": 5.75,
+    "y": -7.1,
+    "width": 0.38,
+    "height": 0.26,
+    "color": "#2f5d7a"
+   },
+   "luggage3": {
+    "type": "box",
+    "x": 5.75,
+    "y": -6.84,
+    "width": 0.36,
+    "height": 0.28,
+    "color": "#8a2f2f"
+   },
+   "luggage4": {
+    "type": "box",
+    "x": 5.75,
+    "y": -6.56,
+    "width": 0.32,
+    "height": 0.24,
+    "color": "#5a6b2f"
+   },
+   "luggage5": {
+    "type": "box",
+    "x": 5.75,
+    "y": -6.32,
+    "width": 0.28,
+    "height": 0.22,
+    "color": "#7a4a2a"
+   },
+   "luggage6": {
+    "type": "box",
+    "x": 5.75,
+    "y": -6.1,
+    "width": 0.24,
+    "height": 0.2,
+    "color": "#2f5d7a"
    }
   }
  },
@@ -42,6 +106,16 @@
   "rt": 0.2,
   "x": 3.5,
   "pose": "dog_lying"
+ },
+ {
+  "action": "fade_in",
+  "who": "nahor",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "milcah",
+  "rt": 0.2
  },
  {
   "_subscene_marker": "scene6_shot01",
@@ -764,7 +838,7 @@
   ]
  },
  {
-  "_comment": "# CUE s06_notices_shepard (3 steps): Shepard trots over and sits at Abraham's feet. Abraham looks down and, f"
+  "_comment": "# CUE s06_notices_shepard (3 steps): Abraham sits up and, for the first time, notices Shepard."
  },
  {
   "action": "trot_to",
@@ -1400,7 +1474,72 @@
   ]
  },
  {
+  "_comment": "# CUE s06_points_downhill (1 step): Isaac points down the path."
+ },
+ {
+  "action": "point",
+  "who": "isaac",
+  "target": [
+   7.0,
+   -3.4
+  ]
+ },
+ {
+  "_comment": "# CUE s06_homes_that_way (1 step): Home's that way."
+ },
+ {
+  "action": "perform",
+  "id": "s06_homes_that_way",
+  "phases": {
+   "action": 18
+  },
+  "do": [
+   {
+    "phase": "action",
+    "action": "say",
+    "who": "isaac",
+    "text": "Home's that way.",
+    "frames": 18,
+    "frames_in": 3,
+    "frames_out": 3,
+    "side": "right",
+    "bubble_scale": 0.7
+   }
+  ]
+ },
+ {
   "_subscene_marker": "scene6_shot06",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "cave+nahor+milcah",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.15
+  }
+ },
+ {
+  "_comment": "# CUE s06_cave_below (3 steps): Far below, at the foot of the mountain: the cave. Two tiny figures stand"
+ },
+ {
+  "action": "wait",
+  "frames": 6,
+  "beat": "cave_below"
+ },
+ {
+  "action": "wave",
+  "who": "milcah",
+  "cycles": 3,
+  "direction": "left"
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ },
+ {
+  "_subscene_marker": "scene6_shot07",
   "_shot_meta": {
    "framing": "wide",
    "subject": "ensemble",
@@ -1411,7 +1550,38 @@
   }
  },
  {
-  "_comment": "# CUE s06_quill_away (1 step): Abraham bolts up the mountain, away from home, the open scroll in his ha"
+  "_comment": "# CUE s06_i_know (1 step): I know."
+ },
+ {
+  "action": "perform",
+  "id": "s06_i_know",
+  "phases": {
+   "action": 14
+  },
+  "do": [
+   {
+    "phase": "action",
+    "action": "say",
+    "who": "abraham",
+    "text": "I know.",
+    "frames": 14,
+    "frames_in": 3,
+    "frames_out": 3,
+    "side": "left",
+    "bubble_scale": 0.75
+   },
+   {
+    "phase": "action",
+    "action": "react",
+    "who": "abraham",
+    "fragment": "nod",
+    "at": 3,
+    "frames": 6
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s06_quill_away (1 step): Abraham turns his back on the cave and bolts up the mountain, the open s"
  },
  {
   "action": "perform",
@@ -1444,7 +1614,7 @@
   ]
  },
  {
-  "_comment": "# CUE s06_bolts (1 step): Abraham bolts up the mountain, away from home, the open scroll in his ha"
+  "_comment": "# CUE s06_bolts (1 step): Abraham turns his back on the cave and bolts up the mountain, the open s"
  },
  {
   "action": "perform",
@@ -1480,7 +1650,7 @@
   ]
  },
  {
-  "_comment": "# CUE s06_hoists (1 step): Abraham bolts up the mountain, away from home, the open scroll in his ha"
+  "_comment": "# CUE s06_hoists (1 step): Abraham turns his back on the cave and bolts up the mountain, the open s"
  },
  {
   "action": "perform",
@@ -1525,9 +1695,6 @@
   ]
  },
  {
-  "_comment": "# CUE s06_shepard_races (0 steps): Abraham bolts up the mountain, away from home, the open scroll in his ha"
- },
- {
   "_comment": "# CUE s06_banner (1 step): The scroll trails behind them like a banner."
  },
  {
@@ -1546,29 +1713,167 @@
     "frames_grab": 0,
     "frames_lift": 0,
     "frames_carry": "action",
-    "x": -8.4,
+    "x": -12.5,
     "release": false,
     "beat": "runs_off"
-   },
-   {
-    "phase": "action",
-    "action": "screen_fade",
-    "at": 12,
-    "frames": 28,
-    "beat": "fade_out"
-   },
-   {
-    "action": "trot_to",
-    "who": "shepard",
-    "x": -8.6,
-    "phase": "action",
-    "at": 4,
-    "frames": 30,
-    "stride": 0.5
    }
   ]
  },
  {
-  "_comment": "# CUE s06_fade_out (0 steps): FADE OUT."
+  "_subscene_marker": "scene6_shot08",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "Shepard",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false
+  }
+ },
+ {
+  "_comment": "# CUE s06_shepard_stops (4 steps): Shepard starts after them, then stops. He looks down the path toward the"
+ },
+ {
+  "action": "morph",
+  "who": "shepard",
+  "pose": "dog_standing",
+  "frames": 3
+ },
+ {
+  "action": "turn",
+  "who": "shepard",
+  "pose": "dog_standing_left"
+ },
+ {
+  "action": "trot_to",
+  "who": "shepard",
+  "x": -3.2
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "_comment": "# CUE s06_shepard_looks_down (3 steps): Shepard starts after them, then stops. He looks down the path toward the"
+ },
+ {
+  "action": "turn",
+  "who": "shepard",
+  "pose": "dog_standing"
+ },
+ {
+  "action": "face",
+  "who": "shepard",
+  "frames": 3,
+  "look": [
+   0.6,
+   -0.4
+  ],
+  "ears": "up"
+ },
+ {
+  "action": "wait",
+  "frames": 10
+ },
+ {
+  "_comment": "# CUE s06_shepard_looks_up (3 steps): Shepard starts after them, then stops. He looks down the path toward the"
+ },
+ {
+  "action": "turn",
+  "who": "shepard",
+  "pose": "dog_standing_left"
+ },
+ {
+  "action": "face",
+  "who": "shepard",
+  "frames": 3,
+  "look": [
+   -0.6,
+   0.5
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 8
+ },
+ {
+  "_comment": "# CUE s06_dinner_other_way (1 step): Guys? Dinner's the other way."
+ },
+ {
+  "action": "perform",
+  "id": "s06_dinner_other_way",
+  "phases": {
+   "action": 30
+  },
+  "do": [
+   {
+    "phase": "action",
+    "action": "say",
+    "who": "shepard",
+    "text": "Guys? Dinner's the other way.",
+    "frames": 30,
+    "frames_in": 3,
+    "frames_out": 3,
+    "side": "right",
+    "bubble_scale": 0.6
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s06_shepard_sighs (3 steps): No answer. Shepard sighs and trots uphill after them."
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ },
+ {
+  "action": "face",
+  "who": "shepard",
+  "frames": 4,
+  "ears": "back",
+  "look": [
+   -0.3,
+   -0.4
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ },
+ {
+  "_comment": "# CUE s06_shepard_follows_uphill (2 steps): No answer. Shepard sighs and trots uphill after them."
+ },
+ {
+  "action": "face",
+  "who": "shepard",
+  "frames": 3,
+  "ears": "up",
+  "look": [
+   -0.6,
+   0.2
+  ]
+ },
+ {
+  "action": "trot_to",
+  "who": "shepard",
+  "x": -9.4
+ },
+ {
+  "_comment": "# CUE s06_fade_out (1 step): FADE OUT."
+ },
+ {
+  "action": "perform",
+  "id": "s06_fade_out",
+  "phases": {
+   "action": 28
+  },
+  "do": [
+   {
+    "phase": "action",
+    "action": "screen_fade",
+    "frames": 28,
+    "beat": "fade_out"
+   }
+  ]
  }
 ]

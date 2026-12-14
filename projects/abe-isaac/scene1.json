@@ -6,19 +6,6 @@
   "_comment": "# SCENE: EXT. DESERT - OUTSIDE ABRAHAM'S CAVE - DAY"
  },
  {
-  "_subscene_marker": "scene1_shot01",
-  "_shot_meta": {
-   "framing": "medium",
-   "subject": "Abraham",
-   "move": "static",
-   "transition": "cut",
-   "lighting": null,
-   "freeform": false,
-   "fit": "bounds",
-   "margin": 0.2
-  }
- },
- {
   "action": "set_background",
   "color": "#a9c8e6"
  },
@@ -39,10 +26,217 @@
   "action": "fade_in",
   "who": "abraham",
   "rt": 0.2,
-  "pose": "sit_write"
+  "x": -7.6,
+  "pose": "standing_side"
  },
  {
-  "_comment": "# CUE s01_takes_quill (1 step): ABRAHAM (50s), a small, serious man with a scholar's posture, in sandals"
+  "action": "fade_in",
+  "who": "shepard",
+  "rt": 0.2,
+  "x": -9.6,
+  "pose": "dog_standing"
+ },
+ {
+  "action": "turn",
+  "who": "shepard",
+  "pose": "dog_standing"
+ },
+ {
+  "_subscene_marker": "scene1_shot01",
+  "_shot_meta": {
+   "framing": "wide",
+   "subject": "ensemble",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false
+  }
+ },
+ {
+  "_comment": "# CUE s01_walks (1 step): ABRAHAM (50s), a small, serious man with a scholar's posture, in sandals"
+ },
+ {
+  "action": "parallel",
+  "id": "s01_walk_in",
+  "frames": 36,
+  "do": [
+   {
+    "action": "walk_to",
+    "who": "abraham",
+    "x": -1.2,
+    "frames": 36
+   },
+   {
+    "action": "trot_to",
+    "who": "shepard",
+    "x": -4.0,
+    "at": 2,
+    "frames": 34
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s01_shepard_follows (1 step): A few paces behind him trots SHEPARD, a sheepdog puppy: small, white, an"
+ },
+ {
+  "action": "perform",
+  "id": "s01_shepard_follows",
+  "phases": {
+   "action": 9
+  },
+  "do": [
+   {
+    "phase": "action",
+    "action": "face",
+    "who": "shepard",
+    "frames": 3,
+    "look": [
+     0.4,
+     -0.7
+    ]
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene1_shot02",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Shepard+Abraham",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.12
+  }
+ },
+ {
+  "_comment": "# CUE s01_dinner_time (1 step): It's dinnertime. I just have that feeling in my gut. Or are those hunger"
+ },
+ {
+  "action": "perform",
+  "id": "s01_dinner_time",
+  "phases": {
+   "action": 44
+  },
+  "do": [
+   {
+    "phase": "action",
+    "action": "face",
+    "who": "shepard",
+    "frames": 3,
+    "look": [
+     0.3,
+     0.4
+    ],
+    "ears": "up"
+   },
+   {
+    "phase": "action",
+    "action": "say",
+    "who": "shepard",
+    "text": "It's dinnertime. I just have that feeling in my gut.",
+    "frames": 44,
+    "frames_in": 3,
+    "frames_out": 3,
+    "side": "right",
+    "bubble_scale": 0.6
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s01_hunger_pangs (1 step): It's dinnertime. I just have that feeling in my gut. Or are those hunger"
+ },
+ {
+  "action": "perform",
+  "id": "s01_hunger_pangs",
+  "phases": {
+   "anticipation": 8,
+   "action": 30
+  },
+  "do": [
+   {
+    "phase": "anticipation",
+    "action": "face",
+    "who": "shepard",
+    "frames": 3,
+    "look": [
+     0.5,
+     -0.6
+    ]
+   },
+   {
+    "phase": "action",
+    "action": "face",
+    "who": "shepard",
+    "frames": 3,
+    "look": [
+     0.0,
+     0.5
+    ]
+   },
+   {
+    "phase": "action",
+    "action": "say",
+    "who": "shepard",
+    "text": "Or are those hunger pangs?",
+    "frames": 30,
+    "frames_in": 3,
+    "frames_out": 3,
+    "side": "right",
+    "bubble_scale": 0.6
+   }
+  ]
+ },
+ {
+  "_subscene_marker": "scene1_shot03",
+  "_shot_meta": {
+   "framing": "medium",
+   "subject": "Abraham",
+   "move": "static",
+   "transition": "cut",
+   "lighting": null,
+   "freeform": false,
+   "fit": "bounds",
+   "margin": 0.2
+  }
+ },
+ {
+  "_comment": "# CUE s01_stops (1 step): Abraham stops at a flat rock beside the cave entrance, spreads the scrol"
+ },
+ {
+  "action": "perform",
+  "id": "s01_stops",
+  "phases": {
+   "action": 10
+  },
+  "do": [
+   {
+    "phase": "action",
+    "action": "morph",
+    "who": "abraham",
+    "pose": "sitting_down",
+    "frames": 6
+   },
+   {
+    "phase": "action",
+    "action": "morph",
+    "who": "abraham",
+    "pose": "sit_write",
+    "at": 6,
+    "until": "action"
+   },
+   {
+    "phase": "action",
+    "action": "morph",
+    "who": "shepard",
+    "pose": "dog_sitting",
+    "frames": 4
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s01_takes_quill (1 step): Abraham stops at a flat rock beside the cave entrance, spreads the scrol"
  },
  {
   "action": "perform",
@@ -96,7 +290,7 @@
   ]
  },
  {
-  "_comment": "# CUE s01_writes (1 step): ABRAHAM (50s), a small, serious man with a scholar's posture, in sandals"
+  "_comment": "# CUE s01_writes (1 step): Abraham stops at a flat rock beside the cave entrance, spreads the scrol"
  },
  {
   "action": "perform",
@@ -151,7 +345,7 @@
   ]
  },
  {
-  "_subscene_marker": "scene1_shot02",
+  "_subscene_marker": "scene1_shot04",
   "_shot_meta": {
    "framing": "insert",
    "subject": "scroll",
@@ -171,7 +365,7 @@
   "beat": "insert"
  },
  {
-  "_subscene_marker": "scene1_shot03",
+  "_subscene_marker": "scene1_shot05",
   "_shot_meta": {
    "framing": "medium",
    "subject": "Abraham",
@@ -218,7 +412,7 @@
   ]
  },
  {
-  "_subscene_marker": "scene1_shot04",
+  "_subscene_marker": "scene1_shot06",
   "_shot_meta": {
    "framing": "insert",
    "subject": "scroll",
@@ -284,7 +478,7 @@
   ]
  },
  {
-  "_subscene_marker": "scene1_shot05",
+  "_subscene_marker": "scene1_shot07",
   "_shot_meta": {
    "framing": "medium",
    "subject": "Abraham",
@@ -297,7 +491,38 @@
   }
  },
  {
-  "_comment": "# CUE s01_thud (1 step): From inside the cave: a tremendous THUD. He rolls up the scroll and tuck"
+  "_comment": "# CUE s01_see_isaac (1 step): I need to see Isaac about this."
+ },
+ {
+  "action": "perform",
+  "id": "s01_see_isaac",
+  "phases": {
+   "action": 30
+  },
+  "do": [
+   {
+    "phase": "action",
+    "action": "say",
+    "who": "abraham",
+    "text": "I need to see Isaac about this.",
+    "frames": 30,
+    "frames_in": 3,
+    "frames_out": 3,
+    "side": "right",
+    "bubble_scale": 0.75
+   },
+   {
+    "phase": "action",
+    "action": "react",
+    "who": "abraham",
+    "fragment": "nod",
+    "at": 10,
+    "frames": 6
+   }
+  ]
+ },
+ {
+  "_comment": "# CUE s01_thud (1 step): From inside the cave: a tremendous THUD. He rolls up the scroll, tucks i"
  },
  {
   "action": "perform",
@@ -388,9 +613,51 @@
   ]
  },
  {
+  "_comment": "# CUE s01_enters (1 step): From inside the cave: a tremendous THUD. He rolls up the scroll, tucks i"
+ },
+ {
+  "action": "parallel",
+  "id": "s01_into_cave",
+  "frames": 36,
+  "do": [
+   {
+    "action": "morph",
+    "who": "abraham",
+    "pose": "standing_side",
+    "frames": 6
+   },
+   {
+    "action": "walk_to",
+    "who": "abraham",
+    "x": 8.2,
+    "at": 6,
+    "frames": 28
+   },
+   {
+    "action": "morph",
+    "who": "shepard",
+    "pose": "dog_standing",
+    "at": 8,
+    "frames": 3
+   },
+   {
+    "action": "trot_to",
+    "who": "shepard",
+    "x": 8.4,
+    "at": 11,
+    "frames": 24
+   }
+  ]
+ },
+ {
   "action": "wait",
   "frames": 6,
   "beat": "s01_end_hold"
+ },
+ {
+  "action": "fade_out",
+  "who": "shepard",
+  "rt": 0.2
  },
  {
   "action": "fade_out",

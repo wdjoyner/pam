@@ -176,23 +176,30 @@ Isaac on top, in front of the altar. The prop transitions of both
 scenes are the Milestone 4 steps, in the same order: the ledger is
 unchanged.
 
-## Shepard (Draft 5)
+## Shepard (Draft 5b)
 
 Draft 5 of the script (writing-guides pull request #45, replacing the
 Draft 4 of Dec 11) gives Isaac a new dog: Shepard, a sheepdog puppy who
-looks like a lamb. He does not speak; he watches Isaac and follows him,
-and Abraham never looks at him until the top of the mountain. He is a
-new quadruped build, `sheepdog` in `library/builds/quadrupeds.json`
-(white, woolly, floppy ears, a short tail), cast at scale 0.45 with
-follow-through on his ears and tail.
+looks like a lamb. Draft 5b (the same pull request) opens the film on
+him following Abraham home, lets him talk to himself (no human hears
+him: the cast key `talk` is now `true`, so his mouth moves), and ends on
+him, left behind: "Guys? Dinner's the other way." Abraham never looks at
+him until the top of the mountain. He is a quadruped build, `sheepdog`
+in `library/builds/quadrupeds.json` (white, woolly, floppy ears, a short
+tail), cast at scale 0.45 with follow-through on his ears and tail.
 
 | Beat | What is acted |
 |---|---|
-| `s02_shepard_intro` | sitting right of the barbell (fades in there), he looks up at Isaac and wags |
-| `s02_holds_out_shepard`, `s02_this_is_shep` | Isaac turns and presents him with both hands (`palms_up`); he stands and wags; "And look -- this is Shep--" is cut off by Abraham's next line |
-| `s02_sets_shepard_down` | Isaac drops his hands; Shepard sits, ears back |
+| `s01_walks`, `s01_shepard_follows` | Abraham walks in from the left reading the scroll and stops at his rock; Shepard trots a few paces behind, nose down |
+| `s01_dinner_time`, `s01_hunger_pangs` | "It's dinnertime. I just have that feeling in my gut." A sniff; "Or are those hunger pangs?" |
+| `s01_stops` | Abraham sits down on the rock to write; Shepard sits behind him |
+| `s01_see_isaac` | after the question mark: "I need to see Isaac about this." |
+| `s01_enters` | after the THUD, Abraham gets up and walks into the cave (off right); Shepard trots after him |
+| `s02_abraham_enters`, `s02_shepard_intro` | Shepard comes in at Abraham's heels, trots past Isaac, turns round and sits right of the barbell, looking up at Isaac and wagging; Abraham doesn't notice |
+| `s02_shepard_say_what`, `s02_shepard_rock_star` | "Say what?" (ears up); "My master, the rock star! Or something." (a wag) |
 | `s02_shepard_follows` | (in `s02_into_satchel`) he trots out after Isaac |
 | `s03_climb` ... `s03_catch_breath` | he trots a step behind Isaac and sits when they stop |
+| `s03_shepard_not_a_lamb` | "Just to be perfectly clear, I am not a lamb. I'm a sheepdog." (ears back) |
 | `s03_bounds_over_rock` | he hops the rock after Isaac (two `morph` steps with `dx`, `dy`) and trots to his feet |
 | `s03_shepard_pov` | a low point-of-view shot of Isaac (`FRAMING=pov`, `FROM=Shepard`) |
 | `s03_sets_down` | he trots off after Isaac |
@@ -200,14 +207,22 @@ follow-through on his ears and tail.
 | `s05_blade` | he flattens himself (`dog_lying`), ears back |
 | `s06_rope_snaps` | he trots to the altar and wags at the pile |
 | `s06_notices_shepard` ... `s06_ocean_city` | he trots round to Abraham's feet and sits; Abraham turns and starts; "What about sacrificing the lamb?" with a point down at him (he wags); "No, Shepard's a dog..."; "When God talks, Abraham listens."; "Cool. So... Ocean City Friday?" |
-| `s06_shepard_races` | (in `s06_banner`) he races off after Isaac |
+| `s06_points_downhill`, `s06_homes_that_way` | Isaac points down the path (`point`): "Home's that way." |
+| `s06_cave_below` | a cut to the cave far below: Uncle Nahor and Aunt Milcah (two tiny figures, new in the cast) by a tall stack of luggage; Milcah waves |
+| `s06_i_know` | "I know." Then he bolts uphill and Isaac carries him off (`s06_bolts`, `s06_hoists`, `s06_banner`) |
+| `s06_shepard_stops` ... `s06_shepard_follows_uphill` | on a wide shot, Shepard starts after them and stops; turns and looks back down toward home; turns back up the path; "Guys? Dinner's the other way."; no answer, ears down; he trots off up the mountain, head first; then the fade (`s06_fade_out`) |
 
-The fitted wide shot of Scene 5 and the second of Scene 6 include him in
-their `SUBJECT`. The first of Scene 6 does not: he lies still there, and
-framing him would push Abraham's bubbles out of the frame.
+Shepard turns before every trot, so he always goes head first (the
+earlier Scene 6 sent him up the mountain still facing the altar, so he
+ran backward). The fitted wide shot of Scene 5 and the second of Scene 6
+include him in their `SUBJECT`. The first of Scene 6 does not: he lies
+still there, and framing him would push Abraham's bubbles out of the
+frame. The cave, its mouth and the luggage are Scene 6 props (`hill`
+and `box`) placed below the mountain (y = -7.4), out of every other
+shot; the cave shot is fitted to `cave+nahor+milcah`.
 `s03_nose_in_scroll` (Abraham reading as he walks) has an empty cue.
-Shepard is a character, not a prop, so the continuity ledger is
-unchanged; each scene places him with a `fade_in` in its `before` list.
+Shepard, Nahor and Milcah are characters, not props, so the continuity
+ledger is unchanged; each scene places them with a `fade_in`.
 
 ## How the scenes are compiled
 
