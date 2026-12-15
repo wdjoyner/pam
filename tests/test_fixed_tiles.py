@@ -112,13 +112,14 @@ def test_chrome_must_be_true_or_false():
 
 
 def test_the_validator_knows_the_new_keys():
+    """Neither an error nor a warning: the declaration's windows and a
+    window step may both use 'tile', and a declaration 'chrome'."""
     steps = [{"action": "meeting_grid", "id": "g", "windows": {
                   "a": {"strip": [0, 8], "tile": ROOM, "chrome": False}}},
              {"action": "window", "id": "a", "join": True},
              {"action": "window", "id": "a", "tile": STRIP, "frames": 4}]
-    errors = [p for p in V.validate(steps) if p.level == V.ERROR] \
-        if hasattr(V, "validate") else []
-    assert not errors
+    found = V.validate_actions(steps).findings
+    assert [f.format() for f in found] == []
 
 
 # ── index cards ─────────────────────────────────────────────────────────
