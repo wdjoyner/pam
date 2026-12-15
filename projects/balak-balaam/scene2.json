@@ -1099,7 +1099,7 @@
  {
   "action": "say",
   "who": "balak",
-  "text": "Balaam. I want to curse all my rivals.",
+  "text": "Balaam. I want to curse my rival Jacob.",
   "side": "right",
   "hold": 1.44,
   "bubble_scale": 0.5
@@ -1115,9 +1115,9 @@
  {
   "action": "say",
   "who": "balak",
-  "text": "I want you to curse my rivals like you did with Sihon.",
+  "text": "I want you to curse Jacob like you did with Sihon.",
   "side": "right",
-  "hold": 2.16,
+  "hold": 1.98,
   "bubble_scale": 0.5
  },
  {
@@ -1139,9 +1139,9 @@
  {
   "action": "say",
   "who": "balaam",
-  "text": "Yes, of course I can curse your rivals.",
+  "text": "Yes your highness, with God's permission.",
   "side": "left",
-  "hold": 1.44,
+  "hold": 1.08,
   "bubble_scale": 0.5
  },
  {

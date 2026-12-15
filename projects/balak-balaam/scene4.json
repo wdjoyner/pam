@@ -604,9 +604,9 @@
  {
   "action": "say",
   "who": "balak",
-  "text": "did God curse my rival to hell and damnation?",
+  "text": "did God curse my rival Jacob to hell and damnation?",
   "side": "right",
-  "hold": 1.62,
+  "hold": 1.8,
   "bubble_scale": 0.5
  },
  {
