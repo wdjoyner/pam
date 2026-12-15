@@ -1426,6 +1426,92 @@ Balaam*, five scenes, every beat cued.  Two things were added for it:
 
 Prompts (`prompts.json`) are not written in project mode.
 
+### Voiced dialogue: line notes and line audio
+
+*Dec 2026.*  A **line note** gives a line of dialogue a stable
+identifier, the way a beat note names an element:
+
+```fountain
+EVE
+Twenty cards. [[line: s01.b01.l02]]
+```
+
+The identifier follows the rule of a beat identifier.  On its own a line
+note does nothing.  A project whose `project.json` names a **line-audio
+file** voices every line that has one:
+
+```json
+{"source": "source/script.fountain", "cues": "cues/animation_cues.json",
+ "sidecar": "pam_sidecar.json", "line_audio": "line_audio.json",
+ "scenes": ["scene1.json", "scene2.json"]}
+```
+
+```json
+{"line_audio_format": 1,
+ "fps": 15,
+ "lines": {"s01.b01.l02": {"audio": "audio/s01.b01.l02.wav",
+                           "frames": 47, "pause_before": 5}}}
+```
+
+- `audio` is the recorded clip, relative to the line-audio file.
+- `frames` is its length in base frames (15 a second), rounded up, so the
+  line is never cut short or sped up.
+- `pause_before` (default 0) is the silence before the line, in base
+  frames.
+
+A line of dialogue with a line note and an entry in the file compiles to:
+
+1. its parentheticals, as before;
+2. a `wait` of `pause_before` frames, when it is not 0;
+3. **one** `say` for the whole line (not one per sentence), with
+   `frames` from the entry and the clip as its sound (`sfx`, with
+   `"sfx_trigger": "start"`), the path written relative to the scene
+   files' folder, where the player looks for sounds.
+
+The scene's `say` defaults (`side`) and the shot's `BUBBLE` apply as to
+any line.  A line whose note has no entry compiles as before.  The file
+is made by whatever makes the voices: a text-to-speech script, or a
+recording session.  PAM only reads it.
+
+**A cued beat on a line wins**, as always: the cue's steps replace the
+line.  To keep the recorded audio, the cue speaks the line with a `say`
+step that names it:
+
+```json
+"s03.b04": [{"action": "say", "who": "adam",
+             "text": "Only if the desk is otherwise empty.",
+             "line": "s03.b04.l01"},
+            {"action": "wait", "frames": 15}]
+```
+
+The compiler gives that step the line's `frames` and sound and removes
+`"line"`.
+
+The report gains a **Lines** section (`--warnings-json`: the same keys
+beside the cue report's):
+
+| Key | What it lists |
+|---|---|
+| `lines_voiced` | every line given its audio, and by what (`line`, or the cue that speaks it) |
+| `lines_without_audio` | line notes the line-audio file has no entry for (compiled as before) |
+| `orphaned_line_audio` | entries for lines that are not in the screenplay |
+| `duplicate_lines` | line identifiers used more than once |
+| `invalid_lines` | `[[line: ...]]` notes whose value is not an identifier |
+| `misplaced_lines` | line notes next to no line of dialogue (dual dialogue included) |
+| `unvoiced_cued_lines` | lines in a cued beat whose cue does not speak them with `"line"` |
+
+Everything but `lines_voiced` makes `--check` fail, as the cue report's
+findings do, so `pam-review` will not render a film whose voices have
+gone out of step with its script.  When the clips change, recompile: a
+new `frames` makes the scene files out of date.
+
+**Joining voiced scenes.**  `pam_markers.py` (and so `pam-review`) pads
+each scene's sound with silence to the length of its picture before
+joining the scenes, and builds the film's sound as one track.  Before,
+the scenes' sound tracks were copied end to end, and a voiced film drifted
+out of sync by the gap at the end of every scene whose sound ended before
+its picture (about a third of a second a scene).
+
 ---
 
 ## 14. Complete example
@@ -1514,6 +1600,22 @@ repeating the full `CHARACTER` annotation.
 ---
 
 ## 15. Changelog
+
+### Voiced dialogue (PAM 1.0.1, Dec 2026)
+
+- **Line notes and line audio** (section 13, "Voiced dialogue"): in a
+  project with a `line_audio` file, a line of dialogue with a
+  `[[line: id]]` note compiles to one `say` as long as its recorded clip,
+  with the clip as its sound; a cue speaks a line with its audio with
+  `"line"`.  Without a `line_audio` file nothing changes.
+- **Back-to-back speeches by one character.**  The compiler's place in
+  the raw script now moves past each speech it compiles.  Before, a
+  second speech right after the first by the same character found the
+  first one's cue line again, and a beat or line note on the second
+  speech was reported as misplaced.  No screenplay in the repository
+  compiles differently.
+- **pam_markers.py** pads each scene's sound to its picture when it joins
+  scenes, so voiced films stay in sync.
 
 ### Phase C7b (PAM 1.0.1)
 

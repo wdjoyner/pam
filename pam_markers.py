@@ -80,6 +80,40 @@ def probe(path) -> dict:
                          for s in info["streams"])}
 
 
+def soundtrack(scenes: list, fps: float, path: Path):
+    """The film's sound as one WAV (``None`` when no scene has sound).
+
+    Each scene's sound is padded with silence, or cut, to exactly the
+    length of its picture (its frames at *fps*); a scene with no sound
+    is silence of that length.  Joining the scenes' own sound tracks end
+    to end would let the sound run ahead of the picture at every scene
+    whose sound ends before its picture does, and voiced dialogue would
+    drift out of sync over a film."""
+    if not any(s["info"].get("audio") for s in scenes):
+        return None
+    inputs, chains, labels = [], [], []
+    k = 0
+    for i, sc in enumerate(scenes):
+        dur = sc["frames"] / fps
+        if sc["info"].get("audio"):
+            inputs += ["-i", str(sc["path"])]
+            chains.append(f"[{k}:a]aresample=48000,aformat=sample_fmts=s16:"
+                          f"channel_layouts=stereo,apad,"
+                          f"atrim=duration={dur:.6f},asetpts=N/SR/TB[a{i}]")
+            k += 1
+        else:
+            chains.append(f"anullsrc=r=48000:cl=stereo,"
+                          f"atrim=duration={dur:.6f},aformat=sample_fmts=s16,"
+                          f"asetpts=N/SR/TB[a{i}]")
+        labels.append(f"[a{i}]")
+    graph = ";".join(chains) + ";" + "".join(labels) \
+        + f"concat=n={len(scenes)}:v=0:a=1[a]"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs,
+                    "-filter_complex", graph, "-map", "[a]",
+                    "-c:a", "pcm_s16le", str(path)], check=True)
+    return path
+
+
 # ── the film's markers ──────────────────────────────────────────────────
 
 def scene_title(name: str) -> str:
@@ -602,12 +636,17 @@ def main(argv=None) -> int:
         meta.write_text(ffmetadata(marks, total, fps, title))
         subs = out.with_suffix(".srt")
         subs.write_text(srt(spans, fps))
+        sound = soundtrack(scenes, fps, tmp / "soundtrack.wav")
+        audio_in = ["-i", str(sound)] if sound else []
+        audio_map = (["-map", "3:a", "-c:a", "aac", "-b:a", "192k"]
+                     if sound else [])
         subprocess.run(
             ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
              "-i", str(lst), "-f", "ffmetadata", "-i", str(meta),
-             "-i", str(subs), "-map", "0:v", "-map", "0:a?", "-map", "2:s",
+             "-i", str(subs), *audio_in, "-map", "0:v", "-map", "2:s",
+             *audio_map,
              "-map_metadata", "1", "-map_chapters", "1",
-             "-c:v", "copy", "-c:a", "copy", "-c:s", "mov_text",
+             "-c:v", "copy", "-c:s", "mov_text",
              "-metadata:s:s:0", "language=eng",
              "-metadata:s:s:0", "handler_name=PAM markers",
              str(out)], check=True)

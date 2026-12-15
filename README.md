@@ -545,6 +545,8 @@ Options:
 3. **Renders each scene** (`scene1.json`, `scene2.json`, ... until there is no next one) with `PAM_MARKERS=1`, which records the frame of every scene, shot, beat and line of dialogue.
 4. **Joins the scenes** with `pam_markers.py`, which writes the film, the review video, a Final Cut Pro timeline and subtitles.
 
+A project can be **voiced**: if its `project.json` names a line-audio file (`"line_audio"`), every line of dialogue with a `[[line: id]]` note plays its recorded clip and lasts exactly as long as it, and the joined film keeps the sound in sync with the picture from the first scene to the last. The file lists each line's clip, its length in frames and the pause before it; see "Voiced dialogue" in section 13 of the [Fountain+ manual](fountain2pam-manual.md). The project's scene files and the clips must agree, so step 1 also stops when a line has no clip or a clip has no line.
+
 Each step is announced before it starts (`pam-review: step 3 of 4: rendering scene 2 of 6`). The script stops at the first step that fails, says which step it was (`pam-review: STOPPED: step 4: ...`) and goes no further; it never skips a step and carries on. It ends with `pam-review: done` and a listing of the five files only when all five were written by this run. Before the long render starts it checks that everything it will need is there (`python3`, `manim`, `pdflatex`, `ffmpeg`, fountain2latex), and after each render that the scene's video and its markers file exist.
 
 ### What you get
