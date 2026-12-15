@@ -489,7 +489,8 @@ def _deal(step, st, P, problems, fr, who, prop, hand, me, world, walk_to,
             return
         card = "?"
     ctype = M._ptype(world, card)
-    if ctype is not None and ctype not in ("card", "playing_card"):
+    if ctype is not None and ctype not in ("card", "playing_card",
+                                           "index_card"):
         problems.append(f"'{card}' (a {ctype}) is not a card")
     for k in ("face_up",):
         if k in step and not isinstance(step[k], bool):
