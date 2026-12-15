@@ -2658,6 +2658,31 @@ A step may carry several of these. It also takes the usual sound keys (`sfx` ...
 
 All three steps can be steps of a timed `parallel` block (with `at`).
 
+### A window of its own shape (Dec 2026)
+
+A window may be given a **fixed tile**, `"tile": [cx, cy, w, h]` in frame units (the frame is 128/9 wide and 8 high, centered on the origin). It is drawn there whenever it is shown, whatever else is shown, and its camera takes the tile's shape: a strip along the foot of the frame sees a strip of the stage, as wide as its camera's `width` and as high as that width over the tile's width over its height. The windows without one share the automatic layout, as before. `"chrome": false` leaves off a window's border and label, for a picture in the picture rather than a call.
+
+A film can show a room and, below it, a desktop seen from above: the room is one strip of the stage and the desktop (a board with the cards on it, drawn flat) another, far to the side:
+
+```json
+{"action": "meeting_grid", "id": "view", "background": "#14161a", "windows": {
+  "room":    {"strip": [-8, 20], "camera": {"x": 0.6, "y": -0.75, "width": 12.6},
+              "tile": [0, 1.3, 14.2222, 5.4], "chrome": false},
+  "desktop": {"strip": [22, 38], "camera": {"x": 30, "y": 0, "width": 11.2},
+              "tile": [0, -2.7, 14.2222, 2.6], "chrome": false}}}
+{"action": "window", "id": "room", "join": true, "frames": 0}
+{"action": "window", "id": "desktop", "join": true, "frames": 6}
+```
+
+A `window` step's **`tile`** moves a window's tile over `frames` (0: a cut), so the room can grow to the whole frame when the desktop leaves:
+
+```json
+{"action": "window", "id": "desktop", "leave": true}
+{"action": "window", "id": "room", "tile": [0, 0, 14.2222, 8], "frames": 6}
+```
+
+Tiles may overlap; a window later in the grid's order is drawn over one earlier. `trace2blender.py` draws a window's opening at 16:9, so a window of another shape is for the Manim player for now.
+
 ### Shots on a grid
 
 While a grid is open, a `CAMERA` note of the screenplay (a `_subscene_marker`) chooses the windows instead of moving the main camera:
@@ -2894,6 +2919,8 @@ Places on the board are fractions of its width and height from its center (`x` t
 **`pointer`**: a stick lying along x, a `handle` (its grip) on the left and a `tip` on the right; `length` (1.2), `color`. Picked up, given and put down as any rigid prop.
 
 **`card`** (also `playing_card`): `rank` (`A`, `2` ... `10`, `J`, `Q`, `K`, or any short text) and `suit` (`hearts`, `diamonds`, `clubs`, `spades`, or none). The display's **`face`** is 1 face up, 0 face down (the default). `size` (1: 0.30 by 0.42), `color` (of its back). The suit marks are drawn shapes, not letters of a font.
+
+**`index_card`** (Dec 2026): a card with **`words`** on its face instead of a rank and a suit: a string, wrapped at about `wrap` letters a line (12), or a list of lines, centered and sized to fit the face. Its display has `face`, as a playing card's, and **`mark`**, a mark in its top right corner once it is sorted: 1 a dot (`dot_color`, green), 2 a cross (`cross_color`, gray), 0 none (the default). The two marks differ in shape as well as in color. `deal` deals an index card as it deals a playing card. (A playing card has no `mark`: it is drawn and traced as before.)
 
 **`deck`**: a deck lying on `y`. The display's **`count`** is how many cards are left (`cards`: how many it starts with, 52); it is drawn as a thinner stack. The cards it deals are `card` props that wait in it, out of sight:
 

@@ -37,6 +37,14 @@ frame.
             When the set of shown windows changes, a window that was
             showing glides to its new tile and a new one pops in.
 
+A window may instead have a **fixed tile** of its own (``"tile"`` in
+``meeting_grid``; a ``window`` step's ``"tile"`` moves it): it is drawn
+there whenever it is shown, whatever else is shown, and its camera is
+the shape of its tile (a strip along the foot of the frame sees a strip
+of the stage).  Windows without one share the automatic layout.  A
+window with ``"chrome": false`` has no border and no label: a picture in
+the picture, not a call.
+
 A point *p* of the stage is drawn at ``to_screen``: the tile's center
 plus (p minus the camera's center) times the tile's width over the
 camera's width, and only inside the tile.
@@ -62,7 +70,7 @@ import math
 
 FRAME_W = 128.0 / 9.0       # Manim's frame: 14.22 wide,
 FRAME_H = 8.0               # 8 high, centered on the origin
-ASPECT = 16.0 / 9.0         # every tile and every window camera
+ASPECT = 16.0 / 9.0         # every automatic tile and its camera
 
 GRID_VERSION = 1
 
@@ -152,6 +160,13 @@ def _r(v, n=5):
 
 # ── the block ────────────────────────────────────────────────────────────
 
+def _is_tile(t):
+    return (isinstance(t, (list, tuple)) and len(t) == 4
+            and all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                    for v in t)
+            and t[2] > 0 and t[3] > 0)
+
+
 def problems(spec):
     """What is wrong with a ``meeting_grid`` step, as a list of
     messages (empty: nothing)."""
@@ -172,6 +187,12 @@ def problems(spec):
                        f"x0 < x1")
             continue
         strips.append((float(st[0]), float(st[1]), wid))
+        t = w.get("tile")
+        if t is not None and not _is_tile(t):
+            out.append(f"window '{wid}': 'tile' must be [cx, cy, w, h] in "
+                       f"frame units, with w and h above 0")
+        if "chrome" in w and not isinstance(w["chrome"], bool):
+            out.append(f"window '{wid}': 'chrome' must be true or false")
         cam = w.get("camera")
         if cam is not None:
             if (not isinstance(cam, dict)
@@ -226,6 +247,14 @@ def new_grid(spec, frame=0):
             "muted": [[int(frame), bool(w.get("muted", False))]],
             "captions": [],         # [{"f0", "f1", "text"}]
         }
+        # (Dec 2026) a fixed tile and its moves, and no chrome: written
+        # only for a window that has them, so a grid without them is the
+        # block it always was
+        if w.get("tile") is not None:
+            G["windows"][wid]["tile"] = {
+                "initial": [float(v) for v in w["tile"]], "moves": []}
+        if w.get("chrome") is False:
+            G["windows"][wid]["chrome"] = False
     return G
 
 
@@ -379,6 +408,30 @@ def move_camera(G, wid, f, to, frames=0):
     return new
 
 
+def fixed_tile(G, wid, f):
+    """Window *wid*'s own tile on frame *f* ([cx, cy, w, h]), or None
+    when it is laid out automatically."""
+    T = G["windows"][wid].get("tile")
+    if not T:
+        return None
+    return _moved(T["initial"], T["moves"], f)
+
+
+def move_tile(G, wid, f, to, frames=0):
+    """Window *wid*'s fixed tile goes to *to* ([cx, cy, w, h]) over
+    *frames* (0: a cut).  A window laid out automatically gets a fixed
+    tile from now on."""
+    W = G["windows"][wid]
+    cur = tile(G, wid, f) or fixed_tile(G, wid, f) or list(to)
+    if not W.get("tile"):
+        W["tile"] = {"initial": [_r(v) for v in cur], "moves": []}
+    frames = max(0, int(frames))
+    W["tile"]["moves"].append(
+        {"f0": int(f), "f1": int(f) + frames,
+         "from": [_r(v) for v in cur], "to": [_r(float(v)) for v in to]})
+    return list(to)
+
+
 def caption(G, wid, f, text, frames):
     W = G["windows"][wid]
     for c in W["captions"]:
@@ -472,7 +525,7 @@ def remove_lens(G, wid, f):
 # ── a step ───────────────────────────────────────────────────────────────
 
 WINDOW_KEYS = ("join", "leave", "video", "muted", "camera", "caption",
-               "lens", "word")
+               "lens", "word", "tile")
 GRID_KEYS = ("show", "banner", "mute_all", "close", "open")
 GRID_ACTIONS = ("meeting_grid", "window", "grid")
 
@@ -529,6 +582,9 @@ def step_problems(G, step):
                 or cam.get("width", 1) <= 0):
             out.append("'camera' must give numbers for any of 'x', 'y', "
                        "'width' (a positive width)")
+        if "tile" in step and not _is_tile(step["tile"]):
+            out.append("'tile' must be [cx, cy, w, h] in frame units, "
+                       "with w and h above 0")
         lens = step.get("lens")
         if lens not in (None, False) and not isinstance(lens, dict):
             out.append("'lens' must be a dict, or null to take the "
@@ -584,6 +640,8 @@ def apply_step(G, step, f):
             sound(G, wid, f, step["word"])
         if isinstance(step.get("camera"), dict):
             move_camera(G, wid, f, step["camera"], given or 0)
+        if step.get("tile") is not None:
+            move_tile(G, wid, f, step["tile"], given or 0)
         if "caption" in step:
             caption(G, wid, f, step["caption"], n)
         if "lens" in step:
@@ -644,11 +702,21 @@ def slots(n, G=None):
     return out
 
 
-def _target(G, k, wid):
+def _is_fixed(G, wid):
+    return bool(G["windows"][wid].get("tile"))
+
+
+def _target(G, k, wid, f=None):
+    """Window *wid*'s tile under layout *k* once it has settled: its
+    fixed tile (on frame *f*), or its place among the windows laid out
+    automatically."""
     L = G["layouts"][k]
     if wid not in L["shown"]:
         return None
-    return slots(len(L["shown"]), G)[L["shown"].index(wid)]
+    if _is_fixed(G, wid):
+        return fixed_tile(G, wid, L["f1"] if f is None else max(f, L["f1"]))
+    auto = [w for w in L["shown"] if not _is_fixed(G, w)]
+    return slots(len(auto), G)[auto.index(wid)]
 
 
 def _tile(G, wid, f, k):
@@ -658,7 +726,7 @@ def _tile(G, wid, f, k):
     if k < 0:
         return None
     L = G["layouts"][k]
-    tgt = _target(G, k, wid)
+    tgt = _target(G, k, wid, f)
     if tgt is None:
         return None
     if f >= L["f1"]:
@@ -668,6 +736,8 @@ def _tile(G, wid, f, k):
     if prev is None:                        # it pops in
         s = POP_FROM + (1.0 - POP_FROM) * u
         return [tgt[0], tgt[1], tgt[2] * s, tgt[3] * s]
+    if _is_fixed(G, wid):                   # (it stays where it is put)
+        return fixed_tile(G, wid, f)
     return _lerp(prev, tgt, u)
 
 
@@ -685,7 +755,7 @@ def tile_target(G, wid, f):
     k = len(G["layouts"]) - 1
     while k >= 0 and G["layouts"][k]["f0"] > f:
         k -= 1
-    return _target(G, k, wid) if k >= 0 else None
+    return _target(G, k, wid, f) if k >= 0 else None
 
 
 def shown(G, f):
@@ -699,10 +769,17 @@ def camera(G, wid, f):
     return _moved(c["initial"], c["moves"], f)
 
 
+def aspect(G, wid, f):
+    """The shape of window *wid*: width over height (16/9 unless it has
+    a fixed tile of another shape)."""
+    t = fixed_tile(G, wid, f)
+    return t[2] / t[3] if t else ASPECT
+
+
 def camera_box(G, wid, f):
     """The rectangle of the stage the window shows: [x0, y0, x1, y1]."""
     x, y, w = camera(G, wid, f)
-    h = w / ASPECT
+    h = w / aspect(G, wid, f)
     return [x - w / 2, y - h / 2, x + w / 2, y + h / 2]
 
 
@@ -817,12 +894,13 @@ def text_width(text, height):
     return len(text or "") * CHAR_W * height
 
 
-def label_box(text, is_muted=False):
+def label_box(text, is_muted=False, shape=ASPECT):
     """The lower-third label of a window, in tile units: [cx, cy, w, h]
-    and where its text starts ([x, y] of the text's left end, middle)."""
+    and where its text starts ([x, y] of the text's left end, middle).
+    *shape*: the window's width over its height."""
     w = 2 * LABEL_PAD + text_width(text, LABEL_TEXT_H) \
         + (MUTED_W if is_muted else 0.0)
-    x0 = -ASPECT / 2 + LABEL_INSET
+    x0 = -shape / 2 + LABEL_INSET
     y0 = -0.5 + LABEL_INSET
     box = [x0 + w / 2, y0 + LABEL_H / 2, w, LABEL_H]
     tx = x0 + LABEL_PAD + (MUTED_W if is_muted else 0.0)
@@ -840,10 +918,11 @@ def window_chrome(G, wid, f):
     {"kind": "line", "from", "to", "color", "width"}; each with a
     "part" name."""
     W = G["windows"][wid]
+    shape = aspect(G, wid, f)
     out = []
     if not video(G, wid, f):
         out.append({"kind": "rect", "part": "panel",
-                    "box": [0.0, 0.0, ASPECT, 1.0],
+                    "box": [0.0, 0.0, shape, 1.0],
                     "fill": G["off_color"], "fill_opacity": 1.0})
         name = W.get("name") or wid
         out.append({"kind": "text", "part": "name", "text": name,
@@ -853,7 +932,7 @@ def window_chrome(G, wid, f):
     cap = caption_of(G, wid, f)
     if cap:
         w = text_width(cap, CAPTION_TEXT_H)
-        k = min(1.0, (ASPECT - 0.12) / (w + 0.08))
+        k = min(1.0, (shape - 0.12) / (w + 0.08))
         out.append({"kind": "rect", "part": "caption_box",
                     "box": [0.0, CAPTION_Y, (w + 0.08) * k,
                             (CAPTION_TEXT_H + 0.05) * k],
@@ -869,13 +948,15 @@ def window_chrome(G, wid, f):
                         "height": SOUND_TEXT_H,
                         "width": text_width(snd["text"], SOUND_TEXT_H),
                         "color": SOUND_COLOR, "anchor": "center"})
+    if not W.get("chrome", True):          # a picture in the picture
+        return out
     out.append({"kind": "rect", "part": "border",
-                "box": [0.0, 0.0, ASPECT, 1.0],
+                "box": [0.0, 0.0, shape, 1.0],
                 "stroke": G["border"], "stroke_width": BORDER_W})
     label = W.get("label")
     if label:
         m = muted(G, wid, f)
-        box, at = label_box(label, m)
+        box, at = label_box(label, m, shape)
         out.append({"kind": "rect", "part": "label_box", "box": box,
                     "fill": G["label_fill"], "fill_opacity": 0.85})
         if m:

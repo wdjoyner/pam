@@ -532,6 +532,13 @@ MACHINES = {
         "states": {"dealt": {}},
         "display": {"face": 0},
     },
+    # (Dec 2026) an index card: words on its face, and a mark once it is
+    # sorted (0 none, 1 a dot, 2 a cross)
+    "index_card": {
+        "initial": "dealt",
+        "states": {"dealt": {}},
+        "display": {"face": 0, "mark": 0},
+    },
     "deck": {
         "initial": "stacked",
         "states": {"stacked": {}},
@@ -589,6 +596,7 @@ TYPE_MACHINE = {
     "spray": "spray",
     "blackboard": "blackboard", "chalkboard": "blackboard",
     "card": "card", "playing_card": "card", "deck": "deck",
+    "index_card": "index_card",
     "graph": "graph",
 }
 
@@ -630,7 +638,8 @@ INTERACTIVE_TYPES = frozenset({"cup", "mug", "jug", "pitcher", "box",
                                # Phase C6b (pam/props_acting.py,
                                # pam/props_math.py)
                                "spray", "blackboard", "chalkboard",
-                               "card", "playing_card", "deck", "graph"})
+                               "card", "playing_card", "deck", "graph",
+                               "index_card"})
 # ... and those of them whose item's y is what they stand on
 STANDING_TYPES = frozenset({"cup", "mug", "jug", "pitcher", "box", "door",
                             "taxi_meter", "prop_array", "herd", "crowd",

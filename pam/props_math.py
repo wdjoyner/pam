@@ -47,6 +47,15 @@ they need nothing new there.  The pointer is a plain rigid prop.
                 (``hearts``, ``diamonds``, ``clubs``, ``spades``, or
                 none).  The display's ``face`` is 1 face up, 0 face
                 down (the default).  ``size`` (1.0: 0.30 by 0.42).
+``index_card``  a card with ``words`` on its face instead of a rank and
+                a suit: a string (wrapped at about ``wrap`` letters a
+                line, 12) or a list of lines, centered and sized to
+                fit.  Its display has ``face``, as a playing card's,
+                and ``mark``, a mark in its top right corner once it is
+                sorted: 1 a dot (``dot_color``, green), 2 a cross
+                (``cross_color``, gray), 0 none (the default); the two
+                marks differ in shape as well as in color.  ``deal``
+                deals it as it deals a playing card.
 ``deck``        a deck of cards lying on *y*: the display's ``count``
                 is how many cards are left (``cards``: how many it
                 starts with, 52), drawn as a thinner stack.  The cards
@@ -322,12 +331,48 @@ def suit_parts(suit, cx, cy, s):
     return []
 
 
+def _wrap(words, width):
+    """*words* (a string, or a list of lines) as lines of about *width*
+    letters."""
+    if isinstance(words, (list, tuple)):
+        return [str(w) for w in words]
+    lines, cur = [], ""
+    for w in str(words).split():
+        if cur and len(cur) + 1 + len(w) > width:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = f"{cur} {w}".strip()
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def card_words(lines, x, y, W, H, color=BLACK):
+    """The lines of an index card's words, centered on (*x*, *y*) and
+    scaled to fit a face *W* by *H* (with a margin)."""
+    h = 0.12 * H
+    texts = [_text(t, h, color) for t in lines]
+    gap = 0.45 * h
+    total = sum(t.height for t in texts) + gap * (len(texts) - 1)
+    widest = max(t.width for t in texts)
+    k = min(1.0, 0.84 * W / max(widest, 1e-6), 0.70 * H / max(total, 1e-6))
+    out, top = [], y + k * total / 2
+    for t in texts:
+        t.scale(k)
+        t.move_to(_p(x, top - t.height / 2))
+        top -= t.height + gap * k
+        out.append(t)
+    return out
+
+
 def build_card(name: str, x=0.0, y=0.0, rank=None, suit=None, size=1.0,
                color=None, label=None, parent=None, attach=None,
                attrs=None, prop_registry=None, display=None,
-               **kwargs) -> VGroup:
+               words=None, wrap=12, dot_color=None, cross_color=None,
+               _kind="card", **kwargs) -> VGroup:
     """A playing card centered at (*x*, *y*); see the module docstring
-    for ``face``."""
+    for ``face``.  (``build_index_card`` builds an index card with it.)"""
     k = float(size or 1.0)
     W, H = CARD["width"] * k, CARD["height"] * k
     box = [(x - W / 2, y - H / 2), (x + W / 2, y - H / 2),
@@ -341,6 +386,17 @@ def build_card(name: str, x=0.0, y=0.0, rank=None, suit=None, size=1.0,
                      y + H / 2 - 0.04 * k - t.height / 2))
         face.append(t)
     face += suit_parts(suit, x, y - 0.06 * k, 0.17 * k)
+    if words not in (None, "", []):
+        face += card_words(_wrap(words, int(wrap or 12)), x, y - 0.02 * k,
+                           W, H)
+    r = 0.07 * W
+    mx, my = x + W / 2 - 2.0 * r, y + H / 2 - 2.0 * r
+    dot = [Circle(radius=r, color=dot_color or "#287d5a",
+                  fill_color=dot_color or "#287d5a", fill_opacity=1.0,
+                  stroke_width=0.8).move_to(_p(mx, my))]
+    cc = cross_color or "#808080"
+    cross = [_line((mx - r, my - r), (mx + r, my + r), cc, 4.0),
+             _line((mx - r, my + r), (mx + r, my - r), cc, 4.0)]
     back_c = color or "#27408b"
     inset = 0.03 * k
     back = [_poly(box, "#555555", "#fbfaf5", 1.0, 1.2),
@@ -357,15 +413,33 @@ def build_card(name: str, x=0.0, y=0.0, rank=None, suit=None, size=1.0,
     layers = [("back", back, {"field": "face", "max": 1}),
               ("face", face, {"field": "face", "min": 1})]
     group = VGroup(frame, *back, *face)
+    # (the marks only on an index card: a playing card is drawn and
+    # traced exactly as it was before index cards)
+    if _kind == "index_card":
+        layers += [("dot", dot, {"field": "mark", "min": 1, "max": 2}),
+                   ("cross", cross, {"field": "mark", "min": 2, "max": 3})]
+        group.add(*dot, *cross)
     _apply_attrs(group, attrs or {})
     disp = {"face": 0}
     disp.update(display or {})
-    _layers.make_layered(group, "card", [frame], layers, disp,
+    _layers.make_layered(group, _kind, [frame], layers, disp,
                          extra={"rank": None if rank is None else str(rank),
-                                "suit": suit})
+                                "suit": suit,
+                                **({} if words in (None, "", []) else
+                                   {"words": _wrap(words, int(wrap or 12))})})
     _layers.turning_sockets(group, "card")
-    return _attach_pam_attrs(group, name, "card", x, y, surface_y=y + H / 2,
+    return _attach_pam_attrs(group, name, _kind, x, y, surface_y=y + H / 2,
                              parent=parent, attach=attach, attrs=attrs)
+
+
+def build_index_card(name: str, x=0.0, y=0.0, words=None, size=1.0,
+                     **kwargs) -> VGroup:
+    """An index card centered at (*x*, *y*): a card with *words* on its
+    face, which can be marked once it is sorted; see the module
+    docstring."""
+    kwargs.pop("_kind", None)
+    return build_card(name, x=x, y=y, words=words, size=size,
+                      _kind="index_card", **kwargs)
 
 
 DECK_LAYERS = 6         # the stack is drawn in this many thicknesses
@@ -496,6 +570,7 @@ BUILDERS = {
     "pointer": build_pointer,
     "card": build_card,
     "playing_card": build_card,
+    "index_card": build_index_card,
     "deck": build_deck,
     "graph": build_graph,
 }
