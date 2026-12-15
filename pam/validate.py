@@ -252,7 +252,7 @@ class _Validator:
         + _panels.GRID_KEYS,
     }
     _GRID_WINDOW_KEYS = ("label", "name", "strip", "camera", "video",
-                         "muted")
+                         "muted", "tile", "chrome")
 
     def check_grid(self, step, act, index, path):
         """meeting_grid, window, grid: the grid is declared before it
