@@ -181,6 +181,67 @@ def test_joining_two_scene_videos(tmp_path):
     assert pm.probe(review)["frames"] == 120
 
 
+def test_joining_with_the_studio_opening_in_front(tmp_path):
+    """--presenter: the 8-second opening (30 fps, 1280 x 720) goes in
+    front of 15 fps scenes of another size; it is letterboxed to their
+    size and played at their rate, and every chapter, subtitle and
+    marker moves 8 seconds (120 frames) later."""
+    root = Path(pm.__file__).resolve().parent
+    pres = root / "library/title_cards/pose_and_motion/PAM-presenter.mp4"
+    vids = []
+    for i in (1, 2):
+        v = tmp_path / f"scene{i}.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
+                        "testsrc=size=320x180:rate=15", "-f", "lavfi", "-i",
+                        "sine=frequency=440:sample_rate=48000", "-t", "4",
+                        "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest",
+                        str(v)], check=True)
+        _record(name=f"scene{i}").save(mk.path_for(v))
+        vids.append(str(v))
+    out = tmp_path / "Film.mp4"
+    assert pm.main([str(out), *vids, "--title", "A Film",
+                    "--presenter", str(pres)]) == 0
+    info = pm.probe(out)
+    assert (info["width"], info["height"]) == (320, 180)
+    assert info["fps"] == pytest.approx(15)
+    assert info["frames"] == 120 + 120
+    assert info["audio"]
+    ch = json.loads(subprocess.run(
+        ["ffprobe", "-v", "error", "-show_chapters", "-of", "json",
+         str(out)], capture_output=True, text=True).stdout)["chapters"]
+    assert len(ch) == 5
+    assert ch[0]["tags"]["title"] == "Pose and Motion Pictures presents"
+    assert float(ch[0]["start_time"]) == pytest.approx(0)
+    assert float(ch[1]["start_time"]) == pytest.approx(8.0)
+    assert ch[1]["tags"]["title"].startswith("Scene 1")
+    assert float(ch[3]["start_time"]) == pytest.approx(12.0)
+    # the first subtitle comes after the opening
+    srt_text = (tmp_path / "Film.srt").read_text()
+    assert srt_text.splitlines()[1].startswith("00:00:08,000")
+    fx = ET.parse(tmp_path / "Film.fcpxml").getroot()
+    chaps = fx.findall(".//chapter-marker")
+    assert chaps[0].get("start") == "0s"
+    assert chaps[0].get("value") == "Pose and Motion Pictures presents"
+    assert chaps[1].get("start") == "240/30s"   # 8 s in a 30 fps project
+    # the opening is not slated: the review copy matches the film there
+    review = tmp_path / "Film_review.mp4"
+    assert pm.probe(review)["frames"] == 240
+
+    def frame(path, n):
+        return subprocess.run(
+            ["ffmpeg", "-v", "error", "-i", str(path), "-vf",
+             f"select=eq(n\\,{n})", "-vframes", "1", "-f", "rawvideo",
+             "-pix_fmt", "gray", "-"], capture_output=True,
+            check=True).stdout
+    a, b = frame(out, 60), frame(review, 60)
+    bottom = len(a) // 4                       # the slate's band and more
+    diff = sum(abs(x - y) for x, y in zip(a[-bottom:], b[-bottom:]))
+    assert diff / bottom < 8                   # only re-encoding noise
+    a, b = frame(out, 180), frame(review, 180)
+    diff = sum(abs(x - y) for x, y in zip(a[-bottom:], b[-bottom:]))
+    assert diff / bottom > 8                   # the slate is there
+
+
 _FOUNTAIN = """Title: A Film
 
 EXT. VINEYARD ROAD - DAY
