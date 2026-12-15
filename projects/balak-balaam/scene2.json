@@ -1099,9 +1099,9 @@
  {
   "action": "say",
   "who": "balak",
-  "text": "Balaam. I want to curse my rival Jacob.",
+  "text": "Balaam. I want to curse the Israelites.",
   "side": "right",
-  "hold": 1.44,
+  "hold": 1.26,
   "bubble_scale": 0.5
  },
  {
@@ -1115,9 +1115,9 @@
  {
   "action": "say",
   "who": "balak",
-  "text": "I want you to curse Jacob like you did with Sihon.",
+  "text": "Give me the same curse you sold Sihon against Moab.",
   "side": "right",
-  "hold": 1.98,
+  "hold": 1.8,
   "bubble_scale": 0.5
  },
  {
