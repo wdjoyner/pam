@@ -2,9 +2,9 @@
 
 (Formerly *Balak and Balaam*; the project folder keeps its name.)
 
-**Watch it:** [The Donkey and Balaam on YouTube](https://www.youtube.com/watch?v=JmWfPXPKCUk) (posted December 13, 2026).
+**Watch the previous cut (Draft 6):** [The Donkey and Balaam on YouTube](https://www.youtube.com/watch?v=JmWfPXPKCUk) (posted December 13, 2026).
 
-Draft 6 of the short (Dec 2026), told from the Donkey's point of view:
+Draft 7 of the short (Dec 2026), told from the Donkey's point of view:
 a cold open on the vineyard road (Numbers 22:22–35, the Angel in the
 road), the four days on the palace terrace, and an ending back on the
 vineyard road.  The screenplay has six scene headings, so the project
@@ -177,6 +177,57 @@ machines), the cards fall back to Cinzel, then DejaVu Serif.
 
 To change the wording, edit the cards in `cues/animation_cues.json` and
 recompile (`fountain2pam.py --project projects/balak-balaam`).
+
+## Draft 7 final assembly
+
+Draft 7 names Jacob in Balak's requests and gives Balaam the reply
+"Yes your highness, with God's permission." No cue or sidecar changes.
+The eight-second presenter from the shared title-card library goes
+before the existing six-second vineyard title. The existing credits
+are unchanged. The previous YouTube release is superseded only when
+the replacement has been rendered, reviewed and uploaded; update the
+link above then. The review PDF is still the earlier draft.
+
+From the repository root, with the PAM environment active:
+
+```bash
+python fountain2pam.py --project projects/balak-balaam
+python fountain2pam.py --project projects/balak-balaam --check
+./pam-validate --project projects/balak-balaam
+./pam-validate projects/balak-balaam/scene1.json
+./pam-validate projects/balak-balaam/scene6.json
+python -m pytest tests/test_balak_draft6.py
+```
+
+Render the changed scenes 2, 3 and 4 with the existing Manim workflow
+(or all six if the matching earlier clips are unavailable). Render
+at 30 fps for the final film, preserving the 15 fps PAM cue clock.
+For example, from the root:
+
+```bash
+mkdir -p draft7-scenes
+for n in 2 3 4; do
+  PAM_SCRIPT="projects/balak-balaam/scene${n}.json" manim -qh --fps 30 \
+    --media_dir draft7-scenes -o "scene${n}" pam_player.py PAMPlayer
+done
+```
+
+Use matching Draft 6 renders of scenes 1, 5 and 6; otherwise render
+them with the same command. The assembly script requires FFmpeg
+and ffprobe on PATH, preserves audio if present (adding silence to
+the presenter), and defaults to 1920 x 1080 at 30 fps. Pass scene
+paths in numerical order, or pass one already assembled Draft 7
+movie **without** the presenter. Do not pass the old Draft 6 movie.
+
+```bash
+python projects/balak-balaam/assemble.py path/to/draft7-without-presenter.mp4 \
+  -o The_Donkey_and_Balaam_Draft7.mp4
+```
+
+The output is a new file; input clips are not overwritten. Review
+the opening, changed bubbles, timing, and credits before publication.
+If an external subtitle file is used, regenerate the revised dialogue
+timings and include the eight-second opening offset.
 
 ## Continuity
 

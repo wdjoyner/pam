@@ -1,9 +1,9 @@
 Title: The Donkey and Balaam
 Credit: Written by
 Author: David Joyner with AI-assistance
-Draft date: 2026-12-11
+Draft date: 2026-12-15
 Contact: wdjoyner@gmail.com
-Notes: Draft 6 — cold open and four-scene animated short, told from the Donkey's point of view; Fountain++ beat notes and staging for PAM (cue migration pending)
+Notes: Draft 7 — revised curse dialogue; six-scene animated short, told from the Donkey's point of view; Fountain++ beat notes and staging for PAM
 
 [[ CHARACTER: name=balak type=human gender=male build=narrow scale=0.65 label=Balak ]]
 [[ CHARACTER: name=balaam type=human gender=male build=medium scale=0.80 label=Balaam ]]
@@ -136,16 +136,16 @@ BALAAM
 Your highness, King Balak. What can I do for you?
 
 BALAK
-Balaam. I want to curse all my rivals.
+Balaam. I want to curse my rival Jacob.
 
 BALAAM
 Technically speaking, aren't you Jewish?
 
 BALAK
-I want you to curse my rivals like you did with Sihon. Can you do that, yes or no?
+I want you to curse Jacob like you did with Sihon. Can you do that, yes or no?
 
 BALAAM
-You know me too well, your highness. Yes, of course I can curse your rivals. However, your highness, I do see that your Balaam Buddies membership has expired.
+You know me too well, your highness. Yes your highness, with God's permission. However, your highness, I do see that your Balaam Buddies membership has expired.
 
 BALAK
 Do you have any specials?
@@ -236,7 +236,7 @@ BALAAM
 Good day, your highness.
 
 BALAK
-So? Are all my rivals cursed to hell and damnation?
+So? Is my rival Jacob cursed to hell and damnation?
 
 BALAAM
 I'm so sorry. God did not approve a curse at this time. I completely understand your frustration.
@@ -317,7 +317,7 @@ BALAAM
 What a fine day, your highness!
 
 BALAK
-There you are! Finally -- did God curse my rival to hell and damnation?
+There you are! Finally -- did God curse my rival Jacob to hell and damnation?
 
 BALAAM
 No. I'm sorry, not this time.
