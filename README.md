@@ -525,6 +525,12 @@ The three arguments are the project's folder name under `projects/`, the name fo
 ./pam-review quarantine-dogs Quarantine_Dogs "Quarantine Dogs"
 ```
 
+To open the film with "Pose and Motion Pictures presents", add `--presenter`:
+
+```bash
+./pam-review balak-balaam The_Donkey_and_Balaam "The Donkey and Balaam" --presenter
+```
+
 Rendering takes a while (every scene at full quality, then the review video is re-encoded). The PDF is made first, in a few seconds, so it is ready to read while the film renders.
 
 It works the same from zsh and from bash, with or without a conda environment in the prompt: the script runs as its own bash process and takes nothing from the shell it is started in but the `PATH`. It prints the `python3` and `manim` it found at the start; if those are not the ones you expect, activate the right environment and run it again.
@@ -533,6 +539,8 @@ Options:
 
 | Option | What it does |
 |---|---|
+| `--presenter` | Opens the film with the studio opening "Pose and Motion Pictures presents" (`library/title_cards/pose_and_motion/PAM-presenter.mp4`, 8 seconds: Muybridge's gallop, then the title). It goes in front of both videos, letterboxed to the film's size and played at its frame rate, with no slate over it and silence under it. It gets its own chapter (in the film and in the Final Cut Pro file), and every later chapter, subtitle, slate timecode and marker moves 8 seconds later to match. The film is re-encoded once to join them (a few extra minutes). |
+| `--presenter-short` | The same with the 4-second opening (`PAM-short.mp4`), for returning episodes. |
 | `--join-only` | Skips the renders and joins the scene videos already in `media_PROJECT_1`, `media_PROJECT_2`, ... again. For when the renders finished but the last step did not (it takes minutes, not the whole render). |
 | `--quality l` (or `m`, `h`, `k`) | Manim's quality; `h` (1080p) is the default. `l` is much faster, for a rough look. |
 | `--fps N` | Frames per second; 15 is the default. |

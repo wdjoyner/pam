@@ -9,6 +9,11 @@
 # "Title"    the title for the PDF's title page and the video's metadata
 #
 # Options:
+#   --presenter     open the film with "Pose and Motion Pictures presents"
+#                   (library/title_cards/pose_and_motion/PAM-presenter.mp4,
+#                   8 seconds); the markers, subtitles and Final Cut
+#                   file move later to match
+#   --presenter-short  the same, with the 4-second opening (PAM-short.mp4)
 #   --join-only     skip the renders: join the scene videos already in
 #                   media_PROJECT_1, media_PROJECT_2, ... again
 #   --quality Q     Manim quality: l, m, h (the default) or k
@@ -39,16 +44,18 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 say()  { printf '\npam-review: %s\n' "$*"; }
 die()  { printf '\npam-review: STOPPED: %s\n' "$*" >&2; exit 1; }
-usage() { sed -n '2,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,31p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 PROJECT="" ; NAME="" ; TITLE=""
-QUALITY="h" ; FPS="15" ; JOIN_ONLY=0
+QUALITY="h" ; FPS="15" ; JOIN_ONLY=0 ; PRESENTER=""
 F2L_DIR="${F2L:-}"
 npos=0
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help)    usage; exit 0 ;;
     --join-only)  JOIN_ONLY=1; shift ;;
+    --presenter)  PRESENTER="library/title_cards/pose_and_motion/PAM-presenter.mp4"; shift ;;
+    --presenter-short) PRESENTER="library/title_cards/pose_and_motion/PAM-short.mp4"; shift ;;
     --quality|-q) [ $# -ge 2 ] || die "$1 needs a value (l, m, h or k)"
                   QUALITY="$2"; shift 2 ;;
     --fps)        [ $# -ge 2 ] || die "--fps needs a number"
@@ -82,6 +89,7 @@ esac
 SLUG="$(basename "$PROJ_DIR")"
 [ -f "$PROJ_DIR/project.json" ] || die "no project at $PROJ_DIR (no project.json there)"
 [ -f "$PROJ_DIR/source/script.fountain" ] || die "no script at $PROJ_DIR/source/script.fountain"
+[ -z "$PRESENTER" ] || [ -s "$PRESENTER" ] || die "no opening at $PRESENTER"
 
 # fountain2latex: --f2l, else $F2L, else the folder beside this repository.
 [ -n "$F2L_DIR" ] || F2L_DIR="$DIR/../fountain2latex"
@@ -102,6 +110,7 @@ python3 -c 'import PIL' > /dev/null 2>&1 \
   Is this the Python that Manim is installed in?  ( python3 -m pip install pillow )"
 
 say "project $PROJ_DIR -> ${NAME}_review.pdf, ${NAME}_review.mp4, ${NAME}.mp4"
+[ -z "$PRESENTER" ] || echo "            opening: $PRESENTER"
 echo "            python3: $(command -v python3)"
 [ $JOIN_ONLY -eq 1 ] || echo "            manim:   $(command -v manim)"
 
@@ -172,11 +181,13 @@ done
 say "step 4 of 4: joining $nscenes scenes (pam_markers.py)"
 printf '            %s\n' "${videos[@]}"
 rm -f "${NAME}.mp4" "${NAME}_review.mp4" "${NAME}.fcpxml" "${NAME}.srt"
+presenter_args=()
+[ -z "$PRESENTER" ] || presenter_args=(--presenter "$PRESENTER")
 python3 pam_markers.py "${NAME}.mp4" "${videos[@]}" \
-    --title "$TITLE" --project "$PROJ_DIR" < /dev/null \
+    --title "$TITLE" --project "$PROJ_DIR" ${presenter_args[@]+"${presenter_args[@]}"} < /dev/null \
   || die "step 4: pam_markers.py failed (its messages are above).
   The scene renders are kept; after fixing the problem, join them again with
-    ./pam-review $PROJECT $NAME \"$TITLE\" --join-only"
+    ./pam-review $PROJECT $NAME \"$TITLE\" --join-only${PRESENTER:+ (with the same --presenter option)}"
 
 missing=""
 for f in "${NAME}_review.pdf" "${NAME}_review.mp4" "${NAME}.mp4" \

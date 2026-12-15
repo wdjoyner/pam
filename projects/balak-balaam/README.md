@@ -224,6 +224,18 @@ python projects/balak-balaam/assemble.py path/to/draft7-without-presenter.mp4 \
   -o The_Donkey_and_Balaam_Draft7.mp4
 ```
 
+`pam-review` can now do this itself, keeping the chapters, subtitles,
+slate and Final Cut Pro markers in step with the opening (they move 8
+seconds later); this is the simpler way:
+
+```bash
+./pam-review balak-balaam The_Donkey_and_Balaam "The Donkey and Balaam" --presenter
+```
+
+`assemble.py` re-encodes only the picture and sound, so its output has
+no chapters or subtitle track, and an `.srt` or `.fcpxml` made without
+the opening is 8 seconds early against it.
+
 The output is a new file; input clips are not overwritten. Review
 the opening, changed bubbles, timing, and credits before publication.
 If an external subtitle file is used, regenerate the revised dialogue

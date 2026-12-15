@@ -31,6 +31,17 @@ writes, beside the first argument:
 ``The_Donkey_and_Balaam.srt``
     the subtitle track as a file, for an editor that wants it separately.
 
+``--presenter`` puts a studio opening in front of the film (for
+example ``library/title_cards/pose_and_motion/PAM-presenter.mp4``, "Pose
+and Motion Pictures presents"): it is scaled and letterboxed to the
+film's size and played at the film's frame rate, given its own chapter
+(``--presenter-title``) and a chapter marker in the Final Cut Pro
+timeline, and kept silent; every chapter, subtitle, slate and marker
+after it moves later by its length, so they still fall on their frames.
+The slate is not drawn over it.  The film is then re-encoded once
+(H.264, CRF 18) instead of joined without re-encoding, since the
+opening and Manim's renders are not encoded alike.
+
 ``--project`` (the PAM project folder) fills in each cue's full note
 from ``cues/animation_cues.json`` and reads the project's copy of the
 screenplay, ``source/script.fountain`` (``--script`` names another), for
@@ -75,7 +86,8 @@ def probe(path) -> dict:
     frames = int(frames) if frames and frames.isdigit() \
         else int(round(dur * fps))
     return {"width": int(v["width"]), "height": int(v["height"]),
-            "fps": fps, "duration": dur, "frames": frames,
+            "fps": fps, "rate": v.get("r_frame_rate") or f"{fps:g}",
+            "duration": dur, "frames": frames,
             "audio": any(s.get("codec_type") == "audio"
                          for s in info["streams"])}
 
@@ -133,14 +145,17 @@ def full_cue_notes(project) -> dict:
             if isinstance(v, dict)}
 
 
-def film_markers(scenes: list[dict], notes: dict | None = None) -> list:
+def film_markers(scenes: list[dict], notes: dict | None = None,
+                 start: int = 0) -> list:
     """The markers of every scene on the film's clock.
 
     *scenes*: one dict per scene video, in order, with ``frames`` (its
     length) and ``markers`` (its markers file, or None).  Each marker
-    gets ``film_frame``, ``scene_index`` (from 1) and ``scene``."""
+    gets ``film_frame``, ``scene_index`` (from 1) and ``scene``.  The
+    first scene starts on film frame *start* (the length of an opening
+    put in front of it, 0 if none)."""
     notes = notes or {}
-    out, offset = [], 0
+    out, offset = [], int(start)
     for i, sc in enumerate(scenes, 1):
         data = sc.get("markers") or {}
         name = data.get("scene") or sc.get("name") or f"scene{i}"
@@ -326,11 +341,18 @@ def slate_lines(st: dict) -> tuple[str, str]:
 
 # ── chapters and subtitles ──────────────────────────────────────────────
 
-def ffmetadata(marks: list, total: int, fps: float, title: str) -> str:
-    """Chapters (one per scene and cue) as an FFMETADATA file."""
+def ffmetadata(marks: list, total: int, fps: float, title: str,
+               opening: tuple | None = None) -> str:
+    """Chapters (one per scene and cue) as an FFMETADATA file;
+    *opening*, ``(frames, title)``, a first chapter for a studio opening
+    in front of the film."""
     num = int(round(fps))
     chaps = [m for m in marks if m["kind"] in ("scene", "cue")]
     lines = [";FFMETADATA1", f"title={_ffesc(title)}", ""]
+    if opening and opening[0] > 0:
+        lines += ["[CHAPTER]", f"TIMEBASE=1/{num}", "START=0",
+                  f"END={int(opening[0])}", f"title={_ffesc(opening[1])}",
+                  ""]
     starts = sorted({m["film_frame"] for m in chaps})
     for m in chaps:
         nxt = [s for s in starts if s > m["film_frame"]]
@@ -419,9 +441,11 @@ def fcp_markers(marks: list) -> list[tuple]:
     return res
 
 
-def fcpxml(marks: list, info: dict, film: Path, title: str) -> str:
+def fcpxml(marks: list, info: dict, film: Path, title: str,
+           opening: tuple | None = None) -> str:
     """An FCPXML 1.10 document: a library event with one project whose
-    timeline is the film, markers on its clip."""
+    timeline is the film, markers on its clip (*opening*, ``(frames,
+    title)``: a chapter marker at frame 0 for a studio opening)."""
     rate = _fcp_rate(info["fps"])
     per = rate / info["fps"]                # sequence frames a film frame
 
@@ -459,6 +483,10 @@ def fcpxml(marks: list, info: dict, film: Path, title: str) -> str:
         f'offset="0s" start="0s" duration="{t(total)}">',
     ]
     one = f"1/{rate}s"
+    if opening and opening[0] > 0:
+        xml.append(f'              <chapter-marker start="0s" '
+                   f'duration="{one}" value={quoteattr(opening[1])} '
+                   f'posterOffset="0s"/>')
     for frame, sc, kind, value, note in fcp_markers(marks):
         start = t(frame)
         if kind == "chapter":
@@ -587,6 +615,12 @@ def main(argv=None) -> int:
     ap.add_argument("--script", help="the Fountain+ file, for its line "
                     "numbers on the slate and markers (default: the "
                     "project's source/script.fountain)")
+    ap.add_argument("--presenter", help="a studio opening to put in "
+                    "front of the film (e.g. library/title_cards/"
+                    "pose_and_motion/PAM-presenter.mp4)")
+    ap.add_argument("--presenter-title",
+                    default="Pose and Motion Pictures presents",
+                    help="the opening's chapter title")
     ap.add_argument("--no-review", action="store_true",
                     help="skip the copy with the slate burned in")
     ap.add_argument("--no-fcpxml", action="store_true",
@@ -611,8 +645,21 @@ def main(argv=None) -> int:
         scenes.append({"path": p, "name": p.stem, "frames": info["frames"],
                        "markers": mk, "info": info})
     fps = scenes[0]["info"]["fps"]
-    total = sum(s["frames"] for s in scenes)
-    marks = film_markers(scenes, full_cue_notes(a.project))
+    width, height = scenes[0]["info"]["width"], scenes[0]["info"]["height"]
+    rate = scenes[0]["info"]["rate"]        # the nominal rate, e.g. 15/1
+    opening = None
+    if a.presenter:
+        pres = Path(a.presenter)
+        if not pres.exists():
+            ap.error(f"no such video: {pres}")
+        pinfo = probe(pres)
+        # its length at the film's frame rate
+        opening = (int(round(pinfo["duration"] * fps)), a.presenter_title)
+        if opening[0] <= 0:
+            ap.error(f"{pres} has no length")
+    start = opening[0] if opening else 0
+    total = start + sum(s["frames"] for s in scenes)
+    marks = film_markers(scenes, full_cue_notes(a.project), start)
     script = Path(a.script) if a.script else (
         Path(a.project) / "source" / "script.fountain" if a.project
         else None)
@@ -633,22 +680,51 @@ def main(argv=None) -> int:
             "file " + "'" + str(s["path"].resolve()).replace("'", r"'\''")
             + "'\n" for s in scenes))
         meta = tmp / "chapters.txt"
-        meta.write_text(ffmetadata(marks, total, fps, title))
+        meta.write_text(ffmetadata(marks, total, fps, title, opening))
         subs = out.with_suffix(".srt")
         subs.write_text(srt(spans, fps))
-        sound = soundtrack(scenes, fps, tmp / "soundtrack.wav")
+        # the opening is silent: silence of its length before the scenes
+        lead = ([{"info": {"audio": False}, "frames": opening[0],
+                  "path": None}] if opening else [])
+        sound = soundtrack(lead + scenes, fps, tmp / "soundtrack.wav")
+        if opening:
+            # the opening scaled and letterboxed to the film's size, at
+            # its frame rate, then the scenes; re-encoded once
+            g = (f"[0:v]fps={rate},scale={width}:{height}:"
+                 f"force_original_aspect_ratio=decrease,"
+                 f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=black,"
+                 f"setsar=1,format=yuv420p,trim=end_frame={opening[0]},"
+                 f"setpts=PTS-STARTPTS[p];"
+                 f"[1:v]setsar=1,format=yuv420p,setpts=PTS-STARTPTS[f];"
+                 f"[p][f]concat=n=2:v=1:a=0[v]")
+            pic_in = ["-i", str(Path(a.presenter).resolve()),
+                      "-f", "concat", "-safe", "0", "-i", str(lst)]
+            k = 2
+            pic_map = ["-filter_complex", g, "-map", "[v]"]
+            pic_codec = ["-c:v", "libx264", "-preset", "medium",
+                         "-crf", "18", "-pix_fmt", "yuv420p",
+                         "-r", rate]
+        else:
+            pic_in = ["-f", "concat", "-safe", "0", "-i", str(lst)]
+            k = 1
+            pic_map = ["-map", "0:v"]
+            pic_codec = ["-c:v", "copy"]
         audio_in = ["-i", str(sound)] if sound else []
-        audio_map = (["-map", "3:a", "-c:a", "aac", "-b:a", "192k"]
+        audio_map = (["-map", f"{k + 2}:a", "-c:a", "aac", "-b:a", "192k"]
                      if sound else [])
+        if opening:
+            print(f"pam_markers: putting {a.presenter} in front "
+                  f"({opening[0]} frames) and re-encoding the film ...")
         subprocess.run(
-            ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
-             "-i", str(lst), "-f", "ffmetadata", "-i", str(meta),
-             "-i", str(subs), *audio_in, "-map", "0:v", "-map", "2:s",
-             *audio_map,
-             "-map_metadata", "1", "-map_chapters", "1",
-             "-c:v", "copy", "-c:s", "mov_text",
+            ["ffmpeg", "-v", "error", "-y", *pic_in,
+             "-f", "ffmetadata", "-i", str(meta),
+             "-i", str(subs), *audio_in, *pic_map,
+             "-map", f"{k + 1}:s", *audio_map,
+             "-map_metadata", str(k), "-map_chapters", str(k),
+             *pic_codec, "-c:s", "mov_text",
              "-metadata:s:s:0", "language=eng",
              "-metadata:s:s:0", "handler_name=PAM markers",
+             *(["-movflags", "+faststart"] if opening else []),
              str(out)], check=True)
     print(f"pam_markers: {out}  ({len(scenes)} scenes, {total} frames, "
           f"{sum(m['kind'] == 'cue' for m in marks)} cues, "
@@ -656,9 +732,13 @@ def main(argv=None) -> int:
           f"{sum(m['kind'] == 'line' for m in marks)} lines)")
     print(f"pam_markers: {subs}")
     info = probe(out)
+    if info["frames"] != total:
+        print(f"pam_markers: warning: {out} has {info['frames']} frames, "
+              f"expected {total}; markers may be off by the difference",
+              file=sys.stderr)
     if not a.no_fcpxml:
         fx = out.with_suffix(".fcpxml")
-        fx.write_text(fcpxml(marks, info, out, title))
+        fx.write_text(fcpxml(marks, info, out, title, opening))
         print(f"pam_markers: {fx}  (Final Cut Pro: File > Import > XML...)")
     if not a.no_review:
         rv = out.with_name(out.stem + "_review" + out.suffix)
