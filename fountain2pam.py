@@ -473,6 +473,7 @@ annotate every beat.
 
 from __future__ import annotations
 import argparse
+import os
 import json
 import re
 import sys
@@ -1529,13 +1530,25 @@ def _extract_beat_notes(raw_text: str) -> list[dict]:
     line the note starts on, ``valid`` whether the value is a beat
     identifier, and ``scene`` the index (from 0) of the scene heading it
     follows (``None`` before the first heading)."""
+    return _extract_id_notes(raw_text, "beat")
+
+
+def _extract_line_notes(raw_text: str) -> list[dict]:
+    """Every ``[[ LINE: id ]]`` note in *raw_text*, in file order, as
+    ``_extract_beat_notes`` gives beat notes.  A line identifier follows
+    the rule of a beat identifier (``s03.b02.l01``)."""
+    return _extract_id_notes(raw_text, "line")
+
+
+def _extract_id_notes(raw_text: str, key: str) -> list[dict]:
+    """The notes ``[[ KEY: id ]]`` of one key (``beat`` or ``line``)."""
     heads = [m.start() for m in re.finditer(r'^(INT\.?|EXT\.?)\s+.+',
                                             raw_text,
                                             re.IGNORECASE | re.MULTILINE)]
     out = []
     for m in _NOTE_RE.finditer(raw_text):
         km = _NOTE_KEY_RE.match(m.group(1).strip())
-        if not km or km.group(1).strip().lower() != "beat":
+        if not km or km.group(1).strip().lower() != key:
             continue
         value = re.sub(r'\s+', ' ', km.group(2).strip())
         scene = None
@@ -1612,6 +1625,128 @@ def load_cue_file(path) -> dict:
             raise ValueError(f"{path}: scenes.{sname}.say must be an object "
                              f"of {{character: {{key: value}}}}")
     return {"cues": cues, "scenes": scenes, "path": str(path)}
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  LINE AUDIO  (voiced dialogue in a project)
+#
+#  A line note, [[line: s03.b02.l01]], gives a line of dialogue a stable
+#  identifier.  A project whose project.json names a line-audio file
+#  ("line_audio") compiles each line of dialogue that has a line note and an
+#  entry in that file to ONE say step for the whole line, lasting exactly
+#  the clip's frames, with the clip as its sound, after the pause the entry
+#  asks for.  A cue may speak a line with its audio too: a say step in a cue
+#  with "line": "<id>" gets the line's frames and sound.  Nothing here runs
+#  without "line_audio", so every other screenplay compiles as before.
+# ─────────────────────────────────────────────────────────────────────────────
+
+LINE_AUDIO_FORMAT = 1
+
+
+def load_line_audio(path, base_dir) -> dict:
+    """Read and check a line-audio file.  Returns ``{"lines": {id:
+    {"sfx", "frames", "pause_before"}}, "path"}``, where ``sfx`` is the
+    clip's path relative to *base_dir* (the folder the scene files are
+    in, which is where the player looks for sounds).  Raises
+    ``ValueError`` on a file that is not one.
+
+    The file::
+
+        {"line_audio_format": 1,
+         "fps": 15,
+         "lines": {"s03.b02.l01": {"audio": "audio/s03.b02.l01.wav",
+                                   "frames": 47,
+                                   "pause_before": 5}}}
+
+    ``audio`` is relative to the line-audio file; ``frames`` is the
+    clip's length in base frames (15 a second), rounded up, so that the
+    line is never cut short or sped up; ``pause_before`` (default 0) is
+    the number of base frames of silence before the line."""
+    path = Path(path)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise ValueError(f"{path}: not found")
+    except json.JSONDecodeError as e:
+        raise ValueError(f"{path}: not valid JSON ({e})")
+    if not isinstance(data, dict):
+        raise ValueError(f"{path}: a line-audio file is a JSON object")
+    fmt = data.get("line_audio_format", LINE_AUDIO_FORMAT)
+    if fmt != LINE_AUDIO_FORMAT:
+        raise ValueError(f"{path}: line_audio_format {fmt!r} is not "
+                         f"supported (this compiler reads "
+                         f"{LINE_AUDIO_FORMAT})")
+    if data.get("fps", 15) != 15:
+        raise ValueError(f"{path}: fps must be 15, PAM's base clock")
+    raw = data.get("lines")
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path}: 'lines' must be an object")
+    lines = {}
+    for lid, e in raw.items():
+        if not _BEAT_ID_RE.match(lid):
+            raise ValueError(f"{path}: {lid!r} is not a line identifier")
+        if not isinstance(e, dict) or not isinstance(e.get("audio"), str):
+            raise ValueError(f"{path}: line {lid!r} needs an 'audio' path")
+        frames, pause = e.get("frames"), e.get("pause_before", 0)
+        if not isinstance(frames, int) or isinstance(frames, bool) \
+                or frames < 1:
+            raise ValueError(f"{path}: line {lid!r}: 'frames' must be a "
+                             f"positive whole number")
+        if not isinstance(pause, int) or isinstance(pause, bool) \
+                or pause < 0:
+            raise ValueError(f"{path}: line {lid!r}: 'pause_before' must be "
+                             f"a whole number, 0 or more")
+        clip = (path.parent / e["audio"])
+        sfx = os.path.relpath(clip, base_dir).replace(os.sep, "/")
+        lines[lid] = {"sfx": sfx, "frames": frames, "pause_before": pause}
+    return {"lines": lines, "path": str(path)}
+
+
+def _voice_say(step: dict, entry: dict) -> dict:
+    """*step* (a ``say``) timed and voiced by a line-audio *entry*."""
+    step["frames"] = entry["frames"]
+    step["sfx"] = entry["sfx"]
+    step["sfx_trigger"] = "start"
+    step.pop("hold", None)
+    return step
+
+
+def line_report(lines: list, line_audio: dict, voiced: list) -> dict:
+    """The line-audio part of a project's report.
+
+    *lines*: the line notes (``_extract_line_notes``), each with
+    ``"placed"`` (False for a note next to no line of dialogue).
+    *voiced*: ``{"id", "scene", "line", "by"}`` for each line given its
+    audio (``by``: ``"line"``, or the cue that speaks it).
+
+    Keys: ``lines_voiced``, ``lines_without_audio`` (a placed line note
+    the line-audio file has no entry for), ``orphaned_line_audio`` (an
+    entry for a line that is not in the screenplay), ``duplicate_lines``,
+    ``invalid_lines`` (notes whose value is not an identifier),
+    ``misplaced_lines`` (notes next to no line of dialogue) and
+    ``unvoiced_cued_lines`` (a line inside a cued beat whose cue does not
+    speak it with ``"line"``)."""
+    entries = line_audio["lines"]
+    valid = [n for n in lines if n["valid"]]
+    ids = [n["id"] for n in valid]
+    done = {v["id"] for v in voiced}
+    return {
+        "line_audio_file": line_audio.get("path"),
+        "lines_voiced": [dict(v) for v in voiced],
+        "lines_without_audio": [{"id": n["id"], "line": n["line"]}
+                                for n in valid if n.get("placed", True)
+                                and n["id"] not in entries],
+        "orphaned_line_audio": sorted(i for i in entries if i not in ids),
+        "duplicate_lines": sorted({i for i in ids if ids.count(i) > 1}),
+        "invalid_lines": [{"value": n["id"], "line": n["line"]}
+                          for n in lines if not n["valid"]],
+        "misplaced_lines": [{"id": n["id"], "line": n["line"]}
+                            for n in valid if not n.get("placed", True)],
+        "unvoiced_cued_lines": [{"id": n["id"], "line": n["line"]}
+                                for n in valid if n.get("cued")
+                                and n["id"] in entries
+                                and n["id"] not in done],
+    }
 
 
 def _subject_names(subject) -> list[str]:
@@ -1696,7 +1831,10 @@ def load_project(project_dir) -> dict:
                 props.update((s.get("items") or {}).keys())
             elif s.get("action") == "spawn_prop" and s.get("prop"):
                 props.add(s["prop"])
-    return {"dir": pdir, "file": pj, "data": data,
+    line_audio = None
+    if data.get("line_audio"):
+        line_audio = load_line_audio(pdir / data["line_audio"], pdir)
+    return {"dir": pdir, "file": pj, "data": data, "line_audio": line_audio,
             "source": pdir / src, "cues_path": cue_path, "cues": cue_file,
             "sidecar_path": side_path, "sidecar": sidecar,
             "scene_files": [pdir / s for s in scenes],
@@ -1813,6 +1951,30 @@ def format_cue_report(rep: dict) -> list[str]:
     for s in rep["orphaned_scene_setups"]:
         out.append(f"  ⚠  the cue file sets up '{s}', which is not one of "
                    f"the project's scenes")
+    if "lines_voiced" in c:
+        out.append(f"Lines:      {rep.get('line_audio_file')}  "
+                   f"({c['lines_voiced']} voiced, "
+                   f"{c['lines_without_audio']} without audio, "
+                   f"{c['orphaned_line_audio']} orphaned)")
+        for n in rep["lines_without_audio"]:
+            out.append(f"  ⚠  line '{n['id']}' (line {n['line']}) has no "
+                       f"audio; compiled as before")
+        for i in rep["orphaned_line_audio"]:
+            out.append(f"  ⚠  orphaned line audio '{i}': no [[line: {i}]] "
+                       f"in the screenplay")
+        for i in rep["duplicate_lines"]:
+            out.append(f"  ⚠  line '{i}' appears more than once in the "
+                       f"screenplay")
+        for n in rep["invalid_lines"]:
+            out.append(f"  ⚠  [[line: {n['value']}]] (line {n['line']}) is "
+                       f"not a line identifier; ignored")
+        for n in rep["misplaced_lines"]:
+            out.append(f"  ⚠  line '{n['id']}' (line {n['line']}) is not "
+                       f"next to a line of dialogue; ignored")
+        for n in rep["unvoiced_cued_lines"]:
+            out.append(f"  ⚠  line '{n['id']}' (line {n['line']}) is in a "
+                       f"cued beat whose cue does not speak it with "
+                       f"\"line\"; its audio is not used")
     return out
 
 
@@ -4129,6 +4291,13 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
         _b["placed"] = True
     _beat_queue = [b for b in _beats if b["valid"]]
     _cues_used: list = []
+    # line audio (a project with "line_audio" only)
+    _line_audio = (_project or {}).get("line_audio")
+    _lines = _extract_line_notes(raw_text) if _line_audio else []
+    for _n in _lines:
+        _n["placed"] = True
+    _line_queue = [n for n in _lines if n["valid"]]
+    _lines_voiced: list = []
 
     # ── CHARACTER annotations: sync to characters.txt ────────────────────
     char_annotation_recs: list[dict] = []
@@ -4903,6 +5072,37 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
         while _beat_queue and _beat_queue[0]["line"] < before_line:
             _beat_queue.pop(0)["placed"] = False
 
+    def _take_lines(last_line: int) -> list:
+        """The line notes up to and including *last_line* not yet taken."""
+        out = []
+        while _line_queue and _line_queue[0]["line"] <= last_line:
+            out.append(_line_queue.pop(0))
+        return out
+
+    def _drop_lines(before_line: int):
+        """Line notes before *before_line* that no line of dialogue took."""
+        while _line_queue and _line_queue[0]["line"] < before_line:
+            _line_queue.pop(0)["placed"] = False
+
+    def _scene_name():
+        return (_project["scenes"][_scene_idx[0]]
+                if _project is not None
+                and 0 <= _scene_idx[0] < len(_project["scenes"]) else None)
+
+    def _voice_cue_steps(steps: list, cid: str):
+        """A cue's say steps with ``"line"``: their frames and sound from
+        the line-audio file (the key is removed either way)."""
+        for st in _walk_steps(steps):
+            lid = st.pop("line", None) if st.get("action") == "say" else None
+            if lid is None or not _line_audio:
+                continue
+            entry = _line_audio["lines"].get(lid)
+            if entry is None:
+                continue
+            _voice_say(st, entry)
+            _lines_voiced.append({"id": lid, "scene": _scene_name(),
+                                  "line": None, "by": cid})
+
     def _compile_cues(beats: list, text: str) -> bool:
         """Emit the cues of an element's *beats*.  True when at least one
         beat has a cue (the element is then not compiled automatically);
@@ -4917,6 +5117,7 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
                                             f"no cue: {brief}"})
                 continue
             steps = _cue_steps(cue)
+            _voice_cue_steps(steps, b["id"])
             note = f"# CUE {b['id']} ({len(steps)} step"
             note += ")" if len(steps) == 1 else "s)"
             actions.append({"_comment": f"{note}: {brief[:72]}"})
@@ -5088,6 +5289,8 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
             _fire_pending_notes(_raw_cursor + 1)
             if _cue_mode:
                 _drop_beats(_raw_cursor + 2)
+            if _line_audio:
+                _drop_lines(_raw_cursor + 2)
             if _project is not None:
                 # project mode: one action list per scene heading
                 _scene_idx[0] += 1
@@ -5144,6 +5347,8 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
             _fire_pending_notes(_raw_cursor + 1)
             if _cue_mode:
                 _drop_beats(_raw_cursor + 2)
+            if _line_audio:
+                _drop_lines(_raw_cursor + 2)
             if "FADE IN" in trans:
                 for cname in characters:
                     key = char_key[cname]
@@ -5173,15 +5378,58 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
                              and _bare in char_key):
                 _emit_fade_in(key)
 
+            _end = _element_end(_cue_line(cname))
+            _my_lines = _take_lines(_end) if _line_audio else []
+            # past this speech: the next one by the same character must not
+            # find this cue line again (its notes would be missed)
+            _raw_cursor = max(_raw_cursor, _end)
             if _cue_mode:
                 # Milestone 5: a line of dialogue with a cued beat
-                _here = _take_beats(_element_end(_cue_line(cname)))
+                _here = _take_beats(_end)
                 if _here and _compile_cues(_here, " ".join(
                         t for p, t in _dialog_blocks(elem) if not p)):
+                    for _n in _my_lines:
+                        _n["cued"] = True
                     current_scene.add_beat(f"{cname.title()} speaks.")
                     continue
 
             blocks = _dialog_blocks(elem)
+            _entry = next((_line_audio["lines"][_n["id"]] for _n in _my_lines
+                           if _n["id"] in _line_audio["lines"]), None) \
+                if _my_lines and not is_prop_char else None
+            if _entry is not None:
+                # a voiced line: its parentheticals, then one say for the
+                # whole line, as long as its clip
+                for is_paren, text in blocks:
+                    if is_paren:
+                        clean = text.strip("()")
+                        for a in _interpret_action(clean, characters,
+                                                   prop_names, last_who):
+                            if "who" not in a and "_comment" not in a \
+                                    and "action" in a:
+                                a["who"] = key
+                            _emit(a)
+                if _entry["pause_before"]:
+                    _emit({"action": "wait", "frames": _entry["pause_before"]})
+                cx = char_positions.get(cname, 0)
+                a = {"action": "say", "who": key,
+                     "text": re.sub(r'\s+', ' ', " ".join(
+                         t for p, t in blocks if not p)).strip(),
+                     "side": "left" if cx > 2.0 else "right"}
+                if _phone_mode[0]:
+                    a["os_bubble"] = True
+                if key in _say_defaults:
+                    a.update(json.loads(json.dumps(_say_defaults[key])))
+                if _project is not None and _shot_bubble[0] \
+                        and "bubble_scale" not in a:
+                    a["bubble_scale"] = _shot_bubble[0]
+                _emit(_voice_say(a, _entry))
+                _n0 = next(_n for _n in _my_lines
+                           if _n["id"] in _line_audio["lines"])
+                _lines_voiced.append({"id": _n0["id"], "scene": _scene_name(),
+                                      "line": _n0["line"], "by": "line"})
+                current_scene.add_beat(f"{cname.title()} speaks.")
+                continue
             for is_paren, text in blocks:
                 if is_paren:
                     clean = text.strip("()")
@@ -5262,6 +5510,9 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
             _fire_pending_notes(_raw_cursor + 1)
             _here = (_take_beats(_element_end(_raw_cursor))
                      if _cue_mode else [])
+            if _line_audio:
+                for _n in _take_lines(_element_end(_raw_cursor)):
+                    _n["placed"] = False
 
             # ── Dot-syntax sub-location slug (v0.9.6) ────────────────────
             # Fountain lines like ".Secretary's pod" are parsed by screenplain
@@ -5500,6 +5751,11 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
         _drop_beats(len(_raw_lines) + 2)
         names = _project["scenes"] if _project is not None else None
         report = cue_report(_beats, cues, _cues_used, names)
+        if _line_audio:
+            _drop_lines(len(_raw_lines) + 2)
+            report.update(line_report(_lines, _line_audio, _lines_voiced))
+            report["counts"] = {k: len(report[k]) for k in report
+                                if isinstance(report[k], list)}
         if cue_result is not None:
             cue_result["report"] = report
         if _project is not None and cue_result is not None:
@@ -6373,7 +6629,8 @@ def _main_project(args) -> int:
                             "messages": len(report["messages"])}
         write_warnings(report, args.warnings_json)
         print(f"Warnings:   {args.warnings_json}")
-    findings = sum(v for k, v in rep["counts"].items() if k != "cues_used")
+    findings = sum(v for k, v in rep["counts"].items()
+                   if k not in ("cues_used", "lines_voiced"))
     if args.check:
         if stale:
             print(f"{len(stale)} scene file(s) out of date: run "
