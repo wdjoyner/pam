@@ -6,9 +6,9 @@
   "copy_of": {
    "repository": "wdjoyner/writing-guides",
    "path": "shorts/balak-and-balaam/balak-and-balaam.fountain",
-   "commit": "a038c1a40d88682a11d77f93f962b6d43547f0dd",
-   "sha256": "71f32d39a8e405a6820963294ae67577408dc7269a2a08e7b1f6ec87d519fb3d",
-   "_comment": "Draft 7 source commit on writing-guides PR #47; the file is copied byte for byte."
+   "commit": "576ae408b690efe2d093fe6fb6661870aaffd856",
+   "sha256": "e1540be7911795ceba5cfa4a11267863b0928af2d52f9adee567281d0df04414",
+   "_comment": "Draft 7 with the minor line edits of writing-guides commit 576ae40; the file is copied byte for byte."
   },
   "_comment": "The script in writing-guides is the authoritative literary version; this is a copy of it with the commit it was taken from.  To update it, copy the file again and record the new commit and sha256."
  },
