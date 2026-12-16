@@ -23,6 +23,7 @@ PAM was developed for the *Too Nice to Die* animated sci-fi production pipeline,
 - [Quick start: render a JSON scene](#quick-start-render-a-json-scene)
 - [Quick start: use Fountain+](#quick-start-use-fountain)
 - [Render a film with its review copies](#render-a-film-with-its-review-copies)
+  - [Rerender only changed scenes](#rerender-only-changed-scenes)
 - [Core concepts](#core-concepts)
 - [PAM JSON format](#pam-json-format)
 - [Characters](#characters)
@@ -531,7 +532,7 @@ To open the film with "Pose and Motion Pictures presents", add `--presenter`:
 ./pam-review balak-balaam The_Donkey_and_Balaam "The Donkey and Balaam" --presenter
 ```
 
-Rendering takes a while (every scene at full quality, then the review video is re-encoded). The PDF is made first, in a few seconds, so it is ready to read while the film renders.
+By default, PAM renders every scene, then re-encodes the review video. If you're revising a film, see [Rerender only changed scenes](#rerender-only-changed-scenes). The PDF is made first, so you can read it while the film renders.
 
 It works the same from zsh and from bash, with or without a conda environment in the prompt: the script runs as its own bash process and takes nothing from the shell it is started in but the `PATH`. It prints the `python3` and `manim` it found at the start; if those are not the ones you expect, activate the right environment and run it again.
 
@@ -551,7 +552,7 @@ Options:
 
 1. **Checks the project.** `fountain2pam.py --project ... --check` makes sure the scene files are what the screenplay and the cue file compile to. If the script was edited since the scenes were compiled, it stops here and prints the command to recompile (`python fountain2pam.py --project projects/PROJECT`). This is what keeps the two review copies in step: the PDF is made from the script, and the video from the scene files.
 2. **Makes the review PDF** with `fountain2latex.py --markers` from the project's copy of the script, `projects/PROJECT/source/script.fountain`.
-3. **Renders each scene** (`scene1.json`, `scene2.json`, ... until there is no next one) with `PAM_MARKERS=1`, which records the frame of every scene, shot, beat and line of dialogue.
+3. **Prepares the scenes in order** (`scene1.json`, `scene2.json`, ...). A fresh render records the frame of each scene, shot, beat and line of dialogue with `PAM_MARKERS=1`. With `--reuse-unchanged`, an eligible scene keeps its previous video and matching markers.
 4. **Joins the scenes** with `pam_markers.py`, which writes the film, the review video, a Final Cut Pro timeline and subtitles.
 
 A project can be **voiced**: if its `project.json` names a line-audio file (`"line_audio"`), every line of dialogue with a `[[line: id]]` note plays its recorded clip and lasts exactly as long as it, and the joined film keeps the sound in sync with the picture from the first scene to the last. The file lists each line's clip, its length in frames and the pause before it; see "Voiced dialogue" in section 13 of the [Fountain+ manual](fountain2pam-manual.md). The project's scene files and the clips must agree, so step 1 also stops when a line has no clip or a clip has no line.
@@ -570,24 +571,22 @@ All in the top folder of this repository:
 | `NAME.fcpxml` | A Final Cut Pro timeline with a marker at every beat and shot (File > Import > XML...) |
 | `NAME.srt` | The subtitles as a file |
 
-The scene renders are kept in `media_PROJECT_1`, `media_PROJECT_2`, ...; running `pam-review` again overwrites them, and `./pam-review ... --join-only` joins them again without rendering.
+The scene renders are kept in `media_PROJECT_1`, `media_PROJECT_2`, and so on.
 
-For repeated reviews, add `--reuse-unchanged`:
+### Rerender only changed scenes
+
+Add `--reuse-unchanged` on the first review run so PAM can save each scene's video and marker file for the next revision:
 
 ```bash
 ./pam-review balak-balaam The_Donkey_and_Balaam "The Donkey and Balaam" \
   --presenter --reuse-unchanged
 ```
 
-The first run renders every scene. Later runs reuse a scene only when its
-compiled actions, render settings, tracked assets and opening continuity
-state still match, and both its video and marker file are intact. If an edit
-changes what a scene passes to the next one, the next one is checked against
-that new state. The PDF and assembled outputs are always rebuilt, so the
-review slate uses the current screenplay's line numbers. Older scene files
-without cache records are rendered once; an ordinary render without the flag
-does not populate the cache. Use the normal render to force a fresh pass,
-and avoid running two reviews of the same project concurrently.
+The first run with this flag renders any scene that doesn't already have a valid cache record. After changing the screenplay or cues, recompile with `python fountain2pam.py --project projects/balak-balaam` and repeat the same review command. If you only change dialogue in scene 3, and the other scenes' inputs stay the same, the log shows `rendering scene 3` and `reusing scene` for the rest.
+
+PAM checks the compiled scene, render settings (including quality and frame rate), tracked assets, and any props or wardrobe carried in from earlier scenes. A changed input or a missing or altered video or marker file triggers a fresh render. The marked PDF, slate video, clean film, subtitles, and Final Cut Pro timeline are rebuilt on every run, even if no scene needs rendering.
+
+Run without the flag to force a full render; that run does not save reusable cache records. Use `--join-only` to retry assembly when the scene renders are already current, not after editing the screenplay. It does not check scene freshness and cannot be combined with `--reuse-unchanged`. Avoid running two reviews of the same project at once.
 
 ### Reading the two together
 
