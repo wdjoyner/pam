@@ -6,6 +6,8 @@
 
 An earlier review copy, with the slate burned in (scene, shot, beat and script line on screen), is also on YouTube: [review copy](https://youtu.be/0S6_d4ESdpU). Its matching review PDF of the screenplay was not kept: the review PDF is made from the screenplay, so it was replaced when the next draft was merged.
 
+The review PDF of the Draft 7 screenplay (made with `fountain2latex --markers`: line numbers, scenes, shots and beat ids in the margin, as a review video's slate names them) is [`The_Donkey_and_Balaam_review.pdf`](The_Donkey_and_Balaam_review.pdf); the clean screenplay PDF is in [writing-guides](https://github.com/wdjoyner/writing-guides/tree/main/shorts/balak-and-balaam).
+
 The previous cut (Draft 6, posted December 13, 2026) is now private on YouTube.
 
 Draft 7 of the short (Dec 2026), told from the Donkey's point of view:
