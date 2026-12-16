@@ -541,6 +541,7 @@ Options:
 |---|---|
 | `--presenter` | Opens the film with the studio opening "Pose and Motion Pictures presents" (`library/title_cards/pose_and_motion/PAM-presenter.mp4`, 8 seconds: Muybridge's gallop, then the title). It goes in front of both videos, letterboxed to the film's size and played at its frame rate, with no slate over it and silence under it. It gets its own chapter (in the film and in the Final Cut Pro file), and every later chapter, subtitle, slate timecode and marker moves 8 seconds later to match. The film is re-encoded once to join them (a few extra minutes). |
 | `--presenter-short` | The same with the 4-second opening (`PAM-short.mp4`), for returning episodes. |
+| `--reuse-unchanged` | Renders changed scenes and reuses unchanged scene videos and their matching markers. Run once to populate the cache; use again after editing and recompiling. Cannot be combined with `--join-only`. |
 | `--join-only` | Skips the renders and joins the scene videos already in `media_PROJECT_1`, `media_PROJECT_2`, ... again. For when the renders finished but the last step did not (it takes minutes, not the whole render). |
 | `--quality l` (or `m`, `h`, `k`) | Manim's quality; `h` (1080p) is the default. `l` is much faster, for a rough look. |
 | `--fps N` | Frames per second; 15 is the default. |
@@ -570,6 +571,23 @@ All in the top folder of this repository:
 | `NAME.srt` | The subtitles as a file |
 
 The scene renders are kept in `media_PROJECT_1`, `media_PROJECT_2`, ...; running `pam-review` again overwrites them, and `./pam-review ... --join-only` joins them again without rendering.
+
+For repeated reviews, add `--reuse-unchanged`:
+
+```bash
+./pam-review balak-balaam The_Donkey_and_Balaam "The Donkey and Balaam" \
+  --presenter --reuse-unchanged
+```
+
+The first run renders every scene. Later runs reuse a scene only when its
+compiled actions, render settings, tracked assets and opening continuity
+state still match, and both its video and marker file are intact. If an edit
+changes what a scene passes to the next one, the next one is checked against
+that new state. The PDF and assembled outputs are always rebuilt, so the
+review slate uses the current screenplay's line numbers. Older scene files
+without cache records are rendered once; an ordinary render without the flag
+does not populate the cache. Use the normal render to force a fresh pass,
+and avoid running two reviews of the same project concurrently.
 
 ### Reading the two together
 
