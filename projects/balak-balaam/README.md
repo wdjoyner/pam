@@ -2,7 +2,11 @@
 
 (Formerly *Balak and Balaam*; the project folder keeps its name.)
 
-**Watch the previous cut (Draft 6):** [The Donkey and Balaam on YouTube](https://www.youtube.com/watch?v=JmWfPXPKCUk) (posted December 13, 2026).
+**Watch Draft 7:** [The Donkey and Balaam on YouTube](https://youtu.be/ZNvuJ1O3Pdk) (December 2026), with the "Pose and Motion Pictures presents" opening (`./pam-review ... --presenter`).
+
+An earlier review copy, with the slate burned in (scene, shot, beat and script line on screen), is also on YouTube: [review copy](https://youtu.be/0S6_d4ESdpU). Its matching review PDF of the screenplay was not kept: the review PDF is made from the screenplay, so it was replaced when the next draft was merged.
+
+The previous cut (Draft 6, posted December 13, 2026) is now private on YouTube.
 
 Draft 7 of the short (Dec 2026), told from the Donkey's point of view:
 a cold open on the vineyard road (Numbers 22:22–35, the Angel in the
@@ -184,9 +188,9 @@ Draft 7 names Jacob in Balak's requests and gives Balaam the reply
 "Yes your highness, with God's permission." No cue or sidecar changes.
 The eight-second presenter from the shared title-card library goes
 before the existing six-second vineyard title. The existing credits
-are unchanged. The previous YouTube release is superseded only when
-the replacement has been rendered, reviewed and uploaded; update the
-link above then. The review PDF is still the earlier draft.
+are unchanged. Draft 7 has been rendered, reviewed and uploaded (the
+link at the top); it supersedes the December 13 release of Draft 6,
+which is now private.
 
 From the repository root, with the PAM environment active:
 
