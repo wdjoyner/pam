@@ -14,6 +14,7 @@
 #                   8 seconds); the markers, subtitles and Final Cut
 #                   file move later to match
 #   --presenter-short  the same, with the 4-second opening (PAM-short.mp4)
+#   --reuse-unchanged  reuse proven scene renders and their editing markers
 #   --join-only     skip the renders: join the scene videos already in
 #                   media_PROJECT_1, media_PROJECT_2, ... again
 #   --quality Q     Manim quality: l, m, h (the default) or k
@@ -44,16 +45,17 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 say()  { printf '\npam-review: %s\n' "$*"; }
 die()  { printf '\npam-review: STOPPED: %s\n' "$*" >&2; exit 1; }
-usage() { sed -n '2,31p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,32p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 PROJECT="" ; NAME="" ; TITLE=""
-QUALITY="h" ; FPS="15" ; JOIN_ONLY=0 ; PRESENTER=""
+QUALITY="h" ; FPS="15" ; JOIN_ONLY=0 ; REUSE=0 ; PRESENTER=""
 F2L_DIR="${F2L:-}"
 npos=0
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help)    usage; exit 0 ;;
     --join-only)  JOIN_ONLY=1; shift ;;
+    --reuse-unchanged) REUSE=1; shift ;;
     --presenter)  PRESENTER="library/title_cards/pose_and_motion/PAM-presenter.mp4"; shift ;;
     --presenter-short) PRESENTER="library/title_cards/pose_and_motion/PAM-short.mp4"; shift ;;
     --quality|-q) [ $# -ge 2 ] || die "$1 needs a value (l, m, h or k)"
@@ -75,6 +77,7 @@ while [ $# -gt 0 ]; do
 done
 
 [ $npos -eq 3 ] || { usage >&2; die "expected PROJECT, FILE_NAME and \"Title\" (got $npos argument(s))"; }
+[ $((JOIN_ONLY + REUSE)) -lt 2 ] || die "--reuse-unchanged and --join-only cannot be combined"
 case "$QUALITY" in l|m|h|k) ;; *) die "--quality must be l, m, h or k, not \"$QUALITY\"" ;; esac
 case "$FPS" in ''|*[!0-9]*) die "--fps must be a whole number, not \"$FPS\"" ;; esac
 case "$NAME" in *[[:space:]/]*) die "FILE_NAME must not contain spaces or slashes: \"$NAME\"" ;; esac
@@ -136,42 +139,76 @@ rm -f "${NAME}_review.aux" "${NAME}_review.log" "${NAME}_review.pdflatex.out"
 [ -s "${NAME}_review.pdf" ] || die "step 2: ${NAME}_review.pdf was not written"
 echo "pam-review: wrote ${NAME}_review.pdf"
 
-# ── 3. render every scene, recording its markers ────────────────────────
+# ── 3. render scenes in order, recording their markers ─────────────────
 # The scenes are scene1.json, scene2.json, ... until there is no next one.
 nscenes=0
 while [ -f "$PROJ_DIR/scene$((nscenes+1)).json" ]; do nscenes=$((nscenes+1)); done
 [ $nscenes -gt 0 ] || die "step 3: no $PROJ_DIR/scene1.json"
 
+cache_key=""
+if [ $REUSE -eq 1 ]; then
+  cache_key="$(python3 pam_review_cache.py common "$QUALITY" "$FPS" "$(command -v manim)")" ||
+    say "step 3: cannot fingerprint the renderer; rendering without reuse"
+fi
+
+# Return one render, or fail on a missing or ambiguous set of files.
+find_video() {
+  local media="$1" n="$2" f video=""
+  for f in "$media"/videos/pam_player/*/"scene$n.mp4"; do
+    [ -s "$f" ] || continue
+    [ -z "$video" ] || return 2
+    video="$f"
+  done
+  [ -n "$video" ] || return 1
+  printf '%s\n' "$video"
+}
+
 videos=()
 n=1
 while [ $n -le $nscenes ]; do
   media="media_${SLUG}_$n"
-  if [ $JOIN_ONLY -eq 0 ]; then
+  scene="$PROJ_DIR/scene$n.json"
+  stamp="$media/.pam-review-cache.json"
+  prior=""
+  if [ -n "$cache_key" ] && [ -s "$stamp" ] &&
+     video="$(find_video "$media" "$n")" &&
+     [ -s "${video%.mp4}.markers.json" ] &&
+     python3 pam_review_cache.py hit "$scene" "$cache_key" "$video" "$stamp"; then
+    say "step 3 of 4: reusing scene $n of $nscenes"
+  elif [ $JOIN_ONLY -eq 0 ]; then
     say "step 3 of 4: rendering scene $n of $nscenes"
-    # an old render of this scene must not be mistaken for the new one
-    rm -f "$media"/videos/pam_player/*/"scene$n.mp4" \
-          "$media"/videos/pam_player/*/"scene$n.markers.json"
-    PAM_MARKERS=1 PAM_SCRIPT="$PROJ_DIR/scene$n.json" \
+    # Do not leave a valid stamp beside a failed or untracked render.
+    rm -f "$stamp" "$media"/videos/pam_player/*/"scene$n.mp4" \
+          "$media"/videos/pam_player/*/"scene$n.markers.json" ||
+      die "step 3: cannot clear the old render of scene $n"
+    render_options=()
+    if [ -n "$cache_key" ]; then
+      prior="$(python3 pam_review_cache.py key "$scene" "$cache_key")" || prior=""
+      # A miss must not pick up Manim's own cached partial movies.
+      render_options=(--disable_caching)
+    fi
+    PAM_MARKERS=1 PAM_SCRIPT="$scene" \
       manim "-q$QUALITY" --fps "$FPS" --media_dir "$media" -o "scene$n.mp4" \
-      pam_player.py PAMPlayer < /dev/null \
+      ${render_options[@]+"${render_options[@]}"} pam_player.py PAMPlayer < /dev/null \
       || die "step 3: the render of scene $n failed (manim's messages are above)"
   fi
-  video=""
-  for f in "$media"/videos/pam_player/*/"scene$n.mp4"; do
-    [ -f "$f" ] || continue
-    [ -z "$video" ] || die "step 3: two videos of scene $n ($video and $f).
-  Delete the folder $media and run again."
-    video="$f"
-  done
-  if [ -z "$video" ]; then
-    if [ $JOIN_ONLY -eq 1 ]; then
-      die "step 3: no render of scene $n in $media (run without --join-only)"
-    fi
-    die "step 3: manim finished, but there is no scene$n.mp4 in $media"
-  fi
+
+  video="$(find_video "$media" "$n")"
+  case $? in
+    1) if [ $JOIN_ONLY -eq 1 ]; then
+         die "step 3: no render of scene $n in $media (run without --join-only)"
+       fi
+       die "step 3: manim finished, but there is no scene$n.mp4 in $media" ;;
+    2) die "step 3: two or more videos of scene $n in $media.
+  Delete the folder $media and run again." ;;
+  esac
   [ -s "${video%.mp4}.markers.json" ] \
     || die "step 3: no markers beside $video (${video%.mp4}.markers.json).
   The scene was rendered without PAM_MARKERS=1; run without --join-only."
+  if [ -n "$prior" ]; then
+    python3 pam_review_cache.py save "$scene" "$cache_key" "$video" "$stamp" "$prior" ||
+      say "step 3: scene $n was rendered but could not be cached"
+  fi
   videos[${#videos[@]}]="$video"
   n=$((n+1))
 done
@@ -183,11 +220,13 @@ printf '            %s\n' "${videos[@]}"
 rm -f "${NAME}.mp4" "${NAME}_review.mp4" "${NAME}.fcpxml" "${NAME}.srt"
 presenter_args=()
 [ -z "$PRESENTER" ] || presenter_args=(--presenter "$PRESENTER")
+retry_mode="--join-only"
+[ $REUSE -eq 0 ] || retry_mode="--reuse-unchanged --quality $QUALITY --fps $FPS"
 python3 pam_markers.py "${NAME}.mp4" "${videos[@]}" \
     --title "$TITLE" --project "$PROJ_DIR" ${presenter_args[@]+"${presenter_args[@]}"} < /dev/null \
   || die "step 4: pam_markers.py failed (its messages are above).
-  The scene renders are kept; after fixing the problem, join them again with
-    ./pam-review $PROJECT $NAME \"$TITLE\" --join-only${PRESENTER:+ (with the same --presenter option)}"
+  The scene renders are kept; after fixing the problem, try again with
+    ./pam-review $PROJECT $NAME \"$TITLE\" $retry_mode${PRESENTER:+ (with the same presenter option)}"
 
 missing=""
 for f in "${NAME}_review.pdf" "${NAME}_review.mp4" "${NAME}.mp4" \
