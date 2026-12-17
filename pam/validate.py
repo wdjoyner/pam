@@ -1152,6 +1152,29 @@ class _Validator:
                              f"{wardrobe.GIRTH_MIN} to "
                              f"{wardrobe.GIRTH_MAX}, got {g!r}", index,
                              "cast", f"{p}girth")
+                sh = spec.get("shape")
+                if sh is not None:
+                    if not isinstance(sh, dict):
+                        self.add(ERROR, "bad-shape",
+                                 "'shape' must be an object such as "
+                                 '{"shoulders": 0.85, "hips": 1.2}, got '
+                                 f"{sh!r}", index, "cast", f"{p}shape")
+                    else:
+                        for k, v in sh.items():
+                            if k not in wardrobe.SHAPE_KEYS:
+                                self.add(ERROR, "bad-shape",
+                                         f"'shape' has no key {k!r} (it has "
+                                         "'shoulders' and 'hips')", index,
+                                         "cast", f"{p}shape.{k}")
+                            elif (isinstance(v, bool)
+                                  or not isinstance(v, (int, float))
+                                  or not (wardrobe.SHAPE_MIN <= v
+                                          <= wardrobe.SHAPE_MAX)):
+                                self.add(ERROR, "bad-shape",
+                                         f"'shape.{k}' must be a number from "
+                                         f"{wardrobe.SHAPE_MIN} to "
+                                         f"{wardrobe.SHAPE_MAX}, got {v!r}",
+                                         index, "cast", f"{p}shape.{k}")
 
     def declare_items(self, step, act, index, registry):
         items = step.get("items")

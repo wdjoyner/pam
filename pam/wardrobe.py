@@ -1895,6 +1895,45 @@ GIRTH_DEFAULT = 1.0
 GIRTH_MIN, GIRTH_MAX = 0.6, 2.0     # gaunt ... spherical as a boulder
 
 
+# ── body shape (Dec 2026): how wide a figure's garments are at the
+#    shoulders and at the hips, as multiples of what the build gives.
+#    A cast key, like girth:  "shape": {"shoulders": 0.85, "hips": 1.2}.
+#    It reshapes the region hulls (shirt, dress, jacket, ...) only: the
+#    skeleton, and so every pose and contact, is unchanged.
+SHAPE_MIN, SHAPE_MAX = 0.6, 1.6
+SHAPE_KEYS = ("shoulders", "hips")
+_UPPER_JOINTS = ("shoulder", "neck", "head", "elbow")
+
+
+def shape_of(fig):
+    """(shoulders, hips) of live figure *fig*: the cast key ``shape``,
+    or None when it has none (its garments are drawn exactly as before)."""
+    sh = getattr(fig, "pam_shape", None)
+    if not isinstance(sh, dict):
+        return None
+    try:
+        a = float(sh.get("shoulders", 1.0))
+        b = float(sh.get("hips", 1.0))
+    except (TypeError, ValueError):
+        return None
+    if a == 1.0 and b == 1.0:
+        return None
+    return (a, b)
+
+
+def _upper_weight(at_list):
+    """How much of a corner sits on the upper body (0: at the hips or
+    below; 1: at the shoulders or neck), from the joints it blends."""
+    tot = up = 0.0
+    for at in at_list:
+        items = [(at, 1.0)] if isinstance(at, str) else list(at.items())
+        for j, w in items:
+            tot += float(w)
+            if any(k in j for k in _UPPER_JOINTS):
+                up += float(w)
+    return up / tot if tot else 0.0
+
+
 def girth_of(fig):
     """How round live figure *fig* is now (Phase C3b): its cast
     ``girth``, or where a ``reshape`` step has it on this frame."""
@@ -2006,14 +2045,17 @@ NOTCH = 0.035           # how far one notch of a belt cinches the waist
 
 
 def outline_points(gtype, J, frame, state=None, girth=1.0, cinch=0.0,
-                   intact=False):
+                   intact=False, shape=None):
     """The corners of hull *gtype* on joints *J* in body frame *frame*
     (``_frame_of``), in state *state* (a jacket's ``open`` parts its
     fronts; a tunic's ``split`` opens its seam), as a list of [x, y];
     None when a joint is missing.  *girth* (Phase C3b) is how round the
     wearer is (1: as built; more: rounder, the belly forward; less:
     gaunt), *cinch* how far a belt pulls the waist in (body units);
-    *intact*: the seam as if it had not split."""
+    *intact*: the seam as if it had not split.  *shape* (Dec 2026):
+    ``(shoulders, hips)``, how wide the hull is at the shoulders and at
+    the hips as multiples of what the body gives (None: as built); a
+    corner between them gets the blend of the two that its joints give."""
     import numpy as np
     g = spec_of(gtype) or {}
     if frame is None:
@@ -2050,6 +2092,9 @@ def outline_points(gtype, J, frame, state=None, girth=1.0, cinch=0.0,
                 out_d = max(out_d - cinch * Ux, 0.12 * Ux)
             if c.get("seam") and split and (front or f > FRONT_VIEW):
                 out_d = max(out_d - SEAM_GAP * Ux, 0.08 * Ux)
+            if shape is not None:
+                wu = _upper_weight(c["at"])
+                out_d *= wu * shape[0] + (1.0 - wu) * shape[1]
             dd = sd * out_d
         elif c.get("fd") is not None:
             # (Phase C7b) a corner of a loose garment: across the body
@@ -2105,7 +2150,8 @@ def hull_points(fig, gtype, state=None, cinch=0.0, intact=False):
     g = spec_of(gtype) or {}
     return outline_points(gtype, _fig_joints(fig),
                           body_frame(fig, g.get("frame", "body")), state,
-                          girth=girth_of(fig), cinch=cinch, intact=intact)
+                          girth=girth_of(fig), cinch=cinch, intact=intact,
+                          shape=shape_of(fig))
 
 
 _TEMPLATES = {}

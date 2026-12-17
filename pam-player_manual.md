@@ -428,6 +428,7 @@ Declares cast members before they are faded in.
 - `color` — color hex
 - `torso_color` — second color for torso zone
 - `gender` — figure-dependent preset
+- `shape` — *(Dec 2026)* how wide the figure's garments are at the shoulders and at the hips, as multiples of what its build gives: `{"shoulders": 0.82, "hips": 1.25}` (each from 0.6 to 1.6; a key left out is 1). See "Figure proportions" under Garments and outfits. Without it the figure is drawn exactly as before
 - `spawn` — spawn metadata for prop-characters
 
 ### Important note
@@ -1919,6 +1920,26 @@ The region hulls refit to it on every frame: rounder, a garment fills out (in a 
 **Stock outfits.** `library/outfits/` has historical outfits (`shepherd`, `king`, `seer`, `associate`, `palace_guard`, `peasant`) and occupational ones (`scientist`, `business_suit`, `waiter`, `schoolteacher`), and `dog_in_winter`; its README lists their garments.
 
 **Facing.** Garments follow the way a figure faces: the near arm, a jacket's opening, a belly and a seam are on the side it faces. Walking and running set it, and so does taking a pose by name that looks one way: a pose named `..._left` (`standing_side_left`, `chin_hand_left`, `lying_flat_left`) faces left; one named `..._right` (`standing_side_right`, `chin_hand_right`, `lying_flat_right`), or an acting pose without `_left` (`chin_hand`), faces right. To turn a figure right in place, use `turn` with `standing_side_right`. A plain profile pose (`standing_side`) looks the same either way and keeps the way the figure faced, and so does a front view. This holds for `morph`, `turn`, `fade_in` with a `pose`, steps of timed blocks and the routines. The cast key `facing` (or `facing` on a `fade_in`) sets the way a person faces when it first appears: a plain profile pose or a front view keeps it, and an acting pose such as `chin_hand` is taken as `chin_hand_left` when the cast says `left`. A pose named the other way (`lying_flat_right` with `"facing": "left"`) wins, and the validator warns (`facing-pose`); a `facing` other than `left` or `right` is an error (`bad-facing`).
+
+### Figure proportions (Dec 2026)
+
+Three opt-in keys. A scene that uses none of them is played, traced and built in Blender exactly as before.
+
+```json
+{"action": "cast", "characters": {
+  "eve": {"figure_type": "human", "build": "narrow",
+          "shape": {"shoulders": 0.82, "hips": 1.25},
+          "outfit": [{"type": "dress", "color": "#8c2d4f"}]}}}
+{"action": "faces", "characters": {
+  "eve": {"skin": "#e0b48c", "hair": "#7a2f1c", "hair_style": "bob",
+          "side_ear": "near", "hair_back_scale": 1.3}}}
+```
+
+- **`shape`** (a cast key, like `girth`): `shoulders` and `hips` multiply how far a region hull (shirt, vest, jacket, lab coat, robe, tunic, dress, skirt) stands out from the spine at the shoulders and at the hips, in a front view and in a side view alike. A corner between the two gets the blend its joints give, and a hem below the hips takes the hips' value, so a dress flares. Only the garments change: the skeleton, the poses, the reach of an arm and every contact are the same, and a figure that wears no hull looks the same. Sleeves still hang from the shoulder joints, so keep `shoulders` near 0.8 or above on a figure with sleeves.
+- **`side_ear`** (a face key): `"near"` draws a profile's ear on the side of the head, a little behind its middle. The default, `"far"`, is the rim behind the head that a profile always had. The front view is not changed.
+- **`hair_back_scale`** (a face key): how much hair there is behind the head in a profile, for the styles with a back panel (`medium_female`, `grey_wavy`, `bob`). 1.0 is the style as it was; 1.3 is a fuller bob. The front view is not changed.
+
+`pam-validate` reports a `shape` that is not an object, has a key other than `shoulders` and `hips`, or a value outside 0.6 to 1.6 (`bad-shape`). A hull's corners are traced point by point, so the Blender build follows `shape` with no change there; the two face keys are Manim's, as the drawn heads are.
 
 ### The costume gallery
 

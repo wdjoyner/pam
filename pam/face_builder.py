@@ -149,6 +149,18 @@ Each entry in FACE_DATA is a dict.  All keys and their accepted values:
                         offset is derived as bun_offset_y * 0.71 automatically.
                         Larger values push the bun higher above the head.
 
+  PROFILE  (Dec 2026, optional — a face without them is drawn as before)
+  "side_ear"         str   "far" (default): in a side view, the far ear
+                           shows as a rim behind the head.  "near": the
+                           near ear is drawn on the side of the head, a
+                           little behind its middle, as on a head seen
+                           from the side.  The front view is not changed.
+  "hair_back_scale"  float How much hair there is behind the head in a
+                           side view, for the styles that have a back
+                           panel (medium_female, grey_wavy, bob).  1.0
+                           (default) is the style as it was; 1.3 is a
+                           fuller bob at the back.  Front view unchanged.
+
   HAIR GEOMETRY  (v0.9.18, optional — override per-style cap defaults)
   "hair_width"    float Front-view cap width (Manim units).  Replaces the
                         per-style default.  Use to make the hairdo thinner
@@ -1939,6 +1951,30 @@ def _build_ear_side(skin: str, xs: int) -> Ellipse:
     return _styled(ear, skin)
 
 
+# Where the near ear of a profile sits ("side_ear": "near", Dec 2026): on
+# the side of the head, a little behind its middle and level with the eye
+# and the tip of the nose, as on a head seen from the side.
+SIDE_EAR_NEAR_X = 0.10      # behind the head's middle (times -xs)
+SIDE_EAR_NEAR_Y = -0.03
+
+
+def _build_ear_side_near(skin: str, xs: int) -> VGroup:
+    """The NEAR ear of a profile: an ear on the side of the head, drawn
+    over the head oval, with a short inner fold."""
+    g = VGroup()
+    cx = -xs * SIDE_EAR_NEAR_X
+    ear = Ellipse(width=0.09, height=0.15)
+    ear.move_to(np.array([cx, SIDE_EAR_NEAR_Y, 0]))
+    _styled(ear, skin)
+    fold = ArcBetweenPoints(
+        np.array([cx - xs * 0.012, SIDE_EAR_NEAR_Y + 0.04, 0]),
+        np.array([cx - xs * 0.012, SIDE_EAR_NEAR_Y - 0.04, 0]),
+        angle=-xs * 1.1)
+    _stroke_only(fold, _darken(skin, 0.62), STROKE_WIDTH * 0.55)
+    g.add(ear, fold)
+    return g
+
+
 def _build_nose_side(skin: str, xs: int,
                      side_head_rx: float = _SIDE_HEAD_RX) -> Polygon:
     """Profile nose: small skin-colored triangle protruding beyond the face edge.
@@ -1981,16 +2017,27 @@ def _build_nostrils_side(skin: str, xs: int,
     return dot
 
 
-def _build_hair_side_back(style: str, hair_color: str, xs: int) -> VGroup | None:
+def _build_hair_side_back(style: str, hair_color: str, xs: int,
+                          back_scale: float = 1.0) -> VGroup | None:
     """Far-side back panel for longer styles, drawn BEHIND the head oval.
     Returns None for short styles that have no back panels.
+
+    *back_scale* (face key ``hair_back_scale``, Dec 2026): how much hair
+    there is behind the head in profile.  1.0 is the style as it always
+    was; more makes the panel wider, a little longer, and further back.
     """
     if style not in ("medium_female", "grey_wavy", "bob"):
         return None
     ry = {"medium_female": 0.26, "grey_wavy": 0.25, "bob": 0.19}[style]
     cy = {"medium_female": -0.09, "grey_wavy": -0.08, "bob": -0.05}[style]
-    back = Ellipse(width=0.26, height=2 * ry)
-    back.move_to(np.array([-xs * 0.22, cy, 0]))
+    k = float(back_scale)
+    if k == 1.0:
+        back = Ellipse(width=0.26, height=2 * ry)
+        back.move_to(np.array([-xs * 0.22, cy, 0]))
+        return _styled(back, hair_color)
+    back = Ellipse(width=0.26 * k, height=2 * ry * (1.0 + 0.35 * (k - 1.0)))
+    back.move_to(np.array([-xs * (0.22 + 0.13 * (k - 1.0)),
+                           cy - 0.03 * (k - 1.0), 0]))
     return _styled(back, hair_color)
 
 
@@ -2276,10 +2323,18 @@ def _assemble_face_side(char: dict, xs: int) -> VGroup:
     face.add(_build_neck_side(skin, xs))
 
     # ── 3. Far-side ear (drawn BEFORE head oval) ─────────────────────────────
-    face.add(_build_ear_side(skin, xs))
+    # "side_ear": "near" (Dec 2026) draws the near ear on the side of the
+    # head instead (step 6c); anything else: the far ear, as always.
+    near_ear = char.get("side_ear") == "near"
+    if not near_ear:
+        face.add(_build_ear_side(skin, xs))
 
     # ── 4. Far-side hair back panel (drawn BEFORE head oval) ─────────────────
-    hair_back = _build_hair_side_back(hair_style, hair, xs)
+    try:
+        back_scale = float(char.get("hair_back_scale", 1.0))
+    except (TypeError, ValueError):
+        back_scale = 1.0
+    hair_back = _build_hair_side_back(hair_style, hair, xs, back_scale)
     if hair_back is not None:
         face.add(hair_back)
 
@@ -2296,6 +2351,10 @@ def _assemble_face_side(char: dict, xs: int) -> VGroup:
     # Identical for humans and aliens — see _build_nostrils_side docstring.
     # Drawn AFTER the head so it sits on top of the protruding nose region.
     face.add(_build_nostrils_side(skin, xs, side_head_rx))
+
+    # ── 6c. Near ear, on the side of the head ("side_ear": "near") ───────────
+    if near_ear:
+        face.add(_build_ear_side_near(skin, xs))
 
     # ── 7. Hair front cap (drawn ON TOP of head oval) ────────────────────────
     face.add(_build_hair_side_front(hair_style, hair, xs, bun_oy=bun_oy,
