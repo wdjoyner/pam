@@ -2478,6 +2478,33 @@ def _set_z(mob, z):
         mob.set_z_index(z)
 
 
+def _redraw(mob, dt):
+    """An updater that does nothing: it marks a part of a layered figure
+    as one Manim must draw again on every frame (see ``layer_figure``)."""
+
+
+def _redraw_parts(fig, on):
+    """Have every bone and joint of *fig* drawn again on every frame
+    (*on*), or stop.  Manim paints what it takes to be standing still
+    once for a whole ``play``, under everything that moves, and takes a
+    figure's parts to be standing still when they come before the first
+    thing that moves in the scene's order.  A figure drawn in layers has
+    parts both under and over its garments, which are drawn again on
+    every frame: left to that rule, a far arm painted once showed where
+    it had been, bare, beside its sleeve, for the frames of a fast move
+    in a timed block."""
+    lines = getattr(fig, "lines", None) or {}
+    dots = getattr(fig, "dots", None) or {}
+    for m in list(lines.values()) + list(dots.values()):
+        if not hasattr(m, "add_updater"):
+            continue
+        has = _redraw in m.get_updaters()
+        if on and not has:
+            m.add_updater(_redraw)
+        elif has and not on:
+            m.remove_updater(_redraw)
+
+
 def layer_figure(fig, worn, held=()):
     """Draw *fig* in layers for the garments it wears (*worn*: a list of
     ``(garment type, part, mobject, layer)``) and put the props in its
@@ -2498,12 +2525,14 @@ def layer_figure(fig, worn, held=()):
             for m in list(lines.values()) + list(dots.values()):
                 _set_z(m, z0)
             fig.pam_layered = False
+            _redraw_parts(fig, False)
         for mob, _ in held:
             if hasattr(mob, "pam_z_kept"):
                 _set_z(mob, mob.pam_z_kept)
                 del mob.pam_z_kept
         return
     fig.pam_layered = True
+    _redraw_parts(fig, True)
     covers = set()
     for w in hulls:
         covers |= set((spec_of(w[0]) or {}).get("covers") or ())
