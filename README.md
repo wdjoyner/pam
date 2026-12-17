@@ -794,6 +794,8 @@ Use `_comment` entries instead of trying to add JSON comments:
 | `style` | Head label, edge color, node color, bubble colors, clothing fields, overlays |
 | `uniforms` | Named uniform variants for `change_uniform` |
 | `tic_profile` | Optional triggered micro-motion profile |
+| `girth` | How round the figure is (1 as built); its garments refit |
+| `shape` | How wide its garments are at the shoulders and at the hips: `{"shoulders": 0.82, "hips": 1.25}`, each from 0.6 to 1.6 (see Figure proportions, under Faces and appearance) |
 | `hidden` | Register without initially showing |
 
 ### Scaling convention
@@ -910,6 +912,30 @@ Valid views:
 | `rside` | Profile facing right |
 
 Use side-view faces when the skeleton is in a side pose or walking direction.
+
+### Figure proportions (December 2026)
+
+Three settings adjust how a figure reads, above all in profile. All are opt-in: a scene that uses none of them is drawn, traced and built in Blender exactly as before.
+
+```json
+[
+  { "action": "faces", "characters": {
+      "eve": { "skin": "#e0b48c", "hair": "#7a2f1c", "hair_style": "bob",
+               "side_ear": "near", "hair_back_scale": 1.3 } } },
+  { "action": "cast", "characters": {
+      "eve": { "figure_type": "human", "build": "narrow",
+               "shape": { "shoulders": 0.82, "hips": 1.25 },
+               "outfit": [ { "type": "dress", "color": "#8c2d4f" } ] } } }
+]
+```
+
+| Setting | Where | Meaning |
+|---|---|---|
+| `side_ear` | a face | `"near"`: in a side view the ear is drawn on the side of the head, a little behind its middle. `"far"` (default): the rim behind the head |
+| `hair_back_scale` | a face | How much hair there is behind the head in a side view, for `bob`, `medium_female` and `grey_wavy`. 1.0 (default) is the style as it was; 1.3 is a fuller bob |
+| `shape` | a cast entry | `shoulders` and `hips` multiply how far a garment (shirt, vest, jacket, lab coat, robe, tunic, dress, skirt) stands out at the shoulders and at the hips, in front and side views. A hem below the hips takes the hips' value, so a dress flares |
+
+`shape` changes garments only: the skeleton, the poses, an arm's reach and every contact stay the same, and a figure that wears no such garment looks the same. Sleeves hang from the shoulder joints, so keep `shoulders` near 0.8 or above on a figure with sleeves. The front view of a face ignores `side_ear` and `hair_back_scale`. `pam-validate` reports a malformed `shape` (`bad-shape`). Details: `pam-player_manual.md`, "Figure proportions".
 
 ### Expression swapping
 
