@@ -1891,6 +1891,15 @@ class HumanGraph:
         x_max =  7.1 - x_margin - bw / 2
 
         by = hy + 0.75 * k
+        # (Dec 2026) a figure with a drawn head larger than the head ball
+        # (attach_face at a large scale) lifts its bubbles clear of it:
+        # style key "bubble_lift", in stage units; 0 or absent: as before.
+        try:
+            _lift = float(s.get("bubble_lift") or 0.0)
+        except (TypeError, ValueError):
+            _lift = 0.0
+        if _lift:
+            by += _lift * k
         _wb = getattr(self, "pam_bubble_bounds", None)
         if _wb is not None:
             # (Phase C6a) in a window of a meeting grid the bubble is
