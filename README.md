@@ -791,7 +791,7 @@ Use `_comment` entries instead of trying to add JSON comments:
 | `offset` | Initial world-space position |
 | `color` | Canonical base color, often expanded into style colors |
 | `torso_color` | Torso/uniform color |
-| `style` | Head label, edge color, node color, bubble colors, clothing fields, overlays |
+| `style` | Head label, edge color, node color, bubble colors, `bubble_lift` (how much higher a person's bubbles sit, for a large drawn head), clothing fields, overlays |
 | `uniforms` | Named uniform variants for `change_uniform` |
 | `tic_profile` | Optional triggered micro-motion profile |
 | `girth` | How round the figure is (1 as built); its garments refit |

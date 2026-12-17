@@ -162,3 +162,21 @@ def test_hair_back_scale_gives_more_hair_behind_the_head():
     # a style with no back panel is not changed
     assert boxes(build("rside", hair_style="short_male")) == boxes(
         build("rside", hair_style="short_male", hair_back_scale=1.3))
+
+
+# ── bubble_lift ──────────────────────────────────────────────────────────
+
+def test_bubble_lift_raises_a_bubble_and_nothing_else():
+    from manim import Scene
+    from pam.figure import HumanGraph
+
+    def bubble(style):
+        fig = HumanGraph(style=style)
+        return fig.say("Wait.", Scene(), build_only=True)
+
+    plain, zero, up = bubble({}), bubble({"bubble_lift": 0}), \
+        bubble({"bubble_lift": 0.5})
+    assert np.allclose(plain.get_center(), zero.get_center())
+    d = up.get_center() - plain.get_center()
+    assert d[0] == pytest.approx(0.0) and d[1] == pytest.approx(0.5)
+    assert up.width == pytest.approx(plain.width)
