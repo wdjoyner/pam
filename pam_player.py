@@ -3321,6 +3321,11 @@ class PAMPlayer(MovingCameraScene):
                     fig.pam_girth = float(cast[name].get("girth", 1.0))
                 except (TypeError, ValueError):
                     fig.pam_girth = 1.0
+                # Dec 2026: how wide its garments are at the shoulders
+                # and hips ("shape"); None: exactly as before
+                _shape = cast[name].get("shape")
+                fig.pam_shape = dict(_shape) if isinstance(_shape, dict) \
+                    else None
 
                 # People: the way the figure faces, from the step or the
                 # cast ("facing": "left" or "right"); see _cast_pose below.
@@ -4909,6 +4914,8 @@ class PAMPlayer(MovingCameraScene):
                         "sfx":          dict(spec.get("sfx") or {}),
                         # Phase C3b: how round the figure is
                         "girth":        spec.get("girth", 1.0),
+                        # Dec 2026: garment widths at shoulders and hips
+                        "shape":        spec.get("shape"),
                     }
 
                     # ── v0.9.22 (backburner item 19): merge-on-redefine ──
