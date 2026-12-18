@@ -816,7 +816,7 @@ Several scale actions use **target scale**, not multiplier semantics. If a chara
 
 ### 2.5D depth (v0.9.23)
 
-Cast and props entries accept optional `"depth"` (float, `0` = on-stage plane, negative = farther back) and `"rescale"` (bool, opt-in perspective shrink) keys. Depth always affects z-layering; it only affects on-screen size when `"rescale": true`. `walk_to`/`run_to`/`trot_to` accept a `"depth"` target to animate a character moving toward or away from the camera, with occlusion updating dynamically mid-move. Scene-level perspective strength is tunable via an optional preamble `{"action": "depth_config", "depth_k": 0.08}`. See the reference manual, "Runtime additions in v0.9.23," for the full key/warning/limitation reference.
+Cast and props entries accept optional `"depth"` (float, `0` = on-stage plane, negative = farther back) and `"rescale"` (bool, opt-in perspective shrink) keys. Depth always affects z-layering; it only affects on-screen size when `"rescale": true`. A character's positive depth without `rescale` (December 2026) is stacking order only: the figure is drawn in front of everything at depth 0, every layer of it. Give one to a dressed figure that crosses another, on its `fade_in` or in the cast: at equal depths the layers of two dressed figures interleave, an arm of one over the other and the rest of it under. A prop's positive depth, and a character's with `"rescale": true`, are still clamped to 0 with a warning. A face attached to a figure at a depth other than 0 now takes that depth. `walk_to`/`run_to`/`trot_to` accept a `"depth"` target to animate a character moving toward or away from the camera, with occlusion updating dynamically mid-move. Scene-level perspective strength is tunable via an optional preamble `{"action": "depth_config", "depth_k": 0.08}`. See the reference manual, "Runtime additions in v0.9.23," for the full key/warning/limitation reference.
 
 ### Per-character sound effects (v0.9.23)
 
@@ -2180,7 +2180,7 @@ Things to know:
 - A step owns the frames from its first up to, not including, the one it ends on. A step that starts on the frame another ends does not overlap it.
 - A block's `frames` is a promise: `pam-validate` reports an error when the steps need more. The player plays them to the end and says how far it ran over.
 - A camera cut frames its subject where it is drawn on that frame, also in the middle of a walk, a sliding `morph` or a routine.
-- A bubble shown by `say` stays where it appeared. For a character who talks while walking, use `"persist": true`, as before.
+- (December 2026) A bubble shown by `say` goes with a speaker who walks, runs or trots in the same block while the line is up, and stops at the edge of the frame. Before, it stayed where it appeared and only a `"persist": true` bubble followed.
 - Within one frame the order is fixed: steps that end on it are finished first, then contact constraints put held joints back on their targets, then steps that start on it are started, both in the order they are written. Two renders of the same screenplay are identical frame for frame.
 - At medium and high quality (30 and 60 fps) a block takes the same time; each timeline frame is two or four rendered frames.
 

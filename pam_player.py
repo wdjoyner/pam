@@ -1827,9 +1827,11 @@ class _DepthConfig:
             self._warned.add(key)
             print(msg)
 
-    def resolve(self, depth_raw, rescale_raw, owner: str):
+    def resolve(self, depth_raw, rescale_raw, owner: str,
+                foreground: bool = False):
         """Validate a ``(depth, rescale)`` pair for *owner* (a cast or
-        prop name, used only for warning text).
+        prop name, used only for warning text).  *foreground*: a
+        positive depth is allowed (a character's, without rescale).
 
         Returns ``(depth: float, rescale: bool, depth_scale: float)``.
         """
@@ -1844,14 +1846,22 @@ class _DepthConfig:
                     f"PAMPlayer: depth — invalid depth {depth_raw!r} for "
                     f"'{owner}'; using 0.0.")
                 d = 0.0
-        if d > 0:
+        rescale = bool(rescale_raw)
+        # (Dec 2026) A character's positive depth WITHOUT rescale is
+        # stacking order only, as a negative one is: the figure is drawn
+        # in front of everything at depth 0, every layer of it.  This is
+        # how one dressed figure is kept wholly in front of another
+        # that it crosses (their layers interleave at equal depths).
+        # A prop's positive depth, and a character's WITH rescale (a
+        # figure larger than life, in the foreground), are still not
+        # supported, and are clamped as they always were.
+        if d > 0 and not (foreground and not rescale):
             self._warn_once(
                 owner, "positive_depth",
                 f"PAMPlayer: depth — '{owner}' has positive depth "
                 f"{d:g}; positive (foreground) depth is not supported "
                 f"in PAM 1.0.1; clamping to 0.")
             d = 0.0
-        rescale = bool(rescale_raw)
         if rescale and d == 0.0:
             self._warn_once(
                 owner, "rescale_noop",
@@ -3177,7 +3187,7 @@ class PAMPlayer(MovingCameraScene):
                 # pattern as z_index further below. depth_scale is
                 # computed but not applied to any geometry until step 3.
                 _fi_depth, _fi_rescale, _fi_depth_scale = _depth_cfg.resolve(
-                    _depth_raw, _rescale_raw, name)
+                    _depth_raw, _rescale_raw, name, foreground=True)
                 cast[name]["depth"]       = _fi_depth
                 cast[name]["rescale"]     = _fi_rescale
                 cast[name]["depth_scale"] = _fi_depth_scale
@@ -4248,7 +4258,29 @@ class PAMPlayer(MovingCameraScene):
                 if hasattr(bubble, "set_z_index"):
                     bubble.set_z_index(DEPTH_Z_BUBBLE)
                 made["bubble"] = bubble
+                # (Dec 2026) where the bubble sits from the speaker, so
+                # that it goes with a speaker who walks during the line
+                c = bubble.get_center()
+                made["offset"] = np.array(
+                    [c[0] - fig.offset[0], c[1] - fig.offset[1], 0.0])
                 return [FadeIn(bubble, scale=0.85)] + anims
+
+            def _follow():
+                # the bubble is up: from here to its fade-out a walk,
+                # run or trot in the same block carries it along
+                # (_tl_loco), as a persistent bubble is carried
+                bubble = made["bubble"]
+                bubble.pam_follows_offset = made["offset"]
+                fig._timed_bubble = bubble
+                return []
+
+            def _let_go():
+                if getattr(fig, "_timed_bubble", None) is made.get("bubble"):
+                    fig._timed_bubble = None
+
+            def _fade_out():
+                _let_go()
+                return [FadeOut(made["bubble"])]
 
             def _keep():
                 # as HumanGraph.say(persist=True) and the say action do
@@ -4264,12 +4296,32 @@ class PAMPlayer(MovingCameraScene):
                 _persistent_bubbles[_key] = {"bubble": bubble,
                                              "deadline": deadline}
 
+            def _kept():
+                _let_go()
+                _keep()
+
             phases = [Phase(parts["in"], _fade_in),
-                      Phase(parts["hold"], after=_keep if keeps else None)]
+                      Phase(parts["hold"], _follow,
+                            after=_kept if keeps else None)]
             if not keeps:
-                phases.append(Phase(parts["out"],
-                                    lambda: [FadeOut(made["bubble"])]))
+                phases.append(Phase(parts["out"], _fade_out))
             return {"phases": phases, "end": end_sfx}
+
+        def _bubble_in_frame(bubble, center):
+            """*center*, moved sideways as little as keeps *bubble*
+            inside the frame: a speaker who walks to the edge of the
+            stage does not carry the bubble off it."""
+            frame = getattr(getattr(self, "camera", None), "frame", None)
+            if frame is None:
+                return center
+            half = float(bubble.width) / 2 + 0.1
+            cx, fw = float(frame.get_center()[0]), float(frame.width)
+            lo, hi = cx - fw / 2 + half, cx + fw / 2 - half
+            if lo > hi:
+                return center
+            out = np.array(center, dtype=float)
+            out[0] = min(max(out[0], lo), hi)
+            return out
 
         def _tl_loco(step: dict, info: dict):
             """walk_to / run_to / trot_to in a timed block: the keyframes
@@ -4347,10 +4399,16 @@ class PAMPlayer(MovingCameraScene):
                                         pa, pb))
                     else:
                         anims.extend(mover._pose_anims(pose, new_off))
-                    bubble = getattr(mover, "_persistent_bubble", None)
+                    # a persistent bubble goes with the walker, and so
+                    # does the bubble of a line being spoken in this
+                    # block (Dec 2026: _tl_say)
+                    bubble = (getattr(mover, "_persistent_bubble", None)
+                              or getattr(mover, "_timed_bubble", None))
                     if bubble is not None:
-                        anims.append(bubble.animate.move_to(
-                            new_off + bubble.pam_follows_offset))
+                        to = new_off + bubble.pam_follows_offset
+                        if bubble is getattr(mover, "_timed_bubble", None):
+                            to = _bubble_in_frame(bubble, to)
+                        anims.append(bubble.animate.move_to(to))
                     mover.pose = pose
                     mover.offset = new_off
                     return anims
@@ -4981,7 +5039,7 @@ class PAMPlayer(MovingCameraScene):
                     _d, _r, _ds = _depth_cfg.resolve(
                         cast[cname].get("depth"),
                         cast[cname].get("rescale", False),
-                        cname)
+                        cname, foreground=True)
                     cast[cname]["depth"]       = _d
                     cast[cname]["rescale"]     = _r
                     cast[cname]["depth_scale"] = _ds   # computed, unused

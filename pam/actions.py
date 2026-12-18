@@ -2609,6 +2609,22 @@ def _teardown_face(fig, scene) -> None:
     _restore_head_dot(fig)
 
 
+def face_z(fig):
+    """The z_index of a face attached to *fig*, or None to leave it
+    where the order of adding puts it.  (Dec 2026) A face attached after
+    its figure faded in at a depth other than 0 stayed at z 0: in front
+    of a figure farther back, and behind the bones of a figure brought
+    forward.  It goes just above its figure's depth, where fade_in puts
+    a face that is already there (figure.apply_depth_z).  A figure at
+    depth 0 is left alone: its face is layered by the order of adding,
+    as it always was."""
+    depth = float(getattr(fig, "depth", 0.0) or 0.0)
+    if depth == 0.0:
+        return None
+    from pam.figure import DEPTH_ATTACH_Z_STEP
+    return depth + DEPTH_ATTACH_Z_STEP
+
+
 def act_attach_face(fig, step, scene, name="I.G. NoreMe", *,
                     props=None, cast=None):
     """Attach a cartoon face to a character's head dot.
@@ -2873,6 +2889,9 @@ def act_attach_face(fig, step, scene, name="I.G. NoreMe", *,
         m.move_to(fig.dots["head"].get_center() + off)
 
     face.add_updater(_follow_head)
+    _z = face_z(fig)
+    if _z is not None:
+        face.set_z_index(_z)
     scene.add(face)
 
     # ── PANEL ARM OCCLUSION (v0.9.X) ────────────────────────────────────────
