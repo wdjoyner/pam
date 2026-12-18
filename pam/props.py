@@ -193,6 +193,7 @@ from pam.props_sea import BUILDERS as _SEA_BUILDERS
 from pam.props_acting import BUILDERS as _ACTING_BUILDERS
 # ── mathematical props (Phase C6b, pam/props_math.py) ───────────────────────
 from pam.props_math import BUILDERS as _MATH_BUILDERS
+from pam.props_room import BUILDERS as _ROOM_BUILDERS
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -260,6 +261,10 @@ PROP_TYPES = {
     # ── mathematical props (Phase C6b, pam/props_math.py): a
     # blackboard, a pointer, playing cards and a deck, a graph
     **_MATH_BUILDERS,
+    # ── room furnishings (pam/props_room.py): a bed, a bookshelf, a
+    # side table, a chessboard with a game on it, a poster, a framed
+    # picture, a baseball cap
+    **_ROOM_BUILDERS,
     # ── flora ─────────────────────────────────────────────────────────────
     "flower":              build_flower,
     "floral_arrangement":  build_floral_arrangement,
