@@ -4088,8 +4088,13 @@ any \texttt{props}/\texttt{scene\_props}/\texttt{spawn\_prop} entry:
 \item
   \texttt{"depth"} (float, default \texttt{0.0}) --- \texttt{0} is the
   on-stage plane; negative values are farther from the camera.
-  Positive (foreground) depth is not supported in 1.0.1: it is warned
-  once per name and clamped to \texttt{0}.
+  A character's positive depth without \texttt{rescale} is stacking
+  order only: the figure is drawn in front of everything at depth
+  \texttt{0}, every layer of it (December 2026).  Give one to a dressed figure that
+  crosses another: at equal depths their layers interleave, an arm of
+  one over the other and the rest of it under.  A prop's positive depth, and a
+  character's with \texttt{"rescale": true}, are not supported: they
+  are warned once per name and clamped to \texttt{0}.
 \item
   \texttt{"rescale"} (bool, default \texttt{false}) --- opt-in
   perspective shrink. Depth \emph{without} \texttt{rescale} affects
@@ -4380,7 +4385,8 @@ items, not implemented in this pass:
   Depth on \texttt{spawn\_prop} animated over a curve other than
   linear.
 \item
-  Positive (foreground) depth.
+  Positive (foreground) depth for props, and for characters with
+  \texttt{rescale}.
 \item
   Depth-aware \texttt{focus} dimming falloff.
 \item
