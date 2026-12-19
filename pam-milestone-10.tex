@@ -7,13 +7,13 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \newcommand{\topic}[1]{\par\medskip{\large\bfseries\color{ink}#1}\par}
-\newcommand{\head}[1]{{\small\color{ink}\textsc{Pose and Motion}\hfill Draft 3.1 ~~ / ~~ 19 December 2026}\par
+\newcommand{\head}[1]{{\small\color{ink}\textsc{Pose and Motion}\hfill Draft 3.2 ~~ / ~~ 19 December 2026}\par
 {\LARGE\bfseries #1}\par\smallskip\hrule\medskip}
 \newcommand{\file}[1]{\texttt{#1}}
 \begin{document}
 \raggedright
 \head{Milestone 10 \quad Character meshes}
-\textit{Roadmap addendum. Drafts 1--2 by ChatGPT; Drafts 3 and 3.1 by Claude, with an asset contract adapted from Gemini (Neon). Edited by David Joyner. Revision history in Section~8.}
+\textit{Roadmap addendum. Drafts 1--2 by ChatGPT; Drafts 3, 3.1 and 3.2 by Claude, with an asset contract adapted from Gemini (Neon). Edited by David Joyner. Revision history in Section~8.}
 
 Can Eve point to the same words and Adam sit naturally in the same chair? Add an optional skinned appearance in \file{trace2blender.py}, following Appendix A of \file{pam-characters-wardrobe-props\_plan.tex}. Manim records the semantic trace. Blender replays it. Preserve the trace format, choreography, default build and parity build. This milestone is planning only until David approves it; no implementation is part of this draft.
 
@@ -65,20 +65,20 @@ neck-lshoulder (and r) & \texttt{neck} $\to$ shoulder & clavicles; shoulder widt
 \end{center}
 \texttt{torso} is the center of the torso block (\file{pam/poses.py}). The hip midpoint is derived, not a traced joint. There are no bones from the hip midpoint to each hip: in \file{STANDING\_SIDE} both hips are drawn at the same point, so such bones would have zero length (Eve enters Scene 1 in that pose). Instead each thigh bone starts at its traced hip and is parented to \file{pelvis-torso}; hip width and the two hips' separation in depth belong to the rest mesh. The same rule holds for any future bone: \emph{if its two ends can coincide in the drawing, it is not a deforming bone.} Two joints drawn at one point may still be distinct anatomical places. The neck-to-shoulder bones pass this test, since the shoulders sit below the neck in every human pose. A non-deforming \file{root} bone carries nothing but the figure. The head, hands and shoes stay rigid parts parented to \file{neck-head}, the wrist sockets and the ankle sockets, as in the rigid build; there are no hand or foot joints to skin. Sockets keep their \file{human.json} names.
 
-\textbf{2.4 Roll.} Each bone's local $+Y$ runs from head to tail, and its local $+Z$ is the transverse axis, set toward world $+y$ on every frame: for the unit bone direction $\hat b$, take $\vec z=\hat y-(\hat y\cdot\hat b)\,\hat b$, normalized, and $\hat x=\hat b\times\hat z$. Every traced bone lies in the $y=0$ plane, so $\vec z=\hat y$ exactly; the formula only guards the general case. A bone with $\|\vec z\|<10^{-4}$ cannot come from a planar trace and is reported as an error. No previous frame is used, so a direct seek gives the same pose as playback.
+\textbf{2.4 Roll.} Each bone's local $+Y$ runs from head to tail, and its local $+Z$ is the transverse axis, set toward world $+y$ on every frame: for the unit bone direction $\hat b$, take $\vec z=\hat y-(\hat y\cdot\hat b)\,\hat b$, normalized, and $\hat x=\hat b\times\hat z$. In the planar mapping every bone lies in the $y=0$ plane, so $\vec z=\hat y$ exactly; a bone lifted out of the plane (2.9) uses the general formula. A bone with $\|\vec z\|<10^{-4}$ (pointing straight at the camera) is reported as an error. No previous frame is used, so a direct seek gives the same pose as playback.
 
 \textbf{2.5 Rest pose, scale and skinning.}
 \begin{itemize}\setlength{\itemsep}{1pt}
-\item Freeze the rest pose once per character asset, built from that character's cast proportions (build, shoulder and hip widths, pam \#80). Never change rest geometry in Edit Mode during replay.
-\item \emph{The one source of the figure scale $s$.} The trace records no declared size for a human figure, and the rigid build's \file{figure\_scale()} estimates one from the starting height, which is wrong for a figure that starts seated. So the skinned path measures it: on each trace frame, $s$ is the median, over the eight limb bones, of $\ell_{\mathrm{target}}/\ell_{\mathrm{rest}}$, with $\ell_{\mathrm{rest}}$ the asset's rest length. PAM's two-bone solver keeps limb lengths through sitting and bending, so seated and standing frames give the same $s$, and a scale action (Isaac's 1.15 to 1.30) changes it. The trace format is unchanged, and the rigid build keeps \file{figure\_scale()}.
+\item Freeze the rest pose once per character asset (10a): PAM's \file{standing\_side} profile for the character's build, facing right, unscaled. Never change rest geometry in Edit Mode during replay. A front-view rest cannot serve a profile figure: with every roll fixed toward $+y$ a posed bone turns only in the picture plane, so a body modeled facing the camera could never turn into profile.
+\item \emph{The one source of the figure scale $s$: the trace (decided by David).} The trace records each person's body scales $s_x$, $s_y$ (the cast's \file{scale}, the \file{scale} step) and \file{depth\_scale} separately, on the first frame and whenever any of them changes: \file{"body\_scales"}, version 4 and 5 traces alike (10b). It is backward compatible: a person never scaled has no entry, and a trace with no scaled person is byte for byte as before; golden traces with scaled people are re-recorded with regression checks. The skinned path uses $s=s_y\cdot\textit{depth\_scale}$ and reports a figure whose $s_x\neq s_y$ (it keeps the height). Draft 3.1's rule, the median of the drawn limb lengths, is withdrawn: PAM's poses are 2D drawings whose limbs foreshorten (a seated front-view thigh is drawn at half length; even the neck nods shorter), so no length measured in the trace gives the scale. The rigid build keeps \file{figure\_scale()}.
 \item Put $s$ on the armature \emph{object}, keyed where it changes by more than $10^{-3}$ of itself. A uniform object scale commutes with every rotation, so it cannot shear, and bone-to-bone inheritance never sees it.
 \item Pose each deforming bone in armature space: head at the traced joint divided by $s$, direction toward the tail, roll by 2.4. Set \file{inherit\_scale = 'NONE'} on deforming bones and stretch only along the bone, $\mathrm{scale}.y=\lambda=\ell_{\mathrm{target}}/(s\,\ell_{\mathrm{rest}})$, with $\mathrm{scale}.x=\mathrm{scale}.z=1$.
-\item Report $\lambda$ outside $[0.85,1.15]$ with actor, bone and frame: the bone disagrees with the figure's own scale, so the asset no longer matches the figure, and it is a warning, not a correction. Reject missing, nonfinite or zero-length targets on deforming bones. Never move a target to fit the mesh.
+\item Report $\lambda$ outside $[0.85,1.15]$ with actor, bone and frame: in the planar mapping such a bone is drawn foreshortened or stretched, and the mesh would squash or stretch with it. It is a warning, not a correction; 2.9 is the remedy for a foreshortened limb. Reject missing, nonfinite or zero-length targets on deforming bones. Never move a target to fit the mesh.
 \item Use linear blend skinning (\file{use\_deform\_preserve\_volume = False}) with corrective shape keys driven by the local bend angle at the elbows, hips and knees. Do not combine Preserve Volume with stretched bones.
 \item Weights: at most four bones per vertex, summing to $1\pm10^{-5}$, and no unweighted vertex.
 \end{itemize}
 
-\textbf{2.6 Facing.} The build script emits two variants per character, facing left and facing right, mirrored at build time with normals recalculated outward. The importer shows one and hides the other, switching on the trace frame where the resolved facing changes (including \file{<pose>\_right} poses), with socket identities preserved. Near and far sleeves swap with the C3 wardrobe's order. Anything that must not read backward (a logo on Adam's cap, printed text) is handled as hats already are, by the trace's \file{mirrors} rows, not by the mesh mirror. The synthetic turn test carries a readable lettered mark as well as the marked cuff, so a decal mirrored by mistake fails it.
+\textbf{2.6 Facing.} The build script emits two variants per character, facing left and facing right, mirrored at build time with normals recalculated outward. The left variant negates $x$ and keeps every joint's name, as PAM's own \file{<pose>\_left} does (\file{acting\_poses.py}). The importer shows one and hides the other, switching on the trace frame where the resolved facing changes (including \file{<pose>\_right} poses), with socket identities preserved. \emph{Proposed in 10b:} the facing is read from the joints themselves, by the order of the near and far shoulders along the body's forward axis (perpendicular to the spine), which is the very difference between the two variants; no facing is recorded in the trace for a person in a timed block, and this rule also covers a carry, which does not update PAM's \file{facing}. A front view (shoulders spread wider than half the figure's scale) keeps the variant it had and is reported, since there is no front variant yet. Near and far sleeves swap with the C3 wardrobe's order. Anything that must not read backward (a logo on Adam's cap, printed text) is handled as hats already are, by the trace's \file{mirrors} rows, not by the mesh mirror. The synthetic turn test carries a readable lettered mark as well as the marked cuff, so a decal mirrored by mistake fails it.
 
 \textbf{2.7 Depth.} Add no new depth scheme. Use the importer's constants:
 \begin{center}\small
@@ -100,6 +100,8 @@ A skinned body must stay inside the rigid figure's depth envelope (its chest sla
 
 \textbf{2.8 Materials.} Fixed slot names and pass indices, so probes never rely on mesh names: 10 \file{MAT\_SKIN}; 20 \file{MAT\_SLEEVE\_NEAR}; 21 \file{MAT\_SLEEVE\_FAR}; 22 \file{MAT\_CUFF}; 30 \file{MAT\_TORSO}; 31 \file{MAT\_TROUSERS}. The matte painted and fine fabric sets use the same slots.
 
+\textbf{2.9 Out-of-plane reconstruction (optional; decided by David).} PAM draws a limb that points at the camera short (Section 6's foreshortening test). The skinned renderer, and only it, may lift such a bone out of the picture plane so it keeps its true length: its tail moves in depth by $\pm\sqrt{(s\,\ell_{\mathrm{rest}})^2-\ell_{\mathrm{target}}^2}$ while its $x$ and $z$ stay where the trace draws them. So every joint still projects exactly onto its traced position under the reference orthographic camera, and the endpoint probe compares projections. Conditions: only where anatomically appropriate (a limb whose $\lambda<1$; never the spine, neck or collarbones); the depth direction resolved consistently (toward the camera unless the pose's near and far order says otherwise, and kept from frame to frame while the limb stays foreshortened, so a limb never flips through the body); joints below a lifted joint inherit its depth; and every lifted frame checked for intersections with the body, the chair and the desk (Section 6). A stretched bone ($\lambda>1$) cannot be lifted and stays a warning. The strict parity build never lifts.
+
 \topic{3 \quad Responsibilities}
 ChatGPT owns the build scripts, meshes, armatures, weights, corrective shape keys and materials. Claude owns the importer mapping, facing switch and tests. Each reviews the other's changes. David Joyner selects the look. The 2D edit and Episode 1 proceed independently. Implementation goes in stages, each a pull request:
 \begin{center}\small
@@ -108,9 +110,9 @@ ChatGPT owns the build scripts, meshes, armatures, weights, corrective shape key
 Stage & Deliverable & Lead \\
 \midrule
 10a & Asset schema and a minimal human armature (2.1, 2.3) & ChatGPT \\
-10b & Importer mapping, the scale $s$ and endpoint tests (2.2--2.5) & Claude \\
+10b & Body scales in the trace; importer, facing, endpoints (2.2--2.6) & Claude \\
 10c & Eve's skinned arm and sleeve & ChatGPT \\
-10d & Adam's seated hip and knee & ChatGPT \\
+10d & Adam's seated hip and knee; lifting bones (2.9) & ChatGPT, Claude \\
 10e & Automated deformation, depth and parity probes (Section 6) & Claude \\
 10f & Complete Adam and Eve; the style renders of Review A & ChatGPT \\
 10g & Artistic approval (Reviews A--D) & David \\
@@ -161,6 +163,10 @@ Check the existing mouth animation with bubbles hidden. If its speech spans diff
 
 \textbf{New probe.} Keep the Scene 1 fixture in the film repository. Generate its trace there, pin both revisions and run a new PAM probe. Compare evaluated Blender bone heads and tails, times the object scale, with independent \file{trace\_replay.py} samples on every visible frame, under \file{PARITY\_TOLERANCES} for joints and projections. Add the synthetic turn test with direct seeks.
 
+\textbf{Foreshortening test.} PAM's unscaled thigh is 1.201 long in \file{standing\_side} and in \file{sit\_side}, but 0.602 in \file{sitting\_down}, a front view whose thighs point at the camera. The planar mapping must report \file{sitting\_down}'s thighs ($\lambda\approx0.50$) and neither of the others; with 2.9 on, the lifted thigh must keep its rest length while its knee projects onto the traced knee within \file{PARITY\_TOLERANCES}.
+
+\textbf{Body scales.} Every golden trace of a scaled person carries rows equal to its cast \file{scale}, and no trace of an unscaled cast carries any; a scale step writes a row on its first frame; a figure at a depth writes its \file{depth\_scale}.
+
 \textbf{Surface checks.} At matched camera and resolution, crop each elbow, hip and knee at a fixed joint-centered window.
 \begin{itemize}\setlength{\itemsep}{1pt}
 \item \emph{Projected joint area:} compare the skinned mask area bent against the same asset straight; flag a change over 10\% for director review. Report the change against the rigid control for information only, since a sleeve is naturally wider than a rigid limb.
@@ -185,11 +191,14 @@ Draft 3 & Claude: the contract as Section 2, with ChatGPT's three requests: figu
 Decisions & David Joyner: the \file{library/blender/} layout (2.1); keep the stretch warning (2.5). \\
 Review & ChatGPT: referee report on Draft 3; found the zero-length pelvis-to-hip bones in \file{STANDING\_SIDE}; asked for one source of $s$, a lettered mark in the turn test, a verified depth envelope, a rigid baseline for intersections, ``projected joint area'', a sleeve-depth reference for leaks, and stages 10a--10g. \\
 Draft 3.1 & Claude: all of those adopted; pelvis-to-hip bones removed (thighs parented to the pelvis bone; 13 deforming bones); $s$ measured from limb lengths (\file{figure\_scale()} estimates from starting height and the trace records no human size); 10b moved up to begin once the 10a armature exists. \\
+Review & ChatGPT and Claude, on 10a (pam \#89): the median-of-limbs scale varies by half while figures sit, since PAM's 2D poses foreshorten limbs; the rest pose must be a profile. ChatGPT rebuilt 10a on \file{standing\_side}. \\
+Decisions & David Joyner: record $s_x$, $s_y$ and \file{depth\_scale} in the trace, backward compatible, re-recording the affected golden traces with regression checks; optional out-of-plane reconstruction in the skinned renderer only; \file{standing\_side} rest poses; the foreshortening test. \\
+Draft 3.2 & Claude: those decisions in 2.4, 2.5, 2.6, 2.9 and Section 6; facing read from the shoulders proposed for 10b; 10b and 10d restated. \\
 Editor & David Joyner. \\
 \bottomrule
 \end{tabular}
 
 \vfill
-{\small\color{ink}Basis of review\quad PAM \file{aa38b3b} (\file{trace2blender.py}, \file{library/rigs/human.json}, \file{pam-the-road-to-blender\_outline.tex}),\\
+{\small\color{ink}Basis of review\quad PAM \file{8520312} (\file{trace2blender.py}, \file{library/rigs/human.json}, \file{pam-the-road-to-blender\_outline.tex}),\\
 and \file{alg-graph-thry} \file{9b57e4d}, \file{games/pebble-trouble/animation}, Draft 10.}
 \end{document}
