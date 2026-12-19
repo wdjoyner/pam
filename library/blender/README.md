@@ -74,7 +74,12 @@ rigid figure is keyed from (`trace2blender.sample_character`):
   over the step, so across the step s is eased from the old value to the
   new one as the joints are (`importer.scale_curve`). A person whose sx
   and sy differ is reported (`"nonuniform"`): the armature keeps the
-  height.
+  height. A scale row that is not a positive number is an error. A
+  trace recorded before 10b has no `"body_scales"` at all, so everyone in
+  it gets scale 1; when the drawn limbs say otherwise (the median limb
+  stretch at scale 1 is off by more than 15%) the build warns and the
+  report's `"warning"` says so: regenerate the trace with `pam_trace.py`.
+  `"scale_source"` says where s came from.
 - **Bones.** `human/pose.py` gives each deforming bone a pose matrix in
   armature space: head on the traced joint / s, y axis along the bone
   stretched by lambda (traced length over s times rest length), z axis
@@ -82,16 +87,29 @@ rigid figure is keyed from (`trace2blender.sample_character`):
   into the bone's own location, rotation and scale, parent first, so
   `inherit_scale = 'NONE'` is honored. Lambda outside 0.85 to 1.15 is
   reported per bone (count, worst value, frame); in this planar mapping
-  that is a limb PAM draws foreshortened (plan 2.9 is the remedy). A
-  missing, non-finite or zero-length target is rejected and the previous
-  pose held, and reported.
+  that is a limb PAM draws foreshortened (plan 2.9 is the remedy).
+- **Rejected frames.** Before anything reads a frame (facing, poses),
+  its targets and scale are checked: a missing, non-finite or
+  zero-length target, or a bad scale, rejects the frame, which then
+  holds the nearest valid frame before it (after it, before the first
+  valid one): its joints *and* its scale, so the figure keeps its last
+  world pose even while its scale would have changed. The report lists
+  the first rejections and their count. With no valid frame at all the
+  build stops with an error; a bone's rotation is never left at zero.
 - **Facing.** The variant shown is the one the figure faces, read from
   the joints: the order of the near and far shoulders along the body's
   forward axis (the spine turned a quarter turn clockwise). That order
   is exactly what tells the right variant from its x-negated left
   mirror. A front view (shoulders more than half of s apart) keeps the
   variant it had and is counted (`"front_frames"`); there is no front
-  variant yet. A variant is shown only while the rigid figure is.
+  variant yet. A variant is shown only while the rigid figure is. By
+  default the switch lands on the first Blender frame whose
+  interpolated joints face the other way (frame 1006 for Eve in Pebble
+  Trouble Scene 1, between trace frames 502 and 503); with `--parity`
+  the facing is read only on frames that show a trace frame (1 + 2f) and
+  held between them, so the switch lands on a traced frame. Hiding an
+  armature does not hide a mesh parented to it: 10c must hide the mesh
+  objects with their variant, and test it.
 
 The build prints `armatures: {...}` with these numbers. Run
 `tests/blender_armature_probe.py scene1.blend out.json` to read every

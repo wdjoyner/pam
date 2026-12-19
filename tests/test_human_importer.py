@@ -53,6 +53,7 @@ from library.blender.human import armature, build_human, importer, pose  # noqa:
 
 TOL = t2b.PARITY_TOLERANCES["joint"]
 FIXTURE = tt.REPO / "tests" / "milestone10b" / "scales_and_turns.json"
+BLOCK_FIXTURE = tt.REPO / "tests" / "milestone10b" / "scale_in_block.json"
 
 
 # ── the pose mapping, without Blender ───────────────────────────────────
@@ -84,10 +85,72 @@ def test_bone_pose_matrix():
         pose.points(dict(Js, head=(float("nan"), 0.0)))
 
 
+def test_smooth_is_manims():
+    from manim import smooth
+    for u in np.linspace(0, 1, 41):
+        assert pose.smooth(u) == pytest.approx(float(smooth(u)), abs=1e-12)
+
+
 def test_scale_of_a_row():
     assert pose.scale_of((0.6, 0.6, 1.0)) == pytest.approx(0.6)
     assert pose.scale_of((0.92, 0.8, 1.0)) == pytest.approx(0.8)   # height
     assert pose.scale_of((1.0, 1.0, 0.8621)) == pytest.approx(0.8621)
+    for bad in ((1.0, 0.0, 1.0), (1.0, -0.5, 1.0), (1.0, 1.0, float("nan")),
+                (float("inf"), 1.0, 1.0)):
+        with pytest.raises(ValueError):
+            pose.scale_of(bad)
+
+
+def _rest_frames(n, s=0.85):
+    data = build_human.load_asset("adam")
+    joints = list(armature.RIG["joints"])
+    J = {k: (v[0] * s, v[2] * s) for k, v in data["rest_joints"].items()}
+    X = np.array([[J[j] for j in joints]] * n, float)
+    for i in range(n):
+        X[i, :, 0] += 0.1 * i                   # walking right
+    bones = armature.bones(armature.variant_joints(data, "right"))
+    return X, np.full(n, s), joints, bones
+
+
+def test_rejected_frames_hold_the_last_world_pose():
+    X, S, joints, bones = _rest_frames(8)
+    X[3, joints.index("lknee")] = X[3, joints.index("lhip")]    # zero length
+    X[4, joints.index("head"), 0] = float("nan")
+    S[5] = 0.0                                                   # bad scale
+    S[6] = 0.95                                                  # a new scale
+    Y, T, rej = importer.hold_rejected(X, S, joints, bones)
+    assert [i for i, _ in rej] == [3, 4, 5]
+    for i in (3, 4, 5):                       # joints and scale both held
+        assert np.array_equal(Y[i], X[2]) and T[i] == S[2]
+    assert np.array_equal(Y[6], X[6]) and T[6] == 0.95
+    # rejected before the first valid frame: held back from it
+    X2, S2, _, _ = _rest_frames(3)
+    X2[0, joints.index("neck"), 1] = float("inf")
+    Y2, T2, rej2 = importer.hold_rejected(X2, S2, joints, bones)
+    assert [i for i, _ in rej2] == [0] and np.array_equal(Y2[0], X2[1])
+    # nothing valid: an explicit error, never zero quaternions
+    S2[:] = -1.0
+    with pytest.raises(ValueError):
+        importer.hold_rejected(X2, S2, joints, bones)
+
+
+def test_scale_provenance():
+    X, _, joints, bones = _rest_frames(20, s=0.6)
+    # a trace recorded before 10b (no "body_scales" key at all): warn
+    src, warn = importer.scale_provenance({}, "tom", X, joints, bones)
+    assert src == "none" and warn and "0.600" in warn
+    # a 10b trace in which tom is not scaled: no warning
+    src, warn = importer.scale_provenance({"body_scales": {"ann": [[0, .5,
+                                          .5, 1.0]]}}, "tom", X, joints, bones)
+    assert (src, warn) == ("none", None)
+    # rows for tom
+    src, warn = importer.scale_provenance(
+        {"body_scales": {"tom": [[0, .6, .6, 1.0]]}}, "tom", X, joints, bones)
+    assert (src, warn) == ("body_scales", None)
+    # an old trace of an unscaled person: no warning
+    X1, _, _, _ = _rest_frames(20, s=1.0)
+    assert importer.scale_provenance({}, "tom", X1, joints, bones) == \
+        ("none", None)
 
 
 def _pam_pose(name, build="default"):
@@ -222,6 +285,38 @@ def test_scale_curve_follows_the_joints(scales_trace):
         assert max(abs(v - 1) for v in lam.values()) < 0.02, (f, s, lam)
 
 
+def test_scale_curve_in_a_timed_block(tmp_path):
+    """A scale step that is a step of a timed parallel block: its row is
+    written on its first frame, and the armature's scale follows the
+    joints over the step's frames."""
+    script = tmp_path / BLOCK_FIXTURE.name
+    shutil.copyfile(BLOCK_FIXTURE, script)
+    out = tmp_path / "block.trace.json"
+    tt.trace_script(script, out, tmp_path)
+    T = t2b.load_trace(str(out))
+    raw = json.loads(out.read_text())
+    R = Replay(raw)
+    (item,) = [it for b in raw["blocks"] for it in b["items"]
+               if it["action"] == "scale"]
+    rows = raw["body_scales"]["tom"]
+    assert rows[0][1:] == [0.6, 0.6, 1.0]
+    assert rows[1] == [item["f0"], 0.9, 0.9, 1.0]
+    assert importer.scale_steps(T, "tom") == [(item["f0"] / 15,
+                                               item["f1"] / 15)]
+    rates = t2b.load_rates(T)
+    frames = np.arange(item["f0"] - 3, item["f1"] + 3)
+    # a timed block keeps no rate table for the step: the importer falls
+    # back on Manim's smooth (pose.smooth), as PAM eases it
+    assert "smooth" not in rates
+    S = importer.scale_curve(T, "tom", R, frames / 15.0, pose.smooth)
+    assert S[0] == pytest.approx(0.6) and S[-1] == pytest.approx(0.9)
+    assert np.all(np.diff(S) >= -1e-12)
+    rest = build_human.load_asset("adam")["bones"]
+    for f, s in zip(frames, S):
+        lam = pose.foreshortening(rest, R.joints("tom", int(f)), s)
+        assert max(abs(v - 1) for v in lam.values()) < 0.02, (f, s)
+
+
 # ── in Blender ──────────────────────────────────────────────────────────
 
 def _run(script, *args):
@@ -321,13 +416,15 @@ def test_armatures_follow_the_trace(scales_trace, scales_built):
             for k in a:
                 assert np.allclose(a[k]["head"], b[k]["head"], atol=1e-5)
                 assert np.allclose(a[k]["tail"], b[k]["tail"], atol=1e-5)
-    # tom's two turns switch the variant inside each turn
+    # tom's two turns switch the variant inside each turn, on frames
+    # that show a trace frame (--parity)
     turns = [a for a in json.loads(scales_trace.read_text())["actions"]
              if a["action"] == "turn" and a["name"] == "tom"]
     sw = stats["tom"]["switches"]
     assert len(sw) == len(turns) == 2
     for b, a in zip(sw, turns):
         assert 1 + a["t0"] * 30 < b <= 1 + a["t1"] * 30 + 1, (b, a)
+        assert (b - 1) % 2 == 0, b
     assert stats["ann"]["switches"] == [] and stats["ann"]["front_frames"]
     assert "lhip-lknee" in stats["ann"]["right"]["stretch"]   # sitting_down
     for n in ("tom", "kim"):
@@ -427,9 +524,14 @@ def test_scene1_endpoints(scene1, mode):
     turn = next(e for e in json.loads(scene1.read_text())["events"]
                 if e.get("action") == "turn" and e.get("who") == "eve")
     (sw,) = stats["eve"]["switches"]
+    if mode == "parity":
+        assert (sw - 1) % 2 == 0, sw        # on a frame that shows a trace frame
     assert 1 + 2 * turn["frame"] < sw <= 1 + 2 * (turn["frame"]
                                                     + turn["frames"])
     for n in ("adam", "eve"):
         for side in ("right", "left"):
-            assert stats[n][side]["rejected_count"] == 0
+            assert "rejected_count" not in stats[n][side]
+        assert stats[n]["rejected_count"] == 0
+        assert stats[n]["scale_source"] == "body_scales"
+        assert stats[n]["warning"] is None
         assert stats[n]["front_frames"] == 0

@@ -118,22 +118,16 @@ def solve(data, side, X, joints, scales, rigs):
     B = rigs.bones
     order = list(bones)                     # parent first
     n = len(X)
-    ch = {k: (np.zeros((n, 3)), np.zeros((n, 4)), np.ones((n, 3)))
+    ident = np.array([1.0, 0.0, 0.0, 0.0])
+    ch = {k: (np.zeros((n, 3)), np.tile(ident, (n, 1)), np.ones((n, 3)))
           for k in order}
-    report = {"stretch": {}, "rejected": []}
+    report = {"stretch": {}}
     root_local = B["root"].matrix_local.copy()
-    last = None
     for i in range(n):
+        # every frame is valid here: add_armatures has replaced each
+        # rejected frame with the one it holds (hold_rejected)
         J = {j: X[i, k] for k, j in enumerate(joints)}
-        try:
-            P = pose.points(J)
-            poses = pose.bone_poses(bones, P, scales[i])
-        except ValueError as e:
-            report["rejected"].append((i + 1, str(e)))
-            poses = last
-            if poses is None:
-                continue
-        last = poses
+        poses = pose.bone_poses(bones, pose.points(J), scales[i])
         mats = {"root": root_local}
         for k in order:
             M = Matrix(poses[k][0].tolist())
@@ -160,6 +154,67 @@ def solve(data, side, X, joints, scales, rigs):
     return ch, report
 
 
+def hold_rejected(X, S, joints, bones):
+    """Validate every frame's targets and scale before anything else
+    reads them (facing, poses).  A frame with a missing, non-finite or
+    zero-length target, or a scale that is not a positive number, is
+    rejected and replaced by the nearest valid frame before it (after
+    it, for frames before the first valid one): its joints *and* its
+    scale, so the figure holds its last world pose even while the
+    object scale would have changed.  Returns (X, S, rejected), with
+    rejected [(index, reason)]; raises when no frame is valid."""
+    n = len(X)
+    ok = np.zeros(n, bool)
+    why = {}
+    for i in range(n):
+        try:
+            if not (math.isfinite(S[i]) and S[i] > 0):
+                raise ValueError(f"scale {S[i]} is not a positive number")
+            J = {j: X[i, k] for k, j in enumerate(joints)}
+            pose.bone_poses(bones, pose.points(J), S[i])
+            ok[i] = True
+        except ValueError as e:
+            why[i] = str(e)
+    if not ok.any():
+        raise ValueError("no frame has valid targets: "
+                         + next(iter(why.values()), "no frames"))
+    X, S = X.copy(), np.array(S, float)
+    good = np.flatnonzero(ok)
+    for i in np.flatnonzero(~ok):
+        before = good[good < i]
+        src = before[-1] if len(before) else good[0]
+        X[i], S[i] = X[src], S[src]
+    return X, S, sorted(why.items())
+
+
+def scale_provenance(T, name, X, joints, bones):
+    """("body_scales" or "none", warning or None).  A person with no rows
+    gets scale 1: right for an unscaled person, wrong for a scaled one
+    in a trace recorded before Milestone 10b, which has no
+    "body_scales" at all.  For such a trace, warn when the drawn limbs
+    say otherwise (the median over frames of the median limb stretch at
+    scale 1 differs from 1 by more than 15%); regenerate the trace."""
+    if ((T.get("body_scales") or {}).get(name)):
+        return "body_scales", None
+    if "body_scales" in T:
+        return "none", None             # a 10b trace: this person is unscaled
+    limbs = [k for k, b in bones.items() if b.get("limb")]
+    meds = []
+    for i in range(0, len(X), max(1, len(X) // 200)):
+        J = {j: X[i, k] for k, j in enumerate(joints)}
+        try:
+            lam = pose.bone_poses(bones, pose.points(J), 1.0)
+        except ValueError:
+            continue
+        meds.append(float(np.median([lam[k][1] for k in limbs])))
+    if meds and abs(float(np.median(meds)) - 1.0) > 0.15:
+        return "none", (f"{name}: the trace has no \"body_scales\" (recorded "
+                        f"before Milestone 10b?) and the drawn limbs suggest "
+                        f"scale {np.median(meds):.3f}; using 1. Regenerate "
+                        f"the trace with pam_trace.py.")
+    return "none", None
+
+
 def add_armatures(bpy, sc, T, opt, names, sample, key_visibility,
                   fcurve, write_fcurve, rates=None):
     """Build and key the armatures of *names* ([(cast name, asset)]).
@@ -179,18 +234,30 @@ def add_armatures(bpy, sc, T, opt, names, sample, key_visibility,
         X = np.asarray(sample(name, frames), float)
         rows = (T.get("body_scales") or {}).get(name) or []
         times = np.round((frames - 1) / fps, 4)
-        smooth = (rates or {}).get("smooth") or (lambda u: u)
+        smooth = (rates or {}).get("smooth") or pose.smooth
         S = scale_curve(T, name, R, times, smooth)
         nonuniform = any(abs(r[1] - r[2]) > 1e-6 for r in rows)
+        rbones = armature.bones(armature.variant_joints(data, "right"))
+        source, warning = scale_provenance(T, name, X, joints, rbones)
+        if warning:
+            print("WARNING:", warning)
+        X, S, rejected = hold_rejected(X, S, joints, rbones)
 
-        # which variant shows, frame by frame
+        # which variant shows, frame by frame.  With --parity the facing
+        # is read only on the frames that show a trace frame (1 + 2f at
+        # 30 fps) and held between them, so a switch lands on a traced
+        # frame; otherwise on the first Blender frame whose interpolated
+        # joints face the other way.
+        step = max(1, int(round(fps / fps_t))) if getattr(opt, "parity",
+                                                         False) else 1
         face, front, cur = [], 0, None
         for i in range(len(frames)):
-            J = {j: X[i, k] for k, j in enumerate(joints)}
-            f, view = pose.facing(pose.points(J), S[i], cur or "right")
-            front += view == "front"
-            face.append(f)
-            cur = f
+            if (frames[i] - 1) % step == 0 or cur is None:
+                J = {j: X[i, k] for k, j in enumerate(joints)}
+                f, view = pose.facing(pose.points(J), S[i], cur or "right")
+                front += view == "front"
+                cur = f
+            face.append(cur)
         shown = [R.figure_opacity(name, int(f)) > 0.01 for f in tf]
 
         col = bpy.data.collections.new(f"{name}_armature")
@@ -200,6 +267,9 @@ def add_armatures(bpy, sc, T, opt, names, sample, key_visibility,
         objs = armature.build_armatures(dict(data, variants={
             side: f"{name}_facing_{side}" for side in data["variants"]}))
         st = {"asset": asset, "frames": int(len(frames)),
+              "scale_source": source, "warning": warning,
+              "rejected": [(int(frames[i]), w) for i, w in rejected[:5]],
+              "rejected_count": len(rejected),
               "scale": sorted({round(float(v), 4) for v in S}),
               "nonuniform": nonuniform, "front_frames": int(front),
               "switches": [int(frames[i]) for i in range(1, len(face))
@@ -229,8 +299,6 @@ def add_armatures(bpy, sc, T, opt, names, sample, key_visibility,
                     seq.append(((b - 1) / fps, v))
                     on = v
             key_visibility([obj], seq, fps)
-            st[side] = {"stretch": rep["stretch"],
-                        "rejected": rep["rejected"][:5],
-                        "rejected_count": len(rep["rejected"])}
+            st[side] = {"stretch": rep["stretch"]}
         stats[name] = st
     return stats

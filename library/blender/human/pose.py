@@ -30,8 +30,19 @@ MIN_LENGTH = 1e-6
 def scale_of(row):
     """The uniform scale of the armature object from a "body_scales" row
     (sx, sy, depth_scale): the height scale times the depth scale."""
-    sx, sy, ds = row
-    return float(sy) * float(ds)
+    sx, sy, ds = (float(v) for v in row)
+    for k, v in (("sx", sx), ("sy", sy), ("depth_scale", ds)):
+        if not math.isfinite(v) or v <= 0:
+            raise ValueError(f"body scale {k}={v} is not a positive number")
+    return sy * ds
+
+
+def smooth(u, inflection=10.0):
+    """Manim's smooth rate function, which PAM's scale step eases by (in
+    a timed block too, where the trace keeps no rate table for it)."""
+    err = 1.0 / (1.0 + math.exp(inflection / 2.0))
+    v = 1.0 / (1.0 + math.exp(-inflection * (u - 0.5)))
+    return min(1.0, max(0.0, (v - err) / (1.0 - 2.0 * err)))
 
 
 def points(joints):
