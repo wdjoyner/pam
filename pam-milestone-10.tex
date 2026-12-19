@@ -2,46 +2,103 @@
 \usepackage[T1]{fontenc}
 \usepackage{courier}
 \usepackage[margin=1in]{geometry}
-\usepackage{mathptmx,booktabs,xcolor}
+\usepackage{mathptmx,booktabs,xcolor,array,needspace}
 \definecolor{ink}{HTML}{174F60}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \newcommand{\topic}[1]{\par\medskip{\large\bfseries\color{ink}#1}\par}
-\newcommand{\head}[1]{{\small\color{ink}\textsc{Pose and Motion}\hfill Draft 2 ~~ / ~~ 19 December 2026}\par
+\newcommand{\head}[1]{{\small\color{ink}\textsc{Pose and Motion}\hfill Draft 3 ~~ / ~~ 19 December 2026}\par
 {\LARGE\bfseries #1}\par\smallskip\hrule\medskip}
+\newcommand{\file}[1]{\texttt{#1}}
 \begin{document}
 \raggedright
 \head{Milestone 10 \quad Character meshes}
-\textit{Roadmap addendum by ChatGPT. Revised after review by Claude.}
+\textit{Roadmap addendum. Drafts 1--2 by ChatGPT; Draft 3 by Claude, with an asset contract adapted from Gemini (Neon). Edited by David Joyner. Revision history in Section~8.}
 
-Can Eve point to the same words and Adam sit naturally in the same chair? Add an optional skinned appearance in \texttt{trace2blender.py}, following Appendix A of \texttt{pam-characters-wardrobe-props\_plan.tex}. Manim records the semantic trace. Blender replays it. Preserve the trace format, choreography, default build and parity build.
+Can Eve point to the same words and Adam sit naturally in the same chair? Add an optional skinned appearance in \file{trace2blender.py}, following Appendix A of \file{pam-characters-wardrobe-props\_plan.tex}. Manim records the semantic trace. Blender replays it. Preserve the trace format, choreography, default build and parity build. This milestone is planning only until David approves it; no implementation is part of this draft.
 
-\topic{1 \quad From one sleeve to two complete figures}
-\textbf{Fit the sleeve.} Use the joints, chains and sockets in \texttt{library/rigs/human.json}. Document the rest pose. Bind Eve's pointing arm and sleeve to one armature, blending weights across the elbow so they sum to one per vertex. Check the straight and bent arm before extending the rig.
+\topic{1 \quad Build order: one sleeve, one seat, two figures}
+\textbf{Fit the sleeve.} Bind Eve's pointing arm and sleeve to one armature, blending weights across the elbow. Check the straight and bent arm before extending the rig.
 
-\textbf{Fix roll and resolve facing.} The joint plane is $y=0$ and the camera looks along $+y$. Align the same transverse bone axis with $+y$ at each frame. No previous pose is needed. Generate a mirrored variant from one weighted asset. Select it on the resolved facing change, including right-facing poses such as \texttt{<pose>\_right}. Keep the traced targets fixed, preserve anatomical socket identities and exchange near and far sleeve layers with the C3 wardrobe. Test both directions with one marked cuff.
+\textbf{Seat Adam.} Test the seated hip and knee at the traced bends and at right angles. Check thigh volume, seat contact and chair penetration. Fix them with weights or a pose-driven corrective shape key (Section 2.5), never by moving a target or the chair.
 
-\textbf{Allow intentional resizing.} Apply declared figure scale once at the root. Fit the rest skeleton to each scene's body and shoulder and hip proportions. Scale individual bones along their axes for remaining positive lengths specified by the evaluated joint pairs. Reject missing or nonfinite targets and zero lengths on deforming segments. Report residual endpoint errors beyond tolerance with actor, bone and frame. Never move a target to fit the mesh.
+\textbf{Finish both figures.} Complete both bodies and garments before comparing styles. The sleeve and seat prototypes are for diagnosis only.
 
-\textbf{Seat Adam, then finish both figures.} Test the seated hip and knee at the traced bends and at right angles. Check thigh volume, seat contact and chair penetration. Adjust weights or add a pose-driven correction. Complete both bodies and garments before comparing styles. The sleeve prototype is for diagnosis only.
+\topic{2 \quad Asset and importer contract}
+This section is the interface between the character assets and the importer. Both sides check against it before Review A.
 
-\topic{2 \quad Proposed responsibilities}
-ChatGPT owns meshes, armatures, weights and materials. Claude owns importer mapping and tests. Each reviews the other's changes. David Joyner selects the look. The 2D edit and Episode 1 proceed independently.
+\textbf{2.1 Deliverables.} Every mesh, armature, weight map, corrective shape key and material is made by a deterministic \file{bpy} build script checked into a repository, never by a hand-edited \file{.blend}, so weights and rigging can be reviewed in a diff. This is how \file{trace2blender.py} already builds every object. Each build writes a JSON manifest: asset version, rest-pose joint coordinates, the bone list mapped to \file{library/rigs/human.json}, the transverse axis, material slots and pass indices, and the names of the two facing variants. Where the scripts live (a generic builder in PAM, Adam's and Eve's parameters beside their cast in \file{alg-graph-thry}) is David's decision (Section 7).
 
-\vfill
-{\small\color{ink}Basis of review\quad PAM \texttt{503d57c}, including \texttt{pam-the-road-to-blender\_outline.tex},\\
-and \texttt{alg-graph-thry} \texttt{9b57e4d}, \texttt{games/pebble-trouble/animation}, Draft 10.}
+\textbf{2.2 Axes and frames.} Use the importer's existing conventions, documented at the top of \file{trace2blender.py}: Manim $x$ to Blender $x$, Manim $y$ to Blender $z$, every character on the $y=0$ plane, the camera looking along $+y$. Distances are in Manim units. Blender renders at 30\,fps from the 15\,fps trace: trace frame $f$ is keyed on Blender frame $1+2f$ (\file{frame\_of}), and a trace of $N$ frames ends on Blender frame $2N$. Section 5 quotes scene frames; convert them by this rule, and add no new offset.
+
+\textbf{2.3 Bones.} Name each deforming bone by its two joints from \file{human.json} (for example \file{lshoulder-lelbow}), so the names add no new vocabulary. The four limb chains give eight bones. A skinned body needs seven more:
+
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily}l l l@{}}
+\toprule
+\normalfont Bone & From $\to$ to & Why \\
+\midrule
+pelvis-torso & hip midpoint $\to$ \texttt{torso} & lower spine; bends the waist \\
+torso-neck & \texttt{torso} $\to$ \texttt{neck} & upper spine; the shrug and lean \\
+neck-head & \texttt{neck} $\to$ \texttt{head} & neck skin under the collar \\
+neck-lshoulder (and r) & \texttt{neck} $\to$ shoulder & clavicles; shoulder width \\
+pelvis-lhip (and r) & hip midpoint $\to$ hip & hip width; seated thigh \\
+\bottomrule
+\end{tabular}
+\end{center}
+\texttt{torso} is the center of the torso block (\file{pam/poses.py}). The hip midpoint is derived, not a traced joint. A non-deforming \file{root} bone carries nothing but the figure. The head, hands and shoes stay rigid parts parented to \file{neck-head}, the wrist sockets and the ankle sockets, as in the rigid build; there are no hand or foot joints to skin. Sockets keep their \file{human.json} names.
+
+\textbf{2.4 Roll.} Each bone's local $+Y$ runs from head to tail, and its local $+Z$ is the transverse axis, set toward world $+y$ on every frame: for the unit bone direction $\hat b$, take $\vec z=\hat y-(\hat y\cdot\hat b)\,\hat b$, normalized, and $\hat x=\hat b\times\hat z$. Every traced bone lies in the $y=0$ plane, so $\vec z=\hat y$ exactly; the formula only guards the general case. A bone with $\|\vec z\|<10^{-4}$ cannot come from a planar trace and is reported as an error. No previous frame is used, so a direct seek gives the same pose as playback.
+
+\textbf{2.5 Rest pose, scale and skinning.}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Freeze the rest pose once per character asset, built from that character's cast proportions (build, shoulder and hip widths, pam \#80). Never change rest geometry in Edit Mode during replay.
+\item Put the declared figure scale $s$ on the armature \emph{object}, keyed only where it changes (Isaac's 1.15 to 1.30). A uniform object scale commutes with every rotation, so it cannot shear, and bone-to-bone inheritance never sees it. Sizes the rigid build gives ``times figure scale'' follow automatically.
+\item Pose each deforming bone in armature space: head at the traced joint divided by $s$, direction toward the tail, roll by 2.4. Set \file{inherit\_scale = 'NONE'} on deforming bones and stretch only along the bone, $\mathrm{scale}.y=\ell_{\mathrm{target}}/(s\,\ell_{\mathrm{rest}})$, with $\mathrm{scale}.x=\mathrm{scale}.z=1$.
+\item Report $\ell_{\mathrm{target}}/(s\,\ell_{\mathrm{rest}})$ outside $[0.85,1.15]$ with actor, bone and frame: it means the asset no longer matches the figure, and it is a warning, not a correction. Reject missing, nonfinite or zero-length targets on deforming bones. Never move a target to fit the mesh.
+\item Use linear blend skinning (\file{use\_deform\_preserve\_volume = False}) with corrective shape keys driven by the local bend angle at the elbows, hips and knees. Do not combine Preserve Volume with stretched bones.
+\item Weights: at most four bones per vertex, summing to $1\pm10^{-5}$, and no unweighted vertex.
+\end{itemize}
+
+\textbf{2.6 Facing.} The build script emits two variants per character, facing left and facing right, mirrored at build time with normals recalculated outward. The importer shows one and hides the other, switching on the trace frame where the resolved facing changes (including \file{<pose>\_right} poses), with socket identities preserved. Near and far sleeves swap with the C3 wardrobe's order. Anything that must not read backward (a logo on Adam's cap, printed text) is handled as hats already are, by the trace's \file{mirrors} rows, not by the mesh mirror.
+
+\textbf{2.7 Depth.} Add no new depth scheme. Use the importer's constants:
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily}l r l@{}}
+\toprule
+\normalfont Constant & $y$ & Meaning \\
+\midrule
+BUBBLE\_Y & $-1.50$ & speech bubbles, in front of the cast \\
+HOLD\_Y & $-0.20$ & held props, in front of the hands \\
+(figures) & $0.00$ & every character; chest slab \texttt{CHEST\_DEPTH} $=0.50$ deep \\
+LOOSE\_Y & $0.30$ & free-standing small props \\
+CHAIR\_Y, CHAIR\_D & $0.35$, $0.50$ & chairs: center and depth size \\
+FURN\_Y, FURN\_D & $0.75$, $0.90$ & desks and tables \\
+WALL\_Y & $4.00$ & back wall \\
+\bottomrule
+\end{tabular}
+\end{center}
+A skinned body stays inside the rigid figure's depth envelope, so it meets the chair and desk where the rigid figure does. Near and far limbs keep the C3 wardrobe's order. A figure's stacking \file{depth} in the screenplay (Eve's is 0.5; pam \#84) orders drawing in Manim; Review C checks how Blender shows the same order.
+
+\textbf{2.8 Materials.} Fixed slot names and pass indices, so probes never rely on mesh names: 10 \file{MAT\_SKIN}; 20 \file{MAT\_SLEEVE\_NEAR}; 21 \file{MAT\_SLEEVE\_FAR}; 22 \file{MAT\_CUFF}; 30 \file{MAT\_TORSO}; 31 \file{MAT\_TROUSERS}. The matte painted and fine fabric sets use the same slots.
+
+\topic{3 \quad Responsibilities}
+ChatGPT owns the build scripts, meshes, armatures, weights, corrective shape keys and materials. Claude owns the importer mapping, facing switch and tests. Each reviews the other's changes. David Joyner selects the look. The 2D edit and Episode 1 proceed independently.
+
+\topic{4 \quad Handshake before Review A}
+\textbf{ChatGPT delivers} the build scripts, a manifest per character, both facing variants, weights meeting 2.5, the corrective shape keys and both material sets.
+\textbf{Claude verifies, by automated test:} the manifest against its schema; no Edit Mode change during replay; roll and pose equal on direct seeks and in playback; a synthetic turn in both directions with a marked cuff; the frame rule of 2.2; zero exposed skin on straight and 90\textdegree{} bent test poses.
+
 \newpage
 \head{The Pebble Trouble screen test}
-\topic{3 \quad Three reviews, in order}
-In \texttt{alg-graph-thry}, use the 15 fps scene clock from\\
-\texttt{games/pebble-trouble/animation/pam/timing-scene1.json}.\\
-Intervals exclude the last endpoint. Record the Blender frame offset.
+\topic{5 \quad Four reviews, in order}
+In \file{alg-graph-thry}, use the 15\,fps scene clock from\\
+\file{games/pebble-trouble/animation/pam/timing-scene1.json}.\\
+Frames below are scene frames; intervals exclude the last endpoint.
 
-\textbf{A. Choose a still.} Begin at frame 120, the \texttt{eve\_points\_screen} marker. Inspect neighboring frames for the clearest extension and record the chosen frame. Render that pose in EEVEE with matte painted surfaces and with fine fabric texture. Hold lighting, camera and monitor content fixed. Compare Eve's pointing direction, Adam's seated posture and the visibility of the screen.
+\textbf{A. Choose a still.} Begin at frame 120, the \file{eve\_points\_screen} marker. Inspect neighboring frames for the clearest extension and record the chosen frame. Render that pose in EEVEE with matte painted surfaces and with fine fabric texture. Hold lighting, camera and monitor content fixed. Compare Eve's pointing direction, Adam's seated posture and the visibility of the screen.
 
-\textbf{B. Watch ten seconds.} Render $[31,181)$ with the current dialogue. Watch the sleeve, elbow and listener’s mouth.
-
+\textbf{B. Watch ten seconds.} Render $[31,181)$ with the current dialogue. Watch the sleeve, elbow and listener's mouth. If fine fabric is still in contention, render this slice in both material sets and check for shimmer in motion and after H.264 encoding before choosing.
 \begin{center}
 \begin{tabular}{@{}ll@{}}
 \toprule
@@ -56,14 +113,46 @@ $[99,138)$ & Eve says \emph{Thursday. Hit Find.} and points.\\
 \end{center}
 Check the existing mouth animation with bubbles hidden. If its speech spans differ from the recorded lines, log the discrepancy before changing the rig.
 
-\textbf{C. Review Scene 1.} Render all 701 base frames. Inspect the shrug and walk around the desk. Composite the existing screen material. The push-in begins at 665 and the board fills the frame at 695. Check for a jump or repeated frame. If voices change, regenerate timing and repeat the checks by cue ID.
+\textbf{C. The walk around the desk.} Render $[380,520)$: Eve points at the reply (384), walks round from behind Adam's chair (403) to the right end of the desk at $x=2.5$ (arrives 500), and turns to face him; Adam begins to point at the newsletter (516). Check that
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Eve's mesh never intersects Adam's, the chair or the desk, using the depths of 2.7 (the desk, $x\in[-2.0,1.2]$, stands behind the cast at \file{FURN\_Y});
+\item the order in which Eve and Adam cover each other matches the Manim render frame by frame, given Eve's stacking depth 0.5. Every figure shares $y=0$ in Blender, so if the rigid build already shows them interpenetrating, record it as a rigid-build defect to fix separately, not inside Milestone 10;
+\item her walking stride shows no elbow or knee pops, and her turn switches facing variants on the trace frame with the near and far sleeves exchanged.
+\end{itemize}
 
-\topic{4 \quad Evidence required for acceptance}
-\textbf{Regression.} Keep golden traces and mouth tests unchanged. Run \texttt{tests/test\_blender\_parity.py} on the six rigid Abraham and Isaac scenes. Require identical decoded Manim frames before and after under fixed settings.
+\textbf{D. Review Scene 1.} Render all 701 scene frames. Inspect Adam's shrug (343). Composite the existing screen material. The push-in begins at 665 and the board fills the frame at 695 (Blender frames 1331 and 1391); check for a jump or repeated frame. If voices change, regenerate timing and repeat the checks by cue ID.
 
-\textbf{New probe.} Keep the Scene 1 fixture in the film repository. Generate its trace there, pin both revisions and run a new PAM probe. Compare evaluated Blender bone heads and tails with independent \texttt{trace\_replay.py} samples in parity coordinates on every visible frame. Apply \texttt{PARITY\_TOLERANCES} for joints and projections. Add a synthetic turn test with direct seeks.
+\needspace{8\baselineskip}\topic{6 \quad Evidence required for acceptance}
+\textbf{Regression.} Keep golden traces and mouth tests unchanged. Run \file{tests/test\_blender\_parity.py} on the six rigid Abraham and Isaac scenes, in both modes. Require identical decoded Manim frames before and after under fixed settings.
 
-\textbf{Surface checks.} At matched camera and resolution, isolate each elbow, hip and knee in a fixed joint-centered crop. Flag a projected mask area change over 10\% from the rigid control for director review. Cast camera rays through covered sleeve regions, excluding cuffs. Require zero exposed skin hits. Save masks, worst errors and failing frames.
+\textbf{New probe.} Keep the Scene 1 fixture in the film repository. Generate its trace there, pin both revisions and run a new PAM probe. Compare evaluated Blender bone heads and tails, times the object scale, with independent \file{trace\_replay.py} samples on every visible frame, under \file{PARITY\_TOLERANCES} for joints and projections. Add the synthetic turn test with direct seeks.
 
-\textbf{Deferred.} Automatic depth separation, physical pebbles, board redesign, cloth simulation, phonemes, new voices, other casts and a full-film render.
+\textbf{Surface checks.} At matched camera and resolution, crop each elbow, hip and knee at a fixed joint-centered window.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Joint volume:} compare the skinned mask area bent against the same asset straight; flag a change over 10\% for director review. Report the change against the rigid control for information only, since a sleeve is naturally wider than a rigid limb.
+\item \emph{Skin leaks:} render a pass-index pass with depth, and fail on any \file{MAT\_SKIN} pixel nearer the camera than sleeve geometry inside the arm's projected box. Exclude vertex groups \file{qa\_exclude\_cuff} and \file{qa\_exclude\_collar\_seam} so grazing at the seams does not fail.
+\end{itemize}
+Save masks, worst errors and failing frames.
+
+\topic{7 \quad Deferred and open}
+\textbf{Deferred.} Automatic depth separation, physical pebbles, board redesign, cloth simulation, phonemes, new voices, other casts and a full-film render. Consider Cycles after timing a representative shot.
+
+\textbf{For David.} Where the build scripts and manifests live; and whether the $[0.85,1.15]$ stretch band of 2.5 is right for the Scene 1 cast.
+
+\clearpage\topic{8 \quad Revision history}
+\begin{tabular}{@{}l p{0.76\textwidth}@{}}
+\toprule
+Draft 1 & ChatGPT: first addendum (sleeve test, ownership, three reviews, acceptance evidence). \\
+Review & Claude: checked it against PAM \file{503d57c} and \file{alg-graph-thry} \file{9b57e4d}; roll fixed by the picture plane rather than carried between frames; a resizing policy; the seated pose; new probe for the skinned path; what is skinned at each step. \\
+Draft 2 & ChatGPT: adopted that review. \\
+Review & Gemini (Neon): frozen rest pose fitted in Pose Mode, \file{inherit\_scale = 'NONE'}, linear blend skinning with correctives, scripted assets and a manifest, bent-against-straight area check, pass-index skin check with seam margins, fabric checked in motion; with a draft asset contract. \\
+Review & Claude: accepted those points; set aside the contract's new frame offset (it conflicts with the Milestone 8 rule $1+2f$) and its new depth table (it conflicts with the importer's constants). ChatGPT independently verified the importer observations. \\
+Draft 3 & Claude: the contract as Section 2, with ChatGPT's three requests: figure scale on the armature object (2.5); the seven deforming bones beyond the limb chains (2.3); the desk walk test over $[380,520)$ using existing depth conventions (Review C). \\
+Editor & David Joyner. \\
+\bottomrule
+\end{tabular}
+
+\vfill
+{\small\color{ink}Basis of review\quad PAM \file{a3b53f2} (\file{trace2blender.py}, \file{library/rigs/human.json}, \file{pam-the-road-to-blender\_outline.tex}),\\
+and \file{alg-graph-thry} \file{9b57e4d}, \file{games/pebble-trouble/animation}, Draft 10.}
 \end{document}
