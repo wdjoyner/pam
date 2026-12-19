@@ -1,0 +1,69 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{courier}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathptmx,booktabs,xcolor}
+\definecolor{ink}{HTML}{174F60}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\topic}[1]{\par\medskip{\large\bfseries\color{ink}#1}\par}
+\newcommand{\head}[1]{{\small\color{ink}\textsc{Pose and Motion}\hfill Draft 2 ~~ / ~~ 19 December 2026}\par
+{\LARGE\bfseries #1}\par\smallskip\hrule\medskip}
+\begin{document}
+\raggedright
+\head{Milestone 10 \quad Character meshes}
+\textit{Roadmap addendum by ChatGPT. Revised after review by Claude.}
+
+Can Eve point to the same words and Adam sit naturally in the same chair? Add an optional skinned appearance in \texttt{trace2blender.py}, following Appendix A of \texttt{pam-characters-wardrobe-props\_plan.tex}. Manim records the semantic trace. Blender replays it. Preserve the trace format, choreography, default build and parity build.
+
+\topic{1 \quad From one sleeve to two complete figures}
+\textbf{Fit the sleeve.} Use the joints, chains and sockets in \texttt{library/rigs/human.json}. Document the rest pose. Bind Eve's pointing arm and sleeve to one armature, blending weights across the elbow so they sum to one per vertex. Check the straight and bent arm before extending the rig.
+
+\textbf{Fix roll and resolve facing.} The joint plane is $y=0$ and the camera looks along $+y$. Align the same transverse bone axis with $+y$ at each frame. No previous pose is needed. Generate a mirrored variant from one weighted asset. Select it on the resolved facing change, including right-facing poses such as \texttt{<pose>\_right}. Keep the traced targets fixed, preserve anatomical socket identities and exchange near and far sleeve layers with the C3 wardrobe. Test both directions with one marked cuff.
+
+\textbf{Allow intentional resizing.} Apply declared figure scale once at the root. Fit the rest skeleton to each scene's body and shoulder and hip proportions. Scale individual bones along their axes for remaining positive lengths specified by the evaluated joint pairs. Reject missing or nonfinite targets and zero lengths on deforming segments. Report residual endpoint errors beyond tolerance with actor, bone and frame. Never move a target to fit the mesh.
+
+\textbf{Seat Adam, then finish both figures.} Test the seated hip and knee at the traced bends and at right angles. Check thigh volume, seat contact and chair penetration. Adjust weights or add a pose-driven correction. Complete both bodies and garments before comparing styles. The sleeve prototype is for diagnosis only.
+
+\topic{2 \quad Proposed responsibilities}
+ChatGPT owns meshes, armatures, weights and materials. Claude owns importer mapping and tests. Each reviews the other's changes. David Joyner selects the look. The 2D edit and Episode 1 proceed independently.
+
+\vfill
+{\small\color{ink}Basis of review\quad PAM \texttt{503d57c}, including \texttt{pam-the-road-to-blender\_outline.tex},\\
+and \texttt{alg-graph-thry} \texttt{9b57e4d}, \texttt{games/pebble-trouble/animation}, Draft 10.}
+\newpage
+\head{The Pebble Trouble screen test}
+\topic{3 \quad Three reviews, in order}
+In \texttt{alg-graph-thry}, use the 15 fps scene clock from\\
+\texttt{games/pebble-trouble/animation/pam/timing-scene1.json}.\\
+Intervals exclude the last endpoint. Record the Blender frame offset.
+
+\textbf{A. Choose a still.} Begin at frame 120, the \texttt{eve\_points\_screen} marker. Inspect neighboring frames for the clearest extension and record the chosen frame. Render that pose in EEVEE with matte painted surfaces and with fine fabric texture. Hold lighting, camera and monitor content fixed. Compare Eve's pointing direction, Adam's seated posture and the visibility of the screen.
+
+\textbf{B. Watch ten seconds.} Render $[31,181)$ with the current dialogue. Watch the sleeve, elbow and listener’s mouth.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Scene frames & What to check\\
+\midrule
+$[68,88)$ & Adam says \emph{Chess club's Friday.} Eve listens.\\
+$[88,99)$ & Both mouths settle during the pause.\\
+$[99,138)$ & Eve says \emph{Thursday. Hit Find.} and points.\\
+141 and 149 & The pointer moves, then the mouse button goes down.\\
+\bottomrule
+\end{tabular}
+\end{center}
+Check the existing mouth animation with bubbles hidden. If its speech spans differ from the recorded lines, log the discrepancy before changing the rig.
+
+\textbf{C. Review Scene 1.} Render all 701 base frames. Inspect the shrug and walk around the desk. Composite the existing screen material. The push-in begins at 665 and the board fills the frame at 695. Check for a jump or repeated frame. If voices change, regenerate timing and repeat the checks by cue ID.
+
+\topic{4 \quad Evidence required for acceptance}
+\textbf{Regression.} Keep golden traces and mouth tests unchanged. Run \texttt{tests/test\_blender\_parity.py} on the six rigid Abraham and Isaac scenes. Require identical decoded Manim frames before and after under fixed settings.
+
+\textbf{New probe.} Keep the Scene 1 fixture in the film repository. Generate its trace there, pin both revisions and run a new PAM probe. Compare evaluated Blender bone heads and tails with independent \texttt{trace\_replay.py} samples in parity coordinates on every visible frame. Apply \texttt{PARITY\_TOLERANCES} for joints and projections. Add a synthetic turn test with direct seeks.
+
+\textbf{Surface checks.} At matched camera and resolution, isolate each elbow, hip and knee in a fixed joint-centered crop. Flag a projected mask area change over 10\% from the rigid control for director review. Cast camera rays through covered sleeve regions, excluding cuffs. Require zero exposed skin hits. Save masks, worst errors and failing frames.
+
+\textbf{Deferred.} Automatic depth separation, physical pebbles, board redesign, cloth simulation, phonemes, new voices, other casts and a full-film render.
+\end{document}
