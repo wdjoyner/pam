@@ -27,7 +27,25 @@ Can Eve point to the same words and Adam sit naturally in the same chair? Add an
 \topic{2 \quad Asset and importer contract}
 This section is the interface between the character assets and the importer. Both sides check against it before Review A.
 
-\textbf{2.1 Deliverables.} Every mesh, armature, weight map, corrective shape key and material is made by a deterministic \file{bpy} build script checked into a repository, never by a hand-edited \file{.blend}, so weights and rigging can be reviewed in a diff. This is how \file{trace2blender.py} already builds every object. Each build writes a JSON manifest: asset version, rest-pose joint coordinates, the bone list mapped to \file{library/rigs/human.json}, the transverse axis, material slots and pass indices, and the names of the two facing variants. Where the scripts live (a generic builder in PAM, Adam's and Eve's parameters beside their cast in \file{alg-graph-thry}) is David's decision (Section 7).
+\textbf{2.1 Deliverables.} Every mesh, armature, weight map, corrective shape key and material is made by a deterministic \file{bpy} build script checked into a repository, never by a hand-edited \file{.blend}, so weights and rigging can be reviewed in a diff. This is how \file{trace2blender.py} already builds every object. Each build writes a JSON manifest: asset version, rest-pose joint coordinates, the bone list mapped to \file{library/rigs/human.json}, the transverse axis, material slots and pass indices, and the names of the two facing variants. The scripts live in PAM's library, beside the rig descriptions (decided by David):
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily}l l@{}}
+\toprule
+\normalfont Path in \texttt{library/} & Contents \\
+\midrule
+rigs/human.json & joints, chains, sockets (existing) \\
+blender/human/build\_human.py & generic human builder, run by each character \\
+blender/human/armature.py & rest skeleton and bones (2.3, 2.4) \\
+blender/human/skinning.py & weights and binding (2.5) \\
+blender/human/materials.py & slots, pass indices, both material sets (2.8) \\
+blender/human/correctives.py & corrective shape keys (2.5) \\
+blender/human/asset-schema.json & the manifest's schema \\
+blender/adam/build\_adam.py, adam.json & Adam's build and parameters \\
+blender/eve/build\_eve.py, eve.json & Eve's build and parameters \\
+\bottomrule
+\end{tabular}
+\end{center}
+A character's JSON holds its parameters (proportions, garments, colors); the manifest the build writes is checked against \file{asset-schema.json}. Later casts add a folder beside \file{adam/} and \file{eve/}.
 
 \textbf{2.2 Axes and frames.} Use the importer's existing conventions, documented at the top of \file{trace2blender.py}: Manim $x$ to Blender $x$, Manim $y$ to Blender $z$, every character on the $y=0$ plane, the camera looking along $+y$. Distances are in Manim units. Blender renders at 30\,fps from the 15\,fps trace: trace frame $f$ is keyed on Blender frame $1+2f$ (\file{frame\_of}), and a trace of $N$ frames ends on Blender frame $2N$. Section 5 quotes scene frames; convert them by this rule, and add no new offset.
 
@@ -137,7 +155,7 @@ Save masks, worst errors and failing frames.
 \topic{7 \quad Deferred and open}
 \textbf{Deferred.} Automatic depth separation, physical pebbles, board redesign, cloth simulation, phonemes, new voices, other casts and a full-film render. Consider Cycles after timing a representative shot.
 
-\textbf{For David.} Where the build scripts and manifests live; and whether the $[0.85,1.15]$ stretch band of 2.5 is right for the Scene 1 cast.
+\textbf{Decided by David.} The build scripts live under \file{library/blender/} (2.1). The $[0.85,1.15]$ stretch warning of 2.5 stays: not expected to fire, but a cheap guard.
 
 \clearpage\topic{8 \quad Revision history}
 \begin{tabular}{@{}l p{0.76\textwidth}@{}}
@@ -148,6 +166,7 @@ Draft 2 & ChatGPT: adopted that review. \\
 Review & Gemini (Neon): frozen rest pose fitted in Pose Mode, \file{inherit\_scale = 'NONE'}, linear blend skinning with correctives, scripted assets and a manifest, bent-against-straight area check, pass-index skin check with seam margins, fabric checked in motion; with a draft asset contract. \\
 Review & Claude: accepted those points; set aside the contract's new frame offset (it conflicts with the Milestone 8 rule $1+2f$) and its new depth table (it conflicts with the importer's constants). ChatGPT independently verified the importer observations. \\
 Draft 3 & Claude: the contract as Section 2, with ChatGPT's three requests: figure scale on the armature object (2.5); the seven deforming bones beyond the limb chains (2.3); the desk walk test over $[380,520)$ using existing depth conventions (Review C). \\
+Decisions & David Joyner: the \file{library/blender/} layout (2.1); keep the stretch warning (2.5). \\
 Editor & David Joyner. \\
 \bottomrule
 \end{tabular}
