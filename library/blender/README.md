@@ -34,8 +34,9 @@ limbs = {k: b["length"] for k, b in data["bones"].items() if b["limb"]}
 - Validate serialized data with human/asset-schema.json. The builder also
   recomputes the topology and rest lengths before entering Edit Mode.
 - Version 1 stores the right variant in Blender XYZ, unscaled Manim units.
-  The character files select PAM's standing front proportions and torso
-  height. Cast scale, screen position and garment widths do not enter the
+  The rest_pose field selects standing_side. Regenerate any earlier
+  front-view manifests and .blend files. PAM scales the profile's X
+  coordinates by build width and keeps the side-view torso height. Cast scale, screen position and garment widths do not enter the
   skeleton. Positive X is screen right. To get either rest pose, use
   armature.variant_joints(data, side). Left reflects X once and preserves
   anatomical names. Right starts visible. Switch both hide_viewport and
@@ -68,7 +69,7 @@ from library.blender.human import armature
 
 replay = Replay(json.loads(Path("tests/golden/action_sit_on.trace.json").read_text()))
 for name, build in [("small", "narrow"), ("large", "broad")]:
-    rest = armature.manifest(name, build, 0.4)["bones"]
+    rest = armature.manifest(name, build)["bones"]
     samples = []
     for frame in range(replay.frames):
         joints = replay.joints(name, frame)

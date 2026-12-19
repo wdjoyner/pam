@@ -3,9 +3,10 @@
   "title": "PAM human rest armature, version 1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["asset_version", "character", "rig", "rest_joints", "bones", "transverse_axis", "variants", "materials"],
+  "required": ["asset_version", "rest_pose", "character", "rig", "rest_joints", "bones", "transverse_axis", "variants", "materials"],
   "properties": {
     "asset_version": {"const": 1},
+    "rest_pose": {"const": "standing_side"},
     "character": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,47}$"},
     "rig": {"const": "rigs/human.json"},
     "transverse_axis": {"const": "+Z"},

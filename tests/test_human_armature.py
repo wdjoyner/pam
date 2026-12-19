@@ -34,7 +34,7 @@ class HumanArmature(unittest.TestCase):
 
     def test_coincident_hips_and_invalid_targets(self):
         joints = build_human.load_asset("eve")["rest_joints"]
-        joints["lhip"] = joints["rhip"] = [0, 0, -0.3]
+        self.assertEqual(joints["lhip"], joints["rhip"])
         bones = armature.bones(joints)
         for thigh in ("lhip-lknee", "rhip-rknee"):
             self.assertEqual(bones[thigh]["parent"], "pelvis-torso")
@@ -53,6 +53,7 @@ class HumanArmature(unittest.TestCase):
         for who in ("adam", "eve"):
             data = build_human.load_asset(who)
             validator.validate(data)
+            self.assertFalse(validator.is_valid(dict(data, rest_pose="standing_front")))
             for key, value in (("parent", "root"), ("length", 0), ("limb", False)):
                 bad = copy.deepcopy(data)
                 bad["bones"]["lhip-lknee"][key] = value

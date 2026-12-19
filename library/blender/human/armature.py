@@ -11,19 +11,23 @@ MATERIALS = {"MAT_SKIN": 10, "MAT_SLEEVE_NEAR": 20, "MAT_SLEEVE_FAR": 21,
              "MAT_CUFF": 22, "MAT_TORSO": 30, "MAT_TROUSERS": 31}
 
 
-def rest_joints(build, torso_y):
-    """Unscaled standing_front in Blender XYZ. Shape overrides affect cloth only."""
-    # Loading pam.__init__ would bring Manim into Blender's Python.
+def rest_joints(build):
+    """PAM standing_side, facing right, unscaled and mapped to Blender XYZ."""
+    # pam.__init__ imports Manim. Keep the small STANDING_SIDE template
+    # here and compare to pam.poses.build_poses in the PAM integration test.
     get_build = runpy.run_path(str(LIBRARY.parent / "pam/builds.py"))["get_build"]
     p = get_build(build)["proportions"]
     if p["hip_w"] >= 0.85 * p["shoulder_w"]:
         raise ValueError("Split-torso rigs require a different asset")
-    joints = {"torso": [0, 0, torso_y]}
-    for name in ("head", "neck"):
-        joints[name] = [0, 0, p[name + "_y"]]
-    for name in ("shoulder", "elbow", "wrist", "hip", "knee", "ankle"):
+    # build_poses scales profile X about the torso. Gender overrides
+    # for torso_y apply only to the front pose.
+    sx = p["shoulder_w"] / get_build("default")["proportions"]["shoulder_w"]
+    joints = {"head": [0, 0, 3.0], "neck": [0, 0, 2.3], "torso": [0, 0, 0.7]}
+    for name, x, height in (("shoulder", 0.15, 1.7), ("elbow", 0.20, 0.7),
+                            ("wrist", 0.25, -0.1), ("hip", 0.0, -0.3),
+                            ("knee", 0.05, -1.5), ("ankle", 0.07, -2.6)):
         for side, sign in (("l", -1), ("r", 1)):
-            joints[side + name] = [sign * p[name + "_w"], 0, p[name + "_y"]]
+            joints[side + name] = [sign * x * sx, 0, height]
     return joints
 
 
@@ -65,9 +69,9 @@ def bones(joints):
     return result
 
 
-def manifest(character, build, torso_y):
-    joints = rest_joints(build, torso_y)
-    return dict(asset_version=1, character=character, rig="rigs/human.json",
+def manifest(character, build):
+    joints = rest_joints(build)
+    return dict(asset_version=1, rest_pose="standing_side", character=character, rig="rigs/human.json",
                 rest_joints=joints, bones=bones(joints), transverse_axis="+Z",
                 materials=dict(MATERIALS),
                 variants={side: f"{character}_facing_{side}" for side in ("right", "left")})
@@ -86,6 +90,8 @@ def build_armatures(data):
 
     if bpy.context.mode != "OBJECT":
         raise RuntimeError("Start the armature builder in Object Mode")
+    if data.get("rest_pose") != "standing_side":
+        raise ValueError("Regenerate the profile manifest before binding")
     if bones(data["rest_joints"]) != data["bones"]:
         raise ValueError("Inconsistent rest lengths or hierarchy")
     for name in data["variants"].values():
