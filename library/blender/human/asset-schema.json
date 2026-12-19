@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PAM human rest armature, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["asset_version", "rest_pose", "character", "rig", "rest_joints", "bones", "transverse_axis", "variants", "materials"],
+  "properties": {
+    "asset_version": {"const": 1},
+    "rest_pose": {"const": "standing_side"},
+    "character": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,47}$"},
+    "rig": {"const": "rigs/human.json"},
+    "transverse_axis": {"const": "+Z"},
+    "rest_joints": {
+      "description": "Right variant, unscaled Blender XYZ in Manim units. Pelvis is the hip midpoint.",
+      "type": "object",
+      "required": ["head", "neck", "lshoulder", "rshoulder", "torso", "lelbow", "relbow", "lwrist", "rwrist", "lhip", "rhip", "lknee", "rknee", "lankle", "rankle"],
+      "maxProperties": 15,
+      "additionalProperties": {
+        "type": "array", "minItems": 3, "maxItems": 3,
+        "prefixItems": [{"type": "number"}, {"const": 0}, {"type": "number"}]
+      }
+    },
+    "bones": {
+      "type": "object",
+      "required": ["pelvis-torso", "torso-neck", "neck-head", "neck-lshoulder", "neck-rshoulder", "lshoulder-lelbow", "lelbow-lwrist", "rshoulder-relbow", "relbow-rwrist", "lhip-lknee", "lknee-lankle", "rhip-rknee", "rknee-rankle"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^": {
+          "type": "object",
+          "required": ["head", "tail", "parent", "limb", "length"],
+          "properties": {
+            "head": {}, "tail": {}, "parent": {}, "limb": {},
+            "length": {"type": "number", "exclusiveMinimum": 0}
+          },
+          "additionalProperties": false
+        }
+      },
+      "properties": {
+        "pelvis-torso": {"properties": {"head": {"const": "pelvis"}, "tail": {"const": "torso"}, "parent": {"const": "root"}, "limb": {"const": false}}},
+        "torso-neck": {"properties": {"head": {"const": "torso"}, "tail": {"const": "neck"}, "parent": {"const": "pelvis-torso"}, "limb": {"const": false}}},
+        "neck-head": {"properties": {"head": {"const": "neck"}, "tail": {"const": "head"}, "parent": {"const": "torso-neck"}, "limb": {"const": false}}},
+        "neck-lshoulder": {"properties": {"head": {"const": "neck"}, "tail": {"const": "lshoulder"}, "parent": {"const": "torso-neck"}, "limb": {"const": false}}},
+        "neck-rshoulder": {"properties": {"head": {"const": "neck"}, "tail": {"const": "rshoulder"}, "parent": {"const": "torso-neck"}, "limb": {"const": false}}},
+        "lshoulder-lelbow": {"properties": {"head": {"const": "lshoulder"}, "tail": {"const": "lelbow"}, "parent": {"const": "neck-lshoulder"}, "limb": {"const": true}}},
+        "lelbow-lwrist": {"properties": {"head": {"const": "lelbow"}, "tail": {"const": "lwrist"}, "parent": {"const": "lshoulder-lelbow"}, "limb": {"const": true}}},
+        "rshoulder-relbow": {"properties": {"head": {"const": "rshoulder"}, "tail": {"const": "relbow"}, "parent": {"const": "neck-rshoulder"}, "limb": {"const": true}}},
+        "relbow-rwrist": {"properties": {"head": {"const": "relbow"}, "tail": {"const": "rwrist"}, "parent": {"const": "rshoulder-relbow"}, "limb": {"const": true}}},
+        "lhip-lknee": {"properties": {"head": {"const": "lhip"}, "tail": {"const": "lknee"}, "parent": {"const": "pelvis-torso"}, "limb": {"const": true}}},
+        "lknee-lankle": {"properties": {"head": {"const": "lknee"}, "tail": {"const": "lankle"}, "parent": {"const": "lhip-lknee"}, "limb": {"const": true}}},
+        "rhip-rknee": {"properties": {"head": {"const": "rhip"}, "tail": {"const": "rknee"}, "parent": {"const": "pelvis-torso"}, "limb": {"const": true}}},
+        "rknee-rankle": {"properties": {"head": {"const": "rknee"}, "tail": {"const": "rankle"}, "parent": {"const": "rhip-rknee"}, "limb": {"const": true}}}
+      }
+    },
+    "materials": {"const": {"MAT_SKIN": 10, "MAT_SLEEVE_NEAR": 20, "MAT_SLEEVE_FAR": 21, "MAT_CUFF": 22, "MAT_TORSO": 30, "MAT_TROUSERS": 31}},
+    "variants": {
+      "type": "object", "required": ["left", "right"], "additionalProperties": false,
+      "properties": {
+        "left": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,47}_facing_left$"},
+        "right": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,47}_facing_right$"}
+      }
+    }
+  }
+}
