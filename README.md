@@ -1619,6 +1619,7 @@ Options go after the `.blend` name.
 | `--locomotion exact` | Walks use PAM's per-keyframe easing instead of the spline. |
 | `--exact` | Bake every eased move instead of using Blender's easing curves. |
 | `--tol T` | How closely a Blender easing curve must match a PAM rate function to be used (default 0.015). |
+| `--armatures SPEC` | (Milestone 10b) Also build the 10a human armatures of these people (`library/blender/<asset>/`) and key them from the trace: `auto` (every person with an asset folder of the same name) or `name[=asset],...`, e.g. `--armatures adam,eve`. Each person gets two armatures, facing right and facing left; the one shown is the one the figure faces, read from the order of its near and far shoulders. The armature object carries the person's scale from the trace's `"body_scales"`, and every bone is posed on every frame with its ends on the traced joints. No mesh is bound yet, so a render looks the same; without the option nothing is built. See `library/blender/README.md`. |
 
 ### How it works: `pam.hooks`
 

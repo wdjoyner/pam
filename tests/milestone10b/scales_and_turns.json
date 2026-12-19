@@ -1,0 +1,99 @@
+[
+ {
+  "_comment": "Milestone 10b test screenplay (tests/test_human_importer.py): tom is cast at scale 0.6, grows to 0.8 with a scale step, turns left and back; ann is never scaled and sits down in a front view (the foreshortening case); kim stands at depth -2 with rescale, so only his depth_scale differs from 1."
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "tom": {
+    "figure_type": "human",
+    "build": "default",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.6,
+     "sx": 0.6,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -3.0,
+     0,
+     0
+    ]
+   },
+   "ann": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "female",
+    "pose": "standing_side",
+    "offset": [
+     2.0,
+     0,
+     0
+    ]
+   },
+   "kim": {
+    "figure_type": "human",
+    "build": "default",
+    "gender": "male",
+    "pose": "standing_side",
+    "offset": [
+     4.5,
+     0,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "tom",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "ann",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "kim",
+  "rt": 0.2,
+  "depth": -2.0,
+  "rescale": true
+ },
+ {
+  "action": "wait",
+  "duration": 0.4
+ },
+ {
+  "action": "scale",
+  "who": "tom",
+  "sy": 0.8,
+  "sx": 0.8,
+  "rt": 0.6
+ },
+ {
+  "action": "turn",
+  "who": "tom",
+  "pose": "standing_side_left"
+ },
+ {
+  "action": "wait",
+  "duration": 0.3
+ },
+ {
+  "action": "turn",
+  "who": "tom",
+  "pose": "standing_side"
+ },
+ {
+  "action": "morph",
+  "who": "ann",
+  "pose": "sitting_down"
+ },
+ {
+  "action": "wait",
+  "duration": 0.4
+ }
+]
