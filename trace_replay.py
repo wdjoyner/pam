@@ -278,6 +278,18 @@ class Replay:
             return 0.0
         return float(row[2]) if len(row) > 2 else 1.0
 
+    def body_scale(self, name, frame):
+        """(sx, sy, depth_scale) of person *name* on *frame* (Milestone
+        10b, "body_scales"); (1, 1, 1) when the trace has none for it.
+        Before its first row a person has its first row's scales."""
+        rows = (self.T.get("body_scales") or {}).get(name) or []
+        cur = rows[0][1:] if rows else [1.0, 1.0, 1.0]
+        for r in rows:
+            if r[0] > frame:
+                break
+            cur = r[1:]
+        return tuple(float(v) for v in cur)
+
     def face(self, name, frame):
         """The face of figure *name* on *frame* (Phase C5a, "faces"):
         {"mouth_open", "blink", "look", "ears"?, "k"?, "facing"?}; the
