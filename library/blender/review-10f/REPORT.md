@@ -60,8 +60,16 @@ in the isolated study to separate the layers within the depth allowance.
 The face overlays, neck and footwear use the existing rigid animation.
 The palm follows its wrist with a facing-dependent depth offset. Eve's
 index extends as the forearm rises. This pose heuristic can also extend the finger during other gestures. There is no
-authored finger track. Hair and the graphic collar are part of the
-imported face treatment. The C2 clothes are removed only in the full
+authored finger track. The graphic collar remains part of the imported face.
+
+[Hair close-up](heads.png) · The original hair outlines spanned the curved
+head with flat triangles, letting scalp show through. Fitted hair meshes
+now follow the head ellipsoid, with a short cut for Adam and a longer bob
+for Eve. Each face expression carries its own hair inside the same animated
+collection. On both saved looks the hair was in front of the scalp on all
+91 crown and temple rays per face across nine expression and facing variants.
+
+The C2 clothes are removed only in the full
 figure copy after saving the rigid control.
 
 ## Checks for Claude

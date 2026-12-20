@@ -1,0 +1,46 @@
+"""Check crown and temple coverage on every saved Scene 1 face variant."""
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
+
+def check(path):
+    bpy.ops.wm.open_mainfile(filepath=str(path))
+    heads = [o for o in bpy.data.objects if o.name.startswith("shape.")
+             and o.name.endswith(".head")]
+    assert len(heads) == 9, len(heads)
+    for head in heads:
+        face = bpy.data.objects[head.name.removesuffix(".head")]
+        hair = bpy.data.objects[face.name + ".hair"]
+        assert hair.users_collection == head.users_collection
+        assert hair.location == head.location
+        assert hair.data.materials[0] not in list(face.data.materials)
+        # The eye lies in front of the ear on both mirrored profiles.
+        iris = next(i for i, m in enumerate(face.data.materials)
+                    if m.name in ("lit #3A2412", "lit #2F5A3A"))
+        eye = next(p.center.x for p in face.data.polygons if p.material_index == iris)
+        forward = 1 if eye > head.location.x else -1
+        trees = [BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices],
+                                      [tuple(p.vertices) for p in o.data.polygons])
+                 for o in (hair, head)]
+        count = 0
+        for i in range(-19, 20):
+            for j in range(-4, 20):
+                x, z = i/20, j/20
+                if x*x + z*z >= .96:
+                    continue
+                if z < .85 and not (x < -.72 and z >= 0):
+                    continue
+                ray = head.location + Vector((forward*x*head.scale.x, -2, z*head.scale.z))
+                distances = [tree.ray_cast(ray, Vector((0, 1, 0)))[3] for tree in trees]
+                assert None not in distances and distances[0] < distances[1], (
+                    head.name, x, z, distances)
+                count += 1
+        print(head.name, count, "covered rays")
+
+
+if __name__ == "__main__":
+    check(Path(sys.argv[-1]).resolve())

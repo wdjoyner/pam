@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import trace2blender as replay
 from library.blender.adam import build_adam as seat
-from library.blender.human import build_human, materials, skinning
+from library.blender.human import build_human, hair, materials, skinning
 
 
 ARM_DEPTH = .222
@@ -120,8 +120,9 @@ def dress(rig, slots, wardrobe):
                                   for k in vis.keyframe_points], fps)
 
 
-def finish(out):
+def finish(out, trace):
     bpy.ops.wm.open_mainfile(filepath=str(out / "lower.blend"))
+    hair.fit(replay.load_trace(str(trace)), replay)
     for actor in ("adam", "eve"):
         retire_rigid_body(actor)
         accessories(actor)
@@ -249,7 +250,7 @@ def main():
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     lower_body(args.trace.resolve(), out)
-    finish(out)
+    finish(out, args.trace)
     render(out, args.frames, args.samples)
 
 

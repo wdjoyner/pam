@@ -343,6 +343,8 @@ trace="$out/scene1.trace.json"
     "$M" "$root/pam_trace.py" "$trace")
 "$B" library/blender/build_figures.py "$trace" "$out" --frames 125
 "$B" library/blender/review_figures.py "$out"
+"$B" tests/blender_figure_hair.py "$out/paint.blend"
+"$B" tests/blender_figure_hair.py "$out/fabric.blend"
 "$B" tests/blender_figure_contacts.py "$out/paint.blend"
 "$B" tests/blender_figure_walk.py "$out"
 frames=1,25,45,63,241,245,249,251,257,283,299,457,687,769,807,810,851,945,1005,1006,1033,1401

@@ -13,6 +13,12 @@ def closeups(out):
     camera.data.animation_data_clear()
     scene.collection.objects.link(camera)
     scene.camera = camera
+    scene.frame_set(251)
+    camera.location.x, camera.location.z = -4., 1.47
+    camera.data.ortho_scale = 4.75
+    scene.render.resolution_x, scene.render.resolution_y = 960, 540
+    scene.render.filepath = str(out / "heads.png")
+    bpy.ops.render.render(write_still=True)
     camera.location.x, camera.location.z = -3.38, -.23
     camera.data.ortho_scale = 6.7
     scene.render.resolution_x = scene.render.resolution_y = 960
