@@ -49,6 +49,7 @@ def main():
     args = p.parse_args(sys.argv[sys.argv.index("--")+1:])
     bpy.ops.wm.open_mainfile(filepath=str(args.blend))
     scene = bpy.context.scene
+    expected = json.loads(args.blend.with_name("projection.json").read_text())
     rigs = [o for o in scene.objects if o.type=="ARMATURE" and
             "pam_facing" in o and any(c.name.endswith("_trousers") for c in o.children)]
     assert len(rigs)==2
@@ -89,6 +90,11 @@ def main():
                                     ("ankle",limb+"knee-"+limb+"ankle",True)):
                 pb = rig.pose.bones[bone]
                 joint[limb+label] = rig.matrix_world@(pb.tail if tail else pb.head)
+        projection_error = max(math.hypot(v.x-expected[str(f)][k][0],
+                                          v.z-expected[str(f)][k][1])
+                               for k,v in joint.items())
+        if projection_error>.002:
+            flags.append(f)
         leaks = len(tree.overlap(inner_tree))
         # Surface overlap and projected skin leak are different diagnostics.
         projected_leaks = 0
@@ -113,13 +119,18 @@ def main():
             # Signed gap to the actual seat top for vertices above its
             # footprint. Report crossings separately (legs may pass below).
             gap = float(np.min(np.abs(over[:,2]-sh[2]))) if len(over) else None
+            # Only the hip neighborhood is relevant to sitting support.
+            h = (joint["lhip"]+joint["rhip"])/2
+            near = over[np.linalg.norm(over-np.asarray(h),axis=1)<.45*scale]
+            hip_gap = float(np.min(near[:,2]-sh[2])) if len(near) else None
             contact.append(dict(prop=seat.name,triangles=len(tree.overlap(st)),
-                                closest_top=gap))
+                                closest_top=gap,hip_signed_gap=hip_gap))
         joint_depth = [v.y for v in joint.values()]
         excess = max(min(joint_depth)-lo[1],hi[1]-max(joint_depth))
         row = dict(frame=f,side=rig["pam_facing"],
                    joint_area={k:area(tree,v,.32*scale) for k,v in joint.items()
                                if not k.endswith("ankle")},
+                   projected_joint_error=projection_error,
                    skin_intersections=leaks,projected_skin_leaks=projected_leaks,
                    normal_min=norm,face_area_min=face_area,
                    depth_excess=float(excess),chair=contact)
