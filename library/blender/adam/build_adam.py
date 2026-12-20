@@ -162,6 +162,8 @@ def bind(rig, config, slot, name, skin=False):
     bm.to_mesh(mesh)
     bm.free()
     mesh.update()
+    if not np.allclose(np.asarray([tuple(v.co) for v in mesh.vertices]),V,atol=1e-6):
+        raise ValueError("Normal recalculation changed vertex order")
     obj = bpy.data.objects.new(mesh.name,mesh)
     rig.users_collection[0].objects.link(obj)
     obj.parent = rig
@@ -265,7 +267,7 @@ def study(scene,data,opt):
     stats = importer.add_armatures(bpy,scene,T,opt,[("adam","adam")],
                                    lambda name,frames: targets,replay.key_visibility,
                                    replay._fcurve,replay.write_fcurve)
-    return stats,labels
+    return stats,labels,targets,joints
 
 
 def diagnostic_camera(scene,objects,three_quarter):
@@ -309,8 +311,13 @@ def main():
     if args.trace:
         # Keep the untouched rigid build as the comparison file; reuse
         # its real chair geometry and already animated armature objects.
-        stats = replay.build(str(args.trace),str(out/"rigid-control.blend"),opt)
+        stats = replay.build(str(args.trace),str(out/"rigid-control.blend"),opt)["_armatures"]
         scene = bpy.context.scene
+        T = replay.load_trace(str(args.trace))
+        T["_floor_lift"] = opt.floor_lift
+        joints = T["cast"][args.actor]["joints"]
+        targets = replay.sample_character(args.actor,T,replay.load_rates(T),opt,
+                                          np.arange(1,scene.frame_end+1))
         labels = []
         for col in scene.collection.children:
             if col.name not in ("props",args.actor+"_armature"):
@@ -325,7 +332,7 @@ def main():
         bpy.ops.wm.read_factory_settings(use_empty=True)
         scene = bpy.context.scene
         scene.render.fps = opt.fps
-        stats,labels = study(scene,data,opt)
+        stats,labels,targets,joints = study(scene,data,opt)
     data["variants"] = {side:args.actor+"_facing_"+side for side in ("right","left")}
     slots = materials.palette(config["colors"],args.look)
     reports = {}
@@ -336,7 +343,15 @@ def main():
                   bind(rig,config,slots["MAT_TROUSERS"],"trousers")]
         reports[side] = bake(scene,rig,layers,config)
         objects.extend(x[0] for x in layers)
+    before = set(scene.objects)
     studio(scene,"BLENDER_EEVEE_NEXT" if args.eevee else "CYCLES")
+    # Ensure diagnostic lights and camera are not in a hidden rigid collection.
+    diagnostic = bpy.data.collections.new("Adam diagnostic studio")
+    scene.collection.children.link(diagnostic)
+    for o in set(scene.objects)-before:
+        for col in list(o.users_collection):
+            col.objects.unlink(o)
+        diagnostic.objects.link(o)
     scene.render.resolution_x = scene.render.resolution_y = 640
     frames = args.frames or ([1,4,11,15,16,17,18,21,28,33,34] if not args.trace else
                               [next((x["frame"] for v in reports.values()
@@ -347,7 +362,10 @@ def main():
     visible = [o for o in objects if not o.hide_render]
     if visible:
         diagnostic_camera(scene,visible,False)
-    for name,value in (("adam.manifest",data),("import",stats),
+    expected = {str(i+1):{k:[float(x) for x in targets[i][j]]
+                          for j,k in enumerate(joints) if k.endswith(("hip","knee","ankle"))}
+                for i in range(len(targets))}
+    for name,value in (("adam.manifest",data),("import",stats),("projection",expected),
                        ("build",dict(blender=bpy.app.version_string,look=args.look,
                                      lift=args.lift,labels=labels,frames=frames,
                                      reports=reports,config=config))):
