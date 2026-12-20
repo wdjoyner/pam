@@ -30,7 +30,13 @@ parity
     z), within PARITY_TOLERANCES["joint"].  A lifted joint (--lift) has
     a depth as well, which is reported.  Build with --hips 1 (or
     --parity) for this check: by default the builder narrows a man's
-    hips, which moves them off the trace on purpose.
+    hips, which moves them off the trace on purpose.  A limb held by a
+    contact constraint of the trace (a hand on a prop, a foot on a
+    point) is left out while the constraint holds: the builder solves
+    that limb again, at its rigid length, onto the prop as Blender
+    places it, and the skinned armature follows the rigid figure.  How
+    far such a limb stands from the trace is reported apart
+    ("constrained", by constraint id), not failed.
   * direct seeks: a sample of frames, read again in reverse order,
     gives the same vertices as the first pass.
   * no mesh edit: every mesh's own data (vertex and face counts, rest
@@ -277,6 +283,24 @@ def joint_meshes(meshes):
     return out
 
 
+def held_joints(constraints, name, tf):
+    """{joint: constraint id} for the joints of figure *name* that a
+    contact constraint of the trace holds on trace frame *tf*: the
+    joints of the constrained limb below its root, from the start of
+    the blend in to the end of the blend out."""
+    out = {}
+    for c in constraints or ():
+        if c.get("who") != name or not c.get("joints"):
+            continue
+        blend = int(c.get("blend") or 0)
+        f0 = c.get("f0", 0) - blend
+        f1 = c.get("f1")
+        if tf >= f0 and (f1 is None or tf <= f1 + blend):
+            for j in c["joints"][1:]:
+                out[j] = c.get("id", "?")
+    return out
+
+
 def rest_areas(sc, rig, meshes):
     """Mask areas about the area joints with the armature at rest and
     the shape keys off, over s squared."""
@@ -386,6 +410,7 @@ def main(argv):
     rows, snapshots, worst = [], {}, {"joint_error": 0.0, "area_change": 0.0,
                                       "envelope": 0.0, "depth": 0.0}
     mask_jobs = []
+    constrained = {}        # constraint id -> its limb's worst distance
     straight = {}           # (rig, joint) -> (bend, frame, area)
     sample = set(frames[::max(1, len(frames) // 12)])
     for f in frames:
@@ -430,11 +455,21 @@ def main(argv):
                 if tf < replay.frames and \
                         replay.figure_opacity(name, tf) > 0.01:
                     ref = pose.points(replay.joints(name, tf))
-                    err = max(math.hypot(e[0] - ref[j][0], e[2] - ref[j][2])
-                              for k, ends in B.items()
-                              for e, j in zip(ends, k.split("-")))
+                    held = held_joints(T.get("constraints"), name, tf)
+                    err, off = 0.0, {}
+                    for k, ends in B.items():
+                        for e, j in zip(ends, k.split("-")):
+                            d = math.hypot(e[0] - ref[j][0], e[2] - ref[j][2])
+                            if j in held:
+                                off[held[j]] = max(off.get(held[j], 0.0), d)
+                            else:
+                                err = max(err, d)
                     fig["joint_error"] = err
                     worst["joint_error"] = max(worst["joint_error"], err)
+                    if off:
+                        fig["constrained"] = off
+                        for cid, d in off.items():
+                            constrained[cid] = max(constrained.get(cid, 0.0), d)
                     if err > TOL:
                         failures["joints"].append(f)
             depth = max(abs(v[1]) for v in J.values())
@@ -555,7 +590,7 @@ def main(argv):
         "seek_samples": len(snapshots), "tolerance": TOL,
         "envelope_limit": ENVELOPE, "passed": passed,
         "failures": failures, "review": review, "worst": worst,
-        "area_reference": reference,
+        "area_reference": reference, "constrained": constrained,
         "frames": rows}
     (out / "skin_probe.json").write_text(json.dumps(report, indent=1) + "\n")
     if args.masks:
@@ -572,6 +607,10 @@ def main(argv):
         if v:
             print(f"  review {k}: {len(v)} frames, first {v[:6]}")
     print("  worst: " + ", ".join(f"{k} {v:.4g}" for k, v in worst.items()))
+    far = {k: v for k, v in constrained.items() if v > TOL}
+    if far:
+        print("  constrained limbs off the trace (not failed): " + ", ".join(
+            f"{k} {v:.3f}" for k, v in sorted(far.items())))
     if args.strict and not passed:
         sys.exit(1)
 

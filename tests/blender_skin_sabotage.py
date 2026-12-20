@@ -10,7 +10,9 @@ KIND is one of
   shift     every armature moved 0.02 across the picture: the joints
             off their trace;
   bulge     the garment meshes pushed 0.3 out along their normals:
-            past the depth envelope.
+            past the depth envelope;
+  forearm   every armature's right forearm held to half its length:
+            the right wrist, and nothing else, off its trace.
 """
 import sys
 from pathlib import Path
@@ -47,6 +49,11 @@ def main(argv):
     elif kind == "shift":
         for r in rigs:
             r.delta_location.x = 0.02
+    elif kind == "forearm":
+        for r in rigs:
+            c = r.pose.bones["relbow-rwrist"].constraints.new("LIMIT_SCALE")
+            c.use_max_y, c.max_y = True, 0.5
+            c.owner_space = "LOCAL"
     else:
         raise SystemExit("unknown kind " + kind)
     bpy.ops.wm.save_as_mainfile(filepath=dst)

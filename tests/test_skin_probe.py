@@ -24,7 +24,10 @@ Manim, and is then shown to catch four builds broken on purpose
   * broken builds: skin swollen through the sleeve (leaks on every
     shown frame, crossing layers); a sleeve left shown when its armature hides (visibility);
     the armatures moved 0.02 (joints, with the trace); the trousers
-    pushed out 0.3 (envelope).
+    pushed out 0.3 (envelope);
+  * a limb a contact constraint of the trace holds (a hand on a prop)
+    reported apart while the constraint holds, not failed: the builder
+    places it on the prop, off the trace, on purpose.
 
 Needs Blender: the bpy module, or a blender program on PATH, or BLENDER.
 """
@@ -199,6 +202,33 @@ def test_catches_joints_off_the_trace(golden, tmp):
     rep, _ = _probe(_broken(golden, tmp, "shift"), tmp / "p_shift2",
                     "--frames", "101,103")
     assert rep["failures"]["joints"] == []
+
+
+def test_constrained_limb_is_reported_not_failed(golden, tmp):
+    """A hand a contact constraint holds on a prop is solved again by
+    the builder onto the prop as Blender places it, so it stands off
+    the trace on purpose (Adam's hand on the mouse in Pebble Trouble
+    Scene 1: 0.16 at the elbow).  With the constraint in the trace the
+    probe reports that limb apart; without it, the same wrist fails."""
+    broken = _broken(golden, tmp, "forearm")
+    rep, _ = _probe(broken, tmp / "p_forearm", "--trace", TRACE, "--every", "2")
+    assert len(rep["failures"]["joints"]) > 50
+    assert "hand_on_prop" not in rep["constrained"]
+    T = json.loads(TRACE.read_text())
+    T["constraints"] = list(T.get("constraints") or []) + [{
+        "id": "hand_on_prop", "type": "joint_to_prop", "who": "large",
+        "joints": ["rshoulder", "relbow", "rwrist"], "joint": "rwrist",
+        "blend": 4, "f0": 60, "f1": 100}]
+    held = tmp / "held.trace.json"
+    held.write_text(json.dumps(T))
+    rep, proc = _probe(broken, tmp / "p_forearm2", "--trace", held, "--every",
+                       "2")
+    failing = rep["failures"]["joints"]
+    # trace frames 56 to 104 are Blender frames 113 to 209
+    assert failing and not [f for f in failing if 113 <= f <= 209]
+    assert rep["constrained"]["hand_on_prop"] > 0.1
+    assert "constrained limbs off the trace (not failed): hand_on_prop" \
+        in proc.stdout
 
 
 def test_catches_a_mesh_past_the_envelope(adam, tmp):
