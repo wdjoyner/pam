@@ -115,6 +115,76 @@ The build prints `armatures: {...}` with these numbers. Run
 `tests/blender_armature_probe.py scene1.blend out.json` to read every
 bone's world head, tail and z axis back out of the `.blend`.
 
+## Lifting foreshortened limbs (Milestone 10d)
+
+PAM draws a limb that points at the camera short: a seated front view's
+thigh is drawn at half its length. The planar mapping above stretches
+the bone to fit, and a mesh would squash with it. `--lift` (with
+`--armatures`, never with `--parity`) moves such a bone's tail in depth
+instead, so the bone keeps its length (plan 2.9):
+
+```
+python trace2blender.py scene1.trace.json scene1.blend --armatures adam,eve --lift
+```
+
+Every joint keeps its x and z, so it still projects onto its traced
+position under a level orthographic camera: build with `--tilt 0` (or
+`--look flat`) when the picture has to match PAM's exactly. The default
+camera looks down 8 degrees in wide shots, and under it anything off
+the plane y = 0 is drawn depth x sin(tilt) up or down the screen, a
+lifted joint included: 21 pixels at 720p for an ankle 1.5 units deep.
+The build prints that distance (`NOTE: --lift with the camera tilted
+...`) and records it as `"screen_shift"`. Without `--lift` a build is
+exactly as before.
+
+- **Which bones.** Only the eight limb bones. A bone drawn at 0.85 or
+  more of its length (times s) stays in the plane; one drawn at 0.70 or
+  less is lifted to its full length; between the two it is lifted part
+  of the way, so nothing jumps. `--lift-band A,B` changes the two
+  numbers (`1,1` lifts every bone drawn short, in full). A bone drawn
+  too long cannot be lifted and is still reported as stretched. The
+  joints below a lifted joint inherit its depth.
+- **Which way.** From a table by view and limb, read from the frame's
+  own pose and the facing variant shown on it, never from an earlier
+  frame. A front view lifts arms and legs toward the camera. A side
+  view lifts the near limbs toward the camera and the far ones away;
+  the near limbs are the right ones of a figure facing right. A
+  character changes its own entries with a `"lift"` key in its JSON:
+
+  ```json
+  {"character": "adam", "build": "default",
+   "lift": {"side": {"leg_far": "camera"},
+            "front": {"arm": ["camera", "off"]}}}
+  ```
+
+  The views are `front` (limbs `arm`, `leg`) and `side` (`arm_near`,
+  `arm_far`, `leg_near`, `leg_far`). A value is `"camera"`, `"away"` or
+  `"off"`, or a pair for the limb's upper and lower bone.
+- **Roll.** With `--lift` the two bones of a limb take their z axis
+  along the limb's hinge (the normal of the plane the two bones span,
+  on the +Y side). In the picture plane that is world +Y, as before.
+  Out of it, the lower bone still turns about its own z axis only, by
+  the bend between the two bones, so a corrective driven by that
+  rotation (10c) sees a lifted knee as it sees a planar one. Two
+  places have no hinge to give, and there the roll goes over smoothly
+  to the planar rule (z toward +Y) so that it never jumps: a limb bent
+  less than 35 degrees (nothing of the hinge below 10), and a hinge
+  within about 15 degrees of the x, z plane, where the +Y side changes
+  (a lifted arm whose drawn bend changes sign). Between those the bend
+  is not on z alone. The roll is a function of the frame's joints, so
+  a direct seek gives what playback gives. A bone pointing straight at
+  the camera with no hinge to go by takes its z from world +Z and is
+  counted (`"roll_fallback"`).
+- **Checks.** The report gains `"lift"` for each person: the frames
+  with a lifted bone, each lifted bone's frame count and deepest depth,
+  the depth range the joints reach (the articulated envelope of plan
+  2.7), and `"added"`: bones the lift pushes into the figure's own
+  chest slab or into a chair, desk or table (boxes where this builder
+  puts the prop, floor placement included, and as deep as it makes
+  it). Each is printed as a warning naming the frame,
+  bone and prop. The bone is not put back; change that limb's direction
+  in the character's table.
+
 ## Eve's right arm and sleeve (Milestone 10c)
 
 [Render comparison](eve/review.jpg) · [Implementation and test report](eve/REPORT.md)

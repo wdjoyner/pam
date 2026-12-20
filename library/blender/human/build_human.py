@@ -17,7 +17,16 @@ def load_asset(character):
     if config["character"] != character:
         raise ValueError(f"Character mismatch in {path}")
     config.pop("arm", None)  # Mesh parameters stay outside the v1 skeleton manifest.
+    config.pop("lift", None)  # So does the importer's lift table (10d).
     return armature.manifest(**config)
+
+
+def lift_overrides(character):
+    """The character's own entries for the importer's lift table
+    (pose.lift_table; Milestone 10d), or None: the "lift" key of its
+    JSON, {view: {limb: direction}}."""
+    path = armature.HERE.parent / character / (character + ".json")
+    return json.loads(path.read_text(encoding="utf8")).get("lift")
 
 
 def main(args):
