@@ -62,8 +62,12 @@ parity
 deformation
   * skin leaks: a ray test from the camera's side (the plan's
     geometric equivalent of the two-render test).  A leak is a ray that
-    meets skin before any garment, where a garment lies on that ray.
-    Bare skin with no garment behind it (a hand, a face) is not a leak.
+    meets skin before the garment that covers that skin, where such a
+    garment lies on that ray.  A garment covers a skin mesh when the
+    two are weighted to a bone in common: the sleeve covers the arm
+    inside it, the trousers the legs.  Bare skin with no garment of
+    its own behind it is not a leak: a hand, a face, a bare forearm
+    passing in front of the shirt.
     Faces whose vertices are all in a vertex group named qa_exclude_*
     are left out.  The same test from the five other axis directions is
     reported for information ("leaks_other").  It is not what the
@@ -206,9 +210,20 @@ def first_hit(shapes, origin, direction, skip):
     return best
 
 
+def covering(skins, garments):
+    """For each skin mesh, the indices of the garments that cover it:
+    those weighted to a bone the skin is weighted to.  (A sleeve covers
+    the arm inside it; a shirt does not cover a bare forearm that
+    passes in front of it.)"""
+    def bones(sh):
+        return {g.name for g in sh.obj.vertex_groups if "-" in g.name}
+    return [[k for k, g in enumerate(garments) if bones(g) & bones(sk)]
+            for sk in skins]
+
+
 def leaks(skins, garments, skip_s, skip_g, s, direction, mask=None):
-    """Rays from one side: how many meet skin before any garment where
-    a garment lies on the ray."""
+    """Rays from one side: how many meet skin before the garment that
+    covers that skin, where such a garment lies on the ray."""
     if not skins or not garments:
         return 0
     d = np.array(direction, float)
@@ -221,6 +236,8 @@ def leaks(skins, garments, skip_s, skip_g, s, direction, mask=None):
     step = GRID * s
     count = 0
     dv = Vector(direction)
+    over = [([garments[k] for k in ks], [skip_g[k] for k in ks])
+            for ks in covering(skins, garments)]
     xs = np.arange(lo[o1] + step / 2, hi[o1], step)
     ys = np.arange(lo[o2] + step / 2, hi[o2], step)
     if mask is not None:
@@ -232,7 +249,9 @@ def leaks(skins, garments, skip_s, skip_g, s, direction, mask=None):
             p[ax], p[o1], p[o2] = start, a, b
             hs = first_hit(skins, p, dv, skip_s)
             hg = first_hit(garments, p, dv, skip_g)
-            leak = hs is not None and hg is not None and hs[0] < hg[0] - 1e-5
+            own = first_hit(over[hs[1]][0], p, dv, over[hs[1]][1]) \
+                if hs is not None else None
+            leak = own is not None and hs[0] < own[0] - 1e-5
             count += leak
             if mask is not None:
                 mask["pixels"][len(ys) - 1 - j, i] = (
