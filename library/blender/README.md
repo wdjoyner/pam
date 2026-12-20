@@ -253,6 +253,48 @@ depth and skin/cloth intersections across the animation. Use
 `--actor small` with tests/golden/gesture_point.trace.json for the
 standalone regression case. The default actor is eve.
 
+## Probing a skinned build (Milestone 10e)
+
+`tests/blender_skin_probe.py` checks any saved file that holds the
+importer's armatures with meshes parented to them: the two studies, a
+`trace2blender.py` build, later the whole characters. It changes
+nothing in the file.
+
+```
+python tests/blender_skin_probe.py FILE.blend [--trace TRACE.json] [--out DIR]
+       [--frames 1,5,9 | --every N] [--strict] [--masks]
+```
+
+(with the `bpy` module; or `blender -b --python tests/blender_skin_probe.py -- FILE.blend ...`.)
+It prints a summary and writes `skin_probe.json`. By default it only
+reports and exits 0; `--strict` exits 1 when a check fails.
+
+| Check | Fails when |
+|---|---|
+| `visibility` | two variants are shown, or a mesh is hidden or shown apart from its armature |
+| `joints` (needs `--trace`) | a bone's head or tail is more than 0.002 from the replayed joint in the picture plane, on a traced frame |
+| `seeks` | a frame read again out of order gives other vertices |
+| `mesh_edit` | a mesh's own data changed during the pass |
+| `leaks` | from the camera, skin is seen before a garment that lies behind it |
+| `layers`, `self` | skin and garment surfaces cross; a mesh crosses itself |
+| `envelope` | a mesh reaches more than 0.25 s in depth beyond the figure's joints |
+| `obstacles` | a mesh crosses a chair, desk or table, or another figure's mesh |
+
+A projected joint area more than 10% from the same asset straight is
+listed under `review`, for the director, and is not a failure. The
+`joints` check wants a build made with `--hips 1` (or `--parity`):
+by default the builder narrows a man's hips on purpose. For the film:
+
+```
+cd ../alg-graph-thry/games/pebble-trouble/animation/pam
+PAM_SCRIPT="$PWD/scene1.json" PYTHONPATH=~/Projects/pam \
+    python ~/Projects/pam/pam_trace.py /tmp/scene1.trace.json
+cd ~/Projects/pam
+python library/blender/adam/build_adam.py -- /tmp/film --trace /tmp/scene1.trace.json
+python tests/blender_skin_probe.py /tmp/film/paint/planar/adam.blend \
+    --trace /tmp/scene1.trace.json --masks
+```
+
 ## Adam's seated hip, knee and trousers (Milestone 10d)
 
 [Measured results, reproduction commands and open issues](adam/REPORT.md).
