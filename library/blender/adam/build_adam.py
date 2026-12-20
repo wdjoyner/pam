@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2]))
 import trace2blender as replay
 from library.blender.human import armature, build_human, importer, materials
-from library.blender.human.spatial_correctives import compact_basis
+from library.blender.human.spatial_correctives import compact_basis, solve
 from library.blender.eve.build_eve import studio
 
 ANGLES = (0, 45, 52.5, 90, 120, 135, 150, 165)
@@ -255,10 +255,18 @@ def target(rig, config, V, skin):
             limit = width*.80
             left = np.where(active & (along<0),np.minimum(left,limit),left)
             right = np.where(active & (along>0),np.minimum(right,limit),right)
+        # Restore part of the lost section on the outside only when
+        # the opposite bend leaves that side free.
+        left += np.where(left == rx, .45*(rx-right), 0.)
+        right += np.where(right == rx, .45*np.maximum(0.,rx-left), 0.)
         centers += ((right-left)/2)[:,None]*R[:,:,0]
         rx = (right+left)/2
         sign = -1 if (i==1)==(rig["pam_facing"]=="right") else 1
-        centers[:,1] += sign*config["leg_depth"]
+        # At a double fold neither side may expand laterally. Use the
+        # space between the legs while preserving the outer envelope.
+        extra = .020*np.clip((.65-rx/profile[:,1])/.25,0.,1.)
+        ry += extra
+        centers[:,1] += sign*(config["leg_depth"]-extra)
         shrink = config["skin_ratio"] if skin else 1.
         rings = centers[:,None,:]+shrink*(
             (rx[:,None]*np.cos(theta))[:,:,None]*R[:,None,:,0]+
@@ -270,19 +278,6 @@ def target(rig, config, V, skin):
         waist[:,0] = pelvis[0]+(waist[:,0]-pelvis[0])*(waist_width/config["waist_radius"][0])
         result.append(waist)
     return np.vstack(result)
-
-
-def solve(V,W,T,goal):
-    weights, ids = np.unique(W,axis=0,return_inverse=True)
-    affine = (weights@T[:,:3].reshape(len(T),12)).reshape(-1,3,4)
-    linear = affine[:,:,:3]
-    # A nearly folded joint can make the blend singular.
-    inv = np.linalg.pinv(linear,rcond=1e-5)
-    local = np.einsum("nij,nj->ni",inv[ids],goal-affine[ids,:,3])
-    affine = affine[ids]
-    linear = linear[ids]
-    error = np.einsum("nij,nj->ni",linear,local)+affine[:,:,3]-goal
-    return local-V,float(np.linalg.norm(error,axis=1).max())
 
 
 def support(rig, seats, config, goals):
@@ -297,7 +292,11 @@ def support(rig, seats, config, goals):
         box = np.array([matrix @ Vector(v) for v in seat.bound_box])
         lo,hi = box.min(0),box.max(0)
         margin = min(hip[0]-lo[0],hi[0]-hip[0])
-        if margin < -.8:
+        # A swinging shin can reach the chair before the hip. Start the
+        # approach from the leading surface, in either facing.
+        x = goals[-1][:,0]
+        clearance = max(lo[0]-x.max(),x.min()-hi[0])
+        if clearance >= .30:
             continue
         top = hi[2]
         load = smooth((.42-(hip[2]-top))/.22)*smooth((margin+.1)/.2)
@@ -307,12 +306,14 @@ def support(rig, seats, config, goals):
         cloth = rings[-1]
         # Tuck the far side towards the camera during approach. Limit
         # the compression to the garment offset, never cancel bone lift.
-        tuck = smooth((margin+.8)/.55)*(1-load)
-        factor = min(1.,(lo[1]-.012)/.22)
+        tuck = smooth(1-clearance/.30)*(1-load)
+        factor = min(1.,(lo[1]-.012+.20)/.42)
         if 0 < factor < 1:
             for p in goals:
                 y = p[:,1]
-                y -= tuck*(1-factor)*np.clip(y,0,.22)
+                # Leave a lifted leg behind the chair on its own side.
+                fade = np.clip((hi[1]-y)/(hi[1]-.22),0,1) if hi[1]>.22 else 1.
+                y -= tuck*(1-factor)*np.clip(y+.20,0,.42)*fade
         if not load or cloth[:,:,1].max()<lo[1]:
             continue
         # Include the rings straddling the edge so that faces between

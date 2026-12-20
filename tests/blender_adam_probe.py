@@ -71,7 +71,7 @@ def main():
             assert len(o.modifiers)==1 and o.modifiers[0].object==rig
             assert not o.modifiers[0].use_deform_preserve_volume
             assert o.data.materials[0].pass_index in (10,31)
-            assert len(o.data.shape_keys.key_blocks)<=17
+            assert len(o.data.shape_keys.key_blocks)<=1+config["rank"]
             topology[o.name] = [set(p.vertices) for p in o.data.polygons]
             for v in o.data.vertices:
                 assert abs(sum(g.weight for g in v.groups)-1)<1e-6
@@ -168,7 +168,17 @@ def main():
                          for a,b in inner_tree.overlap(inner_tree))
         if hits or inner_hits or max(limb_excess.values())>.24:
             flags.append(f)
-        row = dict(self_hits=len(hits),self_examples=hits[:3],
+        # Vector area of each transverse polygon in 3D, normalized by
+        # its regular elliptical rest polygon. Exclude waist and caps.
+        n = config["sides"]
+        rings = coords[:2*count].reshape(2,-1,n,3)
+        rings = rings-rings.mean(axis=2,keepdims=True)
+        area_vectors = np.cross(rings,np.roll(rings,-1,axis=2)).sum(axis=2)
+        t,rx,ry = np.asarray(config["profile"]).T
+        ratios = np.linalg.norm(area_vectors,axis=2)/(n*math.sin(2*math.pi/n)*rx*ry*scale**2)
+        sections = dict(knee=float(ratios[:,t==0].min()),
+                        thigh=float(ratios[:,(t<0)&(t>-1)].min()))
+        row = dict(sections=sections,self_hits=len(hits),self_examples=hits[:3],
                    inner_self_hits=inner_hits,limb_excess=limb_excess,replay_error=replay_error,frame=f,side=rig["pam_facing"],
                    joint_area={k:area(tree,v,.32*scale) for k,v in joint.items()
                                if not k.endswith("ankle")},

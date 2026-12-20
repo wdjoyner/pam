@@ -3,47 +3,28 @@
 No Blender dependency in the numerical kernel. Coordinates and matrices
 are in armature space. No changes to bones, trace or importer.
 """
+import warnings
+
 import numpy as np
 
 
-def corrected_offsets(vertices, centers, weights, transforms, max_offset=.45,
-                      min_singular=.12, compression=None):
-    """Preserve ring sections with the nearest proper rotation to LBS.
-
-    The weighted center follows the ordinary affine blend. Rotate the
-    radial offset instead of letting the blend flatten it. An optional
-    world/armature-Z compression factor models the seated upper thigh.
-    Solve back into bind space with a bounded pseudoinverse. This is
-    deliberately a regularized approximation near a fully folded joint.
-    Returns bind-space offsets and maximum target miss in posed space.
-    """
-    vertices, centers, weights, transforms = map(
-        lambda v: np.asarray(v, dtype=float),
-        (vertices, centers, weights, transforms))
-    if not np.allclose(weights.sum(axis=1), 1) or np.any(weights < 0):
+def solve(V,W,T,goal):
+    """Solve the actual blended affine transforms for a posed surface."""
+    if not np.allclose(W.sum(axis=1),1) or np.any(W<0):
         raise ValueError("Expected normalized nonnegative weights")
-    unique, ids = np.unique(weights, axis=0, return_inverse=True)
-    linear = np.einsum("nb,bij->nij", unique, transforms[:, :3, :3])
-    u, s, vt = np.linalg.svd(linear)
-    proper = np.ones_like(s)
-    proper[:, -1] = np.linalg.det(u @ vt)
-    rotation = (u * proper[:, None, :]) @ vt
-    inverse = (vt.transpose(0, 2, 1) *
-               (1 / np.maximum(s, min_singular))[:, None, :]) @ u.transpose(0, 2, 1)
-    radial = vertices - centers
-    ordinary = np.einsum("nij,nj->ni", linear[ids], radial)
-    wanted = np.einsum("nij,nj->ni", rotation[ids], radial)
-    if compression is not None:
-        wanted[:, 2] *= compression
-    diff = wanted - ordinary
-    delta = np.einsum("nij,nj->ni", inverse[ids], diff)
-    norm = np.linalg.norm(delta, axis=1)
-    delta *= np.minimum(1., max_offset / np.maximum(norm, 1e-12))[:, None]
-    miss = np.einsum("nij,nj->ni", linear[ids], delta) - diff
-    return delta, float(np.linalg.norm(miss, axis=1).max())
+    weights, ids = np.unique(W,axis=0,return_inverse=True)
+    affine = (weights@T[:,:3].reshape(len(T),12)).reshape(-1,3,4)
+    linear = affine[:,:,:3]
+    # A nearly folded joint can make the blend singular.
+    inv = np.linalg.pinv(linear,rcond=1e-5)
+    local = np.einsum("nij,nj->ni",inv[ids],goal-affine[ids,:,3])
+    affine = affine[ids]
+    linear = linear[ids]
+    error = np.einsum("nij,nj->ni",linear,local)+affine[:,:,3]-goal
+    return local-V,float(np.linalg.norm(error,axis=1).max())
 
 
-def compact_basis(samples, rank=16, tolerance=.002):
+def compact_basis(samples, rank=96, tolerance=.002):
     """Greedy orthonormal basis of bind-space offset samples.
 
     Choose the frame with the largest remaining squared residual; ties
@@ -84,4 +65,7 @@ def compact_basis(samples, rank=16, tolerance=.002):
         scale = np.max(np.abs(c))
         keys.append((b * scale).reshape(shape[1:]))
         weights.append(c / scale)
+    if error > tolerance:
+        warnings.warn(f"{len(keys)} corrective keys leave {error:.6g} bind error "
+                      f"(tolerance {tolerance:.6g})", RuntimeWarning, stacklevel=2)
     return keys, weights, error

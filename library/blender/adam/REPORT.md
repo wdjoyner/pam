@@ -1,7 +1,10 @@
 # Milestone 10d · Adam's seated prototype
 
 PR #95, revised from 0f2842e on the merged #94 importer (fb45b8f).
-For independent review by Claude and artistic review by David Joyner.
+Revised following Claude's independent review. David Joyner accepted the
+prototype appearance provisionally. The per-clip bake fits trace rebuilds,
+and chair-aware corrections preserve the blocking. Revisit the choice
+between baked and driven keys before building both complete figures.
 The default importer, traced joints, chair, choreography and parity build
 are unchanged. This study covers trousers and the two enclosed legs.
 The shirt, torso, feet and shoes belong to the full figure.
@@ -26,12 +29,24 @@ compare the right knee with standing in the knee-only sweep.
 
 | Bend | 45° | 52.5° | 90° | 120° | 135° | 150° | 165° |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Adam | −2.7 | −3.8 | −14.7 | −28.9 | −38.2 | −46.5 | −54.8 |
+| Adam | −3.0 | −3.8 | −14.6 | −19.6 | −24.0 | −28.5 | −33.8 |
 
-With hip and knee moving together the hip changes by −19.5% at 90°
-and −64.7% at 165°. Overlap in projection and actual thinning both
+With hip and knee moving together the hip changes by −14.8% at 90°
+and −56.5% at 165°. Overlap in projection and actual thinning both
 contribute. The straight reference is the first visible frame per facing.
 The planar study flags 22/34 poses and the lifted study 24/34.
+
+## Cross-section check
+
+The probe sums the vector areas of the polygonal rings in 3D and
+divides by the rest ellipse polygon area at the same scale. The revised
+outside bulge and use of spare depth between legs keep 100%, 89% and
+76% of knee area at 90°, 120° and 165° in the knee-only sweep
+(previously 100%, 80%, 57%). In the combined 165° fold the
+narrowest thigh section still falls to 42% (previously 33%). Spreading
+the approach compression across both legs leaves at least 67% of
+the measured knee and thigh areas on the lifted golden trace.
+These are area ratios, not measures of full limb volume.
 
 ## Changes and numerical results
 
@@ -51,26 +66,29 @@ avoiding a second bridge through the crotch. The mesh uses the existing
 bones, normalized linear weights and a pseudoinverse of each actual
 blended matrix. Contact compression acts on both layers before solving
 back into bind space. The bake still uses the greedy orthogonal basis,
-signed linear key curves and a maximum of 16 corrective keys per layer
-per facing. Rebuild after changing poses or timing.
+signed linear key curves and a tolerance of .00025 per vertex. It warns
+if the 96-key safety limit prevents convergence. Rebuild after changing poses or timing.
 
 | Run | Visible frames | Max bind error | Max posed error | Saved bytes |
 |---|---:|---:|---:|---:|
-| Planar study | 34 | .002212 | .002076 | 2,675,157 |
-| Lifted study | 34 | .002487 | .002343 | 2,675,157 |
-| Golden small, planar | 242 | .008115 | .006665 | 8,684,665 |
-| Golden large, lifted | 230 | .033596 | .031933 | 8,536,853 |
-| Scene 1, either | 1,402 | .005351 | .004698 | 42,763,823 |
+| Planar study | 34 | <.000001 | <.000001 | 2,731,441 |
+| Lifted study | 34 | <.000001 | <.000001 | 2,731,441 |
+| Golden small, planar | 242 | .000246 | .000259 | 10,380,993 |
+| Golden large, planar | 230 | .000243 | .000243 | 10,046,116 |
+| Golden large, lifted | 230 | .000127 | .000118 | 11,484,294 |
+| Scene 1, either | 1,402 | .000199 | .000193 | 45,267,801 |
 
 Errors are maximum per-vertex distances in unscaled armature units
 against the full sampled corrections before Blender serialization.
 Posed error applies the frame's blended linear transform to the residual.
-The .00025 stopping goal is missed when the rank cap binds. The larger
-golden lifted residual merits further work. Only the spatial key count
+All measured clips meet the stopping goal. The studies use 17 keys per
+layer. Scene 1 uses 26 inner and 28 trouser keys on the visible variant.
+The lifted golden case uses up to 81 inner and 78 trouser keys, reducing
+worst bind error from .033596 to .000127. Only the spatial key count
 is bounded. Temporal coefficients still grow with the clip.
 
 Eve's paint study rebuilt here at 43,389,037 bytes, with 268 corrective
-keys per mesh. Adam's standalone study is 93.8% smaller. The Scene 1
+keys per mesh. Adam's standalone study is 93.7% smaller. The Scene 1
 rigid control alone takes 38,498,751 bytes. Eve's saved-file probe passed
 64 stress poses and measured elbow changes of −0.8% at 90° and −4.65%
 at 120°. Eve preserves more projected area in that test. Different joints,
@@ -94,12 +112,15 @@ fall short of the seat in depth. A missing footprint sample is not
 evidence of support. The large lifted case fails strict QA at Blender
 frames 161–163 and 256. The left shin segment itself pierces the large
 seat at each of these frames. Both layers cross the chair. The test
-requires an actual shin crossing for each such collision and still
-checks self-intersections, leakage and joint error. The strict probe
-continues to fail. Both golden cases have zero skin/cloth intersections
+checks self-intersections, leakage and joint error. Pytest reports
+an expected failure only after validating the collision
+frames and confirming that a bone intersects each affected chair part.
+The strict probe continues to fail. A separate large planar case requires
+an actual seat sample with clearance below .01 at frame 241. The measured
+gap was .00620. All three golden runs had zero skin/cloth intersections
 and projected leaks.
 
-I tested the documented side-view far-leg choices in isolation.
+Before the compression revision I tested the side-view far-leg choices in isolation.
 Toward camera removed chair hits but introduced 12 self-crossing frames,
 nine with skin intersections. Disabling far-leg lift left chair hits on
 160–161. Neither override ships. A collision-free solution for this walk
@@ -122,12 +143,14 @@ Both strict runs passed all 1,402 visible frames and 21 reverse seeks.
 No nonadjacent self-crossings, interlayer hits, projected leaks or
 chair hits were detected. Maximum XZ error was 1.19e−6 against the
 importer and 7.66e−5 or less against independent Replay on source
-frames. Per-leg depth excess reached .19801 or less. The 10% area
-review still flags 1,376 frames, including −26.6% hip and −27.9% knee
+frames. Per-leg depth excess reached .19855 or less. The 10% area
+review still flags 1,376 frames, including −27.0% hip and −27.9% knee
 on the right at frame 241.
 
 The actual chair seat spans x = [−3.30, −2.60], y = [.10, .60],
-with top z = −2.14. During approach the garment tucks forward.
+with top z = −2.14. On approach the leading surface starts the tuck before the hip arrives.
+A leg already behind the chair stays on its side. This cleared two
+additional crossings at 160–161 in the large planar walk.
 Under load the two layers compress together over the footprint.
 These corrections assume an upright, axis-aligned chair. Signed gap
 is the lowest vertex above that footprint within .45 times scale
@@ -136,8 +159,8 @@ uses the chest and hip/knee/ankle meshes in the saved control.
 
 | Blender frame | Rigid gap | Trouser gap |
 |---|---:|---:|
-| 45, end of sit | −.17920 | +.003745 |
-| 241, seated hold | −.17920 | +.000573 |
+| 45, end of sit | −.17920 | +.001530 |
+| 241, seated hold | −.17920 | +.001529 |
 | 457, rebound | −.21319 | +.001530 |
 
 The positive clearance approximates support. It is not a physical
@@ -149,9 +172,8 @@ Review footwear and staging separately before a full-body render.
 
 Linux x86-64, CPython 3.11.18, bpy 4.5.18 LTS, NumPy 1.26.4,
 Pillow 13 and Cycles CPU. The separate Manim environment uses
-NumPy 2.4.6. The five requested modules passed 37 tests, including
-the eight Adam tests rerun after the last geometry revision. The
-executable-only armature test used a local bpy script launcher.
+NumPy 2.4.6. The five requested modules yielded 37 passes and one expected
+failure for the lifted golden walk. The executable-only armature test used a local bpy script launcher.
 The system CLI is Blender 4.3.2. The 4.5 standalone download returned
 HTTP 403. No Apple Silicon or EEVEE measurements are claimed.
 
