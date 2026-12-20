@@ -46,15 +46,25 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("blend",type=Path)
     p.add_argument("--strict",action="store_true")
+    p.add_argument("--trace",type=Path,help="Independent Replay comparison on source frames")
     args = p.parse_args(sys.argv[sys.argv.index("--")+1:])
     bpy.ops.wm.open_mainfile(filepath=str(args.blend))
     scene = bpy.context.scene
     expected = json.loads(args.blend.with_name("projection.json").read_text())
+    replay = None
+    if args.trace:
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+        from trace_replay import Replay
+        replay = Replay(json.loads(args.trace.read_text()))
+        actor, = json.loads(args.blend.with_name("import.json").read_text())
+    config = json.loads(args.blend.with_name("build.json").read_text())["config"]
+    count = config["sides"]*len(config["profile"])
     rigs = [o for o in scene.objects if o.type=="ARMATURE" and
             "pam_facing" in o and any(c.name.endswith("_trousers") for c in o.children)]
     assert len(rigs)==2
     layers = {r.name:sorted([o for o in r.children if o.type=="MESH"],
                             key=lambda o:o.name) for r in rigs}
+    topology = {}
     for rig in rigs:
         assert len(layers[rig.name])==2
         for o in layers[rig.name]:
@@ -62,10 +72,12 @@ def main():
             assert not o.modifiers[0].use_deform_preserve_volume
             assert o.data.materials[0].pass_index in (10,31)
             assert len(o.data.shape_keys.key_blocks)<=17
+            topology[o.name] = [set(p.vertices) for p in o.data.polygons]
             for v in o.data.vertices:
                 assert abs(sum(g.weight for g in v.groups)-1)<1e-6
     chair = [o for o in scene.objects if o.type=="MESH" and
-             o.name.startswith("prop.") and o.name.endswith((".seat",".back"))]
+             o.parent and any(c.name.endswith(".seat") for c in o.parent.children)
+             and o.name.startswith("prop.")]
     rows,flags,snapshots = [],[],{}
     for f in range(scene.frame_start,scene.frame_end+1):
         scene.frame_set(f)
@@ -93,6 +105,12 @@ def main():
         projection_error = max(math.hypot(v.x-expected[str(f)][k][0],
                                           v.z-expected[str(f)][k][1])
                                for k,v in joint.items())
+        replay_error = None
+        if replay and f%2:
+            reference = replay.joints(actor,(f-1)//2)
+            replay_error = max(math.dist(v.xz,reference[k]) for k,v in joint.items())
+            if replay_error>.002:
+                flags.append(f)
         if projection_error>.002:
             flags.append(f)
         leaks = len(tree.overlap(inner_tree))
@@ -123,11 +141,35 @@ def main():
             h = (joint["lhip"]+joint["rhip"])/2
             near = over[np.linalg.norm(over-np.asarray(h),axis=1)<.45*scale]
             hip_gap = float(np.min(near[:,2]-sh[2])) if len(near) else None
+            # A cloth correction cannot clear a solid pierced by its
+            # supporting bone while still enclosing that bone.
+            crossings = []
+            for limb in ("l","r"):
+                for start,end in (("hip","knee"),("knee","ankle")):
+                    a,b = joint[limb+start],joint[limb+end]
+                    if st.ray_cast(a,(b-a).normalized(),(b-a).length)[0] is not None:
+                        crossings.append(limb+start+"-"+limb+end)
             contact.append(dict(prop=seat.name,triangles=len(tree.overlap(st)),
+                                bone_crossings=crossings,
+                                skin_hits=len(inner_tree.overlap(st)),
                                 closest_top=gap,hip_signed_gap=hip_gap))
         joint_depth = [v.y for v in joint.values()]
         excess = max(min(joint_depth)-lo[1],hi[1]-max(joint_depth))
-        row = dict(frame=f,side=rig["pam_facing"],
+        # Each leg must be assessed against its own depth interval.
+        limb_excess = {}
+        for i,limb in enumerate(("r","l")):
+            y = coords[i*count:(i+1)*count,1]
+            depths = [v.y for k,v in joint.items() if k.startswith(limb)]
+            limb_excess[limb] = float(max(min(depths)-y.min(),y.max()-max(depths))/scale)
+        faces = topology[cloth.name]
+        hits = [(a,b) for a,b in tree.overlap(tree) if a<b and faces[a].isdisjoint(faces[b])]
+        skin_faces = topology[skin.name]
+        inner_hits = sum(a<b and skin_faces[a].isdisjoint(skin_faces[b])
+                         for a,b in inner_tree.overlap(inner_tree))
+        if hits or inner_hits or max(limb_excess.values())>.24:
+            flags.append(f)
+        row = dict(self_hits=len(hits),self_examples=hits[:3],
+                   inner_self_hits=inner_hits,limb_excess=limb_excess,replay_error=replay_error,frame=f,side=rig["pam_facing"],
                    joint_area={k:area(tree,v,.32*scale) for k,v in joint.items()
                                if not k.endswith("ankle")},
                    projected_joint_error=projection_error,
@@ -137,7 +179,7 @@ def main():
         rows.append(row)
         if leaks or projected_leaks or face_area<1e-9 or norm<.99 or excess>.24*scale:
             flags.append(f)
-        if any(c["triangles"] for c in contact):
+        if any(c["triangles"] or c["skin_hits"] for c in contact):
             flags.append(f)
         assert np.isfinite(coords).all()
         snapshots[f] = coords

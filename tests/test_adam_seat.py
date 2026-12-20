@@ -74,7 +74,7 @@ class SpatialKernel(unittest.TestCase):
 @unittest.skipUnless(BLENDER or BPY,"Set BLENDER or install bpy")
 class AdamSeat(unittest.TestCase):
     def run_script(self,script,*args):
-        cmd = [BLENDER,"-b","--factory-startup","--python-exit-code","1","-P"] if BLENDER else [sys.executable]
+        cmd = [BLENDER,"-b","--factory-startup","--python-exit-code","1","-P"] if BLENDER and not BPY else [sys.executable]
         subprocess.run([*cmd,str(script),"--",*map(str,args)],cwd=ROOT,check=True)
 
     def check_study(self,look,lift,trace=None,actor=None):
@@ -84,19 +84,36 @@ class AdamSeat(unittest.TestCase):
                 extra += ["--trace",str(trace),"--actor",actor]
             self.run_script(BUILD,tmp,"--look",look,*extra)
             out = Path(tmp)/look/("lift" if lift else "planar")
-            self.run_script(PROBE,out/"adam.blend")
+            # In the lifted golden walk a shin passes through the rigid
+            # chair. Keep probing it, including the actual surface overlaps.
+            strict = [] if trace and lift else ["--strict"]
+            self.run_script(PROBE,out/"adam.blend",*strict)
             qa = json.loads((out/"qa.json").read_text())
             self.assertGreater(len(qa["frames"]),0)
             self.assertGreater(qa["seek_frames"],0)
+            for row in qa["frames"]:
+                self.assertEqual(row["self_hits"]+row["inner_self_hits"],0,row)
+                self.assertEqual(row["skin_intersections"]+row["projected_skin_leaks"],0,row)
+                self.assertLess(row["projected_joint_error"],.002,row)
+                if row["frame"] in qa["geometry_flags"]:
+                    collisions = [c for c in row["chair"] if c["triangles"] or c["skin_hits"]]
+                    self.assertTrue(collisions,row)
+                    for contact in collisions:
+                        self.assertIn("lknee-lankle",contact["bone_crossings"],row)
             report = json.loads((out/"build.json").read_text())
             for side in report["reports"].values():
                 for mesh in side["layers"]:
                     self.assertLessEqual(mesh["keys"],16)
                     self.assertTrue(np.isfinite(mesh["bind_residual"]))
+                    self.assertTrue(np.isfinite(mesh["posed_residual"]))
+                    if not trace:
+                        self.assertLess(mesh["posed_residual"],.003)
             if not trace:
                 self.assertEqual({r["side"] for r in qa["frames"]},{"right","left"})
                 self.assertEqual(len(qa["frames"]),len(report["labels"]))
                 self.assertTrue(any(r["knee"]==52.5 for r in report["labels"]))
+                for row in qa["frames"]:
+                    self.assertGreater(min(row["joint_area"].values()),0,row)
             else:
                 self.assertTrue(any(r["chair"] for r in qa["frames"]))
             print("Geometry flags (review, not a passing geometry certificate):",

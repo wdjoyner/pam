@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2]))
 import trace2blender as replay
 from library.blender.human import armature, build_human, importer, materials
-from library.blender.human.spatial_correctives import corrected_offsets, compact_basis
+from library.blender.human.spatial_correctives import compact_basis
 from library.blender.eve.build_eve import studio
 
 ANGLES = (0, 45, 52.5, 90, 120, 135, 150, 165)
@@ -35,24 +35,22 @@ def geometry(rig, config, skin=False):
     the resulting perimeter is lofted to a pelvis-weighted waist.
     """
     n = config["sides"]
-    verts, centers, weights, faces, compression = [], [], [], [], []
+    verts, weights, faces = [], [], []
     side = rig["pam_facing"]
     shrink = config["skin_ratio"] if skin else 1.
     hip = np.array(rig.data.bones["pelvis-torso"].head_local)
     tops = []
 
-    def point(v, c, w, compress=0.):
+    def point(v, w):
         idx = len(verts)
         verts.append(np.asarray(v))
-        centers.append(np.asarray(c))
         weights.append(w)
-        compression.append(compress)
         return idx
 
-    def ring(c, lateral, depth, rx, ry, w, compress):
+    def ring(c, lateral, depth, rx, ry, w):
         return [point(c+shrink*(rx*math.cos(2*math.pi*j/n)*lateral+
                                 ry*math.sin(2*math.pi*j/n)*depth),
-                      c, w, compress) for j in range(n)]
+                      w) for j in range(n)]
 
     def bridge(a,b):
         for j in range(len(a)):
@@ -71,7 +69,7 @@ def geometry(rig, config, skin=False):
         for station, rx, ry in config["profile"]:
             # Keep the skin cap within the closed garment.
             t = station if not skin else min(station, .965)
-            bone, v, length = (upper,u,U) if t <= 0 else (lower,l,L)
+            v, length = (u,U) if t <= 0 else (l,L)
             axis = v/length
             lateral = np.cross(axis, depth)
             lateral /= np.linalg.norm(lateral)
@@ -83,14 +81,17 @@ def geometry(rig, config, skin=False):
             w[0] = pelvis
             w[index] = (1-pelvis)*(1-knee)
             w[index+1] = (1-pelvis)*knee
-            row = ring(c,lateral,depth,rx,ry,w,
-                       (1-smooth((t+1)/.5)) if t < 0 else 0.)
+            row = ring(c,lateral,depth,rx,ry,w)
             if previous is None:
                 tops.append(row)
             else:
                 bridge(previous,row)
             previous = row
         faces.append(tuple(previous))
+
+    if skin:
+        faces.extend(tuple(row) for row in tops)
+        return np.array(verts), np.array(weights), faces
 
     # Find facing edges on the two proximal rings, then stitch them.
     a,b = tops
@@ -129,27 +130,26 @@ def geometry(rig, config, skin=False):
     assert len(boundary)==2*n
     # Loft the joined boundary up to a waist ellipse. Parameterize by
     # perimeter order, not sorting vertices (which would tear the fork).
-    c = hip + np.array((0.,0.,config["waist_height"]-(.04 if skin else 0)))
+    c = hip + np.array((0.,0.,config["waist_height"]))
     radial = np.array(verts[boundary[0]])-hip
-    phase = math.atan2(radial[1],radial[0])
     xy = np.array([verts[k][:2] for k in boundary])
     signed = np.sum(xy[:,0]*np.roll(xy[:,1],-1)-
                     xy[:,1]*np.roll(xy[:,0],-1))
     sign = 1 if signed > 0 else -1
+    phase = math.copysign(math.pi/4,radial[1])
     waist = []
     for j in range(len(boundary)):
         theta = phase+sign*2*math.pi*j/len(boundary)
         radial = np.array((config["waist_radius"][0]*math.cos(theta),
                            config["waist_radius"][1]*math.sin(theta),0.))
-        waist.append(point(c+shrink*radial,c,np.eye(len(BONES))[0]))
+        waist.append(point(c+radial,np.eye(len(BONES))[0]))
     bridge(boundary,waist)
     faces.append(tuple(waist))
-    return (np.array(verts), np.array(centers), np.array(weights),
-            faces, np.array(compression))
+    return np.array(verts), np.array(weights), faces
 
 
 def bind(rig, config, slot, name, skin=False):
-    V,C,W,F,compression = geometry(rig,config,skin)
+    V,W,F = geometry(rig,config,skin)
     mesh = bpy.data.meshes.new(rig.name+"_"+name)
     mesh.from_pydata(V.tolist(),[],F)
     mesh.update()
@@ -177,7 +177,7 @@ def bind(rig, config, slot, name, skin=False):
     mod = obj.modifiers.new("Linear blend","ARMATURE")
     mod.object = rig
     mod.use_deform_preserve_volume = False
-    return obj,V,C,W,compression
+    return obj,V,W
 
 
 def transforms(rig):
@@ -197,8 +197,143 @@ def pose_metrics(rig):
     return hip,knee
 
 
+def bend(a, b, distances, limit, radius):
+    """Circular fillet between spatial unit tangents, sampled by signed
+    distance from the pivot. Return frame rotations and safe inside widths.
+    """
+    axis = np.cross(a,b)
+    sine = np.linalg.norm(axis)
+    angle = math.atan2(sine, a@b)
+    slope = max(1e-7, math.tan(angle/2))
+    trim = min(limit, radius*slope)
+    r = trim/slope
+    axis /= max(1e-12,sine)
+    K = np.cross(axis,np.eye(3)).T
+    t = np.clip(.5+.5*distances/trim,0,1)*angle
+    R = (np.eye(3)+np.sin(t)[:,None,None]*K+
+         (1-np.cos(t))[:,None,None]*(K@K))
+    centers = (np.minimum(distances,-trim)[:,None]*a+
+               r*(np.sin(t)[:,None]*a+(1-np.cos(t))[:,None]*(K@a))+
+               np.maximum(distances-trim,0)[:,None]*b)
+    return centers,R,np.maximum(r,abs(distances)/slope),R@(K@a)
+
+
+def target(rig, config, V, skin):
+    """Sweep both shells along the same fillets in posed armature space."""
+    n = config["sides"]
+    profile = np.array(config["profile"])
+    theta = np.arange(n)*2*math.pi/n
+    down = np.array([0.,0.,-1.])
+    result = []
+    pelvis = np.array(rig.pose.bones[BONES[0]].head)
+    waist_width = config["waist_radius"][0]
+    for i in (1,3):
+        thigh,shin = [rig.pose.bones[k] for k in BONES[i:i+2]]
+        h,k,end = map(np.array,(thigh.head,thigh.tail,shin.tail))
+        u,l = k-h,end-k
+        U,L = np.linalg.norm(u),np.linalg.norm(l)
+        u,l = u/U,l/L
+        t,rx,ry = profile.T.copy()
+        if skin:
+            t[-1] = .965
+            t[0] += .025
+        d = np.where(t<0,t*U,t*L)
+        hip_d = np.where(t<-1,(1+t)*1.2,(1+t)*U)
+        hc,hr,hw,hn = bend(down,u,hip_d,min(.19,.4*U),.23)
+        waist_width = min(waist_width,hw[0]*.78)
+        kc,kr,kw,kn = bend(u,l,d,min(.18,.42*min(U,L)),.20)
+        proximal = t<-.5
+        centers = np.where(proximal[:,None],h+hc,k+kc)
+        # Blend the separated hips back to the common waistband.
+        centers += np.clip(-t/.3-2.86,0,1)[:,None]*(pelvis-h)
+        R = np.where(proximal[:,None,None],hr,kr@hr[-1])
+        # Compress only the inside of each bend along its curvature
+        # normal. Shift both shells together to keep the outside full.
+        left,right = rx.copy(),rx.copy()
+        for normal,width,active in ((hn,hw,t<=0),(kn,kw,t>=-1)):
+            along = np.einsum("ni,ni->n",normal,R[:,:,0])
+            limit = width*.80
+            left = np.where(active & (along<0),np.minimum(left,limit),left)
+            right = np.where(active & (along>0),np.minimum(right,limit),right)
+        centers += ((right-left)/2)[:,None]*R[:,:,0]
+        rx = (right+left)/2
+        sign = -1 if (i==1)==(rig["pam_facing"]=="right") else 1
+        centers[:,1] += sign*config["leg_depth"]
+        shrink = config["skin_ratio"] if skin else 1.
+        rings = centers[:,None,:]+shrink*(
+            (rx[:,None]*np.cos(theta))[:,:,None]*R[:,None,:,0]+
+            (ry[:,None]*np.sin(theta))[:,:,None]*R[:,None,:,1])
+        result.append(rings.reshape(-1,3))
+    if not skin:
+        waist = V[-2*n:]+pelvis-np.array(rig.data.bones[BONES[0]].head_local)
+        # The rising thigh needs room in front of the waistband.
+        waist[:,0] = pelvis[0]+(waist[:,0]-pelvis[0])*(waist_width/config["waist_radius"][0])
+        result.append(waist)
+    return np.vstack(result)
+
+
+def solve(V,W,T,goal):
+    weights, ids = np.unique(W,axis=0,return_inverse=True)
+    affine = (weights@T[:,:3].reshape(len(T),12)).reshape(-1,3,4)
+    linear = affine[:,:,:3]
+    # A nearly folded joint can make the blend singular.
+    inv = np.linalg.pinv(linear,rcond=1e-5)
+    local = np.einsum("nij,nj->ni",inv[ids],goal-affine[ids,:,3])
+    affine = affine[ids]
+    linear = linear[ids]
+    error = np.einsum("nij,nj->ni",linear,local)+affine[:,:,3]-goal
+    return local-V,float(np.linalg.norm(error,axis=1).max())
+
+
+def support(rig, seats, config, goals):
+    """Compress each ring against the chair, sharing the cloth displacement
+    field with the skin. Leave the skeleton and prop animation untouched.
+    """
+    hip = np.array(rig.pose.bones[BONES[0]].head)
+    for seat in seats:
+        if seat.hide_render:
+            continue
+        matrix = rig.matrix_world.inverted() @ seat.matrix_world
+        box = np.array([matrix @ Vector(v) for v in seat.bound_box])
+        lo,hi = box.min(0),box.max(0)
+        margin = min(hip[0]-lo[0],hi[0]-hip[0])
+        if margin < -.8:
+            continue
+        top = hi[2]
+        load = smooth((.42-(hip[2]-top))/.22)*smooth((margin+.1)/.2)
+        n = config["sides"]
+        count = 2*len(config["profile"])
+        rings = [p[:count*n].reshape(count,n,3) for p in goals]
+        cloth = rings[-1]
+        # Tuck the far side towards the camera during approach. Limit
+        # the compression to the garment offset, never cancel bone lift.
+        tuck = smooth((margin+.8)/.55)*(1-load)
+        factor = min(1.,(lo[1]-.012)/.22)
+        if 0 < factor < 1:
+            for p in goals:
+                y = p[:,1]
+                y -= tuck*(1-factor)*np.clip(y,0,.22)
+        if not load or cloth[:,:,1].max()<lo[1]:
+            continue
+        # Include the rings straddling the edge so that faces between
+        # samples cannot cut across the seat. Ease back into the free thigh.
+        bottom = cloth[:,:,2].min(axis=1)
+        center = cloth.mean(axis=1)
+        distance = np.maximum(lo[0]-center[:,0],center[:,0]-hi[0])
+        influence = np.clip((.33-distance)/.19,0,1)
+        shift = np.clip(top+.0018-bottom,0,.21)
+        # At initial contact the thigh may still point upwards.
+        if not shift[influence>0].any() and np.any(influence==1):
+            shift[:] = max(-.10,top+.0018-bottom[influence==1].min())
+        for p in rings:
+            z = p[:,:,2]
+            z += (load*influence*shift)[:,None]*np.clip(1-(z-bottom[:,None])/.42,0,1)
+
+
 def bake(scene,rig,layers,config):
+    seats = [o for o in scene.objects if o.type=="MESH" and o.name.endswith(".seat")]
     frames, samples = [], [[] for _ in layers]
+    matrices = []
     metrics, misses = [], [0.]*len(layers)
     for frame in range(scene.frame_start,scene.frame_end+1):
         scene.frame_set(frame)
@@ -208,18 +343,26 @@ def bake(scene,rig,layers,config):
         hip,knee = pose_metrics(rig)
         metrics.append(dict(frame=frame,hip=hip,knee=knee))
         T = transforms(rig)
-        for i,(_,V,C,W,compression) in enumerate(layers):
-            seat = W[:,1:3].sum(axis=1)*smooth(max(0.,hip[0]-25)/65)
-            seat += W[:,3:5].sum(axis=1)*smooth(max(0.,hip[1]-25)/65)
-            squeeze = 1-config["seat_compression"]*compression*seat
-            d,miss = corrected_offsets(V,C,W,T,compression=squeeze)
+        matrices.append(T)
+        goals = [target(rig,config,layer[1],i==0) for i,layer in enumerate(layers)]
+        support(rig,seats,config,goals)
+        for i,(_,V,W) in enumerate(layers):
+            goal = goals[i]
+            d,miss = solve(V,W,T,goal)
             samples[i].append(d)
             misses[i] = max(misses[i],miss)
     result = []
-    for i,(obj,V,_,_,_) in enumerate(layers):
+    for i,(obj,V,W) in enumerate(layers):
         obj.shape_key_add(name="Basis")
         keys,coeffs,error = compact_basis(samples[i],config["rank"],
                                           config["tolerance"]) if frames else ([],[],0.)
+        posed = 0.
+        if keys:
+            approx = np.asarray(coeffs).T @ np.reshape(keys,(len(keys),-1))
+            for matrix,actual,reduced in zip(matrices,samples[i],approx):
+                linear = (W@matrix[:,:3,:3].reshape(len(W.T),9)).reshape(-1,3,3)
+                diff = np.einsum("nij,nj->ni",linear,actual-reduced.reshape(-1,3))
+                posed = max(posed,float(np.linalg.norm(diff,axis=1).max()))
         for j,(delta,values) in enumerate(zip(keys,coeffs)):
             key = obj.shape_key_add(name=f"Spatial {j+1:02}",from_mix=False)
             key.slider_min,key.slider_max = -1.,1.
@@ -232,7 +375,7 @@ def bake(scene,rig,layers,config):
                 for p in curve.keyframe_points:
                     p.interpolation = "LINEAR"
         result.append(dict(mesh=obj.name,keys=len(keys),bind_residual=error,
-                           regularization_miss=misses[i],vertices=len(V)))
+                           posed_residual=posed,regularization_miss=misses[i],vertices=len(V)))
     # Copy the already solved facing/visibility schedule to the meshes.
     curve = next(fc for fc in replay._id_fcurves(rig) if fc.data_path=="hide_render")
     seq = [((p.co.x-1)/scene.render.fps,p.co.y<.5) for p in curve.keyframe_points]
@@ -319,9 +462,19 @@ def main():
         targets = replay.sample_character(args.actor,T,replay.load_rates(T),opt,
                                           np.arange(1,scene.frame_end+1))
         labels = []
+        # Isolate chair meshes without altering their parent transforms.
+        chairs = bpy.data.collections.new("Study chairs")
+        scene.collection.children.link(chairs)
+        for seat in list(scene.objects):
+            if seat.type=="MESH" and seat.name.endswith(".seat"):
+                for obj in seat.parent.children:
+                    if obj.type=="MESH":
+                        chairs.objects.link(obj)
+        for obj in scene.collection.objects:
+            obj.hide_render = True
         for col in scene.collection.children:
-            if col.name not in ("props",args.actor+"_armature"):
-                col.hide_render = True
+            if col.name not in ("Study chairs",args.actor+"_armature"):
+                col.hide_render = col.hide_viewport = True
         for obj in scene.objects:
             if obj.type=="CAMERA" or obj.type=="LIGHT":
                 obj.hide_render = True

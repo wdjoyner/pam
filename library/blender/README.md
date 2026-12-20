@@ -255,11 +255,12 @@ standalone regression case. The default actor is eve.
 
 ## Adam's seated hip, knee and trousers (Milestone 10d, draft)
 
-[Implementation and test report, Mac commands, and review blockers](adam/REPORT.md).
+[Measured results, reproduction commands and open issues](adam/REPORT.md).
 The separate `adam/build_adam.py` study uses the existing trace armatures,
 with optional `--lift`, and a connected trouser shell and inner body.
 The pose-sampled spatial correctives use at most 16 keys per mesh; rebuild
 after changing the trace. Both looks and both facing variants are supported
 by the study. The default renderer and strict parity path are unchanged.
-Blender geometry and render validation are outstanding; do not merge before
-independent review.
+Review [finishes](adam/review.jpg), [stress poses](adam/stress.jpg) and
+[Scene 1](adam/chair.jpg). Both production mappings passed strict checks.
+The lifted golden walk still drives a shin through the chair on four frames.

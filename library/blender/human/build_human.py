@@ -17,6 +17,7 @@ def load_asset(character):
     if config["character"] != character:
         raise ValueError(f"Character mismatch in {path}")
     config.pop("arm", None)  # Mesh parameters stay outside the v1 skeleton manifest.
+    config.pop("seat", None)
     config.pop("lift", None)  # So does the importer's lift table (10d).
     return armature.manifest(**config)
 
