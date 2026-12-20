@@ -47,6 +47,7 @@ SABOTAGE = ROOT / "tests" / "blender_skin_sabotage.py"
 EVE = ROOT / "library" / "blender" / "eve" / "build_eve.py"
 ADAM = ROOT / "library" / "blender" / "adam" / "build_adam.py"
 TRACE = ROOT / "tests" / "golden" / "action_sit_on.trace.json"
+PICK_UP = ROOT / "tests" / "golden" / "action_pick_up_place.trace.json"
 
 
 def _cmd(script, *args):
@@ -99,6 +100,14 @@ def golden(tmp):
     return tmp / "golden" / "paint" / "lift" / "adam.blend"
 
 
+@pytest.fixture(scope="module")
+def cup(tmp):
+    """A hand held on a prop that Blender sets down 0.12 lower than
+    Manim drew it (the small figure's cup, trace frames 34 to 52)."""
+    _call(ADAM, tmp / "cup", "--trace", PICK_UP, "--actor", "small")
+    return tmp / "cup" / "paint" / "planar" / "adam.blend"
+
+
 def _figs(report, name):
     return [(r["frame"], r["figures"][name]) for r in report["frames"]
             if r["figures"][name].get("shown")]
@@ -143,6 +152,11 @@ def test_adam_seat_study(adam, tmp):
     assert straight and all(abs(v) < 1e-9 for f in straight
                             for v in f["area_change"].values())
     assert 0.3 < rep["worst"]["area_change"] < 0.7
+    # against the rigid figure in the same pose: less, and still flagged
+    assert set(rep["review"]["area_vs_rigid"]) <= set(rep["review"]["area"])
+    assert 0.1 < rep["worst"]["area_vs_rigid"] < rep["worst"]["area_change"]
+    assert all(abs(v) < 1e-9 for f in straight
+               for v in f["area_vs_rigid"].values())
     assert not list((tmp / "p_adam").glob("*.pgm"))          # no leak, no mask
 
 
@@ -204,31 +218,77 @@ def test_catches_joints_off_the_trace(golden, tmp):
     assert rep["failures"]["joints"] == []
 
 
-def test_constrained_limb_is_reported_not_failed(golden, tmp):
-    """A hand a contact constraint holds on a prop is solved again by
-    the builder onto the prop as Blender places it, so it stands off
-    the trace on purpose (Adam's hand on the mouse in Pebble Trouble
-    Scene 1: 0.16 at the elbow).  With the constraint in the trace the
-    probe reports that limb apart; without it, the same wrist fails."""
-    broken = _broken(golden, tmp, "forearm")
-    rep, _ = _probe(broken, tmp / "p_forearm", "--trace", TRACE, "--every", "2")
-    assert len(rep["failures"]["joints"]) > 50
-    assert "hand_on_prop" not in rep["constrained"]
-    T = json.loads(TRACE.read_text())
-    T["constraints"] = list(T.get("constraints") or []) + [{
-        "id": "hand_on_prop", "type": "joint_to_prop", "who": "large",
-        "joints": ["rshoulder", "relbow", "rwrist"], "joint": "rwrist",
-        "blend": 4, "f0": 60, "f1": 100}]
-    held = tmp / "held.trace.json"
-    held.write_text(json.dumps(T))
-    rep, proc = _probe(broken, tmp / "p_forearm2", "--trace", held, "--every",
-                       "2")
-    failing = rep["failures"]["joints"]
-    # trace frames 56 to 104 are Blender frames 113 to 209
-    assert failing and not [f for f in failing if 113 <= f <= 209]
-    assert rep["constrained"]["hand_on_prop"] > 0.1
-    assert "constrained limbs off the trace (not failed): hand_on_prop" \
+def test_held_limb_is_checked_against_the_builder(cup, tmp):
+    """A hand a joint_to_prop constraint holds on a prop is moved by
+    the builder to the prop as Blender places it, and its limb solved
+    again, so it stands off the trace on purpose (Adam's hand on the
+    mouse in Pebble Trouble Scene 1: 0.16 at the elbow).  The probe
+    works the builder's rule out again for the constraint's own frames
+    and checks the limb against that; everywhere else, and for a hand
+    on a prop Blender leaves where it was, against the trace."""
+    rep, proc = _probe(cup, tmp / "p_cup", "--trace", PICK_UP, "--strict")
+    assert rep["passed"]
+    assert list(rep["constrained"]) == ["pick_up_small_cup_s.reach"]
+    assert rep["constrained"]["pick_up_small_cup_s.reach"] == \
+        pytest.approx(0.156, abs=0.01)
+    assert rep["short_of_contact"] == {}
+    assert "checked against the builder's rule): pick_up_small_cup_s.reach" \
         in proc.stdout
+    held = [frame for frame, f in _figs(rep, "small") if f.get("constrained")]
+    assert held == list(range(69, 106, 2))       # trace frames 34 to 52
+    # the large figure's hand is on a book Blender leaves where it was
+    rep, _ = _probe(cup.parent / "adam.blend", tmp / "p_cup2", "--trace",
+                    PICK_UP, "--frames", "201,221,237")
+    assert "pick_up_large_book_l.reach" not in rep["constrained"]
+
+
+def test_catches_a_held_limb_off_its_rule(cup, tmp):
+    """The forearm halved on every frame: off the trace before the
+    hold begins and after it ends (frames an exemption widened by the
+    blend would let through), and off the builder's rule during it."""
+    rep, _ = _probe(_broken(cup, tmp, "forearm"), tmp / "p_cup_forearm",
+                    "--trace", PICK_UP, "--every", "2", ok=(0,))
+    joints, held = rep["failures"]["joints"], rep["failures"]["held"]
+    assert {53, 61, 67} <= set(joints)           # trace frames 26 to 33
+    assert {107, 113, 121} <= set(joints)        # trace frames 53 to 60
+    assert not [f for f in joints if 69 <= f <= 105]
+    assert held == list(range(69, 106, 2))
+    row = next(r for r in rep["frames"] if r["frame"] == 85)
+    assert "rwrist is not where" in row["figures"]["small"]["problems"][0]
+
+
+def test_catches_a_hidden_figure(eve, golden, tmp):
+    rep, _ = _probe(_broken(eve, tmp, "hide"), tmp / "p_hide")
+    assert not rep["passed"]
+    assert rep["failures"]["visibility"] == ["eve never shown"]
+    rep, proc = _probe(_broken(golden, tmp, "hide"), tmp / "p_hide2",
+                       "--trace", TRACE, "--every", "4", "--strict", ok=(1,))
+    shown = rep["failures"]["visibility"]
+    assert "large never shown" in shown and len(shown) > 30
+    row = next(r for r in rep["frames"] if r["frame"] == shown[0])
+    assert row["figures"]["large"]["problems"] == \
+        ["hidden while the trace shows it"]
+    assert "FAIL visibility" in proc.stdout
+
+
+def test_envelope_is_each_limbs_own(golden, tmp):
+    """The trousers moved 0.38 in depth while an arm is lifted 1.5: the
+    arm's depth gives the trousers no room (plan 2.7)."""
+    rep, _ = _probe(_broken(golden, tmp, "depth"), tmp / "p_depth", "--trace",
+                    TRACE, "--every", "3")
+    lifted = [frame for frame, f in _figs(rep, "large")
+              if f["joint_depth"] > 0.5]
+    assert lifted and set(lifted) <= set(rep["failures"]["envelope"])
+    assert rep["worst"]["envelope"] > rep["envelope_limit"] + 0.2
+
+
+def test_catches_a_mesh_without_its_pass_index(adam, tmp):
+    rep, proc = _probe(_broken(adam, tmp, "nopass"), tmp / "p_nopass",
+                       "--every", "8", "--strict", ok=(1,))
+    assert rep["failures"]["materials"]
+    assert all("trouser" in m.lower() or "adam" in m.lower()
+               for m in rep["failures"]["materials"])
+    assert "FAIL materials" in proc.stdout
 
 
 def test_catches_a_mesh_past_the_envelope(adam, tmp):

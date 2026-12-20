@@ -21,22 +21,39 @@ MAT_ index is a garment.
 On each frame probed, for each figure (plan Sections 2 and 6):
 
 parity
+  * materials: every mesh parented to an armature carries material
+    pass indices of 2.8 and nothing else (a mesh the probe cannot
+    place as skin or garment would otherwise go unprobed).
   * visibility: at most one facing variant is shown, and a variant's
     meshes are hidden and shown with its armature, in renders and in
     viewports (hiding an armature does not hide its meshes; 2.6).
+    With --trace, on trace frames, a figure is shown exactly while the
+    trace shows it.  A figure never shown on any probed frame fails
+    too.
   * joints (with --trace): on the Blender frames that are trace frames,
     every deforming bone's head and tail stands on the joint that
     trace_replay.py gives independently, in the picture plane (x and
     z), within PARITY_TOLERANCES["joint"].  A lifted joint (--lift) has
     a depth as well, which is reported.  Build with --hips 1 (or
     --parity) for this check: by default the builder narrows a man's
-    hips, which moves them off the trace on purpose.  A limb held by a
-    contact constraint of the trace (a hand on a prop, a foot on a
-    point) is left out while the constraint holds: the builder solves
-    that limb again, at its rigid length, onto the prop as Blender
-    places it, and the skinned armature follows the rigid figure.  How
-    far such a limb stands from the trace is reported apart
-    ("constrained", by constraint id), not failed.
+    hips, which moves them off the trace on purpose.
+  * held limbs (with --trace): a hand that a joint_to_prop constraint
+    of the trace holds on a prop is moved by the builder to the prop
+    as Blender places it (the "contact.<id>" marker) and its limb is
+    solved again, so it stands off the trace on purpose.  From the
+    constraint's first frame to its last, that limb is checked against
+    the builder's rule, worked out again here from the trace, the
+    marker, the prop it is parented to and nothing of the builder's:
+    the held joint is at the marker (during the blend in, at its
+    traced position carried by its share of the prop's displacement),
+    the middle joint where the two bones, at their traced lengths, put
+    it, on the traced side; out of reach, the limb is straight toward
+    the marker.  How far the limb stands from the trace is reported
+    ("constrained", by constraint id), and a limb that stops short of
+    its prop is a flag for the director ("short_of_contact").  Outside
+    those frames, with no marker in the file, where Blender has the
+    prop where the trace has it, or for any other kind of constraint,
+    the limb is checked against the trace like every other.
   * direct seeks: a sample of frames, read again in reverse order,
     gives the same vertices as the first pass.
   * no mesh edit: every mesh's own data (vertex and face counts, rest
@@ -56,20 +73,28 @@ deformation
   * layers: skin and garment surfaces that cross (triangle pairs),
     and each mesh crossing itself (pairs of faces with no vertex in
     common).
-  * projected joint area: the mask of the meshes skinned to a joint's
-    bones, inside a disk of radius 0.32 s about each elbow, hip and
-    knee that has such a mesh, against the same asset
+  * projected joint area ("area_change"): the mask of the meshes
+    skinned to a joint's bones, inside a disk of radius 0.32 s about
+    each elbow, hip and knee that has such a mesh, against the same
+    asset
     straight: the probed frame on which that joint of that variant is
     least bent ("area_reference" names the frame and its bend).  Where
     no probed frame has the joint within 15 degrees of straight, the
     asset at rest (armature in rest position, shape keys off) stands
     in.  A change over 10% is a flag for the director, not a failure.
+  * the same against the rigid figure in the same pose
+    ("area_vs_rigid"): a bent limb covers itself in projection, which
+    is no fault of the mesh.  The rigid figure's limbs are taken as
+    capsules of radius LIMB_R s along the same bones; the ratio of the
+    mesh's mask to theirs is compared with that ratio on the straight
+    frame.  Over 10% is a second flag for the director.
 
 depth
-  * envelope: how far each figure's meshes reach in depth beyond its
-    own joints, over s.  Up to CHEST_DEPTH / 2 is the envelope (the
-    planar one where nothing is lifted, the articulated one of 2.7
-    where a limb is).
+  * envelope: how far each vertex reaches in depth beyond the bones
+    it is weighted to, over s (2.7: every limb has its own envelope,
+    so one lifted arm gives the trousers no room).  Up to
+    CHEST_DEPTH / 2 is allowed: the planar envelope where the bones lie
+    in the plane, the articulated one where they are lifted.
   * obstacles: figure meshes crossing a prop's meshes ("prop." objects;
     with --trace only chairs, desks and tables), and crossing another
     figure's meshes.
@@ -107,8 +132,8 @@ GRID = 0.02                 # of s: spacing of the leak rays
 AREA_JOINTS = ("elbow", "hip", "knee")
 DIRECTIONS = {"camera": (0, 1, 0), "back": (0, -1, 0), "left": (1, 0, 0),
               "right": (-1, 0, 0), "below": (0, 0, 1), "above": (0, 0, -1)}
-CHECKS = ("visibility", "joints", "seeks", "mesh_edit", "leaks", "layers",
-          "self", "envelope", "obstacles")
+CHECKS = ("materials", "visibility", "joints", "held", "seeks", "mesh_edit",
+          "leaks", "layers", "self", "envelope", "obstacles")
 
 
 def passes(obj):
@@ -283,22 +308,155 @@ def joint_meshes(meshes):
     return out
 
 
-def held_joints(constraints, name, tf):
-    """{joint: constraint id} for the joints of figure *name* that a
-    contact constraint of the trace holds on trace frame *tf*: the
-    joints of the constrained limb below its root, from the start of
-    the blend in to the end of the blend out."""
+CONTACT_EPS = 1e-3      # a prop the builder moved less than this is not moved
+
+
+def world_point(obj, graph):
+    """World position of an object, through its parents: the evaluated
+    top parent (which may be keyed or constrained) and the fixed
+    offsets below it."""
+    chain = [obj]
+    while chain[-1].parent is not None:
+        chain.append(chain[-1].parent)
+    m = chain[-1].evaluated_get(graph).matrix_world.copy()
+    for o in reversed(chain[:-1]):
+        m = m @ o.matrix_parent_inverse @ o.matrix_basis
+    return np.array(m.translation)
+
+
+def held_contacts(sc, constraints, markers, prop_recs, replay, step):
+    """{constraint id: (constraint, marker, prop record)} for the
+    joint_to_prop constraints whose hands the builder moves: the file
+    has the contact marker, and Blender has the prop somewhere else
+    than the trace on some frame of the hold.  (Where the builder
+    leaves a prop where Manim had it, it leaves the hand on the trace,
+    and so does the probe.)"""
     out = {}
     for c in constraints or ():
-        if c.get("who") != name or not c.get("joints"):
+        if c.get("type") != "joint_to_prop" or c.get("f1") is None \
+                or len(c.get("joints") or ()) != 3:
             continue
-        blend = int(c.get("blend") or 0)
-        f0 = c.get("f0", 0) - blend
-        f1 = c.get("f1")
-        if tf >= f0 and (f1 is None or tf <= f1 + blend):
-            for j in c["joints"][1:]:
-                out[j] = c.get("id", "?")
+        marker = markers.get("contact." + str(c.get("id")))
+        rec = prop_recs.get(marker.parent.name) \
+            if marker is not None and marker.parent else None
+        if rec is None:
+            continue
+        for tf in range(c["f0"], min(c["f1"], replay.frames - 1) + 1):
+            sc.frame_set(1 + step * tf)
+            root = world_point(marker.parent,
+                               bpy.context.evaluated_depsgraph_get())
+            box = replay.prop(rec, tf)["box"]
+            if math.hypot(root[0] - box[0], root[2] - box[1]) >= CONTACT_EPS:
+                out[c["id"]] = (c, marker, rec)
+                break
     return out
+
+
+def held_limbs(contacts, name, tf):
+    """The contacts holding a limb of figure *name* on trace frame
+    *tf*: from the constraint's first frame to its last."""
+    return [v for v in contacts.values()
+            if v[0].get("who") == name and v[0]["f0"] <= tf <= v[0]["f1"]]
+
+
+def held_target(c, tf, marker, root, box, traced_end):
+    """Where the builder aims a held joint on trace frame *tf*, (x, z),
+    and whether the hand has arrived:
+    the contact marker once the hand has arrived (f0 + blend); on its
+    way there, the traced position carried along by its share of the
+    prop's displacement, which is where the prop stands in the file
+    (*root*) less where its box is in the trace."""
+    blend = int(c.get("blend") or 0)
+    w = 1.0 if blend <= 0 else min(1.0, max(0.0, (tf - c["f0"]) / blend))
+    if w >= 1.0:
+        return np.array([marker[0], marker[2]]), True
+    delta = np.array([root[0] - box[0], root[2] - box[1]])
+    return np.array([traced_end[0], traced_end[2]]) + w * delta, False
+
+
+def check_held(c, target, J, ref, lengths):
+    """A held limb against the builder's rule (trace2blender.py, "a
+    hand held on a prop"), worked out again here.  J: the armature's
+    joints; ref: the traced ones; target: held_target; lengths: the two
+    bones' lengths in the trace on this frame.  The limb reaches for
+    the target with those lengths, its middle joint on the side it is
+    on in the trace;
+    out of reach it straightens toward the target and stops short.
+    Returns (problem or None, distance from the trace, shortfall)."""
+    a, b, e = c["joints"]
+    xz = lambda v: np.array([v[0], v[2]])
+    off = max(float(np.linalg.norm(xz(J[j]) - xz(ref[j]))) for j in (b, e))
+    l1, l2 = lengths
+    root = xz(J[a])
+    d = target - root
+    dist = float(np.linalg.norm(d))
+    if dist < 1e-9:
+        return None, off, 0.0
+    u = d / dist
+    short = max(0.0, dist - (l1 + l2))
+    if short > 0:
+        mid, end = root + u * l1, root + u * (l1 + l2)
+    else:
+        dist = max(dist, abs(l1 - l2) + 1e-9)
+        x = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist)
+        h = math.sqrt(max(l1 * l1 - x * x, 0.0))
+        r0, r1, r2 = xz(ref[a]), xz(ref[b]), xz(ref[e])
+        side = (r2 - r0)[0] * (r1 - r0)[1] - (r2 - r0)[1] * (r1 - r0)[0]
+        mid = root + u * x + np.array([-u[1], u[0]]) * (h if side >= 0 else -h)
+        end = root + u * dist
+    if np.linalg.norm(xz(J[e]) - end) > 2 * TOL:
+        return f"{e} is not where contact.{c['id']} puts it", off, short
+    if np.linalg.norm(xz(J[b]) - mid) > 4 * TOL:
+        return f"{b} is not where the held limb's bones put it", off, short
+    if max(abs(J[j][1] - J[a][1]) for j in (b, e)) > 1e-6:
+        return None, off, short         # lifted: lengths are not planar
+    for (h0, k), want in (((a, b), l1), ((b, e), l2)):
+        if abs(np.linalg.norm(xz(J[k]) - xz(J[h0])) - want) > 2 * TOL:
+            return f"{h0}-{k} has not its traced length", off, short
+    return None, off, short
+
+
+def rigid_area(B, names, center, radius, s):
+    """Area inside the disk about *center* (x, z) that the rigid
+    figure's limbs cover in the same pose: capsules of radius LIMB_R s
+    along the bones *names*, seen from the camera."""
+    segs = [(np.array([B[k][0][0], B[k][0][2]]),
+             np.array([B[k][1][0], B[k][1][2]])) for k in names if k in B]
+    if not segs:
+        return 0.0
+    r = t2b.LIMB_R * s
+    step = radius / 24
+    g = np.arange(-24, 25) * step
+    X, Z = np.meshgrid(center[0] + g, center[1] + g)
+    inside = np.zeros(X.shape, bool)
+    for p, q in segs:
+        d = q - p
+        L2 = float(d @ d)
+        t = np.clip(((X - p[0]) * d[0] + (Z - p[1]) * d[1]) / max(L2, 1e-12),
+                    0, 1)
+        inside |= np.hypot(X - (p[0] + t * d[0]), Z - (p[1] + t * d[1])) <= r
+    disk = (X - center[0]) ** 2 + (Z - center[1]) ** 2 <= radius * radius + 1e-12
+    return float(np.count_nonzero(inside & disk)) * step * step
+
+
+def joint_bones(meshes, owners):
+    """{joint: bone names} of the vertex groups of the meshes that own
+    the joint."""
+    return {j: sorted({g.name for i in idx for g in meshes[i].vertex_groups
+                       if "-" in g.name}) for j, idx in owners.items()}
+
+
+def bone_reach(obj, bone_names):
+    """For the envelope: per vertex of *obj*, which bones it is
+    weighted to, as a (vertices, bones) truth table over bone_names."""
+    index = {g.index: bone_names.index(g.name) for g in obj.vertex_groups
+             if g.name in bone_names}
+    table = np.zeros((len(obj.data.vertices), len(bone_names)), bool)
+    for v in obj.data.vertices:
+        for g in v.groups:
+            if g.weight > 0 and g.group in index:
+                table[v.index, index[g.group]] = True
+    return table
 
 
 def rest_areas(sc, rig, meshes):
@@ -323,8 +481,12 @@ def rest_areas(sc, rig, meshes):
         shapes = [Shape(o, graph) for o in meshes]
         s = rig.scale.x
         J, _ = joints_of(rig)
-        return {k: disk_area([shapes[i] for i in owners[k]], (v[0], v[2]),
-                             AREA_RADIUS * s) / (s * s)
+        _, B = joints_of(rig)
+        names = joint_bones(meshes, owners)
+        return {k: (disk_area([shapes[i] for i in owners[k]], (v[0], v[2]),
+                              AREA_RADIUS * s) / (s * s),
+                    rigid_area(B, names[k], (v[0], v[2]), AREA_RADIUS * s, s)
+                    / (s * s))
                 for k, v in J.items() if k in owners}
     finally:
         rig.data.pose_position = pose
@@ -366,22 +528,31 @@ def main(argv):
     bpy.ops.wm.open_mainfile(filepath=str(blend))
     sc = bpy.context.scene
 
-    figures = {}
+    figures, unplaced = {}, []
     for o in sc.objects:
         if o.type == "ARMATURE" and "pam_figure" in o and "pam_facing" in o:
-            meshes = [c for c in o.children if c.type == "MESH"
+            kids = [c for c in o.children if c.type == "MESH"]
+            for c in kids:
+                p = [m.pass_index if m else None for m in c.data.materials]
+                if not p or any(x not in PASSES for x in p):
+                    unplaced.append(c.name)
+            meshes = [c for c in kids if c.name not in unplaced
                       and (is_skin(c) or is_garment(c))]
-            if meshes:
+            if kids:
                 figures.setdefault(o["pam_figure"], []).append((o, meshes))
     if not figures:
         raise SystemExit("no skinned figure in " + str(blend))
 
-    replay, step, kinds = None, 2, None
+    markers = {o.name: o for o in sc.objects
+               if o.type == "EMPTY" and o.name.startswith("contact.")}
+    replay, step, kinds, T, prop_recs = None, 2, None, {}, {}
     if args.trace:
         from trace_replay import Replay
         T = json.loads(args.trace.read_text())
         replay = Replay(T)
         step = max(1, int(round(sc.render.fps / float(T.get("fps", 15)))))
+        prop_recs = {f"prop.{r['name']}.{r['id']}": r
+                     for r in replay.prop_objects()}
         kinds = {f"prop.{r['name']}.{r['id']}": t2b.prop_kind(r)
                  for r in replay.prop_objects()}
     props = {}
@@ -393,6 +564,8 @@ def main(argv):
                 continue
             props.setdefault(root, []).append(o)
 
+    contacts = held_contacts(sc, T.get("constraints"), markers, prop_recs,
+                             replay, step) if replay else {}
     if args.frames:
         frames = [int(x) for x in args.frames.split(",")]
     else:
@@ -406,8 +579,17 @@ def main(argv):
             for vs in figures.values() for rig, ms in vs}
 
     failures = {k: [] for k in CHECKS}
-    review = {"area": []}
+    failures["materials"] = sorted(unplaced)
+    review = {"area": [], "area_vs_rigid": [], "short_of_contact": []}
+    fell_short = {}         # constraint id -> how far short of its prop
+    ever_shown = set()
+    reach = {}
+    for vs in figures.values():
+        for rig, ms in vs:
+            names = [pb.name for pb in rig.pose.bones if "-" in pb.name]
+            reach[rig.name] = (names, [bone_reach(m, names) for m in ms])
     rows, snapshots, worst = [], {}, {"joint_error": 0.0, "area_change": 0.0,
+                                      "area_vs_rigid": 0.0,
                                       "envelope": 0.0, "depth": 0.0}
     mask_jobs = []
     constrained = {}        # constraint id -> its limb's worst distance
@@ -432,9 +614,21 @@ def main(argv):
                             f"{m.name} hidden apart from {rig.name}")
             if len(shown) > 1:
                 fig["problems"].append("both variants shown")
+            if shown:
+                ever_shown.add(name)
+            if replay and (f - 1) % step == 0 and \
+                    (f - 1) // step < replay.frames:
+                want = replay.figure_opacity(name, (f - 1) // step) > 0.01
+                if want and not shown:
+                    fig["problems"].append("hidden while the trace shows it")
+                elif shown and not want:
+                    fig["problems"].append("shown while the trace hides it")
+            if shown and not all(ms for _, ms in shown):
+                fig["problems"].append("shown with no mesh the probe can "
+                                       "place")
             if fig["problems"]:
                 failures["visibility"].append(f)
-            if len(shown) != 1:
+            if len(shown) != 1 or not shown[0][1]:
                 fig["shown"] = None
                 row["figures"][name] = fig
                 continue
@@ -455,23 +649,39 @@ def main(argv):
                 if tf < replay.frames and \
                         replay.figure_opacity(name, tf) > 0.01:
                     ref = pose.points(replay.joints(name, tf))
-                    held = held_joints(T.get("constraints"), name, tf)
-                    err, off = 0.0, {}
+                    limbs = held_limbs(contacts, name, tf)
+                    held = {j for c, _, _ in limbs for j in c["joints"][1:]}
+                    err = 0.0
                     for k, ends in B.items():
                         for e, j in zip(ends, k.split("-")):
-                            d = math.hypot(e[0] - ref[j][0], e[2] - ref[j][2])
-                            if j in held:
-                                off[held[j]] = max(off.get(held[j], 0.0), d)
-                            else:
-                                err = max(err, d)
+                            if j not in held:
+                                err = max(err, math.hypot(e[0] - ref[j][0],
+                                                          e[2] - ref[j][2]))
                     fig["joint_error"] = err
                     worst["joint_error"] = max(worst["joint_error"], err)
-                    if off:
-                        fig["constrained"] = off
-                        for cid, d in off.items():
-                            constrained[cid] = max(constrained.get(cid, 0.0), d)
                     if err > TOL:
                         failures["joints"].append(f)
+                    for c, marker, rec in limbs:
+                        ja, jb, je = c["joints"]
+                        lengths = [float(np.linalg.norm(ref[jb] - ref[ja])),
+                                   float(np.linalg.norm(ref[je] - ref[jb]))]
+                        target, arrived = held_target(
+                            c, tf, world_point(marker, graph),
+                            world_point(marker.parent, graph),
+                            replay.prop(rec, tf)["box"], ref[je])
+                        problem, off, short = check_held(c, target, J, ref,
+                                                         lengths)
+                        fig.setdefault("constrained", {})[c["id"]] = off
+                        constrained[c["id"]] = max(
+                            constrained.get(c["id"], 0.0), off)
+                        if arrived and short > TOL:
+                            fig.setdefault("short", {})[c["id"]] = short
+                            fell_short[c["id"]] = max(
+                                fell_short.get(c["id"], 0.0), short)
+                            review["short_of_contact"].append(f)
+                        if problem:
+                            fig["problems"].append(problem)
+                            failures["held"].append(f)
             depth = max(abs(v[1]) for v in J.values())
             fig["joint_depth"] = depth
             worst["depth"] = max(worst["depth"], depth)
@@ -501,22 +711,38 @@ def main(argv):
             if fig["self_pairs"]:
                 failures["self"].append(f)
             owners = joint_meshes(ms)
+            names = joint_bones(ms, owners)
             fig["area"] = {
                 k: disk_area([shapes[i] for i in owners[k]], (v[0], v[2]),
                              AREA_RADIUS * s) / (s * s)
                 for k, v in J.items() if k in owners}
+            fig["rigid_area"] = {
+                k: rigid_area(B, names[k], (J[k][0], J[k][2]),
+                              AREA_RADIUS * s, s) / (s * s)
+                for k in fig["area"]}
             fig["bend"] = {k: b for k, b in bends(B).items() if k in owners}
             fig["rig"] = rig.name
             for k, b in fig["bend"].items():
-                best = straight.setdefault((rig.name, k), (b, f, fig["area"][k]))
-                if b < best[0]:
-                    straight[(rig.name, k)] = (b, f, fig["area"][k])
+                now = (b, f, fig["area"][k], fig["rigid_area"][k])
+                if b < straight.setdefault((rig.name, k), now)[0]:
+                    straight[(rig.name, k)] = now
 
             # depth
-            ys = [v[1] for v in J.values()]
             allv = np.vstack([sh.V for sh in shapes])
-            excess = max(min(ys) - allv[:, 1].min(),
-                         allv[:, 1].max() - max(ys)) / s
+            names, tables = reach[rig.name]
+            lo = np.array([min(B[k][0][1], B[k][1][1]) for k in names])
+            hi = np.array([max(B[k][0][1], B[k][1][1]) for k in names])
+            excess = 0.0
+            for sh, table in zip(shapes, tables):
+                if table.shape[0] != len(sh.V) or not table.any():
+                    continue
+                vlo = np.where(table, lo, np.inf).min(1)
+                vhi = np.where(table, hi, -np.inf).max(1)
+                ok = np.isfinite(vlo)
+                y = np.asarray(sh.V)[:, 1]
+                over = np.maximum(vlo - y, y - vhi)[ok]
+                if len(over):
+                    excess = max(excess, float(over.max()) / s)
             fig["envelope"] = float(excess)
             worst["envelope"] = max(worst["envelope"], float(excess))
             if excess > ENVELOPE + 1e-6:
@@ -546,11 +772,11 @@ def main(argv):
 
     # projected joint area against the same asset straight
     reference = {}
-    for (rig_name, k), (b, f, a) in straight.items():
+    for (rig_name, k), (b, f, a, ra) in straight.items():
         if b > 15.0:
-            b, f, a = None, "rest", rest[rig_name][k]
+            b, f, (a, ra) = None, "rest", rest[rig_name][k]
         reference.setdefault(rig_name, {})[k] = {"frame": f, "bend": b,
-                                                 "area": a}
+                                                 "area": a, "rigid_area": ra}
     for row in rows:
         for fig in row["figures"].values():
             if "area" not in fig:
@@ -559,11 +785,19 @@ def main(argv):
             fig["area_change"] = {
                 k: (a / ref[k]["area"] - 1.0) if ref[k]["area"] else None
                 for k, a in fig["area"].items()}
-            big = max((abs(v) for v in fig["area_change"].values()
-                       if v is not None), default=0.0)
-            worst["area_change"] = max(worst["area_change"], big)
-            if big > AREA_REVIEW:
-                review["area"].append(row["frame"])
+            fig["area_vs_rigid"] = {
+                k: (a / fig["rigid_area"][k]) / (ref[k]["area"]
+                                                 / ref[k]["rigid_area"]) - 1.0
+                if ref[k]["area"] and ref[k]["rigid_area"]
+                and fig["rigid_area"][k] else None
+                for k, a in fig["area"].items()}
+            for key, label in (("area_change", "area"),
+                               ("area_vs_rigid", "area_vs_rigid")):
+                big = max((abs(v) for v in fig[key].values()
+                           if v is not None), default=0.0)
+                worst[key] = max(worst[key], big)
+                if big > AREA_REVIEW:
+                    review[label].append(row["frame"])
 
     # direct seeks, in reverse
     for (f, name) in sorted(snapshots, reverse=True):
@@ -578,7 +812,11 @@ def main(argv):
         if signature(m) != before[m.name]:
             failures["mesh_edit"].append(m.name)
 
-    failures = {k: sorted(set(v)) for k, v in failures.items()}
+    for name in figures:
+        if name not in ever_shown:
+            failures["visibility"].append(f"{name} never shown")
+    failures = {k: sorted(set(v), key=lambda x: (isinstance(x, str), x))
+                for k, v in failures.items()}
     review = {k: sorted(set(v)) for k, v in review.items()}
     passed = not any(failures.values())
     report = {
@@ -591,6 +829,7 @@ def main(argv):
         "envelope_limit": ENVELOPE, "passed": passed,
         "failures": failures, "review": review, "worst": worst,
         "area_reference": reference, "constrained": constrained,
+        "short_of_contact": fell_short,
         "frames": rows}
     (out / "skin_probe.json").write_text(json.dumps(report, indent=1) + "\n")
     if args.masks:
@@ -602,15 +841,20 @@ def main(argv):
         v = failures[k]
         if v:
             print(f"  FAIL {k}: {len(v)} "
-                  f"{'meshes' if k == 'mesh_edit' else 'frames'}, first {v[:6]}")
+                  f"{'meshes' if k in ('mesh_edit', 'materials') else 'frames'}"
+                  f", first {v[:6]}")
     for k, v in review.items():
         if v:
             print(f"  review {k}: {len(v)} frames, first {v[:6]}")
     print("  worst: " + ", ".join(f"{k} {v:.4g}" for k, v in worst.items()))
     far = {k: v for k, v in constrained.items() if v > TOL}
     if far:
-        print("  constrained limbs off the trace (not failed): " + ", ".join(
+        print("  held limbs, distance from the trace (checked against the "
+              "builder's rule): " + ", ".join(
             f"{k} {v:.3f}" for k, v in sorted(far.items())))
+    if fell_short:
+        print("  held limbs stopping short of their prop: " + ", ".join(
+            f"{k} {v:.4f}" for k, v in sorted(fell_short.items())))
     if args.strict and not passed:
         sys.exit(1)
 

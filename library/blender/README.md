@@ -271,17 +271,34 @@ reports and exits 0; `--strict` exits 1 when a check fails.
 
 | Check | Fails when |
 |---|---|
-| `visibility` | two variants are shown, or a mesh is hidden or shown apart from its armature |
+| `materials` | a mesh parented to an armature has no material, or one whose pass index is not in the plan's table (2.8) |
+| `visibility` | two variants are shown; a mesh is hidden or shown apart from its armature; a figure is never shown; with `--trace`, a figure is hidden while the trace shows it, or shown while the trace hides it |
 | `joints` (needs `--trace`) | a bone's head or tail is more than 0.002 from the replayed joint in the picture plane, on a traced frame |
+| `held` (needs `--trace`) | a limb held on a prop is not where the builder's rule puts it (below) |
 | `seeks` | a frame read again out of order gives other vertices |
 | `mesh_edit` | a mesh's own data changed during the pass |
 | `leaks` | from the camera, skin is seen before a garment that lies behind it |
 | `layers`, `self` | skin and garment surfaces cross; a mesh crosses itself |
-| `envelope` | a mesh reaches more than 0.25 s in depth beyond the figure's joints |
+| `envelope` | a vertex reaches more than 0.25 s in depth beyond the bones it is weighted to (each limb has its own envelope, plan 2.7) |
 | `obstacles` | a mesh crosses a chair, desk or table, or another figure's mesh |
 
-A projected joint area more than 10% from the same asset straight is
-listed under `review`, for the director, and is not a failure. The
+A hand that a `joint_to_prop` constraint holds on a prop is moved by
+the builder to the prop as Blender places it, so it is off the trace on
+purpose. On the constraint's own frames (`f0` to `f1`), where the file
+has the `contact.<id>` marker and Blender has the prop somewhere else
+than the trace, the probe works the builder's rule out again (the hand
+at the marker, or on its way during the blend in; the middle joint
+where the two bones put it; a limb out of reach straight toward the
+marker) and checks the limb against that. On every other frame, and
+for every other constraint, the limb is checked against the trace.
+
+Listed under `review`, for the director, and not failures: `area`, a
+projected joint area more than 10% from the same asset straight;
+`area_vs_rigid`, the same after dividing by what the rigid figure's
+limbs (capsules of radius 0.2 s on the same bones) cover in the same
+pose, which takes out the part a bent limb hides of itself;
+`short_of_contact`, a held limb that is straight and still short of
+its prop. The
 `joints` check wants a build made with `--hips 1` (or `--parity`):
 by default the builder narrows a man's hips on purpose. For the film:
 

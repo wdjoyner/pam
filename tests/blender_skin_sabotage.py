@@ -12,7 +12,10 @@ KIND is one of
   bulge     the garment meshes pushed 0.3 out along their normals:
             past the depth envelope;
   forearm   every armature's right forearm held to half its length:
-            the right wrist, and nothing else, off its trace.
+            the right wrist, and nothing else, off its trace;
+  hide      every armature and its meshes hidden on every frame;
+  depth     the garment meshes moved 0.38 toward the camera, whole;
+  nopass    the garment materials' pass indices set to 0.
 """
 import sys
 from pathlib import Path
@@ -24,6 +27,20 @@ sys.path.insert(0, str(ROOT))
 from library.blender.human.armature import MATERIALS          # noqa: E402
 
 SKIN = MATERIALS["MAT_SKIN"]
+
+
+def fcurves(action):
+    """The F-curves of an action, layered (Blender 4.4 on) or not."""
+    if action is None:
+        return []
+    found = []
+    for layer in getattr(action, "layers", ()):
+        for strip in layer.strips:
+            for bag in getattr(strip, "channelbags", ()):
+                found += [(bag.fcurves, fc) for fc in bag.fcurves]
+    if not found and hasattr(action, "fcurves"):
+        found = [(action.fcurves, fc) for fc in action.fcurves]
+    return found
 
 
 def main(argv):
@@ -54,6 +71,22 @@ def main(argv):
             c = r.pose.bones["relbow-rwrist"].constraints.new("LIMIT_SCALE")
             c.use_max_y, c.max_y = True, 0.5
             c.owner_space = "LOCAL"
+    elif kind == "hide":
+        for o in rigs + meshes:
+            ad = o.animation_data
+            for owner, fc in fcurves(ad.action if ad else None):
+                if fc.data_path in ("hide_render", "hide_viewport"):
+                    owner.remove(fc)
+            o.hide_render = o.hide_viewport = True
+    elif kind == "depth":
+        for m in cloth:
+            mod = m.modifiers.new("sabotage", "DISPLACE")
+            mod.direction, mod.space = "Y", "GLOBAL"
+            mod.strength, mod.mid_level = -0.38, 0.0
+    elif kind == "nopass":
+        for m in cloth:
+            for x in m.data.materials:
+                x.pass_index = 0
     else:
         raise SystemExit("unknown kind " + kind)
     bpy.ops.wm.save_as_mainfile(filepath=dst)
