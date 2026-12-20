@@ -7,7 +7,9 @@ every armature trace2blender.py built from a 10a asset (its object has
 "pam_figure"), writes on each Blender frame asked for (a comma list, in
 the order given, so out-of-order frames test direct seeks; default:
 every frame): whether it is shown, its object scale, and every deforming
-bone's world head and tail and its z axis.  The hidden variant is read
+bone's world head and tail and its z axis, and (Milestone 10d) the
+rotation its channels hold as XYZ Euler angles ("rot": what a driver
+reads as the bone's local rotation) and its y scale ("sy").  The hidden variant is read
 too: its visibility keys are muted first, so the depsgraph evaluates
 both variants on every frame; "shown" is what the keys said.
 """
@@ -54,7 +56,10 @@ def main(argv):
                 z = (mw.to_3x3() @ pb.matrix.to_3x3()).col[2].normalized()
                 bones[pb.name] = {"head": list(mw @ pb.head),
                                   "tail": list(mw @ pb.tail),
-                                  "z": list(z)}
+                                  "z": list(z),
+                                  "rot": list(pb.rotation_quaternion
+                                              .to_euler("XYZ")),
+                                  "sy": pb.scale.y}
             row["rigs"][o.name] = {"figure": o["pam_figure"],
                                    "facing": o["pam_facing"],
                                    "shown": not bool(hidden > 0.5),

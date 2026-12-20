@@ -73,6 +73,18 @@ Options:
                        asset folder of the same name) or "name[=asset],..."
                        (e.g. adam,eve).  No mesh is bound yet, so a render
                        is unchanged; without the option nothing is built.
+    --lift             (Milestone 10d; with --armatures, never with
+                       --parity) lift a limb PAM draws foreshortened out
+                       of the picture plane, so its bones keep their
+                       length: a seated front view's thighs come toward
+                       the camera.  Every joint still projects onto its
+                       traced position.  Directions come from a table by
+                       view and limb, which a character's JSON may
+                       change ("lift"; library/blender/README.md).
+    --lift-band A,B    a limb bone drawn at A or more of its length
+                       stays in the plane, at B or less it is lifted to
+                       its full length, smoothly between (default
+                       0.85,0.70; 1,1 lifts every bone drawn short)
     --no-grid          leave out the meeting grid (Phase C6a): one scene,
                        the stage seen by the main camera, as a trace
                        without a grid is built
@@ -254,6 +266,8 @@ class Options:
     bubble_nudge = True     # keep bubbles inside the camera frame
     grid = True             # build a meeting grid's windows (--no-grid)
     armatures = None        # (Milestone 10b) --armatures SPEC
+    lift = False            # (Milestone 10d) --lift
+    lift_band = None        # --lift-band A,B (None: pose.LIFT_BAND)
 
 
 def set_parity(opt):
@@ -314,6 +328,11 @@ def parse_args(argv):
             opt.grid = False
         elif k == "--armatures":
             opt.armatures = a[i + 1]; i += 1
+        elif k == "--lift":
+            opt.lift = True
+        elif k == "--lift-band":
+            opt.lift_band = tuple(float(v) for v in a[i + 1].split(","))
+            i += 1
         elif k == "--no-props":
             opt.props = False
         elif k == "--hips":
@@ -355,7 +374,27 @@ def parse_args(argv):
         i += 1
     if not pos:
         sys.exit("usage: trace2blender.py trace.json [out.blend] [options]")
+    check_lift(opt)
     return pos[0], (pos[1] if len(pos) > 1 else "pam_scene.blend"), opt
+
+
+def check_lift(opt):
+    """--lift (Milestone 10d) belongs to the skinned build: it needs
+    --armatures, and the strict parity build never lifts a bone."""
+    if not opt.lift and opt.lift_band is None:
+        return
+    if not opt.lift:
+        sys.exit("--lift-band needs --lift")
+    if not opt.armatures:
+        sys.exit("--lift needs --armatures: it lifts the bones of the "
+                 "skinned figures")
+    if opt.parity:
+        sys.exit("--lift cannot be used with --parity: the strict parity "
+                 "build never lifts a bone (pam-milestone-10.tex, 2.9)")
+    band = opt.lift_band
+    if band is not None and not (len(band) == 2
+                                 and 0 < band[1] <= band[0] <= 1):
+        sys.exit("--lift-band A,B needs 0 < B <= A <= 1")
 
 
 # ═════════════════════════════════════════════════════════════════════════
@@ -7208,7 +7247,44 @@ def build_armatures(bpy, sc, T, rates, opt):
 
     return importer.add_armatures(bpy, sc, T, opt, names, sample,
                                   key_visibility, _fcurve, write_fcurve,
-                                  rates)
+                                  rates, lift_obstacles(T, opt))
+
+
+def lift_obstacles(T, opt):
+    """(Milestone 10d) What a lifted limb is checked against
+    (importer.lift_report): the rigid figure's limb radius and chest
+    slab, and the chairs, desks and tables of the trace as boxes, each
+    where the trace has it on that frame and as deep as this builder
+    makes it (CHAIR_Y and CHAIR_D, FURN_Y and FURN_D).  None without
+    --lift."""
+    if not opt.lift:
+        return None
+    import trace_replay
+    R = trace_replay.Replay(T)
+    fps_t = float(T.get("fps", 15))
+    recs = []
+    for rec in R.prop_objects():
+        kind = prop_kind(rec)
+        if kind in ("desk", "table"):
+            recs.append((rec, FURN_Y, FURN_D))
+        elif kind == "chair":
+            recs.append((rec, CHAIR_Y, CHAIR_D))
+
+    def boxes(b):
+        f = int(math.floor((b - 1) * fps_t / opt.fps + 1e-6))
+        out = []
+        for rec, y, d in recs:
+            p = R.prop(rec, f)
+            if not p["visible"] or not p["box"]:
+                continue
+            cx, cz, w, h = p["box"][:4]
+            out.append((str(rec.get("name") or rec.get("id")),
+                        (cx - w / 2, y - d / 2, cz - h / 2),
+                        (cx + w / 2, y + d / 2, cz + h / 2)))
+        return out
+
+    return {"limb_r": LIMB_R, "chest_depth": CHEST_DEPTH,
+            "chest_pad": CHEST_PAD / 2, "boxes": boxes}
 
 
 if __name__ == "__main__":
