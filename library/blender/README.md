@@ -324,3 +324,43 @@ by the study. The default renderer and strict parity path are unchanged.
 Review [finishes](adam/review.jpg), [stress poses](adam/stress.jpg) and
 [Scene 1](adam/chair.jpg). Both production mappings passed strict checks.
 The lifted golden walk still drives a shin through the chair on four frames.
+
+## Full Adam and Eve for Review A (Milestone 10f)
+
+[David's review stills and measurements](review-10f/REPORT.md)
+
+Use separate Python environments for Manim CE 0.22.1 and bpy 4.5.18 LTS
+(Python 3.11, NumPy 1.26). Set M and B to the respective interpreters.
+Start in the PAM checkout. The film checkout is a sibling.
+
+```sh
+root="$PWD"
+out="$root/../review-10f"
+film="$root/../alg-graph-thry/games/pebble-trouble/animation/pam"
+mkdir -p "$out"
+trace="$out/scene1.trace.json"
+(cd "$film" && PAM_SCRIPT="$film/scene1.json" PYTHONPATH="$root" \
+    "$M" "$root/pam_trace.py" "$trace")
+"$B" library/blender/build_figures.py "$trace" "$out" --frames 125
+"$B" library/blender/review_figures.py "$out"
+"$B" tests/blender_figure_contacts.py "$out/paint.blend"
+"$B" tests/blender_figure_walk.py "$out"
+frames=1,25,45,63,241,245,249,251,257,283,299,457,687,769,807,810,851,945,1005,1006,1033,1401
+"$B" tests/blender_skin_probe.py "$out/paint.blend" --trace "$trace" \
+    --frames "$frames" --out "$out/probe" --masks
+"$B" tests/blender_figure_layers.py "$out/paint.blend" "$out/probe/skin_probe.json"
+```
+
+The builder takes zero-based PAM frames. The probe takes one-based Blender
+frames. Append `--strict` to the skin probe for a failing exit status on
+any detected problem. Omit `--frames` from that probe for an exhaustive run.
+The extra layer check repeats the camera test by arm and trouser pair and
+also checks weights. It leaves the original report untouched.
+
+This is an opt-in, planar build for Scene 1. It needs both named actors,
+their C2 outfits and the existing PAM wrist, shoe and face objects. It saves
+the rigid control, two rest manifests, the lower-body bake and its residuals,
+and complete paint and fabric files. Rebuild from the trace after timing or
+pose changes. Each wardrobe.json body row gives rest height, half-width and
+half-depth in unscaled units. Negative cuff stations run along the upper arm.
+The closeups use a second camera. Only detail-149 hides the floor plane.

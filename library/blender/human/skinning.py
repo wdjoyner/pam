@@ -35,7 +35,8 @@ def loft(rig, chain, profile, config, name, material, cuff=None, offset=0):
             d = t if k == count else start + (t-start)*k/count
             r = radius if k == count else r0 + (radius-r0)*k/count
             x = min(1, max(0, .5 + d/(2*config["blend_width"])))
-            samples = [(r*cos(tau*j/n), offset+r*sin(tau*j/n)) for j in range(n)]
+            depth = config.get("depth_ratio", 1.)
+            samples = [(r*cos(tau*j/n), offset+depth*r*sin(tau*j/n)) for j in range(n)]
             rows.append((d, x*x*(3-2*x), samples))
 
     # Tight outer turns need more than a single segment per quadrant.
@@ -79,6 +80,8 @@ def loft(rig, chain, profile, config, name, material, cuff=None, offset=0):
     if cuff:
         seam = obj.vertex_groups.new(name="qa_exclude_collar_seam")
         hem = obj.vertex_groups.new(name="qa_exclude_cuff")
+    start = config.get("cuff_start", 0.)
+    cuff_distance = start * abs(upper if start < 0 else lower)
     for i, (d, weight, _) in enumerate(rows):
         ids = list(range(i*n, (i+1)*n))
         for group, w in zip(groups, (1-weight, weight)):
@@ -92,10 +95,12 @@ def loft(rig, chain, profile, config, name, material, cuff=None, offset=0):
             for j in ids:
                 face = mesh.polygons[j]
                 face.use_smooth = True
-                if cuff and d >= config["cuff_start"]*abs(lower)-1e-6:
+                if cuff and d >= cuff_distance-1e-6:
                     face.material_index = 1
     mod = obj.modifiers.new("Linear blend", "ARMATURE")
     mod.object = rig
     mod.use_deform_preserve_volume = False
-    correctives.install(obj, rig, distal, phase(lower/upper), coordinates)
+    # A short sleeve entirely above the blend band follows one bone.
+    if any(w for _, w, _ in rows):
+        correctives.install(obj, rig, distal, phase(lower/upper), coordinates)
     return obj
