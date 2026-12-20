@@ -67,6 +67,12 @@ Options:
                        line's fades, frames_in and frames_out, play over
                        the same frames)
     --no-props         leave out props and scene objects (trace version 3)
+    --armatures SPEC   (Milestone 10b) also build the 10a human armatures
+                       (library/blender/<asset>/) of these people and key
+                       them from the trace: "auto" (every person with an
+                       asset folder of the same name) or "name[=asset],..."
+                       (e.g. adam,eve).  No mesh is bound yet, so a render
+                       is unchanged; without the option nothing is built.
     --no-grid          leave out the meeting grid (Phase C6a): one scene,
                        the stage seen by the main camera, as a trace
                        without a grid is built
@@ -247,6 +253,7 @@ class Options:
     floor_lift = True       # set props (and rope) on the floor
     bubble_nudge = True     # keep bubbles inside the camera frame
     grid = True             # build a meeting grid's windows (--no-grid)
+    armatures = None        # (Milestone 10b) --armatures SPEC
 
 
 def set_parity(opt):
@@ -305,6 +312,8 @@ def parse_args(argv):
             opt.mouths = False
         elif k == "--no-grid":
             opt.grid = False
+        elif k == "--armatures":
+            opt.armatures = a[i + 1]; i += 1
         elif k == "--no-props":
             opt.props = False
         elif k == "--hips":
@@ -1038,7 +1047,7 @@ def sample_times(T, name, t0, t1):
     return sorted(out)
 
 
-def apply_sampled(T, name, joints, t, X):
+def apply_sampled(T, name, joints, t, X, tc=None):
     """Overwrite, in world joints X (N,J,2) at times *t*, the joints
     that a sampled piece holds (trace version 5).
 
@@ -1051,8 +1060,11 @@ def apply_sampled(T, name, joints, t, X):
         return X
     fps = float(T.get("fps", 15))
     t = np.asarray(t, float)
+    # (Milestone 10b) tc: the same times rounded as the trace's, to
+    # decide which piece holds them (sample_character)
+    tc = t if tc is None else np.asarray(tc, float)
     for p in pieces:
-        sel = (t >= p["t0"] - 1e-9) & (t <= p["t1"] + 1e-9)
+        sel = (tc >= p["t0"] - 1e-9) & (tc <= p["t1"] + 1e-9)
         if not np.any(sel):
             continue
         ts = p["t0"] + np.arange(len(p["frames"])) / fps
@@ -1112,22 +1124,27 @@ def sample_character(name, T, rates, opt, frames):
     the verification tools; Blender itself only sees keyframes)."""
     joints = T["cast"][name]["joints"]
     t = (np.asarray(frames, float) - 1) / opt.fps
+    # (Milestone 10b) which piece holds a frame is decided on times
+    # rounded as the trace rounds its own (0.1 ms), so a frame that a cut
+    # or a sampled piece starts on falls in it, as frame_of snaps such a
+    # frame for the keys; the pieces are still evaluated at exact times
+    tc = np.round(t, 4)
     X = np.repeat(_arr(T["initial"][name], joints)[None], len(t), axis=0)
     for kind, obj in build_timeline(name, T, rates, opt):
         if kind == "run":
-            sel = (t >= obj.t0) & (t <= obj.t1)
+            sel = (tc >= obj.t0) & (tc <= obj.t1)
             if np.any(sel):
                 X[sel] = obj.eval(t[sel])
-            X[t > obj.t1] = obj.W[-1]
+            X[tc > obj.t1] = obj.W[-1]
         else:
             p = obj
-            sel = (t >= p["t0"]) & (t <= p["t1"])
+            sel = (tc >= p["t0"]) & (tc <= p["t1"])
             if np.any(sel) and p["t1"] > p["t0"]:
                 X[sel] = piece_eval(p, joints, rates[p["rate"]], t[sel])
-            X[t > p["t1"]] = _arr(p["to"], joints)
+            X[tc > p["t1"]] = _arr(p["to"], joints)
             if p["t1"] <= p["t0"]:
-                X[t >= p["t0"]] = _arr(p["to"], joints)
-    return apply_sampled(T, name, joints, t, X)
+                X[tc >= p["t0"]] = _arr(p["to"], joints)
+    return apply_sampled(T, name, joints, t, X, tc)
 
 
 # ═════════════════════════════════════════════════════════════════════════
@@ -7140,6 +7157,10 @@ def build(trace_path, out_path, opt=None):
     gstats = build_grid(bpy, sc, T, rates, opt) \
         if T.get("grid") and opt.grid else None
 
+    # (Milestone 10b) the human armatures, only when asked for
+    astats = build_armatures(bpy, sc, T, rates, opt) if opt.armatures \
+        else None
+
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out_path))
     print(f"wrote {out_path}: {len(T['cast'])} characters, {len(pstats)} props, "
           f"{nb} speech bubbles, "
@@ -7156,7 +7177,38 @@ def build(trace_path, out_path, opt=None):
         print("overlays:", ostats)
     if gstats:
         print("grid:", gstats)
+    if astats:
+        print("armatures:", astats)
+        stats["_armatures"] = astats
     return stats
+
+
+def build_armatures(bpy, sc, T, rates, opt):
+    """(Milestone 10b) Build and key the 10a armatures of the people
+    --armatures names (library/blender/human/importer.py), from the same
+    joints as their rigid figures: sample_character on every Blender
+    frame, with the hips narrowed when the rigid figure's are."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    from library.blender.human import importer
+    names = importer.asset_names(T, opt.armatures)
+
+    def sample(name, frames):
+        info = T["cast"][name]
+        joints = info["joints"]
+        X = sample_character(name, T, rates, opt, frames)
+        if has_chest(joints, opt.look) and not is_female(name, info, opt) \
+                and abs(opt.hips - 1.0) > 1e-6:
+            li, ri = joints.index("lhip"), joints.index("rhip")
+            mid = (X[:, li] + X[:, ri]) / 2
+            X[:, li] = mid + (X[:, li] - mid) * opt.hips
+            X[:, ri] = mid + (X[:, ri] - mid) * opt.hips
+        return X
+
+    return importer.add_armatures(bpy, sc, T, opt, names, sample,
+                                  key_visibility, _fcurve, write_fcurve,
+                                  rates)
 
 
 if __name__ == "__main__":

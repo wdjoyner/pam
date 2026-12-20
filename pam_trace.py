@@ -41,6 +41,8 @@ Every key at the top of a trace, and the version that added it:
   prop_events?                                     (5; "?": when any)
   opacity, events                                  (5, Milestone 7)
   grid?                              (5, Phase C6a; "?": when there is one)
+  body_scales?          (4 and 5, Milestone 10b; "?": when a person is
+                         scaled)
 and inside a bubble (version 5, Milestone 8): "opacity", when its line
 fades in or out.
 
@@ -111,6 +113,26 @@ written only when something else changes.  "faces" holds every figure's face
 only once it is not the default face, and only when there is one.
 pam/animal_shapes.py works an animal's parts out from its joints and its
 face (trace_replay.Replay.animal_points), as Manim drew them.
+
+Body scales (Milestone 10b).  A person (HumanGraph, AlienGraph) whose
+body is ever scaled has its scales in "body_scales":
+
+  "body_scales": {name: [[frame, sx, sy, depth_scale], ...]}
+
+one row on the first frame Manim draws with the figure in the scene, and
+one on every frame any of the three changes.  sx and sy are the
+persistent body scale (the cast's "scale", the "scale" step:
+fig.set_scale), depth_scale the 2.5D factor of a figure at a depth
+(fig.depth_scale; 1 at depth 0); the joints in "tracks" already have all
+three applied (fig._apply_scale), so a reader that only places joints
+needs none of this.  It is there for a reader that fits something of a
+known size to the joints (Milestone 10: a skinned body, whose bones keep
+their length while the drawn limbs foreshorten).  A row gives the state
+from its frame on; a scale step changes the state on its first frame
+while the joints move to the new size over the step's frames.  A person
+who is never scaled (all three 1 on every frame) has no entry, and a
+trace with no such person has no "body_scales", so it is what it was
+before.  Animals carry their size in "faces" rows ("k").
 
 Follow-through (Phase C7, pam/follow.py).  A figure whose tail or long
 ears lag behind its skeleton (the cast key "follow", the "follow" step)
@@ -761,6 +783,17 @@ def face_row(fig):
     if row == FACE_DEFAULT_ROW:
         return None
     return row
+
+
+def body_scale_row(fig):
+    """[sx, sy, depth_scale] of a person (Milestone 10b); None for any
+    other figure."""
+    from pam.figure import HumanGraph
+    if not isinstance(fig, HumanGraph) or animal_info(fig) is not None:
+        return None
+    return [_r4(float(getattr(fig, "_scale_sx", 1.0) or 1.0)),
+            _r4(float(getattr(fig, "_scale_sy", 1.0) or 1.0)),
+            _r4(float(getattr(fig, "depth_scale", 1.0) or 1.0))]
 
 
 def phase_at(row_frame, row, f):
@@ -1694,6 +1727,9 @@ class Tracer:
         # Phase C5a: every figure's face (pam/face.py), frame by frame
         # when it changes; see "faces"
         self.faces = {}             # name -> [[frame, face], ...]
+        # Milestone 10b: every person's body scales, frame by frame when
+        # they change; see "Body scales"
+        self.body_scales = {}       # name -> [[frame, sx, sy, ds], ...]
         self.stats = {"plays": 0, "pieces_hook": 0, "pieces_pose_target": 0,
                       "pieces_play": 0, "pieces_cut": 0, "segments_stale": 0,
                       "max_target_mismatch": 0.0}
@@ -2021,6 +2057,7 @@ class Tracer:
             self._sample_op(("fig", name), f, op if v else 0.0,
                             v or id(next(iter(fig.lines.values()))) in on_stage)
             self._sample_face(name, fig, f)
+            self._sample_body_scale(name, fig, f)
         for rec in self.pt.recs:
             mob = rec["_mob"]
             on = id(mob) in on_stage
@@ -2065,6 +2102,20 @@ class Tracer:
             rows[-1] = [f, row]
         else:
             rows.append([f, row])
+
+    def _sample_body_scale(self, name, fig, f):
+        """Note a person's body scales on frame *f* when they have
+        changed (Milestone 10b; see "Body scales")."""
+        row = body_scale_row(fig)
+        if row is None:
+            return
+        rows = self.body_scales.setdefault(name, [])
+        if rows and rows[-1][1:] == row:
+            return
+        if rows and rows[-1][0] == f:
+            rows[-1] = [f] + row
+        else:
+            rows.append([f] + row)
 
     def _sample_op(self, key, f, op, on):
         rows = self._op.setdefault(key, [])
@@ -2604,6 +2655,10 @@ class Tracer:
             out["events"] = semantic_events(out, self.steps, self.shots)
         if self.faces:
             out["faces"] = self.faces
+        scaled = {n: rows for n, rows in self.body_scales.items()
+                  if any(r[1:] != [1.0, 1.0, 1.0] for r in rows)}
+        if scaled:
+            out["body_scales"] = scaled
         return out
 
 

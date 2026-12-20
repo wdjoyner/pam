@@ -52,30 +52,65 @@ limbs = {k: b["length"] for k, b in data["bones"].items() if b["limb"]}
   uniform size to the object and fit pose matrices in armature space.
   The importer owns pose evaluation. No meshes or replay changes ship here.
 
-## Scale diagnostic for 10b
+## Driving the armatures from a trace (Milestone 10b)
 
-Check the proposed per-frame median before using it for object size.
-The gallery's fixed-size actors change projected limb lengths during sit
-and stand transitions. This read-only diagnostic prints the minimum and
-maximum estimate with frame numbers on the existing golden trace.
-
-```python
-import json
-import math
-from pathlib import Path
-from statistics import median
-from trace_replay import Replay
-from library.blender.human import armature
-
-replay = Replay(json.loads(Path("tests/golden/action_sit_on.trace.json").read_text()))
-for name, build in [("small", "narrow"), ("large", "broad")]:
-    rest = armature.manifest(name, build)["bones"]
-    samples = []
-    for frame in range(replay.frames):
-        joints = replay.joints(name, frame)
-        if joints:
-            ratios = [math.dist(joints[b["head"]], joints[b["tail"]]) / b["length"]
-                      for b in rest.values() if b["limb"]]
-            samples.append((median(ratios), frame))
-    print(name, min(samples), max(samples))
+```sh
+PAM_SCRIPT=scene1.json python pam_trace.py scene1.trace.json
+blender --background --python trace2blender.py -- scene1.trace.json \
+  scene1.blend --parity --armatures adam,eve
 ```
+
+`--armatures` takes `auto` (every person with an asset folder of the same
+name) or `name[=asset],...`. Without it nothing here is imported, so the
+default and `--parity` builds are as before. `human/importer.py` builds
+both variants for each person (objects named `<name>_facing_<side>`, in
+a collection `<name>_armature`, with custom properties `pam_figure` and
+`pam_facing`) and keys them on every Blender frame from the joints the
+rigid figure is keyed from (`trace2blender.sample_character`):
+
+- **Scale.** The armature object's uniform scale is s = sy x depth_scale
+  from the trace's `"body_scales"` rows (1 for a person with none). A
+  scale step changes the row on its first frame while the joints grow
+  over the step, so across the step s is eased from the old value to the
+  new one as the joints are (`importer.scale_curve`). A person whose sx
+  and sy differ is reported (`"nonuniform"`): the armature keeps the
+  height. A scale row that is not a positive number is an error. A
+  trace recorded before 10b has no `"body_scales"` at all, so everyone in
+  it gets scale 1; when the drawn limbs say otherwise (the median limb
+  stretch at scale 1 is off by more than 15%) the build warns and the
+  report's `"warning"` says so: regenerate the trace with `pam_trace.py`.
+  `"scale_source"` says where s came from.
+- **Bones.** `human/pose.py` gives each deforming bone a pose matrix in
+  armature space: head on the traced joint / s, y axis along the bone
+  stretched by lambda (traced length over s times rest length), z axis
+  toward world +Y, x = y cross z. `Bone.convert_local_to_pose` turns it
+  into the bone's own location, rotation and scale, parent first, so
+  `inherit_scale = 'NONE'` is honored. Lambda outside 0.85 to 1.15 is
+  reported per bone (count, worst value, frame); in this planar mapping
+  that is a limb PAM draws foreshortened (plan 2.9 is the remedy).
+- **Rejected frames.** Before anything reads a frame (facing, poses),
+  its targets and scale are checked: a missing, non-finite or
+  zero-length target, or a bad scale, rejects the frame, which then
+  holds the nearest valid frame before it (after it, before the first
+  valid one): its joints *and* its scale, so the figure keeps its last
+  world pose even while its scale would have changed. The report lists
+  the first rejections and their count. With no valid frame at all the
+  build stops with an error; a bone's rotation is never left at zero.
+- **Facing.** The variant shown is the one the figure faces, read from
+  the joints: the order of the near and far shoulders along the body's
+  forward axis (the spine turned a quarter turn clockwise). That order
+  is exactly what tells the right variant from its x-negated left
+  mirror. A front view (shoulders more than half of s apart) keeps the
+  variant it had and is counted (`"front_frames"`); there is no front
+  variant yet. A variant is shown only while the rigid figure is. By
+  default the switch lands on the first Blender frame whose
+  interpolated joints face the other way (frame 1006 for Eve in Pebble
+  Trouble Scene 1, between trace frames 502 and 503); with `--parity`
+  the facing is read only on frames that show a trace frame (1 + 2f) and
+  held between them, so the switch lands on a traced frame. Hiding an
+  armature does not hide a mesh parented to it: 10c must hide the mesh
+  objects with their variant, and test it.
+
+The build prints `armatures: {...}` with these numbers. Run
+`tests/blender_armature_probe.py scene1.blend out.json` to read every
+bone's world head, tail and z axis back out of the `.blend`.

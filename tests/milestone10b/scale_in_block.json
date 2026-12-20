@@ -1,0 +1,49 @@
+[
+ {
+  "_comment": "Milestone 10b test screenplay (tests/test_human_importer.py): tom, cast at scale 0.6, grows to 0.9 with a scale step inside a timed parallel block (12 frames from the block's 5th)."
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "tom": {
+    "figure_type": "human",
+    "build": "default",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.6,
+     "sx": 0.6,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -1.0,
+     0,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "tom",
+  "rt": 0.2
+ },
+ {
+  "action": "parallel",
+  "frames": 20,
+  "do": [
+   {
+    "action": "scale",
+    "who": "tom",
+    "sy": 0.9,
+    "sx": 0.9,
+    "at": 4,
+    "frames": 12
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "duration": 0.3
+ }
+]
