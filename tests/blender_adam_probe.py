@@ -1,0 +1,157 @@
+"""Saved-file geometry diagnostics for the Adam seat study.
+
+Run with Blender or bpy. Structural regressions raise immediately.
+Artistic/geometric findings are recorded, with --strict available to
+turn the flagged geometry findings into test failures.
+"""
+import argparse
+import json
+import math
+from pathlib import Path
+import sys
+
+import bpy
+import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
+
+def evaluated(obj,graph):
+    o = obj.evaluated_get(graph)
+    mesh = o.to_mesh()
+    try:
+        vertices = [o.matrix_world@v.co for v in mesh.vertices]
+        polygons = [tuple(p.vertices) for p in mesh.polygons]
+        normal_min = min((p.normal.length for p in mesh.polygons),default=0.)
+        area_min = min((p.area for p in mesh.polygons),default=0.)
+        return vertices,BVHTree.FromPolygons(vertices,polygons),normal_min,area_min
+    finally:
+        o.to_mesh_clear()
+
+
+def area(tree,center,radius):
+    """Orthographic mask area inside a fixed joint-centered disk."""
+    step = radius/30
+    hits = 0
+    for i in range(-30,31):
+        for j in range(-30,31):
+            if i*i+j*j<=900:
+                start = Vector((center.x+i*step,center.y-10,center.z+j*step))
+                if tree.ray_cast(start,Vector((0,1,0)))[0] is not None:
+                    hits += 1
+    return hits*step*step
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("blend",type=Path)
+    p.add_argument("--strict",action="store_true")
+    args = p.parse_args(sys.argv[sys.argv.index("--")+1:])
+    bpy.ops.wm.open_mainfile(filepath=str(args.blend))
+    scene = bpy.context.scene
+    rigs = [o for o in scene.objects if o.type=="ARMATURE" and
+            "pam_facing" in o and any(c.name.endswith("_trousers") for c in o.children)]
+    assert len(rigs)==2
+    layers = {r.name:sorted([o for o in r.children if o.type=="MESH"],
+                            key=lambda o:o.name) for r in rigs}
+    for rig in rigs:
+        assert len(layers[rig.name])==2
+        for o in layers[rig.name]:
+            assert len(o.modifiers)==1 and o.modifiers[0].object==rig
+            assert not o.modifiers[0].use_deform_preserve_volume
+            assert o.data.materials[0].pass_index in (10,31)
+            assert len(o.data.shape_keys.key_blocks)<=17
+            for v in o.data.vertices:
+                assert abs(sum(g.weight for g in v.groups)-1)<1e-6
+    chair = [o for o in scene.objects if o.type=="MESH" and
+             o.name.startswith("prop.") and o.name.endswith((".seat",".back"))]
+    rows,flags,snapshots = [],[],{}
+    for f in range(scene.frame_start,scene.frame_end+1):
+        scene.frame_set(f)
+        graph = bpy.context.evaluated_depsgraph_get()
+        active = [r for r in rigs if not r.hide_render]
+        assert len(active)<=1,(f,"both facings visible")
+        for rig in rigs:
+            for o in layers[rig.name]:
+                assert o.hide_viewport==o.hide_render==rig.hide_render,(f,o.name)
+        if not active:
+            continue
+        rig = active[0]
+        cloth = next(o for o in layers[rig.name] if o.data.materials[0].pass_index==31)
+        skin = next(o for o in layers[rig.name] if o.data.materials[0].pass_index==10)
+        vertices,tree,norm,face_area = evaluated(cloth,graph)
+        inner,inner_tree,_,_ = evaluated(skin,graph)
+        scale = rig.scale.x
+        joint = {}
+        for limb in ("l","r"):
+            for label,bone,tail in (("hip",limb+"hip-"+limb+"knee",False),
+                                    ("knee",limb+"hip-"+limb+"knee",True),
+                                    ("ankle",limb+"knee-"+limb+"ankle",True)):
+                pb = rig.pose.bones[bone]
+                joint[limb+label] = rig.matrix_world@(pb.tail if tail else pb.head)
+        leaks = len(tree.overlap(inner_tree))
+        # Surface overlap and projected skin leak are different diagnostics.
+        projected_leaks = 0
+        coords = np.asarray(vertices)
+        lo,hi = coords.min(axis=0),coords.max(axis=0)
+        for x in np.linspace(lo[0],hi[0],35):
+            for z in np.linspace(lo[2],hi[2],55):
+                start = Vector((x,lo[1]-2,z))
+                c = tree.ray_cast(start,Vector((0,1,0)))
+                s = inner_tree.ray_cast(start,Vector((0,1,0)))
+                if s[0] is not None and (c[0] is None or s[3]<c[3]-1e-5):
+                    projected_leaks += 1
+        contact = []
+        for seat in chair:
+            if seat.hide_render:
+                continue
+            sv,st,_,_ = evaluated(seat,graph)
+            a = np.asarray(sv)
+            sl,sh = a.min(axis=0),a.max(axis=0)
+            over = coords[(coords[:,0]>=sl[0])&(coords[:,0]<=sh[0])&
+                          (coords[:,1]>=sl[1])&(coords[:,1]<=sh[1])]
+            # Signed gap to the actual seat top for vertices above its
+            # footprint. Report crossings separately (legs may pass below).
+            gap = float(np.min(np.abs(over[:,2]-sh[2]))) if len(over) else None
+            contact.append(dict(prop=seat.name,triangles=len(tree.overlap(st)),
+                                closest_top=gap))
+        joint_depth = [v.y for v in joint.values()]
+        excess = max(min(joint_depth)-lo[1],hi[1]-max(joint_depth))
+        row = dict(frame=f,side=rig["pam_facing"],
+                   joint_area={k:area(tree,v,.32*scale) for k,v in joint.items()
+                               if not k.endswith("ankle")},
+                   skin_intersections=leaks,projected_skin_leaks=projected_leaks,
+                   normal_min=norm,face_area_min=face_area,
+                   depth_excess=float(excess),chair=contact)
+        rows.append(row)
+        if leaks or projected_leaks or face_area<1e-9 or norm<.99 or excess>.24*scale:
+            flags.append(f)
+        if any(c["triangles"] for c in contact):
+            flags.append(f)
+        assert np.isfinite(coords).all()
+        snapshots[f] = coords
+    # Seek backwards through representative poses; no previous-frame state.
+    for f in list(snapshots)[::-max(1,len(snapshots)//20)]:
+        scene.frame_set(f)
+        rig = next(r for r in rigs if not r.hide_render)
+        cloth = next(o for o in layers[rig.name] if o.data.materials[0].pass_index==31)
+        v,_,_,_ = evaluated(cloth,bpy.context.evaluated_depsgraph_get())
+        assert np.allclose(v,snapshots[f],atol=2e-5,rtol=0),(f,"seek")
+    baseline = {}
+    for row in rows:
+        ref = baseline.setdefault(row["side"],row["joint_area"])
+        row["area_change"] = {k:(v/ref[k]-1) if ref[k] else None
+                              for k,v in row["joint_area"].items()}
+        if any(v is not None and abs(v)>.1 for v in row["area_change"].values()):
+            row["area_review"] = True
+    report = dict(blender=bpy.app.version_string,frames=rows,
+                  geometry_flags=sorted(set(flags)),
+                  seek_frames=len(list(snapshots)[::-max(1,len(snapshots)//20)]))
+    args.blend.with_name("qa.json").write_text(json.dumps(report,indent=2)+"\n")
+    print("Adam QA: visible frames",len(rows),"geometry flags",len(set(flags)))
+    if args.strict:
+        assert not flags,sorted(set(flags))
+
+
+if __name__=="__main__":
+    main()
