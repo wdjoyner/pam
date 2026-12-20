@@ -992,3 +992,11 @@ wrists come together and only get tighter; the tumble lands the one who
 hugs on his back with the other on top, hands on their marks; the hoist
 keeps the man held overhead flat and above the lifter's head, both
 moving together.
+
+### Adam seat prototype (Milestone 10d)
+
+Run `python3 tests/test_adam_seat.py -v` (NumPy; Blender executable or bpy
+for saved-file integration). The probe records actual mesh overlaps,
+contact gaps, projection and area changes. Use `--strict` on
+`blender_adam_probe.py` to fail on flagged geometry. See
+[the report](../library/blender/adam/REPORT.md) for commands and limitations.
