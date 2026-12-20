@@ -141,7 +141,9 @@ Add `--eevee` after `--render` for EEVEE. Otherwise the study uses
 Cycles CPU. Omit `--render` for geometry and tests alone. Each look gets
 its own blend, PNGs, v1 eve.manifest.json, build.json (inputs and Blender
 version) and import.json (10b diagnostics). The saved-file probe writes
-qa.json and PGM masks. Use separate output directories for different runs.
+qa.json and PGM masks. Add `-- --stress-render` after the study probe
+script name to save four additional [stress views](eve/stress.jpg).
+The tests also accept an installed bpy module. Use separate output directories for different runs.
 
 Frames 1–4 face right at 0°, 45°, 90°, 120°. Frames 5–8 face left at
 the same bends. Frames 9–10 turn back, 11–12 hide both variants, and
@@ -163,14 +165,17 @@ trace="$out/scene1.trace.json"
 for look in paint fabric; do
   "$BLENDER" -b --factory-startup --python-exit-code 1 \
     -P library/blender/eve/build_eve.py -- "$out/film" --trace "$trace" \
-    --look "$look" --eevee --render
+    --look "$look" --eevee --render --frames 119 120 122 124 125 126 128
   "$BLENDER" -b "$out/film/$look/eve.blend" --python-exit-code 1 \
     -P tests/blender_eve_probe.py -- "$trace"
 done
 ```
 
-The trace option uses 10b with parity settings, including the trace scale
-and held facing. PNG numbers are Blender frames for PAM 119, 120, 122,
+The optional `--frames` list takes zero-based PAM frames. Without it the
+builder picks the first visible trace frame. Hidden selections are skipped.
+An entirely hidden clip still saves a rig. Out-of-range selections give a
+CLI error. The trace option uses 10b with parity settings, including the trace scale
+and held facing. In the example, PNG numbers are Blender frames for PAM 119, 120, 122,
 124, 125, 126 and 128. Compare arm-0241.png (cue) with arm-0251.png
 (scheduled end of reach). The trace probe compares projected bone
 endpoints with Replay on displayed trace frames and checks visibility,

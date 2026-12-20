@@ -15,8 +15,13 @@ from library.blender.human.armature import MATERIALS
 from trace2blender import LIMB_R, limb_taper, PARITY_TOLERANCES
 from trace_replay import Replay
 
+# The module runner passes the blend as the first argument. Also accept
+# the original Blender CLI form with the file already loaded.
+ARGS = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
+if ARGS and ARGS[0].endswith(".blend"):
+    bpy.ops.wm.open_mainfile(filepath=str(Path(ARGS.pop(0)).resolve()))
 OUT = Path(bpy.data.filepath).parent
-CONFIG = json.loads((ROOT/"library/blender/eve/arm.json").read_text())
+CONFIG = json.loads((OUT/"build.json").read_text())["arm"]
 N = CONFIG["sides"]
 SCENE = bpy.context.scene
 
@@ -128,11 +133,50 @@ def probe():
         assert abs(a["pixels"]-b["pixels"]) <= 5
 
 
+def stress():
+    """Pose the reopened study in memory after all playback tests."""
+    from mathutils import Quaternion
+    SCENE.frame_set(1)
+    rig = bpy.data.objects["eve_facing_right"]
+    rig.animation_data_clear()
+    a = rig.pose.bones["rshoulder-relbow"]
+    b = rig.pose.bones["relbow-rwrist"]
+    straight = b.rotation_quaternion.copy()
+    for obj in rig.children:
+        assert all(fc.driver.is_valid and fc.driver.is_simple_expression
+                   for fc in obj.data.shape_keys.animation_data.drivers)
+    cases = [(7.5*i, 1, 1) for i in range(1, 23)]
+    for angle, scale in [(90,.6), (120,.6), (120,.85), (150,.85), (165,1.15)]:
+        cases.extend([(angle, scale, 1), (angle, 1, scale)])
+    for sign in (1, -1):
+        for angle, up, low in cases:
+            b.rotation_quaternion = straight @ Quaternion((0,0,1), -sign*math.radians(angle))
+            a.scale.y, b.scale.y = up, low
+            bpy.context.view_layer.update()
+            assert (a.tail-b.head).length < 1e-5
+            if angle == 52.5:
+                for obj in rig.children:
+                    keys = obj.data.shape_keys.key_blocks
+                    for k in (45,60):
+                        assert abs(keys[f"Bend {sign*k:+d}"].value-.5) < .001
+            graph = bpy.context.evaluated_depsgraph_get()
+            skin, cloth = [BVHTree.FromObject(o, graph) for o in rig.children]
+            assert not skin.overlap(cloth), (sign*angle, up, low)
+            if sign == 1 and (angle,up,low) in (
+                    (90,1,.6), (120,.85,1), (150,1,1), (165,1,1)):
+                for obj in rig.children:
+                    geometry(obj)
+                if "--stress-render" in ARGS:
+                    SCENE.render.filepath = str(OUT/f"stress-{int(angle)}.png")
+                    bpy.ops.render.render(write_still=True)
+    print("Stress poses passed", 2*len(cases))
+
+
 def check_trace():
     """Check each shown mesh pair in a saved trace replay, in world units."""
     stats = json.loads((OUT/"import.json").read_text())
     actor, = stats
-    replay = Replay(json.loads(Path(sys.argv[sys.argv.index("--")+1]).read_text()))
+    replay = Replay(json.loads(Path(ARGS[0]).read_text()))
     worst = 0
     failures = []
     shown = 0
@@ -172,5 +216,6 @@ def check_trace():
 if __name__ == "__main__":
     if json.loads((OUT/"build.json").read_text())["source"] == "study":
         probe()
+        stress()
     else:
         check_trace()

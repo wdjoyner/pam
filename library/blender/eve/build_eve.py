@@ -80,7 +80,7 @@ def studio(scene, engine):
     scene.cycles.samples = 48
     scene.cycles.use_denoising = False
     scene.cycles.seed = 10
-    scene.world = bpy.data.worlds.new("Soft grey")
+    scene.world = bpy.data.worlds.new("Soft gray")
     scene.world.color = (.34, .38, .43)
     bpy.ops.object.camera_add(location=(0,-6,0), rotation=(math.pi/2,0,0))
     cam = scene.camera = bpy.context.object
@@ -113,26 +113,47 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--look", choices=["paint", "fabric"], default="paint")
     parser.add_argument("--trace", type=Path)
+    parser.add_argument("--frames", type=int, nargs="+", metavar="PAM_FRAME",
+                        help="Zero-based trace frames (default: first visible)")
     parser.add_argument("--actor", default="eve")
     parser.add_argument("--render", action="store_true")
     parser.add_argument("--eevee", action="store_true")
     args = parser.parse_args(sys.argv[sys.argv.index("--")+1:])
+    if args.frames and not args.trace:
+        parser.error("--frames requires --trace")
     if not bpy.app.background:
         raise RuntimeError("Background mode required")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.fps = 30
     data = build_human.load_asset("eve")
-    config = json.loads((HERE/"arm.json").read_text())
+    config = json.loads((HERE/"eve.json").read_text())["arm"]
     if args.trace:
         trace = replay.load_trace(str(args.trace))
         opt = replay.Options()
         replay.set_parity(opt)
         opt.armatures = args.actor+"=eve"
         data["variants"] = {side: f"{args.actor}_facing_{side}" for side in data["variants"]}
-        scene.frame_end = round(trace["duration"]*30)
+        scene.frame_end = max(1, round(trace["duration"]*30))
         stats = replay.build_armatures(bpy, scene, trace, replay.load_rates(trace), opt)
-        frames = [1+2*f for f in (119,120,122,124,125,126,128)]
+        from trace_replay import Replay
+        reader = Replay(trace)
+        if args.frames is None:
+            first = next((f for f in range(reader.frames)
+                          if reader.figure_opacity(args.actor, f) > .01), None)
+            requested = [] if first is None else [first]
+        else:
+            requested = args.frames
+        frames = []
+        for f in requested:
+            if not 0 <= f < reader.frames:
+                parser.error(f"Trace frame {f} outside 0..{reader.frames-1}")
+            if reader.figure_opacity(args.actor, f) <= .01:
+                print(f"Skipping frame {f}: {args.actor} is hidden")
+            else:
+                frames.append(round(replay.frame_of(f/reader.fps, scene.render.fps)))
+        if not frames:
+            print("No visible frames selected. Saving the rig without stills.")
     else:
         stats = study(scene, data)
         frames = list(range(1, 9)) + [13]
@@ -145,7 +166,7 @@ def main():
                  source=args.trace.name if args.trace else "study")
     for name, obj in [("eve.manifest", data), ("import", stats), ("build", build)]:
         (out/(name+".json")).write_text(json.dumps(obj, indent=2, sort_keys=True)+"\n")
-    if args.trace:
+    if args.trace and frames:
         focus(scene, pairs, frames[0])
     else:
         scene.camera.location.z = .12

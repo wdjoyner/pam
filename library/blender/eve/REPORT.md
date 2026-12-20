@@ -2,7 +2,10 @@
 
 **Ready for independent review.** Built against PAM main at 0607ee4
 after the revised #89, #90 and #91 merged. Tested with Blender 4.3.2
-on Linux with Cycles and EEVEE. Blender 4.5 LTS on Apple Silicon remains unverified.
+on Linux with Cycles and EEVEE. Claude reproduced the original results on
+Linux with bpy 4.5.18 LTS. The revisions below were tested with the
+Blender 4.3.2 executable. Apple Silicon and the new bpy runner remain
+unverified here.
 [Commands and frame guide](../README.md#eves-right-arm-and-sleeve-milestone-10c)
 
 ![Two finishes on the same four elbow bends and a scaled pointing pose](review.jpg)
@@ -20,23 +23,42 @@ The fabric still needs a shimmer check in motion.
 
 ## How it works
 
-The 10a manifest stays unchanged for Eve. arm.json supplies the mesh
-profiles, palette and skinning parameters separately. Each ring has 32
+The 10a manifest stays unchanged for Eve. The arm block of eve.json
+supplies the mesh profiles, palette and skinning parameters. Each ring has 32
 vertices. The two layers share a smooth transition between normalized
 upper-arm and forearm weights. Linear blend skinning uses no Preserve
 Volume. The model uses a narrow depth offset of ±0.009 for near and far
 roles, respectively toward and away from the camera. Both variants keep
 the right wrist and use outward winding in their own bone frames.
 
-The corrective fits concentric sections along a rounded bend. A tighter
-turn on the outside keeps the elbow tip. A shallow swell fades along
-the shaft. Inverting the weighted rotations gives each key in bind space.
-Local Z rotation drives signed keys at 15° intervals, including the
-small standing_side rest angle. The straight shape is the basis.
-Corrections saturate at ±120° and assume unit bone stretch. Replay still
-uses 10b's actual stretch, facing, scale and joint positions. Extreme
-stretch and deeper folds need further testing. No depth reconstruction
-or edits to the rigid path, importer, choreography or timing.
+## Revision after Claude's review
+
+![Shortened segments and deep folds in Cycles](stress.jpg)
+
+The initial shape keys stopped at 120° and assumed rest lengths. I
+reproduced hidden intersections, including 59 triangle pairs with the
+upper arm at 0.85 and a 120° bend. The original camera tests missed
+them. The revised probe checks the two surfaces directly in 64 poses
+per look. Both signs pass in 7.5° steps through 165°, with additional
+tests shortening each segment separately to 0.6 at 90° and 120°, 0.85
+at 120° and 150°, and stretching each to 1.15 at 165°. At 52.5° it
+also checks equal influence from the neighboring keys. All drivers
+passed Blender's simple-expression and validity checks.
+
+Each ring uses the inverse of the weighted planar transforms, including
+longitudinal stretch. The inner turn radius shrinks to stay within
+the available length. The outer bulge holds the elbow tip. Local Z bend
+and both local Y scales interpolate the samples. The grid gets finer
+near a full fold. The original joint positions, 10b mapping and
+linear blend modifier stay in place. The central rings share equal
+weights to stabilize the inverse near a fold.
+
+Tradeoffs include a larger study file (about 42 MiB) and visibly narrow
+sections at 165°. These are planar compromises for director review.
+The tests cover specific samples. They do not certify every intermediate
+pose or angles above 165°. Revisit the single-axis driver in 10d.
+Claude's five turn assertions passed when run directly against the
+Blender probe output here (pytest unavailable).
 
 ## Saved-file results
 
@@ -76,7 +98,7 @@ frames and three hold frames. PAM 125 (251) is a candidate for inspection.
 No recorded Scene 1 trace was available here and Manim was unavailable
 to regenerate it. The final column uses PAM's point_up30 at the cast
 scale. The clearest film extension, whole-body
-occlusion, other sleeve, lettered turn marker and room comparison remain
+occlusion, other sleeve and room comparison remain
 for production review. Out-of-plane reconstruction belongs to 10d.
 
 Implementation by ChatGPT. Claude owns 10b and independent review.

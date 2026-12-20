@@ -50,10 +50,13 @@ def loft(rig, chain, profile, config, name, material, cuff=None, offset=0):
                            for (x,y),(xx,yy) in zip(row[2], following[2])]
                 fine.append((d,w,samples))
     rows = fine + [rows[-1]]
+    # A shared half-weight band avoids ill-conditioned, nearly cancelling
+    # unequal transforms near the pivot at deep bends with unequal scales.
+    rows = [(d, .5 if .25 < w < .75 else w, samples) for d,w,samples in rows]
 
-    def coordinates(angle):
+    def coordinates(angle, up=1., low=1.):
         return correctives.bind_rings(rows, pivot, upper/abs(upper),
-                                      lower/abs(lower), config["bend_radius"], angle)
+                                      lower/abs(lower), config["bend_radius"], angle, up, low)
 
     faces = []
     for i in range(len(rows)-1):
