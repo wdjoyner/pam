@@ -252,3 +252,16 @@ endpoints with Replay on displayed trace frames and checks visibility,
 depth and skin/cloth intersections across the animation. Use
 `--actor small` with tests/golden/gesture_point.trace.json for the
 standalone regression case. The default actor is eve.
+
+## Adam's seated hip, knee and trousers (Milestone 10d)
+
+[Measured results, reproduction commands and open issues](adam/REPORT.md).
+The separate `adam/build_adam.py` study uses the existing trace armatures,
+with optional `--lift`, and a connected trouser shell with enclosed legs.
+The spatial bake adds keys to meet a per-vertex tolerance, warns at the
+96-key safety limit if the error remains too large, and requires a rebuild
+after changing the trace. Both looks and both facing variants are supported
+by the study. The default renderer and strict parity path are unchanged.
+Review [finishes](adam/review.jpg), [stress poses](adam/stress.jpg) and
+[Scene 1](adam/chair.jpg). Both production mappings passed strict checks.
+The lifted golden walk still drives a shin through the chair on four frames.
