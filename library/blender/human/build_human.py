@@ -16,6 +16,7 @@ def load_asset(character):
     config = json.loads(path.read_text(encoding="utf8"))
     if config["character"] != character:
         raise ValueError(f"Character mismatch in {path}")
+    config.pop("arm", None)  # Mesh parameters stay outside the v1 skeleton manifest.
     return armature.manifest(**config)
 
 
