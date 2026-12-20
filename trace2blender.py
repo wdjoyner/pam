@@ -77,8 +77,11 @@ Options:
                        --parity) lift a limb PAM draws foreshortened out
                        of the picture plane, so its bones keep their
                        length: a seated front view's thighs come toward
-                       the camera.  Every joint still projects onto its
-                       traced position.  Directions come from a table by
+                       the camera.  Every joint keeps its x and z, so it
+                       still projects onto its traced position under a
+                       level camera (--tilt 0); under the default tilted
+                       camera it is drawn depth * sin(tilt) off (the
+                       build says how much).  Directions come from a table by
                        view and limb, which a character's JSON may
                        change ("lift"; library/blender/README.md).
     --lift-band A,B    a limb bone drawn at A or more of its length
@@ -7245,40 +7248,70 @@ def build_armatures(bpy, sc, T, rates, opt):
             X[:, ri] = mid + (X[:, ri] - mid) * opt.hips
         return X
 
-    return importer.add_armatures(bpy, sc, T, opt, names, sample,
-                                  key_visibility, _fcurve, write_fcurve,
-                                  rates, lift_obstacles(T, opt))
+    stats = importer.add_armatures(bpy, sc, T, opt, names, sample,
+                                   key_visibility, _fcurve, write_fcurve,
+                                   rates, lift_obstacles(T, opt))
+    note_tilt(stats, opt, T)
+    return stats
+
+
+def note_tilt(stats, opt, T):
+    """(Milestone 10d) A lifted joint keeps its world x and z, so it
+    projects onto its traced position under a level camera (--tilt 0,
+    or --look flat).  The default camera looks down by --tilt degrees
+    in wide shots (tilt_for_width), and under it anything off the
+    plane y = 0 is drawn depth * sin(tilt) up or down the screen: the
+    lifted joints too.  Record the most that can be, for each person,
+    as lift["screen_shift"] (scene units, at the full tilt), and say
+    so once."""
+    tilt = 0.0 if opt.look == "flat" else math.radians(opt.tilt)
+    worst = 0.0
+    for st in stats.values():
+        lift = st.get("lift")
+        if not lift:
+            continue
+        deep = max(abs(lift["depth"][0]), abs(lift["depth"][1]))
+        lift["screen_shift"] = round(deep * math.sin(abs(tilt)), 4)
+        worst = max(worst, lift["screen_shift"])
+    if worst > 0:
+        c0 = T.get("camera_initial") or (T["camera"][0]["from"]
+                                         if T.get("camera") else None)
+        width = c0["width"] if isinstance(c0, dict) else \
+            (c0[2] if c0 else T["frame"]["width"])
+        print(f"NOTE: --lift with the camera tilted {opt.tilt:g} degrees: a "
+              f"lifted joint is drawn up to {worst:.3f} units "
+              f"({worst * opt.res[0] / width:.1f} pixels at the opening "
+              f"shot's framing) from its traced position in wide shots. "
+              f"Build with --tilt 0 for an exact projection.")
 
 
 def lift_obstacles(T, opt):
     """(Milestone 10d) What a lifted limb is checked against
     (importer.lift_report): the rigid figure's limb radius and chest
     slab, and the chairs, desks and tables of the trace as boxes, each
-    where the trace has it on that frame and as deep as this builder
-    makes it (CHAIR_Y and CHAIR_D, FURN_Y and FURN_D).  None without
-    --lift."""
+    where this builder puts it: across and up where the trace has it on
+    that frame, raised or lowered onto the floor as the builder does it
+    (PropPlan.dz), and as deep as the builder makes it (PropPlan.depth
+    and dsize).  None without --lift."""
     if not opt.lift:
         return None
     import trace_replay
     R = trace_replay.Replay(T)
     fps_t = float(T.get("fps", 15))
-    recs = []
-    for rec in R.prop_objects():
-        kind = prop_kind(rec)
-        if kind in ("desk", "table"):
-            recs.append((rec, FURN_Y, FURN_D))
-        elif kind == "chair":
-            recs.append((rec, CHAIR_Y, CHAIR_D))
+    plans = [p for p in make_prop_plans(T)
+             if p.kind in ("desk", "table", "chair")]
 
     def boxes(b):
         f = int(math.floor((b - 1) * fps_t / opt.fps + 1e-6))
         out = []
-        for rec, y, d in recs:
-            p = R.prop(rec, f)
+        for plan in plans:
+            p = R.prop(plan.rec, f)
             if not p["visible"] or not p["box"]:
                 continue
             cx, cz, w, h = p["box"][:4]
-            out.append((str(rec.get("name") or rec.get("id")),
+            cz += plan.dz
+            y, d = plan.depth, plan.dsize
+            out.append((str(plan.rec.get("name") or plan.rec.get("id")),
                         (cx - w / 2, y - d / 2, cz - h / 2),
                         (cx + w / 2, y + d / 2, cz + h / 2)))
         return out

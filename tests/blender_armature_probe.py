@@ -9,7 +9,9 @@ the order given, so out-of-order frames test direct seeks; default:
 every frame): whether it is shown, its object scale, and every deforming
 bone's world head and tail and its z axis, and (Milestone 10d) the
 rotation its channels hold as XYZ Euler angles ("rot": what a driver
-reads as the bone's local rotation) and its y scale ("sy").  The hidden variant is read
+reads as the bone's local rotation), its y scale ("sy") and, when the
+scene has a camera, where that camera draws the bone's tail ("screen":
+x and y as fractions of the frame, as the camera stands on that frame).  The hidden variant is read
 too: its visibility keys are muted first, so the depsgraph evaluates
 both variants on every frame; "shown" is what the keys said.
 """
@@ -54,12 +56,18 @@ def main(argv):
                 if pb.name == "root":
                     continue
                 z = (mw.to_3x3() @ pb.matrix.to_3x3()).col[2].normalized()
+                screen = None
+                if sc.camera is not None:
+                    from bpy_extras.object_utils import world_to_camera_view
+                    screen = list(world_to_camera_view(
+                        sc, sc.camera, mw @ pb.tail))[:2]
                 bones[pb.name] = {"head": list(mw @ pb.head),
                                   "tail": list(mw @ pb.tail),
                                   "z": list(z),
                                   "rot": list(pb.rotation_quaternion
                                               .to_euler("XYZ")),
-                                  "sy": pb.scale.y}
+                                  "sy": pb.scale.y,
+                                  "screen": screen}
             row["rigs"][o.name] = {"figure": o["pam_figure"],
                                    "facing": o["pam_facing"],
                                    "shown": not bool(hidden > 0.5),

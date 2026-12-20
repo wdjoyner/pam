@@ -39,8 +39,9 @@ LIFT_TABLE = {                  # the default direction, by view and limb
              "arm_far": AWAY, "leg_far": AWAY},
 }
 LIFT_WORDS = {"camera": CAMERA, "away": AWAY, "off": 0}
-HINGE_REF = np.array([0.1, 1.0, 0.0]) / math.hypot(0.1, 1.0)
-HINGE_FROM, HINGE_FULL = math.radians(2.0), math.radians(15.0)
+HINGE_FROM, HINGE_FULL = math.radians(10.0), math.radians(35.0)
+HINGE_BAND = 0.25               # |hinge . y| below which the hinge has
+                                # no side to be on (see limb_rolls)
 
 
 def scale_of(row):
@@ -268,6 +269,11 @@ def lift(P, bones, s, facing="right", view="side", table=None,
     return P3, depths
 
 
+def _step(u):
+    u = min(1.0, max(0.0, u))
+    return u * u * (3.0 - 2.0 * u)
+
+
 def limb_rolls(P3):
     """{bone: direction for its z axis} for the limb bones of joints P3.
 
@@ -277,12 +283,22 @@ def limb_rolls(P3):
     the plane the two bones span.  In the picture plane the hinge is
     world +y or -y, so taking the hinge on the +y side gives 2.4's roll
     exactly, with the bend signed as before.  A lifted limb keeps the
-    rule: z along the hinge, on the side of HINGE_REF (world +y, tipped
-    a little toward +x so a hinge lying in the x, z plane, as in a
-    seated front view, has a side too).  A nearly straight limb has no
-    hinge; from HINGE_FULL down to HINGE_FROM of bend the direction
-    goes over smoothly to 2.4's (toward +y), which bone_poses also uses
-    for a bone that gets no direction here."""
+    rule: z along the hinge, on the +y side.
+
+    Two places have no such direction, and there the roll goes over
+    smoothly to 2.4's (toward +y, which bone_poses also uses for a bone
+    that gets no direction here), so that it never jumps:
+
+    * a nearly straight limb has no hinge: full hinge from HINGE_FULL
+      of bend, none below HINGE_FROM;
+    * a hinge lying in the x, z plane is on neither side of it, and the
+      side it is given flips as it passes through (a lifted arm whose
+      drawn bend changes sign): full hinge while |hinge . y| is
+      HINGE_BAND or more, none at 0.
+
+    Between those the lower bone's turn is not about z alone.  The
+    direction is a function of the joints, so a direct seek gives what
+    playback gives."""
     out = {}
     for _, _, (a, b, c) in limb_chains():
         b1, b2 = P3[b] - P3[a], P3[c] - P3[b]
@@ -295,18 +311,18 @@ def limb_rolls(P3):
         if bend <= HINGE_FROM or nh < 1e-12:
             continue
         h = h / nh
-        if h @ HINGE_REF < 0:
+        side = float(h @ WORLD_Y)
+        if side < 0:
             h = -h
-        u = min(1.0, (bend - HINGE_FROM) / (HINGE_FULL - HINGE_FROM))
-        w = u * u * (3.0 - 2.0 * u)
+        w = _step((bend - HINGE_FROM) / (HINGE_FULL - HINGE_FROM)) * \
+            _step(abs(side) / HINGE_BAND)
+        if w <= 0.0:
+            continue
         for (p, q), d in (((a, b), b1 / n1), ((b, c), b2 / n2)):
             plain = WORLD_Y - (WORLD_Y @ d) * d
             n = np.linalg.norm(plain)
             z = h if (w >= 1.0 or n < 1e-4) else w * h + (1 - w) * plain / n
-            if np.linalg.norm(z) > 1e-3:
-                out[p + "-" + q] = z
-            else:
-                out[p + "-" + q] = h
+            out[p + "-" + q] = z if np.linalg.norm(z) > 1e-3 else h
     return out
 
 

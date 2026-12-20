@@ -257,8 +257,8 @@ def lift_report(X, S, joints, bones, frames, face, views, table, band,
         count += 1
         for k, dy in depths.items():
             n, worst = per.get(k, (0, 0.0))
-            per[k] = (n + 1, dy if abs(dy) > abs(worst) else worst)
-        ys = [p[1] for p in P3.values()]
+            per[k] = (n + 1, float(dy) if abs(dy) > abs(worst) else worst)
+        ys = [float(p[1]) for p in P3.values()]
         lo, hi = min(lo, min(ys)), max(hi, max(ys))
         if obstacles:
             torso = pose.torso_box(P, S[i], obstacles["chest_depth"],
@@ -269,7 +269,7 @@ def lift_report(X, S, joints, bones, frames, face, views, table, band,
                 added.append((int(frames[i]), bone, what))
     return {"band": list(band), "frames": count,
             "bones": {k: (n, round(d, 4)) for k, (n, d) in sorted(per.items())},
-            "depth": [round(lo, 4), round(hi, 4)],
+            "depth": [round(float(lo), 4), round(float(hi), 4)],
             "added": added[:5], "added_count": len(added)}
 
 
