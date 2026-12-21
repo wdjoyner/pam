@@ -277,7 +277,7 @@ reports and exits 0; `--strict` exits 1 when a check fails.
 | `held` (needs `--trace`) | a limb held on a prop is not where the builder's rule puts it (below) |
 | `seeks` | a frame read again out of order gives other vertices |
 | `mesh_edit` | a mesh's own data changed during the pass |
-| `leaks` | from the camera, skin is seen before a garment that lies behind it |
+| `leaks` | from the camera, skin is seen before the garment that covers it (one weighted to a bone in common) and lies behind it |
 | `layers`, `self` | skin and garment surfaces cross; a mesh crosses itself |
 | `envelope` | a vertex reaches more than 0.25 s in depth beyond the bones it is weighted to (each limb has its own envelope, plan 2.7) |
 | `obstacles` | a mesh crosses a chair, desk or table, or another figure's mesh |
