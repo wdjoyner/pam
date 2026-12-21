@@ -65,7 +65,10 @@ def loft(rig, chain, profile, config, name, material, cuff=None, offset=0):
             p, q = i*n+j, i*n+(j+1)%n
             faces.append((p, p+n, q+n, q))
     faces.append(tuple(range(n)))
-    if cuff is None:
+    # The full-length cuff terminates inside the rigid hand. Keep its
+    # cap and shoulder in the ray tests, including straight down the arm.
+    closed = config.get("closed_cuff", False)
+    if cuff is None or closed:
         faces.append(tuple(reversed(range((len(rows)-1)*n, len(rows)*n))))
     mesh = bpy.data.meshes.new(rig.name+"_"+name)
     mesh.from_pydata(list(coordinates(0)), [], faces)
@@ -77,7 +80,7 @@ def loft(rig, chain, profile, config, name, material, cuff=None, offset=0):
     if cuff:
         mesh.materials.append(cuff)
     groups = [obj.vertex_groups.new(name=k) for k in (proximal, distal)]
-    if cuff:
+    if cuff and not closed:
         seam = obj.vertex_groups.new(name="qa_exclude_collar_seam")
         hem = obj.vertex_groups.new(name="qa_exclude_cuff")
     start = config.get("cuff_start", 0.)
@@ -87,9 +90,9 @@ def loft(rig, chain, profile, config, name, material, cuff=None, offset=0):
         for group, w in zip(groups, (1-weight, weight)):
             if w > 0:
                 group.add(ids, w, "REPLACE")
-        if cuff and i <= 2:
+        if cuff and not closed and i <= 2:
             seam.add(ids, 1, "REPLACE")
-        if cuff and i >= len(rows)-3:
+        if cuff and not closed and i >= len(rows)-3:
             hem.add(ids, 1, "REPLACE")
         if i < len(rows)-1:
             for j in ids:
@@ -97,6 +100,8 @@ def loft(rig, chain, profile, config, name, material, cuff=None, offset=0):
                 face.use_smooth = True
                 if cuff and d >= cuff_distance-1e-6:
                     face.material_index = 1
+    if cuff and closed:
+        mesh.polygons[-1].material_index = 1
     mod = obj.modifiers.new("Linear blend", "ARMATURE")
     mod.object = rig
     mod.use_deform_preserve_volume = False

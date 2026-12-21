@@ -33,6 +33,7 @@ def measure(scene, frame):
                 hip_z=hip.z, seat_gap=min(supported[:, 2])-hi[2] if len(supported) else None,
                 sole_gap={o.name: vertices(o)[:, 2].min()-floor for o in objects
                           if o.name.endswith(("lshoe", "rshoe")) and not o.hide_render},
+                palm_minus_mouse=list(objects["adam.rwrist.ball"].matrix_world.translation-target),
                 wrist_minus_mouse=list(wrist-target),
                 pointing_wrist=list(objects["eve.rwrist"].matrix_world.translation))
 
@@ -43,3 +44,11 @@ if __name__ == "__main__":
     rows = [measure(bpy.context.scene, f)
             for f in (0, 22, 31, 120, 122, 124, 125, 126, 128, 141, 149, 228, 343)]
     path.with_suffix(".contacts.json").write_text(json.dumps(rows, indent=2)+"\n")
+    for row in rows:
+        for side in "lr":
+            assert abs(row["sole_gap"]["adam."+side+"shoe"]) < .002, row
+        if row["pam"] >= 22:
+            assert 0 <= row["seat_gap"] < .01, row
+        if row["pam"] >= 31:
+            x, _, z = row["wrist_minus_mouse"]
+            assert np.hypot(x, z) < .002, row

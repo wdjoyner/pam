@@ -26,6 +26,13 @@ def check(path):
         trees = [BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices],
                                       [tuple(p.vertices) for p in o.data.polygons])
                  for o in (hair, head)]
+        for label in ("nose", "ear"):
+            feature = bpy.data.objects[head.name+"."+label]
+            assert feature.users_collection == head.users_collection
+            surface = BVHTree.FromPolygons(
+                [feature.matrix_world @ v.co for v in feature.data.vertices],
+                [tuple(p.vertices) for p in feature.data.polygons])
+            assert surface.overlap(trees[1]), feature.name
         count = 0
         for i in range(-19, 20):
             for j in range(-4, 20):

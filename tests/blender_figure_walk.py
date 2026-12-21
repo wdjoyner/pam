@@ -35,6 +35,13 @@ def crossings(path, rigid):
     hits = {}
     for frame in range(761, 1041):
         scene.frame_set(frame)
+        if not rigid:
+            for anchor in scene.objects:
+                if anchor.name.endswith(".face") and any(
+                        c.type == "COPY_LOCATION" and c.target == scene.objects["eve.head"]
+                        for c in anchor.constraints):
+                    assert abs(anchor.matrix_world.translation.y -
+                               scene.objects["eve.head"].matrix_world.translation.y) < .002, frame
         graph = bpy.context.evaluated_depsgraph_get()
         left, right = [[Shape(o, graph) for o in group if not o.hide_render]
                        for group in groups]
@@ -51,3 +58,5 @@ if __name__ == "__main__":
     paint = crossings(out/"paint.blend", False)
     (out/"walk.json").write_text(json.dumps(dict(
         control=control, paint=paint, added=sorted(paint.keys()-control.keys())), indent=2))
+    assert control, "Expected a rigid crossing in the Scene 1 control"
+    assert not paint, sorted(paint)

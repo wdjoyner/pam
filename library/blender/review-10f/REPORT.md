@@ -1,117 +1,54 @@
-# Adam and Eve · Review A
+# Adam and Eve in Pebble Trouble, Scene 1
 
-For David Joyner and Claude. The room and gestures come from Pebble Trouble
-Scene 1. These are EEVEE stills from the full scene with speech bubbles off.
-The monitor remains the film's blank plate for later game footage.
-
-[Matte paint](paint-125.png) · [Fine fabric](fabric-125.png) · [Pointing detail](detail-125.png)
+[Paint](paint-125.png) · [Fabric](fabric-125.png) · [Faces](heads.png) · [Seated](detail-022.png) · [Point](detail-125.png) · [Click](detail-149.png)
 
 ![Scene 1 at the first fully extended point](paint-125.png)
 
-## What to judge
+These EEVEE stills use Blender 4.5.18 LTS and a fresh Manim CE 0.22.1
+recording of [the revised pointing cues](https://github.com/wdjoyner/alg-graph-thry/pull/106)
+at c08f342. Speech bubbles are off. The monitor is a blank plate for game footage.
 
-I would start with paint. The light cuffs separate wrist from sleeve at
-room scale. Compare the fabric sheen at the shoulder and the bend behind
-Adam's knee before choosing. These stills cannot settle fabric shimmer.
+## For David's review
 
-The cue begins at PAM 120. Eve's right wrist travels from (−4.761, −0.603)
-to (−3.623, 1.466) at 124, then (−3.574, 1.555) at 125 and stays there
-through 128. I chose **125**, Blender 251, for the first full extension.
-The gesture reads upward toward the framed graph above Adam. Following the
-index finger does not lead to the monitor. The finger follows the forearm,
-without retargeting the trace.
+At PAM 125 the gesture aims toward the upper left of the screen. Eve's finger
+still overlaps Adam's hair in the level camera view. Moving Eve toward the
+camera separates the figures in depth but leaves that silhouette intact.
+Recording again with target height 2.4 instead of 2.2 produced a byte-identical
+trace. Both select the 15° pointing pose. A distinct intermediate pose or
+different blocking would be needed to open a visible gap.
 
-[End of sit](detail-022.png) · [Click with the floor plane hidden](detail-149.png)
+![Pointing hand and hair](heads.png)
 
-The chair is low. The seat top is at −2.14 and the rendered floor at
-−2.72, a height of 0.58. The traced standing ankle line is −2.60.
-Adam's hips settle at −2.0392. Both soles meet the floor at PAM 22,
-with high knees. The trousers clear the seat by approximately 0.00153.
-When the leg constraint ends, the shins extend through the floor. By 125
-the soles are 0.5272 below it. Eve's soles remain planted at that pose.
-The cutaway shows the length of the legs. It is a diagnostic view and
-changes no joint or prop keys. For a staging revision, compare keeping
-the ankle targets through the hold against raising the entire seated
-pose and refitting the desk reach. Raising just the prop would cut into
-the hips.
+The rounded ears and noses intersect the head surfaces. The smaller hair
+shells cover the scalp on all nine variants in both finishes. The shirts
+meet the heads directly, without the old necks or collars.
 
-At 125, 141 and 149 the right wrist and mouse marker agree in the image
-plane within 0.000002. The socket is 0.60 closer to the camera, and
-the near palm is further forward. This is projected contact only.
-The 10e held check evaluates the importer's contact rule, including
-its deliberate offset from the unconstrained trace.
+The chair remains 0.58 above the floor. The seated trouser gap is about
+0.0015. The visible shins shorten to keep the soles at floor height during
+the sit, preserving the trace. Check the knee and hip silhouette in the
+[click detail](detail-149.png). The wrist aligns with the mouse in projection,
+but sits 0.60 closer to the camera, with the palm about 0.79 closer.
+A tilted shot would expose this gap.
 
-## Asset choices
+## Deformation and verification
 
-Both figures use the same elbow and lower-body mechanisms. The long
-sleeves and both actors' arms retain the 10c bend and stretch drivers.
-Adam's short sleeves end above the blend band and need no elbow keys.
-The 10d spatial bake fits each pair of trousers and enclosed legs to its
-own rig and the actual seats. The maximum posed residual is below 0.0002.
-A bend-only driver cannot see a chair. A full bake of the arms would lose
-interactive elbow correction, so I kept both mechanisms. Each clip needs
-a new trouser bake. The production build is planar. It does not certify
-lifted limbs or severe foreshortening beyond the 10c driver grid.
+Both figures share skinning and garment construction. Adam's seat contact
+uses a lower-body bake. Eve's severely foreshortened right arm uses the
+10d lift and matched skin and sleeve corrections on eight frames. Keeping
+these corrections separate avoids applying chair constraints to arm motion.
 
-The shirt and flared dress are open at the hem and blend across the two
-spine bones. The shirt front clears the raised thigh. The dress follows
-the pelvis without cloth simulation. Sleeve sections are shallower than
-in the isolated study to separate the layers within the depth allowance.
-The face overlays, neck and footwear use the existing rigid animation.
-The palm follows its wrist with a facing-dependent depth offset. Eve's
-index extends as the forearm rises. This pose heuristic can also extend the finger during other gestures. There is no
-authored finger track. The graphic collar remains part of the imported face.
+* Across 1,402 Blender frames of paint, Adam's shoes never penetrated the
+  floor. On Eve's 1,390 visible frames her right arm and sleeve had no self
+  or mutual intersections. Maximum palm tracking error was under 0.00073.
+* Moving Eve toward the camera by up to 1.25 during the walk eliminated
+  body mesh intersections on frames 761–1040. The rigid control had 60
+  affected frames. This comparison excludes faces and rigid accessories.
+* The strict 10e probe with [PR #98](https://github.com/wdjoyner/pam/pull/98)
+  passed 35 paint and 10 fabric frames, including the reported sleeve folds.
+  The paint sample still flags projected area changes on 34 frames for
+  artistic review. The full motion sweep checks fewer properties than 10e.
+* The focused seat, sleeve, turn, armature and lift suites had 37 passes
+  and one known expected failure for lifted sitting. Earlier rigid parity
+  testing found three failures also present on main at c9c33f1.
 
-[Hair close-up](heads.png) · The original hair outlines spanned the curved
-head with flat triangles, letting scalp show through. Fitted hair meshes
-now follow the head ellipsoid, with a short cut for Adam and a longer bob
-for Eve. Each face expression carries its own hair inside the same animated
-collection. On both saved looks the hair was in front of the scalp on all
-91 crown and temple rays per face across nine expression and facing variants.
-
-The C2 clothes are removed only in the full
-figure copy after saving the rigid control.
-
-## Checks for Claude
-
-PAM c9c33f1, film wdjoyner/alg-graph-thry 8c556de, Linux, Manim 0.22.1,
-bpy 4.5.18 LTS. The regenerated 46.7 s trace matched the SHA-256 in
-[Adam's report](../adam/REPORT.md). The WAVs were absent. Both 1280×720
-renders use the same level camera, lighting, frame and blank screen, with
-16 EEVEE samples. [Reproduction commands](../README.md#full-adam-and-eve-for-review-a-milestone-10f).
-
-**10e strict fails.** Paint was sampled on 22 of 1,402 Blender frames.
-The 5 fabric samples (45, 251, 299, 851, 1006) agree with paint apart
-from the area changes normalized to the respective sample sets.
-
-* The full camera check flags 18 paint frames and 4 fabric frames.
-  A bare arm in front of a shirt can trigger this test. Repeating the
-  same camera rays for each arm with its own sleeve and the legs with
-  their trousers returned zero on all 22 paint samples. That does not
-  rule out defects on unsampled frames. No sampled skin–cloth triangle
-  crossings, self-crossings, chair or desk hits. No seam groups added
-  beyond the existing sleeve margins.
-* The other failure is Adam crossing Eve at Blender 851. In a separate
-  check of all 280 Blender frames in the desk walk, the rigid bodies
-  intersect on 838–897 and the skinned bodies on 838–886, inclusive.
-  No added crossing frames. This compares body meshes, omitting face
-  overlays, footwear, hands and rigid clothing curves. It does not
-  establish the correct character drawing order. Both rigs occupy y=0.
-* Materials, visibility, weighted depth, seeks, mesh stability, joints
-  and held checks passed on the samples. Worst unconstrained error
-  0.0005762 against 0.002, depth 0.24765 against 0.25. Normalized linear
-  weights passed on all four variants. Area flags affect 21 paint
-  samples, 20 after comparison with rigid coverage. Worst changes in
-  magnitude are 39.8% and 30.3%. Review the compressed seated silhouette.
-* The 10a–10e regression selection gave 48 passes, one schema skip and
-  the known lifted large sit xfail. Repeating the armature module with
-  jsonschema installed passed all four. All eight mouth tests passed.
-* The six-scene rigid parity suite gave 67 passes and three failures.
-  The no-locomotion assertion sees a run for shepard in Scene 3.
-  Default-mode head errors are 0.04132 at Scene 3 frame 220 and 0.04482
-  at Scene 6 frame 531. Fresh builds from a clean archive of c9c33f1
-  with the same traces reproduced the run and both head positions.
-  No importer, trace, choreography, golden data or existing tests changed.
-
-This is a still review. Motion, compositing, Apple Silicon and artistic
-acceptance remain open.
+[Build and test instructions](../README.md#full-adam-and-eve-for-review-a-milestone-10f)

@@ -1,4 +1,4 @@
-"""Supplement the production view with level closeups and a floor cutaway."""
+"""Supplement the production view with level closeups of the corrected staging."""
 from pathlib import Path
 import sys
 
@@ -24,8 +24,6 @@ def closeups(out):
     scene.render.resolution_x = scene.render.resolution_y = 960
     for frame in (22, 125, 149):
         scene.frame_set(1 + 2*frame)
-        if frame == 149:
-            scene.objects["Floor"].hide_render = True
         scene.render.filepath = str(out / f"detail-{frame:03}.png")
         bpy.ops.render.render(write_still=True)
 

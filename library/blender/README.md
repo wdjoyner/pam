@@ -331,7 +331,7 @@ The lifted golden walk still drives a shin through the chair on four frames.
 
 Use separate Python environments for Manim CE 0.22.1 and bpy 4.5.18 LTS
 (Python 3.11, NumPy 1.26). Set M and B to the respective interpreters.
-Start in the PAM checkout. The film checkout is a sibling.
+Start in the PAM checkout. Use sibling alg-graph-thry at c08f342 (film PR #106). The strict check below uses the covering-garment rule from PAM PR #98 in a separate worktree.
 
 ```sh
 root="$PWD"
@@ -343,26 +343,22 @@ trace="$out/scene1.trace.json"
     "$M" "$root/pam_trace.py" "$trace")
 "$B" library/blender/build_figures.py "$trace" "$out" --frames 125
 "$B" library/blender/review_figures.py "$out"
-"$B" tests/blender_figure_hair.py "$out/paint.blend"
-"$B" tests/blender_figure_hair.py "$out/fabric.blend"
-"$B" tests/blender_figure_contacts.py "$out/paint.blend"
-"$B" tests/blender_figure_walk.py "$out"
-frames=1,25,45,63,241,245,249,251,257,283,299,457,687,769,807,810,851,945,1005,1006,1033,1401
-"$B" tests/blender_skin_probe.py "$out/paint.blend" --trace "$trace" \
-    --frames "$frames" --out "$out/probe" --masks
-"$B" tests/blender_figure_layers.py "$out/paint.blend" "$out/probe/skin_probe.json"
+git fetch origin pull/98/head
+git worktree add --detach ../probe98 81fe271
+frames=1,45,63,241,249,251,257,283,299,341,342,343,344,345,457,458,459,460,461,462,687,703,810,838,851,886,945,1005,1006,1122,1123,1124,1148,1149,1401
+probe="$root/../probe98/tests/blender_skin_probe.py"
+"$B" "$probe" "$out/paint.blend" --trace "$trace" --frames "$frames" --out "$out/probe" --strict
+"$B" "$probe" "$out/fabric.blend" --trace "$trace" --frames 45,251,299,342,343,460,851,1006,1122,1123 --out "$out/fabric-probe" --strict
+PAM_FIGURES_DIR="$out" "$B" -m pytest -q tests/test_full_figures.py
 ```
 
 The builder takes zero-based PAM frames. The probe takes one-based Blender
-frames. Append `--strict` to the skin probe for a failing exit status on
-any detected problem. Omit `--frames` from that probe for an exhaustive run.
-The extra layer check repeats the camera test by arm and trouser pair and
-also checks weights. It leaves the original report untouched.
+frames. Omit its frame list for an exhaustive run. Skip worktree creation if
+already present. The pre-98 probe can flag bare forearms in front of shirts.
 
-This is an opt-in, planar build for Scene 1. It needs both named actors,
-their C2 outfits and the existing PAM wrist, shoe and face objects. It saves
-the rigid control, two rest manifests, the lower-body bake and its residuals,
-and complete paint and fabric files. Rebuild from the trace after timing or
-pose changes. Each wardrobe.json body row gives rest height, half-width and
-half-depth in unscaled units. Negative cuff stations run along the upper arm.
-The closeups use a second camera. Only detail-149 hides the floor plane.
+This opt-in build expects both named actors, C2 outfits and PAM wrist,
+shoe and face objects. It saves a rigid control, two rest manifests, the
+lower-body bake and residuals, and paint and fabric files. Each wardrobe.json
+body row gives rest height, half-width and half-depth in unscaled units.
+Negative cuff stations run along the upper arm. Review the depth keys in
+human/staging.py after any timing change and rebuild from the new trace.

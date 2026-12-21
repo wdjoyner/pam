@@ -1,4 +1,4 @@
-"""Opt-in complete planar figures for a PAM trace (Blender 4.5 bpy)."""
+"""Opt-in complete figures for Pebble Trouble Scene 1 (Blender 4.5 bpy)."""
 import argparse
 import json
 import math
@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import trace2blender as replay
 from library.blender.adam import build_adam as seat
-from library.blender.human import build_human, hair, materials, skinning
+from library.blender.human import build_human, hair, materials, skinning, staging
 
 
 ARM_DEPTH = .222
@@ -36,12 +36,21 @@ def lower_body(trace, out):
     options.footlock = options.bubbles = False
     replay.build(str(trace), str(out / "control.blend"), options)
     scene = bpy.context.scene
+    # Scene 1 has one level floor. Keep the seat and hip placement intact.
+    floor = scene.objects["Floor"].location.z
+    for side in "lr":
+        shoe = scene.objects[f"adam.{side}shoe"]
+        stop = shoe.constraints.new("LIMIT_LOCATION")
+        stop.use_min_z = True
+        stop.min_z = floor + shoe.dimensions.z/2
     report = {}
     for actor in ("adam", "eve"):
         data = build_human.load_asset(actor)
         (out / f"{actor}.manifest.json").write_text(json.dumps(data, indent=2))
         # The same profile is fitted to each build's own rest skeleton.
         params = config("adam")["seat"]
+        if actor == "adam":
+            params["ankle_floor"] = floor + replay.LIMB_R*.6
         slots = materials.palette(palette(actor), "paint")
         for key, mat in slots.items():
             mat.name = actor + "." + key
@@ -133,14 +142,17 @@ def finish(out, trace):
             rig = bpy.data.objects[f"{actor}_facing_{facing}"]
             print("Dressing", rig.name, flush=True)
             dress(rig, slots, wardrobe)
+    shifts = staging.unfold(bpy.context.scene, replay)
+    staging.walk(bpy.context.scene)
+    staging.fit_lift(bpy.context.scene, shifts, ARM_DEPTH)
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "paint.blend"))
 
 
 def retire_rigid_body(actor):
-    """Keep the importer's keyed face, neck, wrist sockets and footwear."""
+    """Keep the importer's keyed face, wrist sockets and footwear."""
     joints = set(seat.armature.RIG["joints"])
     replace = {"chest"} | {j+".ball" for j in joints
-                           if j not in {"head", "neck", "lwrist", "rwrist"}}
+                           if j not in {"head", "lwrist", "rwrist"}}
     props = tuple(f"prop.{actor}_{k}." for k in
                   ("shirt", "dress", "sleeves", "trousers", "shoes"))
     for obj in list(bpy.context.scene.objects):
@@ -152,15 +164,12 @@ def retire_rigid_body(actor):
         if prefix != actor or obj.type != "MESH":
             continue
         a, sep, b = part.partition("-")
-        if part in replace or (sep and a in joints and b in joints and "head" not in (a, b)):
+        if part in replace or (sep and a in joints and b in joints):
             bpy.data.objects.remove(obj, do_unlink=True)
 
 
 def accessories(actor):
     objects = bpy.data.objects
-    neck = objects[actor+".neck.ball"]
-    neck.scale *= .48
-    neck.material_slots[0].material = bpy.data.materials[actor+".MAT_SKIN"]
     right = objects[actor+"_facing_right"]
     # Rigid hands stay on the original wrist empties. Offset the palm
     # along the view axis with the same depth and facing as the sleeve.
