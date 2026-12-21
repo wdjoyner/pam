@@ -996,6 +996,8 @@ def describe(step, block=None, meta=None) -> dict:
 
     if act in _specs.TIMELINE_LOCOMOTION:
         out["kind"] = "loco"
+        if step.get("gait") == "natural" and (act != "walk_to" or not frames):
+            out["problems"].append("natural gait requires walk_to with positive frames")
         key, sec = _seconds(step, ("rt_per_kf",))
         if key is None:
             key, sec = _seconds(block, ("rt_per_kf",))

@@ -131,10 +131,12 @@ def dress(rig, slots, wardrobe):
 
 def finish(out, trace):
     bpy.ops.wm.open_mainfile(filepath=str(out / "lower.blend"))
-    hair.fit(replay.load_trace(str(trace)), replay)
+    recorded = replay.load_trace(str(trace))
+    hair.fit(recorded, replay)
     for actor in ("adam", "eve"):
         retire_rigid_body(actor)
         accessories(actor)
+        walking_shoes(actor, recorded)
         wardrobe = json.loads((HERE / actor / "wardrobe.json").read_text())
         slots = {m.name.split(".")[1]: m for m in bpy.data.materials
                  if m.name.startswith(actor + ".MAT_")}
@@ -166,6 +168,37 @@ def retire_rigid_body(actor):
         a, sep, b = part.partition("-")
         if part in replace or (sep and a in joints and b in joints):
             bpy.data.objects.remove(obj, do_unlink=True)
+
+
+def walking_shoes(actor, recorded):
+    """Separate the feet in depth like the two trouser legs during a walk.
+
+    The timed player supplies planar ankle tracks with no toe heading.
+    The default ellipsoids share a depth and would pass through one
+    another at mid-swing. Keep the original silhouette and sole height.
+    """
+    scene = bpy.context.scene
+    for event in recorded.get("events", []):
+        if (event.get("action") != "walk_to" or event.get("who") != actor
+                or event.get("params", {}).get("gait") != "natural"):
+            continue
+        ratio = scene.render.fps / recorded["fps"]
+        first = 1 + round(event["frame"]*ratio)
+        last = 1 + round((event["frame"]+event["frames"])*ratio)
+        scene.frame_set(first)
+        right = scene.objects[actor+"_facing_right"]
+        depth = config("adam")["seat"]["leg_depth"] * right.scale.z
+        for side in "lr":
+            shoe = scene.objects[actor+"."+side+"shoe"]
+            near = (side == "r") != right.hide_render
+            for path, value in (("location", -depth if near else depth),
+                                ("scale", .94*depth)):
+                vec = getattr(shoe, path)
+                initial = vec.y
+                for f, y in ((first-1, initial), (first, value),
+                             (last, value), (last+1, initial)):
+                    vec.y = y
+                    shoe.keyframe_insert(path, index=1, frame=f)
 
 
 def accessories(actor):
