@@ -324,3 +324,41 @@ by the study. The default renderer and strict parity path are unchanged.
 Review [finishes](adam/review.jpg), [stress poses](adam/stress.jpg) and
 [Scene 1](adam/chair.jpg). Both production mappings passed strict checks.
 The lifted golden walk still drives a shin through the chair on four frames.
+
+## Full Adam and Eve for Review A (Milestone 10f)
+
+[David's review stills and measurements](review-10f/REPORT.md)
+
+Use separate Python environments for Manim CE 0.22.1 and bpy 4.5.18 LTS
+(Python 3.11, NumPy 1.26). Set M and B to the respective interpreters.
+Start in the PAM checkout. Use sibling alg-graph-thry at c08f342 (film PR #106). The strict check below uses the covering-garment rule from PAM PR #98 in a separate worktree.
+
+```sh
+root="$PWD"
+out="$root/../review-10f"
+film="$root/../alg-graph-thry/games/pebble-trouble/animation/pam"
+mkdir -p "$out"
+trace="$out/scene1.trace.json"
+(cd "$film" && PAM_SCRIPT="$film/scene1.json" PYTHONPATH="$root" \
+    "$M" "$root/pam_trace.py" "$trace")
+"$B" library/blender/build_figures.py "$trace" "$out" --frames 125
+"$B" library/blender/review_figures.py "$out"
+git fetch origin pull/98/head
+git worktree add --detach ../probe98 81fe271
+frames=1,45,63,241,249,251,257,283,299,341,342,343,344,345,457,458,459,460,461,462,687,703,810,838,851,886,945,1005,1006,1122,1123,1124,1148,1149,1401
+probe="$root/../probe98/tests/blender_skin_probe.py"
+"$B" "$probe" "$out/paint.blend" --trace "$trace" --frames "$frames" --out "$out/probe" --strict
+"$B" "$probe" "$out/fabric.blend" --trace "$trace" --frames 45,251,299,342,343,460,851,1006,1122,1123 --out "$out/fabric-probe" --strict
+PAM_FIGURES_DIR="$out" "$B" -m pytest -q tests/test_full_figures.py
+```
+
+The builder takes zero-based PAM frames. The probe takes one-based Blender
+frames. Omit its frame list for an exhaustive run. Skip worktree creation if
+already present. The pre-98 probe can flag bare forearms in front of shirts.
+
+This opt-in build expects both named actors, C2 outfits and PAM wrist,
+shoe and face objects. It saves a rigid control, two rest manifests, the
+lower-body bake and residuals, and paint and fabric files. Each wardrobe.json
+body row gives rest height, half-width and half-depth in unscaled units.
+Negative cuff stations run along the upper arm. Review the depth keys in
+human/staging.py after any timing change and rebuild from the new trace.

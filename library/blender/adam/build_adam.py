@@ -230,6 +230,10 @@ def target(rig, config, V, skin):
     for i in (1,3):
         thigh,shin = [rig.pose.bones[k] for k in BONES[i:i+2]]
         h,k,end = map(np.array,(thigh.head,thigh.tail,shin.tail))
+        # Optional presentation ankle for the full figure. The original
+        # traced bone remains available for replay and endpoint checks.
+        if "ankle_floor" in config:
+            end[2] = max(end[2], (config["ankle_floor"]-rig.location.z)/rig.scale.z)
         u,l = k-h,end-k
         U,L = np.linalg.norm(u),np.linalg.norm(l)
         u,l = u/U,l/L
