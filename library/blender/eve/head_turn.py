@@ -17,7 +17,27 @@ def progress(t):
     )
 
 
-def features(source, mesh, side, u):
+def brow_targets(profile):
+    """Match the projected outline of the incoming left profile.
+
+    The profile strokes use six vertices per ring. Mirroring reverses their
+    vertical order. Match top to top so the stroke keeps its thickness.
+    """
+    mesh = bpy.data.objects[profile.name].data
+    ids = sorted(
+        {i for p in mesh.polygons if p.material_index == 4 for i in p.vertices}
+    )
+    if not ids or len(ids) % 6:
+        raise ValueError("Unexpected Eve eyebrow topology")
+    result = {}
+    for start in range(0, len(ids), 6):
+        ring = ids[start : start + 6]
+        for j, i in enumerate(ring):
+            result[i] = mesh.vertices[ring[(1 - j) % 6]].co.copy()
+    return result
+
+
+def features(source, mesh, side, u, brow):
     """Wrap the profile drawing around the head, keeping the decals legible."""
     th = pi * u
     view = th if side == 1 else pi - th
@@ -40,12 +60,19 @@ def features(source, mesh, side, u):
                 z = 0.09 + (z - 0.09) * (0.8 + 0.2 * vis)
                 if mi == 4:
                     z += 0.012 * u - 0.028 * u * cos(dx * 27)
+                    if side == -1:
+                        # Keep the front view, then settle into the actual
+                        # profile drawing before its visibility key takes over.
+                        blend = ease(2 * u - 1)
+                        # Only reshape the stroke relative to the moving eye.
+                        x += blend * (brow[k].x + 0.046 + 0.265 - center - x)
+                        z += blend * (brow[k].z + 0.057 - z)
                 y = -0.57 - mi * 0.006 if vis > 0.005 else 0
             mesh.vertices[k].co = x, y, z
     mesh.update()
 
 
-def pose(profile, anchor, frame, t, target):
+def pose(profile, anchor, frame, t, target, brow):
     """One held drawing. Share solid meshes, isolate both sets of decals."""
     u = progress(t)
     th = pi * u
@@ -67,7 +94,7 @@ def pose(profile, anchor, frame, t, target):
             parts.objects.link(obj)
             if decal:
                 obj.data = ob.data.copy()
-                features(ob.data, obj.data, side, u)
+                features(ob.data, obj.data, side, u, brow)
                 obj.matrix_world = offset
                 continue
             transform = (
@@ -143,6 +170,7 @@ def bake(scene, trace):
             raise ValueError("Eve's arrival requires both profile overlays")
         target = walk["params"]["x"]
         profile = right.instance_collection
+        brow = brow_targets(left.instance_collection)
         # Keep the original visibility tracks outside this interval.
         anchors = [profile_at(scene, f) for f in range(first, last + 1)]
         switch = anchors.index(left)
@@ -154,7 +182,7 @@ def bake(scene, trace):
             obj.animation_data_clear()
             obj.name = f"eve.turn.{f}.face.shape"
             obj.instance_collection = pose(
-                profile, anchor, f, (f - first) / (last - first), target
+                profile, anchor, f, (f - first) / (last - first), target, brow
             )
             scene.collection.objects.link(obj)
             visible(obj, f - 1, False)

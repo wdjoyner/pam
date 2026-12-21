@@ -12,7 +12,7 @@ sys.path.insert(0, str(HERE.parents[1]))
 import trace2blender as replay
 from library.blender.adam import build_adam as seat
 from library.blender.human import build_human, hair, materials, skinning, staging
-from library.blender.human import head_turn
+from library.blender.eve import head_turn
 
 
 ARM_DEPTH = .222

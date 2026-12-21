@@ -380,4 +380,4 @@ The opposite decal’s duplicate mouth is hidden inside the head.
 The ordinary importer and Manim retain their original profile switch.
 
 [View the saved Blender turn](review-10g/eve-turn.webp) at 30 fps with
-short holds at both ends. This crop precedes the speech composite.
+frames 992–1025, including both handoffs and short endpoint holds. This crop precedes the speech composite.
