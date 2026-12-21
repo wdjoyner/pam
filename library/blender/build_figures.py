@@ -12,6 +12,7 @@ sys.path.insert(0, str(HERE.parents[1]))
 import trace2blender as replay
 from library.blender.adam import build_adam as seat
 from library.blender.human import build_human, hair, materials, skinning, staging
+from library.blender.human import head_turn
 
 
 ARM_DEPTH = .222
@@ -147,6 +148,7 @@ def finish(out, trace):
     shifts = staging.unfold(bpy.context.scene, replay)
     staging.walk(bpy.context.scene)
     staging.fit_lift(bpy.context.scene, shifts, ARM_DEPTH)
+    head_turn.bake(bpy.context.scene, recorded)
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "paint.blend"))
 
 

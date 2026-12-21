@@ -39,3 +39,7 @@ def test_layers(film):
 
 def test_motion(film):
     check("motion", film/"paint.blend")
+
+
+def test_head_turn(film):
+    check("head_turn", film/"paint.blend")
