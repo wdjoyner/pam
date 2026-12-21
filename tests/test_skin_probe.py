@@ -27,7 +27,11 @@ Manim, and is then shown to catch four builds broken on purpose
     pushed out 0.3 (envelope);
   * a limb a contact constraint of the trace holds (a hand on a prop)
     reported apart while the constraint holds, not failed: the builder
-    places it on the prop, off the trace, on purpose.
+    places it on the prop, off the trace, on purpose;
+  * two contacts on one hand that meet on a frame (one released as the
+    next begins: a hand above a mouse, then pressed on it): that frame
+    checked against the second only, which is the one the builder
+    poses the hand from.
 
 Needs Blender: the bpy module, or a blender program on PATH, or BLENDER.
 """
@@ -240,6 +244,54 @@ def test_held_limb_is_checked_against_the_builder(cup, tmp):
     rep, _ = _probe(cup.parent / "adam.blend", tmp / "p_cup2", "--trace",
                     PICK_UP, "--frames", "201,221,237")
     assert "pick_up_large_book_l.reach" not in rep["constrained"]
+
+
+def _back_to_back(tmp):
+    """The pick-up trace with the small figure's hold on the cup cut in
+    two that meet on trace frame 45: on the cup's center to it, on its
+    handle from it (no blend; the hand takes the cup by the handle on
+    the hold's last frame), each with its own sampled piece."""
+    T = json.loads(PICK_UP.read_text())
+    cid = "pick_up_small_cup_s.reach"
+    i = next(k for k, c in enumerate(T["constraints"]) if c["id"] == cid)
+    first = T["constraints"][i]
+    second = dict(first, id="cup_handle", blend=0, f0=45)
+    first.update(point="center", f1=45)
+    T["constraints"].insert(i + 1, second)
+    track = T["tracks"]["small"]
+    k = next(n for n, p in enumerate(track) if p.get("constraint") == cid)
+    piece = track[k]
+    cut = 45 - piece["f0"]
+    fps = T["fps"]
+    rest = dict(piece, constraint="cup_handle", f0=45, t0=round(45 / fps, 4),
+                frames=piece["frames"][cut:])
+    piece.update(f1=45, t1=round(45 / fps, 4), frames=piece["frames"][:cut + 1])
+    track.insert(k + 1, rest)
+    path = tmp / "back_to_back.trace.json"
+    path.write_text(json.dumps(T))
+    return path
+
+
+def test_contacts_that_meet_on_a_frame(tmp):
+    """Adam's hand in Pebble Trouble Scene 1 is held above the mouse,
+    pressed on it for a click and held above it again, each a
+    joint_to_prop constraint released on the frame the next begins.
+    That frame is the last of one and the first of the other; the
+    builder poses the hand from the later sampled piece, and the probe
+    checks it against that constraint alone."""
+    trace = _back_to_back(tmp)
+    _call(ADAM, tmp / "meet", "--trace", trace, "--actor", "small")
+    blend = tmp / "meet" / "paint" / "planar" / "adam.blend"
+    rep, _ = _probe(blend, tmp / "p_meet", "--trace", trace, "--strict")
+    assert rep["passed"]
+    assert set(rep["constrained"]) == {"pick_up_small_cup_s.reach",
+                                       "cup_handle"}
+    held = {frame: list(f.get("constrained") or ())
+            for frame, f in _figs(rep, "small")}
+    assert held[89] == ["pick_up_small_cup_s.reach"]     # trace frame 44
+    assert held[91] == ["cup_handle"]                   # 45: the second only
+    assert held[93] == ["cup_handle"]
+    assert [f for f, ids in held.items() if ids] == list(range(69, 106, 2))
 
 
 def test_catches_a_held_limb_off_its_rule(cup, tmp):

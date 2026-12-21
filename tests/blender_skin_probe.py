@@ -41,7 +41,10 @@ parity
     of the trace holds on a prop is moved by the builder to the prop
     as Blender places it (the "contact.<id>" marker) and its limb is
     solved again, so it stands off the trace on purpose.  From the
-    constraint's first frame to its last, that limb is checked against
+    constraint's first frame to its last (on a frame two constraints on
+    one joint share, the last of one and the first of the next, only
+    the one whose sampled piece is later in the trace, which is the
+    one the builder poses the limb from), that limb is checked against
     the builder's rule, worked out again here from the trace, the
     marker, the prop it is parented to and nothing of the builder's:
     the held joint is at the marker (during the blend in, at its
@@ -371,11 +374,31 @@ def held_contacts(sc, constraints, markers, prop_recs, replay, step):
     return out
 
 
-def held_limbs(contacts, name, tf):
+def held_limbs(contacts, name, tf, track=()):
     """The contacts holding a limb of figure *name* on trace frame
-    *tf*: from the constraint's first frame to its last."""
-    return [v for v in contacts.values()
-            if v[0].get("who") == name and v[0]["f0"] <= tf <= v[0]["f1"]]
+    *tf*: from the constraint's first frame to its last.
+
+    Two constraints on one joint may meet on a frame: the first is
+    released on the frame the second begins (Adam's hand above the
+    mouse, then pressed on it for a click), so that frame is the last
+    of one and the first of the other.  The trace has a sampled piece
+    for each, and its readers (trace2blender.py, trace_replay.py) take
+    them in the order of *track*, so the piece that comes later there
+    poses the limb.  On such a frame only the constraint of that piece
+    holds the limb; the other is not checked."""
+    out = []
+    for v in contacts.values():
+        c = v[0]
+        if c.get("who") != name or not c["f0"] <= tf <= c["f1"]:
+            continue
+        end, last = c["joints"][-1], None
+        for p in track:
+            if p.get("kind") == "sampled" and p["f0"] <= tf <= p["f1"] \
+                    and end in (p.get("joints") or ()):
+                last = p
+        if last is None or last.get("constraint") == c["id"]:
+            out.append(v)
+    return out
 
 
 def held_target(c, tf, marker, root, box, traced_end):
@@ -668,7 +691,8 @@ def main(argv):
                 if tf < replay.frames and \
                         replay.figure_opacity(name, tf) > 0.01:
                     ref = pose.points(replay.joints(name, tf))
-                    limbs = held_limbs(contacts, name, tf)
+                    limbs = held_limbs(contacts, name, tf,
+                                       (T.get("tracks") or {}).get(name) or ())
                     held = {j for c, _, _ in limbs for j in c["joints"][1:]}
                     err = 0.0
                     for k, ends in B.items():
