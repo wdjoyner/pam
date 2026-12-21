@@ -4354,6 +4354,11 @@ class PAMPlayer(MovingCameraScene):
             is_dog = isinstance(mover, DogGraph)
             if is_dog:
                 plan = mover._trot_plan(x, stride=step.get("stride", 0.14))
+            elif sa == "walk_to" and step.get("gait") == "natural":
+                from pam.gait import plan as natural_walk
+                if not info["frames"]:
+                    raise ValueError("natural walk_to needs a duration in frames")
+                plan = list(natural_walk(mover, x, info["frames"]))
             elif sa == "walk_to":
                 plan = mover._walk_plan(x)
             else:

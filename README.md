@@ -1247,6 +1247,23 @@ This is a practical overview. The full action reference belongs in the detailed 
 { "action": "walk_to", "who": "sidel", "to_x": 2.0 }
 ```
 
+For a human in a standing profile on level ground, a timed `parallel`
+block can opt into alternating planted steps. Face the character in the
+direction of travel before the walk.
+
+```json
+{ "action": "parallel", "frames": 97, "do": [
+  { "action": "walk_to", "who": "sidel", "x": 3.0,
+    "at": 0, "frames": 97, "gait": "natural" }
+] }
+```
+
+The right foot leads. Distance and scaled leg length determine the step
+count, targeting about 20° from vertical at contact. A shorter first and
+last step ease the character out of and back into standing. Allow at least
+one frame per step including the closing step, and several per step for
+visible knee bend and arm swing. Omit `gait` for the existing walk.
+
 ```json
 { "action": "run_to", "who": "sidel", "to_x": -4.0 }
 ```
