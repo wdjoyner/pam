@@ -1,0 +1,122 @@
+{
+  "blender": "4.5.18 LTS",
+  "frames_probed": 1402,
+  "seek_samples": 25,
+  "tolerance": 0.002,
+  "passed": true,
+  "failures": {
+    "materials": [],
+    "visibility": [],
+    "joints": [],
+    "held": [],
+    "seeks": [],
+    "mesh_edit": [],
+    "leaks": [],
+    "layers": [],
+    "self": [],
+    "envelope": [],
+    "obstacles": []
+  },
+  "worst": {
+    "joint_error": 0.0005258369864775898,
+    "area_change": 0.8952205882352942,
+    "area_vs_rigid": 0.864866009059735,
+    "envelope": 0.247649997472823,
+    "depth": 1.2857797145843506
+  },
+  "short_of_contact": {
+    "adam_after_drag": 0.035920861507661384
+  },
+  "review_counts": {
+    "area": 1390,
+    "area_vs_rigid": 1369,
+    "short_of_contact": 1
+  },
+  "motion": {
+    "frames": 1402,
+    "eve_frames": 1390,
+    "self_hits": [],
+    "layers": [],
+    "floor": 0.0,
+    "palm": 0.0005260679373564897
+  },
+  "walk_crossings": {
+    "control": 52,
+    "paint": 0,
+    "added": 0
+  },
+  "manim": [
+    {
+      "scene": 1,
+      "frames": 429,
+      "rgba_digest": "6081216165370b39607bf1ebdbf49ee16bda8c2ef3ff13c23b3bcfa3f5bc3c4c",
+      "mp4_differences": [
+        348,
+        349,
+        350,
+        351,
+        352,
+        353
+      ]
+    },
+    {
+      "scene": 2,
+      "frames": 1710,
+      "rgba_digest": "c9bde3dacfe6ee70144569efb6169b6e7c762435afb5cb9f921b6f2cf7ec7b54",
+      "mp4_differences": [
+        83,
+        84,
+        85,
+        86,
+        87,
+        88
+      ]
+    },
+    {
+      "scene": 3,
+      "frames": 913,
+      "rgba_digest": "fdac4629a5c03c4721142ebbe5e23f88bc3766b6e9602d22b6f8d3c23be8e044",
+      "mp4_differences": []
+    },
+    {
+      "scene": 4,
+      "frames": 853,
+      "rgba_digest": "72a77ac7086d1f9377c2d72e04924742157bb9f2d5cb5420132b250aa9e93fe7",
+      "mp4_differences": [
+        842,
+        843,
+        844
+      ]
+    },
+    {
+      "scene": 5,
+      "frames": 569,
+      "rgba_digest": "4180cdadcaad06cc646396384922618a430fa9c5d9da8522e5cfd479d1b85ac1",
+      "mp4_differences": [
+        145,
+        146,
+        147,
+        148,
+        230,
+        231,
+        232,
+        233
+      ]
+    },
+    {
+      "scene": 6,
+      "frames": 1575,
+      "rgba_digest": "879cff50e55699b063578b0468b7c9fc87b91a6a1653a28aadfbec70c0432bac",
+      "mp4_differences": [
+        266,
+        268,
+        269,
+        270,
+        358,
+        359,
+        360,
+        361
+      ]
+    }
+  ]
+}

@@ -365,6 +365,8 @@ human/staging.py after any timing change and rebuild from the new trace.
 
 ### Review D head turn (10g)
 
+[Milestone 10 acceptance report](review-10g/REPORT.md)
+
 The full-figure builder bakes Eve’s approved head turn when
 `eve_walks_round` ends at the `eve_arrives` left turn. It begins 0.2 seconds
 before arrival and lasts 0.8 seconds (Blender frames 995–1019 inclusive at
