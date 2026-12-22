@@ -127,6 +127,7 @@ Named builds of the animal families (`library/builds/README.md`).
 | `donkey` | quadruped |  |
 | `bull` | quadruped |  |
 | `ram` | quadruped |  |
+| `sheepdog` | quadruped |  |
 
 ### `library/builds/sea.json`
 
