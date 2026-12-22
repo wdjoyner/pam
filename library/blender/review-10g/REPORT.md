@@ -99,4 +99,14 @@ Use the [full-figure instructions](../README.md) through the build step with the
 PAM_FIGURES_DIR="$out" "$B" -m pytest -q tests/test_full_figures.py
 ```
 
-David’s artistic approval is complete. Independent technical review remains open. Please check the area flags, the one-frame wrist discrepancy and the attribution of the regression failures before closing the milestone.
+## Independent review and decision
+
+David approved Reviews A–D and Claude accepted the report. Milestone 10 closes with the figure work complete. Claude independently reproduced the full probe results, seven saved-file passes, wrist gap and all 11 older failures. He verified the lossless comparison for Scene 1 only and did not repeat the entire suite or inspect the final composite.
+
+Most area flags reflect the reference poses. Adam stays seated throughout, and the probe compares Eve’s standing knees with her mid-arrival pose at frame 1005. Eve’s right elbow is genuinely foreshortened at 343 and 1123. Those poses and the brief wrist gap were visible in the approved cut.
+
+## Open film work
+
+Neither repository contains the complete compositing steps needed to reproduce the approved movie. Claude found that the raw render shows a black, faceless head for each character’s first 12 frames (0.4 seconds). Adam is affected on Blender frames 1–12 and Eve on 13–24. The approved opening fades hide both intervals. The strict probe checks figure visibility but can miss an absent face.
+
+Before relying on a fresh film build, commit the composite steps and asset references, rebuild from clean checkouts and compare the opening and final screen push with the approved cut. Extend the probe to check face visibility and use representative reference poses for area comparisons.
