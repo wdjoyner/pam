@@ -3472,7 +3472,13 @@ LIMB_CHAINS = {
 PROP_POINTS = {"center": (0.0, 0.0), "top": (0.0, 0.5),
                "bottom": (0.0, -0.5), "left": (-0.5, 0.0),
                "right": (0.5, 0.0)}
-CONTACT_EPS = 1e-3           # a prop moved less than this is not moved
+# A prop that Blender places less than this from where the trace has it
+# is not moved: the held hand stays on its traced samples.  It is the
+# joint tolerance of the parity checks.  Nearer than that the hand is
+# already on the prop to within what is checked, and moving it would
+# take the limb's middle joint further off the trace than the prop is
+# (a nearly straight arm: 0.0014 at the wrist was 0.0022 at the elbow).
+CONTACT_EPS = PARITY_TOLERANCES["joint"]
 
 
 def prop_box_at(rec, rates, t):

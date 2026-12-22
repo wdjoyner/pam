@@ -841,9 +841,18 @@
   "_comment": "# CUE s06_notices_shepard (3 steps): Abraham sits up and, for the first time, notices Shepard."
  },
  {
-  "action": "trot_to",
-  "who": "shepard",
-  "x": -2.6
+  "action": "parallel",
+  "id": "s06_shepard_trots_in",
+  "frames": 94,
+  "do": [
+   {
+    "action": "trot_to",
+    "who": "shepard",
+    "x": -2.6,
+    "at": 0,
+    "frames": 94
+   }
+  ]
  },
  {
   "action": "turn",
@@ -1532,7 +1541,8 @@
   "action": "wave",
   "who": "milcah",
   "cycles": 3,
-  "direction": "left"
+  "direction": "left",
+  "rt_wag": 0.2666
  },
  {
   "action": "wait",
@@ -1745,9 +1755,18 @@
   "pose": "dog_standing_left"
  },
  {
-  "action": "trot_to",
-  "who": "shepard",
-  "x": -3.2
+  "action": "parallel",
+  "id": "s06_shepard_trots_closer",
+  "frames": 16,
+  "do": [
+   {
+    "action": "trot_to",
+    "who": "shepard",
+    "x": -3.2,
+    "at": 0,
+    "frames": 16
+   }
+  ]
  },
  {
   "action": "wait",
@@ -1854,9 +1873,18 @@
   ]
  },
  {
-  "action": "trot_to",
-  "who": "shepard",
-  "x": -9.4
+  "action": "parallel",
+  "id": "s06_shepard_trots_uphill",
+  "frames": 136,
+  "do": [
+   {
+    "action": "trot_to",
+    "who": "shepard",
+    "x": -9.4,
+    "at": 0,
+    "frames": 136
+   }
+  ]
  },
  {
   "_comment": "# CUE s06_fade_out (1 step): FADE OUT."

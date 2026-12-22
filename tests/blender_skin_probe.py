@@ -365,7 +365,8 @@ def joint_meshes(meshes):
     return out
 
 
-CONTACT_EPS = 1e-3      # a prop the builder moved less than this is not moved
+CONTACT_EPS = 0.002     # a prop the builder moved less than this is not moved
+#                         (trace2blender.CONTACT_EPS, the joint tolerance)
 
 
 def world_point(obj, graph):
