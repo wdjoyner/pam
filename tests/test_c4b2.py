@@ -687,8 +687,14 @@ def _parity(T, name, tmp_path):
         f = row["f"]
         for who, d in row["figures"].items():
             op = r.figure_opacity(who, f)
-            assert d["vis"] == (op > 0.01), (name, f, who, "shown")
-            if not d["vis"]:
+            # shown as a prop is, just below: not hidden and not fully
+            # faded.  On the last frame of a fade out Manim draws the
+            # figure at opacity 0 and removes it on the next; Blender
+            # keys the same, so the figure is unhidden but invisible
+            # (the angel, scene1 frame 676 and scene6 frame 445).
+            shown = d["vis"] and d["op"] > 0.01
+            assert shown == (op > 0.01), (name, f, who, "shown")
+            if not shown:
                 continue
             q = r.joints(who, f)
             for j, xy in d["joints"].items():
