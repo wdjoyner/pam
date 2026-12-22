@@ -362,3 +362,22 @@ lower-body bake and residuals, and paint and fabric files. Each wardrobe.json
 body row gives rest height, half-width and half-depth in unscaled units.
 Negative cuff stations run along the upper arm. Review the depth keys in
 human/staging.py after any timing change and rebuild from the new trace.
+
+### Review D head turn (10g)
+
+The full-figure builder bakes Eve’s approved head turn when
+`eve_walks_round` ends at the `eve_arrives` left turn. It begins 0.2 seconds
+before arrival and lasts 0.8 seconds (Blender frames 995–1019 inclusive at
+30 fps). The original rigs, sleeve exchange, speech track and step timing
+continue on their own clocks. No playback handler is required.
+
+This treatment is specific to Eve’s current profile artwork and the level
+review camera. It uses rotated solids and two stylized eye drawings. Each
+sample has a collection instance following the existing head anchor.
+For the separate speech composite, use the visible instance’s first decal
+mesh, material index 5, transformed by both the instance and mesh matrices.
+The opposite decal’s duplicate mouth is hidden inside the head.
+The ordinary importer and Manim retain their original profile switch.
+
+[View the saved Blender turn](review-10g/eve-turn.webp) at 30 fps with
+frames 992–1025, including both handoffs and short endpoint holds. This crop precedes the speech composite.
