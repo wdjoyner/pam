@@ -273,6 +273,7 @@ reports and exits 0; `--strict` exits 1 when a check fails.
 |---|---|
 | `materials` | a mesh parented to an armature has no material, or one whose pass index is not in the plan's table (2.8) |
 | `visibility` | two variants are shown; a mesh is hidden or shown apart from its armature; a figure is never shown; with `--trace`, a figure is hidden while the trace shows it, or shown while the trace hides it |
+| `faces` | a shown figure whose head carries faces (collection instances named `....face.shape` under an object that follows `<figure>.head`, as `trace2blender.py` builds a face overlay) has none of them shown, or more than one, or one that viewports hide; a file with no face for a figure is not checked |
 | `joints` (needs `--trace`) | a bone's head or tail is more than 0.002 from the replayed joint in the picture plane, on a traced frame |
 | `held` (needs `--trace`) | a limb held on a prop is not where the builder's rule puts it (below) |
 | `seeks` | a frame read again out of order gives other vertices |
@@ -293,7 +294,9 @@ marker) and checks the limb against that. On every other frame, and
 for every other constraint, the limb is checked against the trace.
 
 Listed under `review`, for the director, and not failures: `area`, a
-projected joint area more than 10% from the same asset straight;
+projected joint area more than 10% from the same asset straight (the
+median over the probed frames where that joint is within 15 degrees of
+straight; the asset at rest where there is none);
 `area_vs_rigid`, the same after dividing by what the rigid figure's
 limbs (capsules of radius 0.2 s on the same bones) cover in the same
 pose, which takes out the part a bent limb hides of itself;

@@ -31,7 +31,13 @@ Manim, and is then shown to catch four builds broken on purpose
   * two contacts on one hand that meet on a frame (one released as the
     next begins: a hand above a mouse, then pressed on it): that frame
     checked against the second only, which is the one the builder
-    poses the hand from.
+    poses the hand from;
+  * a figure whose head carries faces shown with none of them (a bare
+    head), with two, or with one that viewports hide: caught; with
+    exactly one: pass;
+  * the straight reference of the projected joint area: the median over
+    the frames where the joint is within 15 degrees of straight, not
+    the least bent frame alone.
 
 Needs Blender: the bpy module, or a blender program on PATH, or BLENDER.
 """
@@ -347,3 +353,56 @@ def test_catches_a_mesh_past_the_envelope(adam, tmp):
     rep, _ = _probe(_broken(adam, tmp, "bulge"), tmp / "p_bulge", "--every", "4")
     assert rep["failures"]["envelope"]
     assert rep["worst"]["envelope"] > rep["envelope_limit"] + 0.2
+
+
+def test_one_face_on_a_shown_figure(eve, tmp):
+    """A figure whose head carries faces has exactly one shown while it
+    is shown.  The arm study itself has no face and is not checked."""
+    rep, _ = _probe(eve, tmp / "p_face_none_built", "--frames", "1",
+                    "--strict")
+    assert rep["failures"]["faces"] == []
+    assert all("faces" not in f for _, f in _figs(rep, "eve"))
+    rep, _ = _probe(_broken(eve, tmp, "face"), tmp / "p_face", "--frames",
+                    "1,9", "--strict")
+    assert rep["passed"]
+    assert [f["faces"] for _, f in _figs(rep, "eve")] == [1, 1]
+    for kind, said in (("noface", "no face shown"),
+                       ("twofaces", "2 faces shown"),
+                       ("faceview", "a face shown in renders is hidden in "
+                                    "viewports")):
+        rep, proc = _probe(_broken(eve, tmp, kind), tmp / f"p_{kind}",
+                           "--frames", "1,9", "--strict", ok=(1,))
+        assert rep["failures"]["faces"] == [1, 9], kind
+        assert all(not v for k, v in rep["failures"].items()
+                   if k != "faces"), kind
+        assert all(said in f["problems"] for _, f in _figs(rep, "eve")), kind
+        assert "FAIL faces: 2 frames" in proc.stdout
+
+
+def test_area_reference_is_the_median_of_the_straight_frames(golden, tmp):
+    """The straight reference of a joint's projected area is the median
+    over the probed frames where that joint is within 15 degrees of
+    straight, worked out again here from the report's own rows."""
+    rep, _ = _probe(golden, tmp / "p_median", "--trace", TRACE)
+    seen = {}
+    for name in rep["figures"]:
+        for _, f in _figs(rep, name):
+            if "area" not in f:
+                continue
+            for k, b in f["bend"].items():
+                if b <= 15.0:
+                    seen.setdefault((f"{name}_facing_{f['shown']}", k),
+                                    []).append(f["area"][k])
+    checked = several = 0
+    for rig, joints in rep["area_reference"].items():
+        for k, ref in joints.items():
+            if ref["frame"] == "rest":
+                assert (rig, k) not in seen and ref["frames"] == 0
+                continue
+            v = sorted(seen[(rig, k)])
+            n = len(v)
+            mid = v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2
+            assert ref["frames"] == n and ref["area"] == pytest.approx(mid)
+            checked += 1
+            several += n > 1 and v[0] != v[-1]
+    assert checked and several       # a median of differing areas somewhere

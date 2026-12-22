@@ -30,6 +30,16 @@ parity
     With --trace, on trace frames, a figure is shown exactly while the
     trace shows it.  A figure never shown on any probed frame fails
     too.
+  * faces: a figure whose head carries faces has exactly one of them
+    shown on every probed frame the figure is shown, in renders and in
+    viewports.  A face is what trace2blender.py builds for a face
+    overlay: a collection instance named "....face.shape" whose parent
+    follows the object "<figure>.head" by a Copy Location constraint.
+    None shown is a figure with a bare head (a skinned body is opaque
+    from the first frame of a fade in, and the trace brings the face in
+    when the fade ends); two shown is one face drawn over another.  A
+    file with no such object for a figure (the arm and seat studies) is
+    not checked.
   * joints (with --trace): on the Blender frames that are trace frames,
     every deforming bone's head and tail stands on the joint that
     trace_replay.py gives independently, in the picture plane (x and
@@ -84,11 +94,16 @@ deformation
     skinned to a joint's bones, inside a disk of radius 0.32 s about
     each elbow, hip and knee that has such a mesh, against the same
     asset
-    straight: the probed frame on which that joint of that variant is
-    least bent ("area_reference" names the frame and its bend).  Where
-    no probed frame has the joint within 15 degrees of straight, the
-    asset at rest (armature in rest position, shape keys off) stands
-    in.  A change over 10% is a flag for the director, not a failure.
+    straight: the median of that area over the probed frames on which
+    that joint of that variant is within 15 degrees of straight
+    ("area_reference" gives the area, how many frames it is the median
+    of, and the least bent of them).  The median, not the least bent
+    frame alone: a single frame can be a poor example (Eve's two legs
+    exactly in line as she turns, where the mask about a knee is a
+    fifth smaller than when she stands).  Where no probed frame has the
+    joint within 15 degrees of straight, the asset at rest (armature in
+    rest position, shape keys off) stands in.  A change over 10% is a
+    flag for the director, not a failure.
   * the same against the rigid figure in the same pose
     ("area_vs_rigid"): a bent limb covers itself in projection, which
     is no fault of the mesh.  The rigid figure's limbs are taken as
@@ -139,8 +154,28 @@ GRID = 0.02                 # of s: spacing of the leak rays
 AREA_JOINTS = ("elbow", "hip", "knee")
 DIRECTIONS = {"camera": (0, 1, 0), "back": (0, -1, 0), "left": (1, 0, 0),
               "right": (-1, 0, 0), "below": (0, 0, 1), "above": (0, 0, -1)}
-CHECKS = ("materials", "visibility", "joints", "held", "seeks", "mesh_edit",
-          "leaks", "layers", "self", "envelope", "obstacles")
+CHECKS = ("materials", "visibility", "faces", "joints", "held", "seeks",
+          "mesh_edit", "leaks", "layers", "self", "envelope", "obstacles")
+STRAIGHT = 15.0             # degrees: a joint this near straight is straight
+
+
+def faces_of(scene, name):
+    """The faces figure *name*'s head carries: collection instances
+    named "....face.shape" under an object that follows "<name>.head"."""
+    head = scene.objects.get(f"{name}.head")
+    if head is None:
+        return []
+    return [o for o in scene.objects
+            if o.name.endswith(".face.shape") and o.instance_collection
+            and o.parent is not None
+            and any(c.type == "COPY_LOCATION" and c.target == head
+                    for c in o.parent.constraints)]
+
+
+def median(values):
+    v = sorted(values)
+    n = len(v)
+    return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2.0
 
 
 def passes(obj):
@@ -625,6 +660,7 @@ def main(argv):
     review = {"area": [], "area_vs_rigid": [], "short_of_contact": []}
     fell_short = {}         # constraint id -> how far short of its prop
     ever_shown = set()
+    faces = {name: faces_of(sc, name) for name in figures}
     reach = {}
     for vs in figures.values():
         for rig, ms in vs:
@@ -670,6 +706,17 @@ def main(argv):
                                        "place")
             if fig["problems"]:
                 failures["visibility"].append(f)
+            if shown and faces[name]:
+                seen = [o for o in faces[name] if not o.hide_render]
+                fig["faces"] = len(seen)
+                if len(seen) != 1 or \
+                        seen != [o for o in faces[name]
+                                 if not o.hide_viewport]:
+                    fig["problems"].append(
+                        "no face shown" if not seen else
+                        f"{len(seen)} faces shown" if len(seen) > 1 else
+                        "a face shown in renders is hidden in viewports")
+                    failures["faces"].append(f)
             if len(shown) != 1 or not shown[0][1]:
                 fig["shown"] = None
                 row["figures"][name] = fig
@@ -766,9 +813,8 @@ def main(argv):
             fig["bend"] = {k: b for k, b in bends(B).items() if k in owners}
             fig["rig"] = rig.name
             for k, b in fig["bend"].items():
-                now = (b, f, fig["area"][k], fig["rigid_area"][k])
-                if b < straight.setdefault((rig.name, k), now)[0]:
-                    straight[(rig.name, k)] = now
+                straight.setdefault((rig.name, k), []).append(
+                    (b, f, fig["area"][k], fig["rigid_area"][k]))
 
             # depth
             allv = np.vstack([sh.V for sh in shapes])
@@ -815,11 +861,16 @@ def main(argv):
 
     # projected joint area against the same asset straight
     reference = {}
-    for (rig_name, k), (b, f, a, ra) in straight.items():
-        if b > 15.0:
+    for (rig_name, k), seen in straight.items():
+        near = [x for x in seen if x[0] <= STRAIGHT]
+        if near:
+            b, f = min(near)[:2]
+            a, ra = median(x[2] for x in near), median(x[3] for x in near)
+        else:
             b, f, (a, ra) = None, "rest", rest[rig_name][k]
-        reference.setdefault(rig_name, {})[k] = {"frame": f, "bend": b,
-                                                 "area": a, "rigid_area": ra}
+        reference.setdefault(rig_name, {})[k] = {
+            "frame": f, "bend": b, "frames": len(near),
+            "area": a, "rigid_area": ra}
     for row in rows:
         for fig in row["figures"].values():
             if "area" not in fig:

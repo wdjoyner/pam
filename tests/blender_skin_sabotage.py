@@ -15,7 +15,13 @@ KIND is one of
             the right wrist, and nothing else, off its trace;
   hide      every armature and its meshes hidden on every frame;
   depth     the garment meshes moved 0.38 toward the camera, whole;
-  nopass    the garment materials' pass indices set to 0.
+  nopass    the garment materials' pass indices set to 0;
+  face      not a fault: every figure given a head ("<figure>.head")
+            and one face on it, as trace2blender.py builds a face
+            overlay, shown on every frame;
+  noface    the same, the face hidden: a bare head;
+  twofaces  the same, with a second face shown over the first;
+  faceview  the same, the one face hidden in viewports only.
 """
 import sys
 from pathlib import Path
@@ -87,6 +93,25 @@ def main(argv):
         for m in cloth:
             for x in m.data.materials:
                 x.pass_index = 0
+    elif kind in ("face", "noface", "twofaces", "faceview"):
+        scene = bpy.context.scene
+        for name in sorted({r["pam_figure"] for r in rigs}):
+            head = bpy.data.objects.new(f"{name}.head", None)
+            scene.collection.objects.link(head)
+            shape = bpy.data.collections.new(f"{name}.face.parts")
+            for n in range(2 if kind == "twofaces" else 1):
+                follow = bpy.data.objects.new(f"overlay.{n}.face", None)
+                scene.collection.objects.link(follow)
+                c = follow.constraints.new("COPY_LOCATION")
+                c.target = head
+                face = bpy.data.objects.new(f"overlay.{n}.face.shape", None)
+                scene.collection.objects.link(face)
+                face.parent = follow
+                face.instance_type = "COLLECTION"
+                face.instance_collection = shape
+                face.hide_render = face.hide_viewport = kind == "noface"
+                if kind == "faceview":
+                    face.hide_viewport = True
     else:
         raise SystemExit("unknown kind " + kind)
     bpy.ops.wm.save_as_mainfile(filepath=dst)

@@ -105,8 +105,12 @@ David approved Reviews A–D and Claude accepted the report. Milestone 10 closes
 
 Most area flags reflect the reference poses. Adam stays seated throughout, and the probe compares Eve’s standing knees with her mid-arrival pose at frame 1005. Eve’s right elbow is genuinely foreshortened at 343 and 1123. Those poses and the brief wrist gap were visible in the approved cut.
 
+**Correction (Claude, December 22, after the merge).** The sentence "Adam stays seated throughout" was Claude's and is wrong. Adam stands for his first 24 Blender frames, so the probe did have his legs straight to compare with. His flags are a real measurement: seated, the mask about each hip and knee is 27% to 33% smaller than the same asset standing, on 1,376 frames, and smaller against the rigid figure as well. This is the seated area loss recorded at 10d and 10f, in the seat David approved. The statement about Eve stands. With the reference changed to the median of the straight frames (below), her standing knees are no longer flagged and her flagged frames fall from about 1,265 to 310: the walk, the turn where her legs are in line, and the foreshortened right elbow. The scene's `area` count moves only from 1,390 to 1,376, because Adam's seat accounts for nearly all of it.
+
 ## Open film work
 
 Neither repository contains the complete compositing steps needed to reproduce the approved movie. Claude found that the raw render shows a black, faceless head for each character’s first 12 frames (0.4 seconds). Adam is affected on Blender frames 1–12 and Eve on 13–24. The approved opening fades hide both intervals. The strict probe checks figure visibility but can miss an absent face.
 
 Before relying on a fresh film build, commit the composite steps and asset references, rebuild from clean checkouts and compare the opening and final screen push with the approved cut. Extend the probe to check face visibility and use representative reference poses for area comparisons.
+
+**Probe update (Claude, December 22).** `tests/blender_skin_probe.py` now has a `faces` check: a shown figure whose head carries faces must have exactly one shown. On this build it fails on Blender frames 1 to 24, the bare heads above, and passes on 25 to 1,402; every other check passes on all 1,402 frames as before. Until the opening is addressed, a `--strict` run that includes any of frames 1 to 24 exits 1. The straight reference for the area flags is now the median over the frames where the joint is within 15 degrees of straight.
