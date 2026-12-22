@@ -130,6 +130,34 @@ def dress(rig, slots, wardrobe):
                                   for k in vis.keyframe_points], fps)
 
 
+def opening_profiles(scene):
+    """The opaque skinned bodies enter before the trace finishes fading in."""
+    original = scene.frame_current
+    try:
+        for actor in ("adam", "eve"):
+            rigs = [scene.objects[f"{actor}_facing_{side}"] for side in ("left", "right")]
+            head = scene.objects[actor + ".head"]
+            faces = [o for o in scene.objects if o.name.endswith(".face.shape")
+                     and o.parent and any(c.type == "COPY_LOCATION" and c.target == head
+                                          for c in o.parent.constraints)]
+            first = None
+            for frame in range(1, min(scene.frame_end, 25) + 1):
+                scene.frame_set(frame)
+                if all(rig.hide_render for rig in rigs):
+                    first = None
+                    continue
+                if first is None:
+                    first = frame
+                visible = [o for o in faces if not o.hide_render]
+                if visible:
+                    profile, = visible
+                    if first < frame:
+                        head_turn.visible(profile, first, True)
+                    break
+    finally:
+        scene.frame_set(original)
+
+
 def finish(out, trace):
     bpy.ops.wm.open_mainfile(filepath=str(out / "lower.blend"))
     recorded = replay.load_trace(str(trace))
@@ -148,6 +176,7 @@ def finish(out, trace):
     shifts = staging.unfold(bpy.context.scene, replay)
     staging.walk(bpy.context.scene)
     staging.fit_lift(bpy.context.scene, shifts, ARM_DEPTH)
+    opening_profiles(bpy.context.scene)
     head_turn.bake(bpy.context.scene, recorded)
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "paint.blend"))
 

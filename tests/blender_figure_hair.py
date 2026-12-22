@@ -7,8 +7,26 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 
+def check_opening(scene):
+    """Both entrances must use the first profile, even on a direct seek."""
+    faces = [o for o in scene.objects if o.name.endswith(".face.shape")
+             and o.instance_collection]
+    scene.frame_set(25)
+    profiles = {o.parent.constraints[0].target.name: o for o in faces
+                if not o.hide_render}
+    assert set(profiles) == {"adam.head", "eve.head"}
+    for frame in (13, 1, 25, 12, 24, *range(1, 26)):
+        scene.frame_set(frame)
+        expected = {profiles["adam.head"]}
+        if frame >= 13:
+            expected.add(profiles["eve.head"])
+        for flag in ("hide_render", "hide_viewport"):
+            assert {o for o in faces if not getattr(o, flag)} == expected, (frame, flag)
+
+
 def check(path):
     bpy.ops.wm.open_mainfile(filepath=str(path))
+    check_opening(bpy.context.scene)
     heads = [o for o in bpy.data.objects if o.name.startswith("shape.")
              and o.name.endswith(".head")]
     assert len(heads) == 9, len(heads)

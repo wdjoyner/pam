@@ -334,7 +334,11 @@ The lifted golden walk still drives a shin through the chair on four frames.
 
 Use separate Python environments for Manim CE 0.22.1 and bpy 4.5.18 LTS
 (Python 3.11, NumPy 1.26). Set M and B to the respective interpreters.
-Start in the PAM checkout. Use sibling alg-graph-thry at c08f342 (film PR #106). The strict check below uses the covering-garment rule from PAM PR #98 in a separate worktree.
+Start in the PAM checkout with sibling alg-graph-thry at d5fd7a3 or its
+Review D follow-up. Use the current probe, which checks the opening faces.
+The full-figure builder brings Adam’s first profile in on Blender frame 1
+and Eve’s on frame 13 as the opaque bodies enter. The approved film still
+fades the complete figures in separately during compositing.
 
 ```sh
 root="$PWD"
@@ -346,10 +350,8 @@ trace="$out/scene1.trace.json"
     "$M" "$root/pam_trace.py" "$trace")
 "$B" library/blender/build_figures.py "$trace" "$out" --frames 125
 "$B" library/blender/review_figures.py "$out"
-git fetch origin pull/98/head
-git worktree add --detach ../probe98 81fe271
-frames=1,45,63,241,249,251,257,283,299,341,342,343,344,345,457,458,459,460,461,462,687,703,810,838,851,886,945,1005,1006,1122,1123,1124,1148,1149,1401
-probe="$root/../probe98/tests/blender_skin_probe.py"
+frames=1,12,13,24,25,45,63,241,249,251,257,283,299,341,342,343,344,345,457,458,459,460,461,462,687,703,810,838,851,886,945,1005,1006,1122,1123,1124,1148,1149,1401
+probe="$root/tests/blender_skin_probe.py"
 "$B" "$probe" "$out/paint.blend" --trace "$trace" --frames "$frames" --out "$out/probe" --strict
 "$B" "$probe" "$out/fabric.blend" --trace "$trace" --frames 45,251,299,342,343,460,851,1006,1122,1123 --out "$out/fabric-probe" --strict
 PAM_FIGURES_DIR="$out" "$B" -m pytest -q tests/test_full_figures.py
