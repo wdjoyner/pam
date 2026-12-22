@@ -347,10 +347,19 @@
   ]
  },
  {
-  "action": "trot_to",
-  "who": "shepard",
-  "x": 2.0,
-  "stride": 0.35
+  "action": "parallel",
+  "id": "s03_shepard_trots_on",
+  "frames": 25,
+  "do": [
+   {
+    "action": "trot_to",
+    "who": "shepard",
+    "x": 2.0,
+    "stride": 0.35,
+    "at": 0,
+    "frames": 25
+   }
+  ]
  },
  {
   "_comment": "# CUE s03_catch_breath (1 step): Abraham stops to catch his breath. Isaac stops with him, not breathing h"

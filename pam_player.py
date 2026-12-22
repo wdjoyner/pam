@@ -4388,22 +4388,14 @@ class PAMPlayer(MovingCameraScene):
                 def _anims():
                     new_off = mover.offset + np.array([dx, 0, 0])
                     anims = []
-                    if is_dog:
-                        if _pam_hooks.active():
-                            _pam_hooks.pose_target(mover, pose, new_off,
-                                                   local=pose)
-                        for n in mover.dots:
-                            anims.append(mover.dots[n].animate.move_to(
-                                pose[n] + new_off))
-                        for (a, b), line in mover.lines.items():
-                            pa = pose[a] + new_off
-                            pb = pose[b] + new_off
-                            if np.linalg.norm(pa - pb) > 0.01:
-                                anims.append(
-                                    line.animate.put_start_and_end_on(
-                                        pa, pb))
-                    else:
-                        anims.extend(mover._pose_anims(pose, new_off))
+                    # A dog's keyframe is drawn as its morph_to draws
+                    # it: through _pose_anims, which applies the
+                    # animal's build, size, depth scale and rotation.
+                    # (Until December 2026 this placed the raw trot
+                    # pose, so a quadruped of any build but the plain
+                    # dog was drawn as the plain dog, full size, from
+                    # its first timed trot until it was next posed.)
+                    anims.extend(mover._pose_anims(pose, new_off))
                     # a persistent bubble goes with the walker, and so
                     # does the bubble of a line being spoken in this
                     # block (Dec 2026: _tl_say)
@@ -6958,28 +6950,11 @@ class PAMPlayer(MovingCameraScene):
                             if i < len(plan):
                                 pose, dx = plan[i]
                                 new_off = mover.offset + np.array([dx, 0, 0])
-                                # build anims differently for dog vs humanoid
-                                if kind == "dog":
-                                    if _pam_hooks.active():
-                                        # this branch places the raw
-                                        # (unscaled, unrotated) pose
-                                        _pam_hooks.pose_target(
-                                            mover, pose, new_off,
-                                            local=pose)
-                                    for n in mover.dots:
-                                        all_anims.append(
-                                            mover.dots[n].animate.move_to(
-                                                pose[n] + new_off))
-                                    for (a, b), line in mover.lines.items():
-                                        pa = pose[a] + new_off
-                                        pb = pose[b] + new_off
-                                        if np.linalg.norm(pa - pb) > 0.01:
-                                            all_anims.append(
-                                                line.animate.put_start_and_end_on(
-                                                    pa, pb))
-                                else:
-                                    all_anims.extend(
-                                        mover._pose_anims(pose, new_off))
+                                # dog and humanoid alike: the pose
+                                # as the figure itself draws it (its
+                                # build, size, depth scale, rotation)
+                                all_anims.extend(
+                                    mover._pose_anims(pose, new_off))
                                 # Walk-and-talk follow inside parallel
                                 # (v0.9.14): parallel locomotion bypasses
                                 # morph_to entirely (it builds keyframe
