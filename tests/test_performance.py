@@ -264,6 +264,10 @@ def test_a_sound_word_in_a_block_takes_its_frames():
 
 # ── poses built on the figure's own build ────────────────────────────────
 
+FORESHORTEN = 0.5       # of its base length: the least a pose that places
+#                         a limb's middle joint itself may draw a bone
+
+
 def _limbs(p):
     out = []
     for chain in ap.ARMS + ap.LEGS:
@@ -286,9 +290,13 @@ def test_an_acting_pose_keeps_the_bones_of_its_base(name):
             # exactly as long unless its end is out of reach, or the
             # pose places the middle joint itself to foreshorten the
             # limb (climb_front_l, climb_front_r: a knee raised toward
-            # the viewer, the thigh drawn short)
+            # the viewer, the thigh drawn short).  A foreshortened
+            # bone is still at least half as long as in the base pose:
+            # shorter than that it no longer reads as a limb.
             if chain[1] in ap.ACTING_POSES[name].get("set", {}):
-                assert a1 <= b1 + 1e-6, (name, build, chain)
+                assert FORESHORTEN * b1 <= a1 <= b1 + 1e-6, \
+                    (name, build, chain)
+                assert FORESHORTEN * b2 <= a2, (name, build, chain)
             else:
                 assert a1 == pytest.approx(b1, abs=1e-6), \
                     (name, build, chain)
