@@ -1,0 +1,387 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{courier}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathptmx,booktabs,xcolor,array,needspace,longtable}
+\definecolor{ink}{HTML}{174F60}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={PAM Milestone 11 -- Articulated Blender animals}}
+\newcommand{\pagehead}[1]{%
+  {\small\color{ink}\textsc{Pose and Motion}\hfill Milestone 11 \quad / \quad Draft 2}\par
+  {\LARGE\bfseries #1}\par\smallskip\hrule\medskip}
+\newcommand{\topic}[1]{\par\medskip{\large\bfseries\color{ink}#1}\par}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\gate}[1]{\par\medskip\textbf{\color{ink}#1}\enspace}
+\begin{document}
+\raggedright
+\pagehead{Articulated Blender animals}
+\textit{Roadmap addendum by Astra for David Joyner, director. Revised
+after Claude's review of Draft 1. This plan records decisions and proposed
+tests. Approval of this document does not authorize new film edits.}
+
+Can Shepard walk past Isaac with straight forelegs and still look like the
+little lamb David approved? Can the donkey carry a rigid Balaam while her
+ears and muzzle remain readable during dialogue?
+
+\topic{Scope and starting point}
+Start from PAM \href{https://github.com/wdjoyner/pam/pull/107}{PR \#107},
+merged at \file{2e65d16}. It restores an animal's own build during parallel
+trots. Preserve that correction in Manim, replay and Blender. Use the
+Milestone 10 approach of scripted builds, independent measurements and
+director review of moving pictures.
+
+PAM owns the new gait. Manim draws it, the trace records it and Blender
+reproduces it. Deliver two animal meshes, a shared skeleton and a quadruped
+importer. Balaam stays rigid until Milestone 12. Defer new human meshes,
+a general bubble-placement algorithm and any trace format change.
+
+\topic{Sequence and ownership}
+\begin{tabular}{@{}llp{3.55in}@{}}
+\toprule
+Stage & Lead & Evidence needed to proceed\\
+\midrule
+11a & Claude & Approved reference frames committed with measurements\\
+11b.1 & Astra & Shared skeleton and two species manifests\\
+11b.2 & Claude & Trace importer and rigid control comparison\\
+11c & Astra & Review A --- lamb-like Shepard\\
+11d & Astra & Review B --- PAM gait on Shepard and donkey proxy\\
+11e & Astra & Review C --- donkey, speech and gait transfer\\
+11f & Astra & Review D --- rigid rider, saddle and props\\
+11g & Claude & Independent probes and deliberate fault tests\\
+11h & Astra & Clean reference builds and acceptance report\\
+
+\bottomrule
+\end{tabular}
+
+\topic{Decision process}
+Astra referees Claude's stages. Claude referees Astra's. David approves
+the reference set, staging and Reviews A--D in order. Record the revision,
+evidence and decision each time. Reopen affected reviews after a material
+change. David must approve each proposed film change before it lands.
+
+Start probe design with 11a. Test a rigid rider proxy in 11b before binding
+either mesh. Prove the gait on Shepard before modeling the donkey.
+
+\newpage
+\pagehead{11a \quad Baseline and staging}
+The proposed reference set for David's approval includes \textit{Abraham and Isaac}
+Scenes 3 and 6 and \textit{Balak and Balaam} Scene 1. Use the same set
+through 11h. Shepard appears in all six Abraham scene files. Use unchanged
+shots and matched runs with the gait disabled as controls.
+
+Record the original cues first. Measure shoulder, hip and leg lengths
+through ordinary poses, including a sit and a head lift. Use a study if a
+pose is absent. Linear joint interpolation can shorten a projected limb.
+Report that variation separately from the solved walk.
+
+\topic{Reproduce the three reported problems}
+Use these zero-based PAM frames as starting points. At 15 fps in PAM and
+30 fps in Blender, frame $f$ maps to $1+2f$. Inspect adjacent frames and
+the intervening Blender samples as well.
+\begin{center}
+\begin{tabular}{@{}lrrp{2.85in}@{}}
+\toprule
+Film and scene & PAM & Blender & Question for the reviewer\\
+\midrule
+Abraham 3 & 612 & 1225 & Does Isaac's leg penetrate Shepard?\\
+Abraham 6 & 449 & 899 & Does the altar beam touch the head in projection?\\
+Balak 1 & 241 & 483 & Does the bubble cover the donkey's face or ears?\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Measure two kinds of overlap.} Check the evaluated meshes in world
+space, then compare their projected outlines from the film camera. A depth
+offset may cure an intersection while leaving the head apparently attached
+to the beam. Save both views with their frame numbers.
+
+\textbf{Stage the animals.} Try depth separation at Isaac's legs first.
+If the altar silhouette still fails, adjust Shepard's path or resting mark
+in the source cues. Keep arrival, dialogue and departure beats. Check
+Balaam's saddle, garments, tablet and meter throughout each ride. Compare
+automatic framing before and after any change to the subject bounds.
+
+\textbf{Speech.} Adjust the offending line locally in a staging study.
+Check the bubble against the ears, muzzle and meter throughout the line.
+Leave the global placement rule unchanged.
+
+\textbf{Shoulder fit.} Investigate \href{https://github.com/wdjoyner/pam/issues/108}{issue \#108}
+in Manim and Blender before baseline approval. Identify affected characters
+and frames. Obtain David's approval before changing clothing. Either verify
+a separate fix or log an explicit exception with scope, evidence and owner.
+An accepted baseline must never certify a known defect as correct.
+
+\gate{Exit evidence.} Commit David's approved reference PNGs in 11a
+with original and approved staging clearly distinguished. Include adjacent
+frames at contacts, trace and image digests, camera, exposure, tool versions,
+commit IDs and rebuild commands. Preserve the originals for 11h.
+
+\newpage
+\pagehead{11b.1 \quad Shared armature and asset contract}
+Use \file{library/rigs/quadruped.json}, which extends \file{dog.json},
+and the builds in \file{library/builds/quadrupeds.json}. Read the existing
+joint, facing, scale and socket definitions before introducing any controls.
+The shared rig must accommodate the dog's raised heel and the donkey's
+long lower limb and hoof.
+
+\topic{Proposed layout under library/blender/}
+\begin{tabular}{@{}lp{4.7in}@{}}
+\toprule
+Directory & Responsibilities\\
+\midrule
+\file{quadruped/} & Joint mapping, proportions, armature, skinning,
+contacts, material helpers and manifest validation.\\
+\file{shepard/} & Rest measurements, coat, mesh, facial controls, corrective
+shapes and a scripted sheepdog builder.\\
+\file{donkey/} & Rest measurements, mesh, facial controls, hooves, saddle
+and head fittings, corrective shapes and builder.\\
+\bottomrule
+\end{tabular}
+
+\topic{Build and bind}
+Drive pelvis, spine, chest, neck and head from the recorded body. Branch
+the forelegs from the shoulder girdle and the hind legs from the pelvis.
+Give each leg a bend direction, a contact point and a joint range. Add
+jaw, two ears and a segmented tail. Infer auxiliary joints in local space
+and document their anatomical assumptions. A control absent from the
+trace must be reproducible at an arbitrary frame.
+
+Apply build proportions and depth scale once. Maintain separate mappings
+for traced targets and inferred controls. Export
+the rest coordinates, parent indices, local axes, facing convention, bone
+lengths, joint limits, sockets, contact surfaces, material identifiers and
+asset version in a machine-readable manifest. Reject missing joints,
+duplicate identifiers, non-finite data and invalid weights.
+
+\topic{11b.2 \quad Quadruped importer --- Claude}
+Extend the Blender import path with an opt-in adapter for the new armature.
+Generate all meshes, weights and materials with versioned scripts. Put the gait planner in PAM beside \file{pam/gait.py}.
+Keep the existing human importer and rigid animal build as controls.
+Resolve joint names, facing, depth and sockets against both manifests.
+Drive the skeleton from replay samples, including speech, ear cues, scale
+and visibility. Preserve authored turns and attachment timing. Do not
+re-time the steps or solve a second gait in Blender.
+
+\gate{Exit evidence.} Reopen and seek both species facing both ways at
+two scales. Compare traced anchors to replay, including a planted paw,
+a hoof and a rigid rider proxy. Astra checks for double scaling, missing
+sockets and changed defaults. Calibrate the 11g limits before binding.
+
+\newpage
+\pagehead{11c \quad Shepard and the walking study}
+Use the same camera, lighting and scale references for each design revision.
+Include a neutral studio view and the actual film lighting. White fur must
+retain visible edges against the bright stage.
+
+\topic{Keep the lamb-like silhouette}
+Preserve Shepard's small rounded body, soft outline and approved scale.
+Lengthen the nose enough to read in profile. Compare two nose lengths
+against the 11a silhouette at film size. Keep the dark nose, eyes and soft
+ears legible without enlarging the head. Separate all four paws visually.
+Do not add a bulky chest ruff.
+
+Start with sculpted locks and a warm off-white matte coat. Try hair curves
+only if they add visible detail at the film camera. Check shoulder reach,
+sitting and head turns. Use weights first and corrective shapes where
+necessary. Record build and render costs.
+
+\gate{Review A --- David.} Show profiles, front, rear and three-quarter
+views, sitting, looking up and wagging. Include the crossing and the altar
+at normal size. Approve the silhouette, longer nose and coat.
+
+\topic{11d \quad Human-style walk in PAM}
+Astra implements the gait in PAM's motion planner and player. Borrow the
+alternating swing and planted support of the human walk. Keep each
+foreleg straight from shoulder to paw or hoof through stance and swing.
+Swing the forelegs in opposition, coordinate the hind legs with the opposite
+forelegs and keep support throughout. Allow the hind joints to flex.
+Use modest body motion for clearance. Avoid a separate airborne trot.
+
+\textbf{New opt-in syntax proposed for validation.} Add
+\file{"gait": "straight"} to a timed quadruped \file{trot_to} inside
+\file{parallel}, with explicit positive integer \file{frames}. A mounted
+\file{ride_to} may pass the same key through to its timed animal move
+using \file{frames_ride}. Test that expansion separately. Reject unsupported
+actions, unknown modes, missing duration and infeasible inputs before
+playback. An absent key keeps the existing behavior, including the human
+\file{walk_to} option.
+
+Prototype in isolated fixtures. Match sampled PAM joints in Manim, replay
+and Blender. If the present trace cannot carry the motion accurately,
+stop for a design decision before changing its schema.
+
+\newpage
+\pagehead{11d \quad Timing and permission to adopt}
+\topic{Use distance and duration together}
+Let $D$ be travel distance, $T$ the authored duration in seconds and $L$
+the preferred distance per full stride of two alternating steps. For
+positive travel enumerate positive integer stride counts $N$ satisfying
+\[
+  1.0 \leq 2N/T \leq 3.0\quad\hbox{steps per second},\qquad
+  L_{\min}\leq D/N\leq L_{\max}.
+\]
+The cadence interval is a proposed starting range. Establish species
+reach limits with both proxies in 11b. Choose the feasible count closest
+to the preferred stride length by minimizing $|D/N-L|$. Round cumulative
+phase boundaries to whole frames. Check actual step times, reach, foot
+clearance and contact again after rounding. Require at least one frame of
+swing and one of support for each leg.
+
+Use a hold for zero distance. For a short approach test a single step
+with the same cadence and per-step reach bounds. If no plan fits, report
+the cue, distance, frame budget and feasible alternatives. Leave staging
+and timing decisions to David. Preserve the destination and arrival frame.
+
+\topic{Evidence before changing either film}
+Test both directions, unequal build sizes, starts, turns, short approaches
+and abrupt stops. Include the transition into ordinary interpolated poses.
+Compare the new motion with the default on the same input. Verify the
+foreleg angle and foot plants in PAM and in Blender, including in-betweens.
+
+\textbf{Golden policy.} Re-record no existing goldens for the opt-in
+implementation. In particular, retain \file{animal_behaviors.trace.json}
+and \file{follow_tails_ears.trace.json}. Add separate opt-in sheepdog,
+donkey and mounted fixtures with new recordings and manifest entries.
+Any later migration of a golden requires a named fixture list, before
+and after evidence and explicit approval.
+
+\gate{Review B --- David.} Compare Shepard and a donkey proxy at full
+speed and in slow replay with contact markers. Approve the straight
+forelegs, cadence, stops and turn transitions. Keep production cues
+unchanged until David separately approves the affected shots. Record
+approved cue changes in their source files and regenerate the scenes.
+
+\newpage
+\pagehead{11e \quad Balaam's donkey}
+Model the long skull, lighter muzzle and nostrils, eyes with lids, independently
+moving ears, short mane, strong neck, rounded barrel, hindquarters, hocks,
+flat hooves and tufted tail. Use warm gray with a lighter belly. Check that
+the neck joins the back naturally with the head lowered and that the ears
+clear the taxi meter.
+
+Use only recorded speech and ear or pose cues. Drive jaw motion from the
+existing speech intervals and inspect silence, pauses and line endings.
+Omit skeptical and stubborn presets and any new expression syntax.
+
+\gate{Review C --- David.} Present a turnaround, a spoken line and a
+listening reaction, the approved walk on the finished donkey and a mounted
+still. Check the bubble at film size and the meter between moving ears.
+Repeat the Review B contact checks on the finished mesh.
+
+\topic{11f \quad Rigid Balaam and attachments}
+Keep Balaam's existing rigid figure and authored poses until Milestone 12.
+Use one seat transform relative to the saddle for the mounted figure.
+Preserve the recorded gestures and local pose. Add no knee solver,
+acceleration-driven torso motion or rider skinning. Check the released
+and attached states at each transition. Never add the mount translation
+twice.
+
+Locate the saddle on the evaluated back. Check its contact with the rider
+proxy before the final bind. Test the meter, tablet, stylus and clothing
+against the moving animal. List intentional contacts by pair and interval.
+Resolve clearance with saddle placement or approved staging. Document
+anything requiring new human articulation for Milestone 12.
+
+\gate{Review D --- David.} Show a mounted hold, departure, abrupt stop
+and speaking gesture in side and three-quarter views. Use a separate
+study for missing actions. Judge seat stability, readability of the gag
+and prop clearance. Require approval before applying visible changes
+to the reference shots.
+
+\newpage
+\pagehead{11g \quad Independent verification}
+Claude builds the probes and Astra referees them. Read the saved,
+evaluated Blender scene against the trace, the manifest and an independent
+contact schedule. Check every output frame, including in-betweens. Compare
+traced samples at their native times. Never use the production solver's
+own answers as the sole reference.
+
+\topic{Proposed acceptance limits}
+Distances below are scene units. The first row uses PAM's existing parity
+limits. Calibrate the new limits on both animals in 11b and record any
+agreed revision and its evidence before final testing.
+\begin{center}
+\begin{tabular}{@{}p{1.53in}p{4.72in}@{}}
+\toprule
+Check & Pass condition\\
+\midrule
+Rigid control & Maximum joint error $0.002$ and prop anchor error $0.005$
+on corresponding samples. Retain the existing test exemptions.\\
+Articulated rig & Match recorded joints to replay within $0.002$ at
+native samples. Check inferred controls separately. Preserve cue frames
+and endpoints.\\
+Proportions & During solved gait only, fixed-length bones stay within
+$0.5\%$ of scaled rest length in 3D. Forelegs stay within $2^\circ$ of
+straight. Compare ordinary poses with the 11a measurements. Test build
+scale across all three existing trot forms.\\
+
+Foot support & At most $0.005$ total drift from the initial plant and
+$0.005$ normal gap or penetration during support. Use sole or hoof contact
+points. Check swing clearance independently.\\
+Rider and props & At most $0.005$ separation at a locked seat or prop
+socket. Flag unintended intersections for measured inspection. No
+unresolved penetrations or detached equipment at acceptance.\\
+Visibility & One intended facial assembly per shown head in render and
+viewport. Check projected eye, muzzle and ear visibility against pose
+and camera. No unintended bubble occlusion or clipping.\\
+Seeking & Repeat entrances, cuts, contacts, releases, turns and random
+frames after reopening. Visibility matches exactly and anchor positions
+agree within $0.0001$ of sequential evaluation.\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Test the tests.} Deliberately collapse a leg, slide a hoof, hide
+a face, restore the wrong scale, detach the meter, lift the rider and cover
+an eye with a bubble. Each fault must trigger its own check. Save frame
+ranges, maxima and diagnostic images. Separate hard failures from visual
+warnings such as foreshortening. Record David's disposition of each warning.
+
+\newpage
+\pagehead{11h \quad Film integration and acceptance}
+\topic{Rebuild from clean checkouts}
+Use Blender 4.5.18 LTS via \file{bpy} and Manim CE 0.22.1 as the initial
+reference environments. Record interpreter, dependency and font versions.
+Provide documented commands to compile cues, record traces, build each
+look, run the probes, render selected frames and encode review clips from
+an empty cache. Include asset sources and any required audio and screen
+references. No private workspace file may be required.
+
+Run the existing PAM regressions, including replay, Blender parity,
+golden traces, animal builds, timeline blocks and Milestone 10 human
+checks. Register new tests with pytest and document them in
+\file{tests/README.md}. Report failures, skips, expected failures and
+unrun cases separately. Compare default playback to the 11a baseline.
+Require an explanation and separate review for each golden change.
+
+\topic{Evidence for the two films}
+\textbf{Abraham and Isaac.} Render Shepard in Scenes 3 and 6. Include
+the crossing at Isaac's legs, the altar, stops and departure. Compare
+unchanged shots with 11a, including gait-disabled controls.
+
+\textbf{Balak and Balaam.} Use the approved reference scene for the
+mounted donkey, dialogue and bubble clearance. Check framing and attached
+props wherever the camera fits bounds to a moving subject. Use isolated
+studies for additional actions. Other scenes can supply regression evidence
+without expanding the artistic acceptance set.
+
+\textbf{Acceptance scope.} Build and probe every frame of the approved
+11a reference scenes. Compare decoded frames against the committed 11a
+images at matched settings. Annotate intended differences and investigate
+unexpected ones. Keep final approved frames beside the originals.
+Record any change of reference scene with David's approval.
+
+\topic{Closing decision}
+Astra supplies the build instructions, results, known limitations and links
+to the four artistic decisions. Claude independently rebuilds representative
+shots, checks the full reports and states which tests were repeated. David
+accepts the films after technical findings are resolved or explicitly
+deferred. Record remaining work with owners and issue links.
+
+\gate{Revised planning estimate.} Allow 69--136 active hours. The
+original 51--102 hours covered character, gait, staging, probe and
+integration work. Add 10--18 hours for the importer and 8--16 for
+independent reviews and revisions. Exclude machine time and waiting for
+decisions. Re-estimate after 11b.
+\end{document}
