@@ -284,13 +284,13 @@
   "_subscene_marker": "scene6_shot02",
   "_shot_meta": {
    "framing": "wide",
-   "subject": "Isaac+Abraham+rock+barbell",
+   "subject": "Isaac+Abraham+rock+barbell+Shepard",
    "move": "static",
    "transition": "cut",
    "lighting": null,
    "freeform": false,
    "fit": "bounds",
-   "margin": 0.08
+   "margin": 0.11
   }
  },
  {
@@ -593,7 +593,7 @@
      {
       "action": "trot_to",
       "who": "shepard",
-      "x": 1.6,
+      "x": -0.1,
       "frames": 10
      },
      {

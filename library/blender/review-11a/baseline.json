@@ -128,5 +128,24 @@
    "trace_sha256": "6cbf65eb76fd35e07a8f5525bbcb6bdf448dee5d338faf7acb07e5c3393c8f36",
    "duration": 81.0667
   }
+ },
+ "staged_scenes": {
+  "about": "the two reference scenes restaged on December 23, 2026 (decisions 3, 4 and 6 of the 11a report); recorded with the branch's player, from the ledger the original Scenes 1 to 5 left",
+  "abe-isaac_scene6": {
+   "scene_file": "projects/abe-isaac/scene6.json",
+   "scene_sha256": "154c58c42d1da0e495adf4ea40a90ad3fe411dc57738183db7331f2111d4a962",
+   "trace": "traces/abe-isaac_scene6_staged.trace.json.gz",
+   "trace_sha256": "a524defa3b247a668874701db699653ce9513301354b7cd100b4d601d943f094",
+   "duration": 105.0,
+   "pam_frames": 1575
+  },
+  "balak-balaam_scene1": {
+   "scene_file": "projects/balak-balaam/scene1.json",
+   "scene_sha256": "325ce66eb0a631aaf1a59da77cf8fce950c31fbdd0f4e26c9c31980cba29ea84",
+   "trace": "traces/balak-balaam_scene1_staged.trace.json.gz",
+   "trace_sha256": "67df1a3368ee0573a829c0525a86f96a1681d42ed4e0a010a606798df11c8e86",
+   "duration": 55.2,
+   "pam_frames": 828
+  }
  }
 }

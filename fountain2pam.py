@@ -4841,6 +4841,33 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
     # ── Tracking state ───────────────────────────────────────────────────
     faded_in = set()
     _say_defaults: dict = {}     # (project mode) scenes.<id>.say of the cue file
+    _say_lines_used: set = set()  # (who, text) of each "lines" entry applied
+
+    def _say_keys(who: str, text: str) -> dict:
+        """What the scene's ``say`` block gives this uncued line of
+        *who*: the character's keys, and (Milestone 11a) over them the
+        keys of ``"lines": {"<the line as spoken>": {...}}`` when *text*
+        is one of them, so that one line can be placed by itself
+        (``"bubble_offset"``, ``"side"``, ``"bubble_scale"``)."""
+        d = json.loads(json.dumps(_say_defaults.get(who) or {}))
+        per = d.pop("lines", None) or {}
+        norm = re.sub(r"\s+", " ", text).strip()
+        for line, keys in per.items():
+            if re.sub(r"\s+", " ", line).strip() == norm:
+                d.update(keys)
+                _say_lines_used.add((who, line))
+        return d
+
+    def _say_lines_unused():
+        """Warn about every ``lines`` entry of the scene just compiled
+        that matched no uncued line (a typo, or a line since rewritten)."""
+        for who, block in _say_defaults.items():
+            for line in (block or {}).get("lines") or {}:
+                if (who, line) not in _say_lines_used:
+                    print(f"  ⚠  say.{who}.lines: no uncued line of "
+                          f"{who} in this scene reads {line!r}",
+                          file=sys.stderr)
+        _say_lines_used.clear()
     _shot_bubble: list = [None]  # (project mode) the shot's BUBBLE, Phase C4b2
     prop_char_keys = set(prop_char_map.values())
     # Lowercase character name → prop key, for dogs ("ramis" → "dog").
@@ -5306,6 +5333,7 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
                     # Milestone 6: keys every uncued line of a character
                     # gets in this scene ("say": {"abraham": {"side":
                     # "left"}})
+                    _say_lines_unused()
                     _say_defaults.clear()
                     _say_defaults.update(_setup.get("say") or {})
                     for _s in _walk_steps(_setup.get("before", [])):
@@ -5419,7 +5447,7 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
                 if _phone_mode[0]:
                     a["os_bubble"] = True
                 if key in _say_defaults:
-                    a.update(json.loads(json.dumps(_say_defaults[key])))
+                    a.update(_say_keys(key, a["text"]))
                 if _project is not None and _shot_bubble[0] \
                         and "bubble_scale" not in a:
                     a["bubble_scale"] = _shot_bubble[0]
@@ -5458,8 +5486,7 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
                             if _phone_mode[0]:
                                 a["os_bubble"] = True
                             if key in _say_defaults:
-                                a.update(json.loads(json.dumps(
-                                    _say_defaults[key])))
+                                a.update(_say_keys(key, chunk))
                             if _project is not None and _shot_bubble[0] \
                                     and "bubble_scale" not in a:
                                 a["bubble_scale"] = _shot_bubble[0]
@@ -5818,6 +5845,7 @@ def convert_fountain(fountain_path: str, scale: float = 0.7,
         "scenes":          scene_prompts,
     }
 
+    _say_lines_unused()
     return actions, prompts
 
 

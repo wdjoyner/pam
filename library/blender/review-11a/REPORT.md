@@ -2,13 +2,37 @@
 
 Claude, December 23, 2026. For David's decisions and Astra's review.
 
-**The baseline is recorded and measured. Nothing in either film, in PAM or in the trace format was changed.** The staging corrections are studies on private copies. Each one needs David's decision before it lands, and two of them need something PAM does not have yet.
+**The baseline is recorded and measured.** David has since decided the staging (below), and three of his decisions are applied on the branch `milestone-11a-staging`. The trace format is unchanged.
 
 **Revised after Astra's review of #110.** A trot is now measured from the frame it starts from, Shepard's leap in Scene 3 is measured as a jump and not as a trot, the altar finding is restated, and every Blender reference frame has its record. The measurements were regenerated; the numbers below are the new ones.
 
 Main is at 4238bed (the Milestone 11 plan, Draft 2). All frame numbers are PAM's (15 fps, zero-based) unless they say Blender; PAM frame *f* is Blender frame 1 + 2*f*.
 
-## Decisions for David
+## David's decisions, December 23, 2026
+
+| | Decision | What was done |
+|---|---|---|
+| 1 | The frames are okay as the originals. Two things to change: the names should float over the heads and then fade, in 3 to 4 seconds, and the napkin's label should fade out too. | The originals stand. The names and the napkin label are **not done**: they are a new feature, to be proposed first. |
+| 2 | Yes: animals a lane nearer the camera in Blender. | For the importer, stage 11b.2. Nothing changed yet. |
+| 3 | Left of the altar. | **Applied.** Shepard's mark in Scene 6 is x = -0.1. |
+| 4 | Yes: a per-line offset on `say`. | **Applied.** New key `bubble_offset`; the donkey's four lines in *Balak* 1 are placed one by one. |
+| 5 | Not sure. | Open. #108 stays open and nothing in the wardrobe is changed. |
+| 6 | Widen the shot. | **Applied.** The Scene 6 shot names Shepard, with a margin of 0.11. |
+
+### What the applied staging does
+
+Before and after: [Abraham 6](sheets/staged_abe6.jpg), [Balak 1](sheets/staged_balak1.jpg). The staged frames are under [`frames/staged`](frames/staged) and the staged traces beside the originals in `traces`.
+
+- **Altar (3).** The log is over Shepard's head on 6 frames, while he trots past, where it was 174. He now stands at Isaac's feet: Isaac's legs are behind him on 166 frames, where it was 62. Only Shepard moved, on frames 366 to 623, and the scene is the same length.
+- **Shot (6).** From PAM 157 the frame is 9.51 wide and centered 0.68 further right, where it was 8.65. Shepard is whole in it. At the old margin of 0.08 the new shot cut Abraham's bubble at the left edge, so the margin is 0.11; no bubble in the scene is cut by the frame now.
+- **The donkey's lines (4).** None of the four touches her head, an ear, her muzzle or the meter. Nothing else in the scene moved, and no bubble is cut by the frame.
+- **To look at.** The last three lines are spoken with the Angel standing at her nose, so the only clear place is above everyone's heads. They now sit beside the Angel's head and could read as his. If they do, the Angel's mark is what to move, and that is a staging change of its own.
+- **Syntax added.** `bubble_offset` on `say`, and `lines` in a scene's `say` block of a cue file, which gives keys to one named line. Both are documented in the manuals and the README; without them nothing changes.
+- **Screenplay.** The camera note of the Scene 6 shot changed in `writing-guides` (a pull request there) and in PAM's copy. No dialogue or action line changed.
+
+The rest of this report is the baseline as it was measured before these changes.
+
+## The six questions as they were put
 
 1. **The reference frames.** The frames under [`frames/original`](frames/original) are the films as they are today. Two of the three scenes look different since #107 and nobody had looked ([sheet](sheets/since_107.jpg)). Are these the originals to keep?
 2. **Shepard and people's legs.** Manim already draws him in front. Blender puts every figure at the same depth, so he is inside Isaac's shins there. Moving him 0.85 nearer the camera in Blender removes every intersection in Scene 3 and changes nothing in Manim ([sheet](sheets/abe3_legs.jpg)). I propose doing this for every animal build in the importer (11b.2), as a build option, with nothing added to the trace.
@@ -193,7 +217,8 @@ python $R/sequence_digest.py "$dest/images/pam_player/shot"
 | `probes/` | `overlap_probe.py` on each built scene, as built and with the depth offset, and on Shepard's head alone at the altar |
 | `frames/original/` | the films as they are: each problem frame with its neighbors, in Manim and as Blender builds it |
 | `frames/blender_frames.json`, `frames/manim_frames.json` | how each reference frame was made: trace, frame, size, engine, samples, color management, camera, depth shift, render time, file and pixel digests |
-| `frames/study/` | the proposed staging, not applied to either film |
+| `frames/study/` | the proposed staging as first studied, on private copies |
+| `frames/staged/` | the films with David's decisions 3, 4 and 6 applied |
 | `frames/pre107/` | the same frames before #107 |
 | `sheets/` | the frames side by side, labeled |
 | `measure.py`, `compare_traces.py`, `overlap_probe.py` | the measurements; tested by `tests/test_review_11a.py` |

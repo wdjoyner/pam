@@ -2206,6 +2206,24 @@ def _bubble_scale_kw(step):
     return {"bubble_scale": float(k)}
 
 
+def _bubble_offset_of(step):
+    """``[dx, dy]`` from a ``say`` step's ``"bubble_offset"`` (Milestone
+    11a), or None when the key is absent or unusable, so that a figure
+    draws its bubble exactly as before."""
+    off = step.get("bubble_offset")
+    if off is None:
+        return None
+    ok = (isinstance(off, (list, tuple)) and len(off) == 2
+          and all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                  for v in off))
+    if not ok:
+        print(f"PAMPlayer: say — 'bubble_offset' must be [dx, dy], two "
+              f"numbers, got {off!r}; drawing the bubble where it "
+              f"usually goes.")
+        return None
+    return [float(off[0]), float(off[1])]
+
+
 def _merge_sidecar(actions: list, script_path: str) -> list:
     """Load and merge an optional cast+props sidecar into *actions*.
 
@@ -3056,6 +3074,10 @@ class PAMPlayer(MovingCameraScene):
             open grid, the bubble sized for the screen and kept inside
             the window."""
             kw = _bubble_scale_kw(step)
+            # (Milestone 11a) "bubble_offset": [dx, dy] moves this one
+            # line's bubble; set for the call and cleared by the next
+            if fig is not None:
+                fig.pam_bubble_offset = _bubble_offset_of(step)
             wid = None
             if _grid.is_open() and fig is not None:
                 try:

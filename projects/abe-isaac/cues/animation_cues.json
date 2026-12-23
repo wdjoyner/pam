@@ -2276,7 +2276,7 @@
         {
          "action": "trot_to",
          "who": "shepard",
-         "x": 1.6,
+         "x": -0.1,
          "frames": 10
         },
         {

@@ -1258,6 +1258,24 @@ choreography.
   A value must be an object for each character; otherwise the cue file
   is rejected.  Without `say`, uncued lines compile as before.
 
+  *(Milestone 11a)* A character's object may also hold `lines`: keys
+  for one uncued line by itself, named by the line as it is spoken.
+  They are added over the character's other keys, for that line only.
+  It is how one bubble is moved off something it would cover
+  (`bubble_offset`, see the player manual), without a beat note in the
+  screenplay:
+
+  ```json
+  "say": {"donkey": {"side": "right",
+                     "lines": {"Watch your feet.":
+                                   {"bubble_offset": [-0.92, 1.23]}}}}
+  ```
+
+  The text is matched whole, with runs of spaces counted as one; a long
+  line that the compiler splits into several bubbles is named piece by
+  piece.  An entry that matches no uncued line of that character in the
+  scene is reported when the project is compiled.
+
 ### Gestures, comedy routines and acting in cues
 
 *Phase C6b.*  A cue is a list of player steps, so the gestures and
