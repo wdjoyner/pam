@@ -106,7 +106,18 @@ Ratios are the drawn length over the length in the build's standing pose.
 ### The rider
 
 - Balaam's hip stays within 0.05 of the donkey's back anchor while the ride lock is on, apart from the frames he vaults on (63, 65, 66 and 716 to 725). At its closest it is 0.011 away, which is the lock's own offset.
-- In Manim both his legs are hidden behind her body. In Blender his legs are inside it: he and she share one depth.
+- In Manim both his legs are hidden behind her body. In Blender his legs are inside it: he and she share one depth. Her meshes intersect his on 795 of the 800 Blender frames sampled, and his tunic on 789.
+
+### *Balak* 1 as Blender builds it
+
+On the 800 frames sampled (every second Blender frame), the donkey's meshes also intersect:
+
+- the low walls along the road: the first far wall on 323 frames, the other four on 147 to 157 each;
+- the Angel on 72 frames and his robe on 102, where he stands in front of her;
+- Kemuel, his tunic and his napkin on 45 or 46 frames each;
+- Balaam's stylus on 249 frames, his sash on 103 and his tablet on 45.
+
+None of these is a mesh problem. They are the same one-depth problem as Shepard's, and 11f has to place the rider's near leg, sash and tablet in front of her and the far leg behind.
 
 ### Render cost on this machine
 
@@ -121,8 +132,8 @@ Ratios are the drawn length over the length in the build's standing pose.
 
 ## Not checked
 
-- The overlap probe on *Balak* 1 was still running when this was written. Its result goes in `probes/` when it finishes.
-- The two depth studies sampled every second Blender frame (the frames PAM draws), not the in-betweens. The as-built probes covered every frame.
+- The two depth studies and the probe of *Balak* 1 sampled every second Blender frame (the frames PAM draws), not the in-betweens. The as-built probes of the two *Abraham* scenes covered every frame.
+- No depth offset was tried on the donkey. With a rider it is not one number, and it belongs to 11f.
 - The as-built probe of Scene 6 also lists `shape.s4`. That is a full-frame dimming card, not an object on the stage.
 - Lines 3 and 7 with the raised bubble were judged by eye from the frames, not measured.
 - No full Blender render of any scene, and no clip. The Blender evidence is five stills and the probes.
