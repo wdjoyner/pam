@@ -1,0 +1,132 @@
+{
+ "milestone": "11a",
+ "commit": "4238bed1",
+ "recorded": "2026-12-23",
+ "environment": {
+  "python": "3.11.18",
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "manim": "0.22.1",
+  "manimpango": "0.7.1",
+  "numpy": "2.4.6",
+  "text_probe": {
+   "text": "PAM golden trace 0123",
+   "font": "Courier New",
+   "size": [
+    4.153,
+    0.31
+   ]
+  },
+  "blender": "4.5.18 LTS (bpy)",
+  "blender_numpy": "1.26.4",
+  "pillow": "for sequence_digest.py"
+ },
+ "reference_scenes": {
+  "abe-isaac_scene3": {
+   "scene_file": "projects/abe-isaac/scene3.json",
+   "scene_sha256": "1e5f1c6ebc22aac1a05d22c84d85a8038093a8ec2749468743ac643a151f155e",
+   "trace": "traces/abe-isaac_scene3.trace.json.gz",
+   "trace_sha256": "ae2f6497afef67dd755aefec9ab6e42c4c14dfdc44dfaa8a4eb6f64309e4aae4",
+   "trace_repeated": "identical digest on a second recording",
+   "duration": 60.8667,
+   "fps": 15,
+   "pam_frames": 913,
+   "blender_frames": 1826,
+   "camera_initial": {
+    "center": [
+     0.0,
+     -0.5
+    ],
+    "width": 14.2
+   },
+   "manim_png": {
+    "size": "640x360",
+    "frames": 913,
+    "sequence_sha256": "f7b4666dafbdc5a14b53febf47be4bbe478e082d3cd86b33053ae0738b55bf91"
+   }
+  },
+  "abe-isaac_scene6": {
+   "scene_file": "projects/abe-isaac/scene6.json",
+   "scene_sha256": "fcfb4e7b67befaa6dac095cb1533e81bf587e37df035e397d13812e803ceb17a",
+   "trace": "traces/abe-isaac_scene6.trace.json.gz",
+   "trace_sha256": "e23ec9c050709b3e2d0229086ccb66b9c93a2d38f24b95ccc6f6f01ef4b982d7",
+   "trace_repeated": "identical digest on a second recording",
+   "duration": 105.0,
+   "fps": 15,
+   "pam_frames": 1575,
+   "blender_frames": 3150,
+   "camera_initial": {
+    "center": [
+     0.0,
+     -0.5
+    ],
+    "width": 14.2
+   },
+   "manim_png": {
+    "size": "640x360",
+    "frames": 1575,
+    "sequence_sha256": "0e5dfc4dfee54da32b34514a34a8e5c2e46d566fa905f9b71196fc33661156a3"
+   }
+  },
+  "balak-balaam_scene1": {
+   "scene_file": "projects/balak-balaam/scene1.json",
+   "scene_sha256": "9d01b10c0eaed60347caf44d9f73ff7a93bbe8f9eee5729cd0c83efcacea2a0e",
+   "trace": "traces/balak-balaam_scene1.trace.json.gz",
+   "trace_sha256": "451a770369dadd9a03c7d97ee2aa1cb55d59f5bb37e75484c645eabd21d74734",
+   "trace_repeated": "identical digest on a second recording",
+   "duration": 55.2,
+   "fps": 15,
+   "pam_frames": 828,
+   "blender_frames": 1656,
+   "camera_initial": {
+    "center": [
+     0.0,
+     -0.5
+    ],
+    "width": 14.2
+   },
+   "manim_png": {
+    "size": "640x360",
+    "frames": 828,
+    "sequence_sha256": "48903c80a1972418388460189fc8437620f0db0977f2ec02cf4c89ac9f0b9677"
+   }
+  }
+ },
+ "other_traces": {
+  "abe-isaac_scene1": {
+   "trace_sha256": "67ebaa639ebdeef4d654e3afc100288fb1e5e34ebc11c255accc63654baffee0",
+   "duration": 28.6
+  },
+  "abe-isaac_scene2": {
+   "trace_sha256": "b86ce83ca7b47b7e206716cabbb74adfa3a9837297a9fb71547b1a9d0d1cd1e5",
+   "duration": 114.0
+  },
+  "abe-isaac_scene3": {
+   "trace_sha256": "ae2f6497afef67dd755aefec9ab6e42c4c14dfdc44dfaa8a4eb6f64309e4aae4",
+   "duration": 60.8667
+  },
+  "abe-isaac_scene4": {
+   "trace_sha256": "ec38e704f397c69eb8764b3398484530869860fb98dcdd47c81a5998c11b6a44",
+   "duration": 56.8667
+  },
+  "abe-isaac_scene5": {
+   "trace_sha256": "414ed3a9d059fcee85b5660d951240656900d7504c276d763469fee51af7c5a9",
+   "duration": 37.9333
+  },
+  "abe-isaac_scene6": {
+   "trace_sha256": "e23ec9c050709b3e2d0229086ccb66b9c93a2d38f24b95ccc6f6f01ef4b982d7",
+   "duration": 105.0
+  },
+  "balak-balaam_scene1": {
+   "trace_sha256": "451a770369dadd9a03c7d97ee2aa1cb55d59f5bb37e75484c645eabd21d74734",
+   "duration": 55.2
+  },
+  "balak-balaam_scene2": {
+   "trace_sha256": "0eaa6f411eca96b8dde706b86dc2fa1bf880dae359307f791de5e8edf3c76e5a",
+   "duration": 120.2
+  },
+  "balak-balaam_scene3": {
+   "trace_sha256": "6cbf65eb76fd35e07a8f5525bbcb6bdf448dee5d338faf7acb07e5c3393c8f36",
+   "duration": 81.0667
+  }
+ }
+}

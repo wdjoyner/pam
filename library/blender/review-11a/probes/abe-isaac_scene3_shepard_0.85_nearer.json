@@ -1,0 +1,261 @@
+{
+ "blend": "abe3.blend",
+ "animal": "shepard",
+ "frames": [
+  1,
+  1826
+ ],
+ "step": 2,
+ "shift": {
+  "shepard": -0.85
+ },
+ "shown": [
+  [
+   33,
+   1825
+  ]
+ ],
+ "attached": [],
+ "others": {
+  "abraham": {
+   "projected": {
+    "frames": 131,
+    "ranges": [
+     [
+      33,
+      61
+     ],
+     [
+      251,
+      391
+     ],
+     [
+      443,
+      469
+     ],
+     [
+      953,
+      1013
+     ]
+    ],
+    "worst_frame": 963,
+    "worst_area": 0.0765
+   }
+  },
+  "isaac": {
+   "projected": {
+    "frames": 687,
+    "ranges": [
+     [
+      63,
+      67
+     ],
+     [
+      97,
+      97
+     ],
+     [
+      131,
+      237
+     ],
+     [
+      249,
+      251
+     ],
+     [
+      475,
+      933
+     ],
+     [
+      943,
+      943
+     ],
+     [
+      1035,
+      1825
+     ]
+    ],
+    "worst_frame": 1773,
+    "worst_area": 0.128
+   }
+  },
+  "prop.abraham_robe.4": {
+   "projected": {
+    "frames": 131,
+    "ranges": [
+     [
+      33,
+      61
+     ],
+     [
+      249,
+      391
+     ],
+     [
+      443,
+      471
+     ],
+     [
+      957,
+      1013
+     ]
+    ],
+    "worst_frame": 319,
+    "worst_area": 0.2159
+   }
+  },
+  "prop.abraham_sandals.l.9": {
+   "projected": {
+    "frames": 42,
+    "ranges": [
+     [
+      251,
+      257
+     ],
+     [
+      267,
+      271
+     ],
+     [
+      301,
+      303
+     ],
+     [
+      309,
+      309
+     ],
+     [
+      387,
+      387
+     ],
+     [
+      451,
+      457
+     ],
+     [
+      461,
+      465
+     ],
+     [
+      957,
+      993
+     ],
+     [
+      1003,
+      1003
+     ],
+     [
+      1007,
+      1013
+     ]
+    ],
+    "worst_frame": 257,
+    "worst_area": 0.0029
+   }
+  },
+  "prop.abraham_sandals.r.10": {
+   "projected": {
+    "frames": 64,
+    "ranges": [
+     [
+      259,
+      301
+     ],
+     [
+      305,
+      309
+     ],
+     [
+      373,
+      383
+     ],
+     [
+      449,
+      453
+     ],
+     [
+      461,
+      465
+     ],
+     [
+      955,
+      1007
+     ]
+    ],
+    "worst_frame": 375,
+    "worst_area": 0.0029
+   }
+  },
+  "prop.isaac_sandals.l.2": {
+   "projected": {
+    "frames": 360,
+    "ranges": [
+     [
+      1037,
+      1737
+     ],
+     [
+      1749,
+      1751
+     ],
+     [
+      1765,
+      1767
+     ],
+     [
+      1771,
+      1777
+     ],
+     [
+      1785,
+      1785
+     ]
+    ],
+    "worst_frame": 1777,
+    "worst_area": 0.0079
+   }
+  },
+  "prop.isaac_sandals.r.3": {
+   "projected": {
+    "frames": 24,
+    "ranges": [
+     [
+      1037,
+      1039
+     ],
+     [
+      1723,
+      1735
+     ],
+     [
+      1743,
+      1763
+     ],
+     [
+      1771,
+      1771
+     ],
+     [
+      1777,
+      1781
+     ]
+    ],
+    "worst_frame": 1743,
+    "worst_area": 0.0079
+   }
+  },
+  "prop.rock.23": {
+   "projected": {
+    "frames": 6,
+    "ranges": [
+     [
+      1015,
+      1025
+     ]
+    ],
+    "worst_frame": 1021,
+    "worst_area": 0.2072
+   }
+  }
+ }
+}

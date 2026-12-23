@@ -1,0 +1,728 @@
+{
+ "blend": "abe3.blend",
+ "animal": "shepard",
+ "frames": [
+  1,
+  1826
+ ],
+ "step": 1,
+ "shift": {},
+ "shown": [
+  [
+   33,
+   1826
+  ]
+ ],
+ "attached": [],
+ "others": {
+  "abraham": {
+   "world": {
+    "frames": 263,
+    "ranges": [
+     [
+      33,
+      62
+     ],
+     [
+      250,
+      391
+     ],
+     [
+      442,
+      471
+     ],
+     [
+      949,
+      949
+     ],
+     [
+      954,
+      1013
+     ]
+    ],
+    "worst_frame": 272,
+    "worst_pairs": 59,
+    "animal_parts": [
+     "animal_part.body",
+     "animal_part.body.body_front",
+     "animal_part.body.body_rear",
+     "animal_part.ear_far",
+     "animal_part.ear_far.ear_far_base",
+     "animal_part.ear_near",
+     "animal_part.ear_near.ear_near_base",
+     "animal_part.eye_far",
+     "animal_part.eye_near",
+     "animal_part.mouth",
+     "animal_part.muzzle",
+     "animal_part.muzzle.muzzle_back",
+     "animal_part.neck",
+     "animal_part.neck.neck_base",
+     "animal_part.nose",
+     "animal_part.tail_0",
+     "animal_part.tail_0.tail_0",
+     "animal_part.tail_0.tail_1",
+     "animal_part.tail_1",
+     "animal_part.tail_1.tail_1",
+     "animal_part.tail_1.tail_2",
+     "animal_part.tail_2",
+     "animal_part.tail_2.tail_2",
+     "animal_part.tail_2.tail_3",
+     "fl_hip-fl_knee",
+     "fl_knee-fl_paw",
+     "fl_knee.ball",
+     "fl_paw.ball",
+     "fr_hip-fr_knee",
+     "fr_knee-fr_paw",
+     "fr_knee.ball",
+     "fr_paw.ball",
+     "head.ball",
+     "rl_hip-rl_knee",
+     "rl_knee-rl_paw",
+     "rl_knee.ball",
+     "rl_paw.ball",
+     "rr_hip-rr_knee",
+     "rr_knee-rr_paw",
+     "rr_knee.ball",
+     "rr_paw.ball"
+    ],
+    "other_objects": [
+     "abraham.lankle.ball",
+     "abraham.lhip-lknee",
+     "abraham.lknee-lankle",
+     "abraham.lknee.ball",
+     "abraham.lshoe",
+     "abraham.rankle.ball",
+     "abraham.rhip-rknee",
+     "abraham.rknee-rankle",
+     "abraham.rknee.ball",
+     "abraham.rshoe"
+    ]
+   },
+   "projected": {
+    "frames": 265,
+    "ranges": [
+     [
+      33,
+      62
+     ],
+     [
+      250,
+      391
+     ],
+     [
+      442,
+      471
+     ],
+     [
+      948,
+      950
+     ],
+     [
+      954,
+      1013
+     ]
+    ],
+    "worst_frame": 961,
+    "worst_area": 0.0814
+   }
+  },
+  "bubble.9": {
+   "projected": {
+    "frames": 56,
+    "ranges": [
+     [
+      757,
+      812
+     ]
+    ],
+    "worst_frame": 757,
+    "worst_area": 0.0004
+   }
+  },
+  "isaac": {
+   "world": {
+    "frames": 1377,
+    "ranges": [
+     [
+      63,
+      67
+     ],
+     [
+      97,
+      97
+     ],
+     [
+      130,
+      238
+     ],
+     [
+      248,
+      252
+     ],
+     [
+      474,
+      934
+     ],
+     [
+      942,
+      944
+     ],
+     [
+      1034,
+      1826
+     ]
+    ],
+    "worst_frame": 1036,
+    "worst_pairs": 43,
+    "animal_parts": [
+     "animal_part.body",
+     "animal_part.body.body_front",
+     "animal_part.body.body_rear",
+     "animal_part.ear_far",
+     "animal_part.ear_far.ear_far_base",
+     "animal_part.ear_near",
+     "animal_part.ear_near.ear_near_base",
+     "animal_part.eye_far",
+     "animal_part.eye_near",
+     "animal_part.mouth",
+     "animal_part.muzzle",
+     "animal_part.muzzle.muzzle_back",
+     "animal_part.neck",
+     "animal_part.neck.neck_base",
+     "animal_part.nose",
+     "animal_part.tail_0",
+     "animal_part.tail_0.tail_1",
+     "animal_part.tail_1",
+     "animal_part.tail_1.tail_1",
+     "animal_part.tail_1.tail_2",
+     "animal_part.tail_2",
+     "animal_part.tail_2.tail_2",
+     "animal_part.tail_2.tail_3",
+     "fl_hip-fl_knee",
+     "fl_knee-fl_paw",
+     "fl_knee.ball",
+     "fl_paw.ball",
+     "fr_hip-fr_knee",
+     "fr_knee-fr_paw",
+     "fr_knee.ball",
+     "fr_paw.ball",
+     "head.ball",
+     "rl_hip-rl_knee",
+     "rl_knee-rl_paw",
+     "rl_knee.ball",
+     "rl_paw.ball",
+     "rr_hip-rr_knee",
+     "rr_knee-rr_paw",
+     "rr_knee.ball",
+     "rr_paw.ball"
+    ],
+    "other_objects": [
+     "isaac.lankle.ball",
+     "isaac.lhip-lknee",
+     "isaac.lknee-lankle",
+     "isaac.lknee.ball",
+     "isaac.lshoe",
+     "isaac.rankle.ball",
+     "isaac.rknee-rankle",
+     "isaac.rknee.ball",
+     "isaac.rshoe"
+    ]
+   },
+   "projected": {
+    "frames": 1377,
+    "ranges": [
+     [
+      63,
+      67
+     ],
+     [
+      97,
+      97
+     ],
+     [
+      130,
+      238
+     ],
+     [
+      248,
+      252
+     ],
+     [
+      474,
+      934
+     ],
+     [
+      942,
+      944
+     ],
+     [
+      1034,
+      1826
+     ]
+    ],
+    "worst_frame": 1773,
+    "worst_area": 0.1338
+   }
+  },
+  "prop.abraham_robe.4": {
+   "world": {
+    "frames": 260,
+    "ranges": [
+     [
+      33,
+      61
+     ],
+     [
+      249,
+      391
+     ],
+     [
+      442,
+      471
+     ],
+     [
+      956,
+      1013
+     ]
+    ],
+    "worst_frame": 262,
+    "worst_pairs": 15,
+    "animal_parts": [
+     "animal_part.body",
+     "animal_part.body.body_front",
+     "animal_part.body.body_rear",
+     "animal_part.ear_far",
+     "animal_part.ear_far.ear_far_base",
+     "animal_part.ear_near",
+     "animal_part.ear_near.ear_near_base",
+     "animal_part.eye_far",
+     "animal_part.eye_near",
+     "animal_part.mouth",
+     "animal_part.muzzle",
+     "animal_part.muzzle.muzzle_back",
+     "animal_part.neck",
+     "animal_part.neck.neck_base",
+     "animal_part.nose",
+     "animal_part.tail_0",
+     "animal_part.tail_0.tail_0",
+     "animal_part.tail_0.tail_1",
+     "animal_part.tail_1",
+     "animal_part.tail_1.tail_1",
+     "animal_part.tail_1.tail_2",
+     "animal_part.tail_2",
+     "animal_part.tail_2.tail_2",
+     "animal_part.tail_2.tail_3",
+     "fl_hip-fl_knee",
+     "fl_knee-fl_paw",
+     "fl_knee.ball",
+     "fr_hip-fr_knee",
+     "fr_knee-fr_paw",
+     "fr_knee.ball",
+     "head.ball",
+     "rl_hip-rl_knee",
+     "rl_knee-rl_paw",
+     "rl_knee.ball",
+     "rr_hip-rr_knee",
+     "rr_knee-rr_paw",
+     "rr_knee.ball"
+    ],
+    "other_objects": [
+     "prop.abraham_robe.4.hull"
+    ]
+   },
+   "projected": {
+    "frames": 262,
+    "ranges": [
+     [
+      33,
+      62
+     ],
+     [
+      249,
+      392
+     ],
+     [
+      442,
+      471
+     ],
+     [
+      956,
+      1013
+     ]
+    ],
+    "worst_frame": 319,
+    "worst_area": 0.2785
+   }
+  },
+  "prop.abraham_sandals.l.9": {
+   "world": {
+    "frames": 31,
+    "ranges": [
+     [
+      251,
+      256
+     ],
+     [
+      303,
+      303
+     ],
+     [
+      956,
+      958
+     ],
+     [
+      967,
+      987
+     ]
+    ],
+    "worst_frame": 256,
+    "worst_pairs": 4,
+    "animal_parts": [
+     "animal_part.body",
+     "animal_part.body.body_front",
+     "animal_part.body.body_rear"
+    ],
+    "other_objects": [
+     "prop.abraham_sandals.l.9.sole",
+     "prop.abraham_sandals.l.9.strap"
+    ]
+   },
+   "projected": {
+    "frames": 63,
+    "ranges": [
+     [
+      251,
+      257
+     ],
+     [
+      266,
+      266
+     ],
+     [
+      292,
+      292
+     ],
+     [
+      301,
+      304
+     ],
+     [
+      309,
+      309
+     ],
+     [
+      452,
+      454
+     ],
+     [
+      463,
+      465
+     ],
+     [
+      949,
+      949
+     ],
+     [
+      955,
+      963
+     ],
+     [
+      966,
+      991
+     ],
+     [
+      1002,
+      1002
+     ],
+     [
+      1004,
+      1004
+     ],
+     [
+      1008,
+      1008
+     ],
+     [
+      1010,
+      1013
+     ]
+    ],
+    "worst_frame": 252,
+    "worst_area": 0.0029
+   }
+  },
+  "prop.abraham_sandals.r.10": {
+   "world": {
+    "frames": 48,
+    "ranges": [
+     [
+      293,
+      295
+     ],
+     [
+      373,
+      378
+     ],
+     [
+      956,
+      962
+     ],
+     [
+      964,
+      988
+     ],
+     [
+      993,
+      999
+     ]
+    ],
+    "worst_frame": 378,
+    "worst_pairs": 4,
+    "animal_parts": [
+     "animal_part.body",
+     "animal_part.body.body_front",
+     "animal_part.body.body_rear"
+    ],
+    "other_objects": [
+     "prop.abraham_sandals.r.10.sole",
+     "prop.abraham_sandals.r.10.strap"
+    ]
+   },
+   "projected": {
+    "frames": 84,
+    "ranges": [
+     [
+      260,
+      262
+     ],
+     [
+      264,
+      265
+     ],
+     [
+      292,
+      298
+     ],
+     [
+      300,
+      300
+     ],
+     [
+      373,
+      383
+     ],
+     [
+      450,
+      453
+     ],
+     [
+      461,
+      463
+     ],
+     [
+      955,
+      1007
+     ]
+    ],
+    "worst_frame": 986,
+    "worst_area": 0.0029
+   }
+  },
+  "prop.isaac_sandals.l.2": {
+   "world": {
+    "frames": 7,
+    "ranges": [
+     [
+      1749,
+      1751
+     ],
+     [
+      1777,
+      1778
+     ],
+     [
+      1784,
+      1785
+     ]
+    ],
+    "worst_frame": 1777,
+    "worst_pairs": 4,
+    "animal_parts": [
+     "animal_part.body",
+     "animal_part.body.body_front",
+     "head.ball"
+    ],
+    "other_objects": [
+     "prop.isaac_sandals.l.2.sole",
+     "prop.isaac_sandals.l.2.strap"
+    ]
+   },
+   "projected": {
+    "frames": 23,
+    "ranges": [
+     [
+      1040,
+      1042
+     ],
+     [
+      1720,
+      1720
+     ],
+     [
+      1723,
+      1723
+     ],
+     [
+      1749,
+      1756
+     ],
+     [
+      1772,
+      1772
+     ],
+     [
+      1776,
+      1781
+     ],
+     [
+      1784,
+      1786
+     ]
+    ],
+    "worst_frame": 1779,
+    "worst_area": 0.0079
+   }
+  },
+  "prop.isaac_sandals.r.3": {
+   "world": {
+    "frames": 7,
+    "ranges": [
+     [
+      1736,
+      1736
+     ],
+     [
+      1742,
+      1743
+     ],
+     [
+      1763,
+      1764
+     ],
+     [
+      1770,
+      1771
+     ]
+    ],
+    "worst_frame": 1770,
+    "worst_pairs": 4,
+    "animal_parts": [
+     "animal_part.body",
+     "animal_part.body.body_rear"
+    ],
+    "other_objects": [
+     "prop.isaac_sandals.r.3.sole",
+     "prop.isaac_sandals.r.3.strap"
+    ]
+   },
+   "projected": {
+    "frames": 18,
+    "ranges": [
+     [
+      1037,
+      1037
+     ],
+     [
+      1723,
+      1723
+     ],
+     [
+      1736,
+      1739
+     ],
+     [
+      1742,
+      1746
+     ],
+     [
+      1763,
+      1767
+     ],
+     [
+      1770,
+      1771
+     ]
+    ],
+    "worst_frame": 1736,
+    "worst_area": 0.0079
+   }
+  },
+  "prop.rock.23": {
+   "projected": {
+    "frames": 11,
+    "ranges": [
+     [
+      1015,
+      1025
+     ]
+    ],
+    "worst_frame": 1021,
+    "worst_area": 0.2105
+   }
+  },
+  "prop.satchel.12": {
+   "projected": {
+    "frames": 153,
+    "ranges": [
+     [
+      33,
+      60
+     ],
+     [
+      271,
+      292
+     ],
+     [
+      306,
+      307
+     ],
+     [
+      315,
+      372
+     ],
+     [
+      374,
+      389
+     ],
+     [
+      443,
+      453
+     ],
+     [
+      990,
+      1002
+     ],
+     [
+      1012,
+      1014
+     ]
+    ],
+    "worst_frame": 1013,
+    "worst_area": 0.0281
+   }
+  },
+  "prop.scroll.16": {
+   "projected": {
+    "frames": 1,
+    "ranges": [
+     [
+      1013,
+      1013
+     ]
+    ],
+    "worst_frame": 1013,
+    "worst_area": 0.0005
+   }
+  }
+ }
+}

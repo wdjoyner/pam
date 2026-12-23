@@ -1,0 +1,183 @@
+{
+ "blend": "abe6.blend",
+ "animal": "shepard",
+ "frames": [
+  700,
+  1120
+ ],
+ "step": 1,
+ "shift": {},
+ "parts": [
+  "head",
+  "ear_",
+  "muzzle",
+  "nose",
+  "eye",
+  "mouth"
+ ],
+ "shown": [
+  [
+   700,
+   1120
+  ]
+ ],
+ "attached": [],
+ "others": {
+  "isaac": {
+   "world": {
+    "frames": 31,
+    "ranges": [
+     [
+      1067,
+      1088
+     ],
+     [
+      1112,
+      1120
+     ]
+    ],
+    "worst_frame": 1079,
+    "worst_pairs": 7,
+    "animal_parts": [
+     "animal_part.ear_far",
+     "animal_part.ear_far.ear_far_base",
+     "animal_part.ear_near",
+     "animal_part.ear_near.ear_near_base",
+     "animal_part.eye_far",
+     "animal_part.eye_near",
+     "animal_part.mouth",
+     "animal_part.muzzle",
+     "animal_part.muzzle.muzzle_back",
+     "animal_part.nose",
+     "head.ball"
+    ],
+    "other_objects": [
+     "isaac.lknee-lankle",
+     "isaac.rknee-rankle"
+    ]
+   },
+   "projected": {
+    "frames": 31,
+    "ranges": [
+     [
+      1067,
+      1088
+     ],
+     [
+      1112,
+      1120
+     ]
+    ],
+    "worst_frame": 1080,
+    "worst_area": 0.048
+   }
+  },
+  "prop.barbell.left.21": {
+   "projected": {
+    "frames": 338,
+    "ranges": [
+     [
+      745,
+      1082
+     ]
+    ],
+    "worst_frame": 1063,
+    "worst_area": 0.0868
+   }
+  },
+  "prop.barbell.log.20": {
+   "projected": {
+    "frames": 344,
+    "ranges": [
+     [
+      735,
+      1078
+     ]
+    ],
+    "worst_frame": 744,
+    "worst_area": 0.0089
+   }
+  },
+  "prop.barbell.right.22": {
+   "projected": {
+    "frames": 10,
+    "ranges": [
+     [
+      733,
+      742
+     ]
+    ],
+    "worst_frame": 738,
+    "worst_area": 0.0804
+   }
+  },
+  "prop.rope.piece_b.19": {
+   "world": {
+    "frames": 1,
+    "ranges": [
+     [
+      733,
+      733
+     ]
+    ],
+    "worst_frame": 733,
+    "worst_pairs": 1,
+    "animal_parts": [
+     "head.ball"
+    ],
+    "other_objects": [
+     "prop.rope.piece_b.19.rope"
+    ]
+   },
+   "projected": {
+    "frames": 1,
+    "ranges": [
+     [
+      733,
+      733
+     ]
+    ],
+    "worst_frame": 733,
+    "worst_area": 0.0296
+   }
+  },
+  "shape.s4": {
+   "world": {
+    "frames": 421,
+    "ranges": [
+     [
+      700,
+      1120
+     ]
+    ],
+    "worst_frame": 700,
+    "worst_pairs": 16,
+    "animal_parts": [
+     "animal_part.ear_far",
+     "animal_part.ear_far.ear_far_base",
+     "animal_part.ear_near",
+     "animal_part.ear_near.ear_near_base",
+     "animal_part.muzzle",
+     "animal_part.muzzle.muzzle_back",
+     "animal_part.nose",
+     "head.ball"
+    ],
+    "other_objects": [
+     "shape.s4",
+     "shape.s4.001"
+    ]
+   },
+   "projected": {
+    "frames": 421,
+    "ranges": [
+     [
+      700,
+      1120
+     ]
+    ],
+    "worst_frame": 726,
+    "worst_area": 0.096
+   }
+  }
+ }
+}
