@@ -17,6 +17,7 @@ Usage:
     r.camera(120)                   # {"center": (x, y), "width": w}
     r.prop(5, 120)                  # prop object 5: box, opacity, ...
     r.prop_state("knife", 120)      # {"state", "display", "text"}
+    r.prop_print(27, 120)           # how opaque its printed words are
     r.events_on(120)                # the semantic events of frame 120
     r.windows_shown(120)            # (a meeting grid) the windows shown
     r.window("douglas", 120)        # its tile, camera, video, muted ...
@@ -390,6 +391,20 @@ class Replay:
             out["points"] = self._shape(shape, frame)
         return out
 
+    def prop_print(self, pid, frame):
+        """(Milestone 11a) How opaque the words printed on prop *pid*
+        are on *frame*.  A prop whose words fade by themselves has a
+        "print" (its "opacity" starts from 0; an empty list: never
+        shown); otherwise the words show as the prop does."""
+        rec = pid if isinstance(pid, dict) else self.prop_record(pid)
+        pr = rec.get("print")
+        if pr is None:
+            return self.prop(rec, frame)["op"]
+        if not pr.get("opacity"):
+            return 0.0
+        return float(self._moves(0.0, pr["opacity"], frame,
+                                 lambda a, b, u: _lerp(a, b, u)))
+
     @staticmethod
     def _shape(runs, frame):
         cur = runs[0]["frames"][0]
@@ -442,6 +457,23 @@ class Replay:
         p = self._moves(rec["initial"], rec.get("moves") or [], frame,
                         lambda a, b, u: [_lerp(x, y, u) for x, y in zip(a, b)])
         return (float(p[0]), float(p[1]))
+
+    def overlay_offset(self, oid, frame):
+        """(dx, dy) of overlay *oid* from its anchor joints on *frame*:
+        its "offset", or for a floating name that moves over its head
+        (Milestone 11a) its "offsets" rows, joined by straight lines."""
+        rec = oid if isinstance(oid, dict) else next(
+            o for o in self.T.get("overlays") or [] if o["id"] == oid)
+        rows = rec.get("offsets")
+        if not rows:
+            return (float(rec["offset"][0]), float(rec["offset"][1]))
+        if frame <= rows[0][0]:
+            return (float(rows[0][1]), float(rows[0][2]))
+        for a, b in zip(rows, rows[1:]):
+            if frame <= b[0]:
+                u = (frame - a[0]) / float(b[0] - a[0])
+                return (_lerp(a[1], b[1], u), _lerp(a[2], b[2], u))
+        return (float(rows[-1][1]), float(rows[-1][2]))
 
     def overlay_opacity(self, oid, frame):
         """How opaque overlay *oid* (a face, a card, ...) is on *frame*."""

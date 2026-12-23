@@ -6,6 +6,17 @@
   "_comment": "# SCENE: EXT. DESERT - OUTSIDE ABRAHAM'S CAVE - DAY"
  },
  {
+  "action": "introductions",
+  "who": [
+   "abraham"
+  ],
+  "clear": {
+   "isaac": [
+    "barbell"
+   ]
+  }
+ },
+ {
   "action": "set_background",
   "color": "#a9c8e6"
  },

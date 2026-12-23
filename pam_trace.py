@@ -162,6 +162,22 @@ fig._name_tag, fig.gloves, fig.shoes).  A card is any other mobject on
 screen that is not part of a figure, prop or speech bubble: the
 on_screen_text card, captions, title text, ...
 
+A "name_intro" overlay (Milestone 11a, pam/introductions.py) is a
+character's name floating over its head the first time it is in the
+shot: an overlay like a name tag, on the head joint, with an "opacity"
+list for its fade.  When the name moves over its head (it rises over a
+prop the character lifts; a group's name stays over the middle of the
+group) it also has "offsets": [[f, dx, dy], ...], its offset from the
+joint on frame f, a row where it changes and one on the frame before,
+to be joined by straight lines; "offset" is then the first row's.  A film that turns introductions on has no "label"
+in its looks (no name on the head).  A prop's "print" (also Milestone
+11a) is there only when the words printed on it (a napkin's "NAPKIN")
+do not simply show with the prop: "parts" are the indexes of the words
+in its geometry's parts, and "opacity" is how opaque the words are, as
+moves that start from 0, like every "opacity" list (an empty list: the
+words are never shown).  The rest of the prop is drawn as before.  Both
+are optional; a trace without them reads as it always did.
+
 A prop record describes one prop instance (a prop removed and spawned
 again under the same name is a new record):
   {"id", "name", "type", "registry" ("props" | "scene_objects" |
@@ -175,6 +191,7 @@ again under the same name is a new record):
    "parents": [[t, parent prop name or null], ...],
    "holds": [{"char", "joints", "hand", "t0", "t1", "start", "end",
               "offset"?}, ...],           # who holds it, when
+   "print"?: {"parts": [i, ...], "opacity": [moves]},  # see below
    "geometry": {"box": [x, y, w, h], "parts": [{"fill", "fill_opacity",
                 "stroke", "stroke_opacity", "stroke_width",
                 "paths": [[x0, y0, x1, y1, ...], ...]}]},
@@ -684,10 +701,13 @@ def _opacity(mob, limit=16):
     return best
 
 
-def capture_outline(mob, box):
+def capture_outline(mob, box, prints=None):
     """The 2D outline of *mob*: a list of drawn parts (fill / stroke
     style plus cubic Bezier control points relative to box[:2]), in
-    draw order, and its dominant {"fill", "stroke"} colors."""
+    draw order, and its dominant {"fill", "stroke"} colors.  *prints*,
+    a list, is given the indexes of the parts that are printed words
+    (``pam_print``, Milestone 11a); words that have faded out are part
+    of the outline all the same, at full strength."""
     parts = []
     best = (0.0, None)
     for m in _members(mob):
@@ -697,6 +717,9 @@ def capture_outline(mob, box):
             sw = float(m.get_stroke_width())
         except Exception:
             continue
+        word = bool(getattr(m, "pam_print", False))
+        if word and fo < 0.99 and prints is not None:
+            fo = float(getattr(m, "pam_print_op", fo))
         if fo < 0.02 and (sw <= 0.0 or so < 0.02):
             continue
         paths = []
@@ -716,6 +739,8 @@ def capture_outline(mob, box):
             continue
         fill = _hex_of(m.get_fill_color, "#ffffff")
         stroke = _hex_of(m.get_stroke_color, "#ffffff")
+        if word and prints is not None:
+            prints.append(len(parts))
         parts.append({"fill": fill, "fill_opacity": _r4(fo),
                       "stroke": stroke, "stroke_opacity": _r4(so),
                       "stroke_width": _r4(sw), "paths": paths})
@@ -1081,8 +1106,10 @@ class PropTracker:
         return [_r4(op), col]
 
     def _capture_geometry(self, rec, mob, box):
-        parts, colors = capture_outline(mob, box)
+        prints = []
+        parts, colors = capture_outline(mob, box, prints)
         rec["geometry"] = {"box": list(box), "parts": parts}
+        rec["_print_parts"] = prints
         rec["colors"] = colors
 
     def step(self, t0, t1, rate, on_stage):
@@ -1460,7 +1487,9 @@ class OverlayTracker:
     def _slot_mobs(fig):
         out = {}
         for slot, attr in (("face", "head_face"), ("torso_icon", "torso_icon"),
-                           ("name_tag", "_name_tag"), ("harness", "harness")):
+                           ("name_tag", "_name_tag"), ("harness", "harness"),
+                           # (Milestone 11a) a name floating over the head
+                           ("name_intro", "_name_intro")):
             m = getattr(fig, attr, None)
             if m is not None:
                 out[slot] = m
@@ -1473,7 +1502,7 @@ class OverlayTracker:
 
     @staticmethod
     def _anchor(slot, fig, mob=None):
-        if slot == "face":
+        if slot in ("face", "name_intro"):
             return ["head"]
         if slot == "harness":
             return ["spine_mid"]
@@ -1534,6 +1563,57 @@ class OverlayTracker:
             else:
                 rows.append([_r4(tv), visible, _r4(op)])
             rec["_vis"] = visible
+
+    def note_intros(self, t, on_stage):
+        """(Milestone 11a) Open and close the "name_intro" overlays on
+        the frame they appear and leave (``step`` sees a figure's
+        overlays only between plays; a name that floats and fades within
+        one play would be missed)."""
+        slot = "name_intro"
+        for name, fig in list(self.tr.figs.items()):
+            cur = getattr(fig, "_name_intro", None)
+            if cur is not None and id(cur) not in on_stage:
+                cur = None
+            prev = self._slots.get((name, slot))
+            if prev is not None and prev[0] is not cur:
+                rec = prev[1]
+                if rec is not None:
+                    rec["t1"] = _r4(t)
+                    self._set_vis(rec, t, t, False, 0.0)
+                self._slots.pop((name, slot), None)
+                prev = None
+            if cur is not None and prev is None \
+                    and getattr(fig, "dots", None):
+                rec = self._open(name, fig, slot, cur, t)
+                self._slots[(name, slot)] = (cur, rec)
+                if rec is not None:
+                    self._set_vis(rec, t, t, True, 1.0)
+
+    def note_offset(self, rec, f):
+        """(Milestone 11a) Where a floating name sits from its head on
+        frame *f*: a name rises over a prop the character lifts and
+        comes back down, and a group's name stays over the middle of
+        the group.  Rows are kept only when the offset changes, with
+        the frame before a change, so that a reader may join the rows
+        with straight lines."""
+        fig = self.tr.figs.get(rec["char"])
+        if fig is None or not getattr(fig, "dots", None):
+            return
+        pts = [fig.dots[j].get_center() for j in rec["joints"]
+               if j in fig.dots]
+        if not pts:
+            return
+        c = rec["_mob"].get_center()
+        off = [_r4(c[0] - sum(p[0] for p in pts) / len(pts)),
+               _r4(c[1] - sum(p[1] for p in pts) / len(pts))]
+        rows = rec.setdefault("_offs", [])
+        if rows and rows[-1][1:] == off:
+            rec["_off_f"] = f
+            return
+        if rows and rec.get("_off_f", rows[-1][0]) > rows[-1][0]:
+            rows.append([rec["_off_f"]] + rows[-1][1:])
+        rows.append([f] + off)
+        rec["_off_f"] = f
 
     def step(self, t0, t1, rate, on_stage, camera):
         tr = self.tr
@@ -2026,6 +2106,9 @@ class Tracer:
                  if data.get(k) is not None})
         elif event == "frame":
             self._on_frame(data)
+        elif event == "introductions":
+            # (Milestone 11a) names that fade: opacity is written
+            self.timeline = True
         elif event in ("prop_declared", "prop_state_changed",
                        "prop_attached", "prop_display", "prop_text",
                        "prop_shape"):
@@ -2064,14 +2147,30 @@ class Tracer:
             op = _opacity(mob) if on else 0.0
             self._sample_op(("prop", rec["id"]), f,
                             op if op > 0.01 else 0.0, on)
+            # (Milestone 11a) words printed on it, which can fade by
+            # themselves (pam/introductions.py)
+            words = rec.get("_words")
+            if words is None:
+                words = rec["_words"] = [
+                    m for m in mob.get_family()
+                    if getattr(m, "pam_print", False) and len(m.points)]
+            if words:
+                wop = float(words[0].get_fill_opacity()) if on else 0.0
+                self._sample_op(("print", rec["id"]), f,
+                                wop if wop > 0.01 else 0.0, on)
         if self._open_plays and not self._in_block and num_frames == 1:
             self.pt.note_frame(f, on_stage)
+        # (Milestone 11a) a floating name comes and goes on a frame of
+        # its own, often inside one play
+        self.ot.note_intros(f / FPS, on_stage)
         for rec in self.ot.overlays:
             mob = rec.get("_mob")
             if mob is None:
                 continue
             on = id(mob) in on_stage
             op = _opacity(mob) if on else 0.0
+            if on and rec["kind"] == "name_intro":
+                self.ot.note_offset(rec, f)
             self._sample_op(("overlay", rec["id"]), f,
                             op if op > 0.01 else 0.0, on)
         for rec in self.bubbles:
@@ -2630,14 +2729,30 @@ class Tracer:
             # the frame after the last, where the visibility rows have it
             if self.scene is not None:
                 self.on_frame_drawn(self.scene.renderer, 1)
+            print_parts = {r["id"]: r.get("_print_parts")
+                           for r in self.pt.recs}
             for p in prop_objects:
                 mv = self.opacity_moves(("prop", p["id"]))
                 if opacity_worth_writing(mv):
                     p["opacity"] = with_frames(mv)
+                # (Milestone 11a) printed words that do not simply show
+                # with their prop
+                if ("print", p["id"]) in self._op \
+                        and print_parts.get(p["id"]):
+                    wv = self.opacity_moves(("print", p["id"]))
+                    if wv != mv:
+                        p["print"] = {"parts": print_parts[p["id"]],
+                                      "opacity": with_frames(wv)}
+            offs = {r["id"]: r.get("_offs") for r in self.ot.overlays}
             for o in overlays:
                 mv = self.opacity_moves(("overlay", o["id"]))
                 if opacity_worth_writing(mv):
                     o["opacity"] = with_frames(mv)
+                # (Milestone 11a) a floating name that moves over its head
+                rows = offs.get(o["id"])
+                if rows and len(rows) > 1:
+                    o["offset"] = rows[0][1:]
+                    o["offsets"] = rows
             # Milestone 8: a line's bubble fading in and out (frames_in,
             # frames_out)
             for b in out["bubbles"]:

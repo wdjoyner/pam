@@ -5913,8 +5913,92 @@ def compile_project(project_dir) -> dict:
     result: dict = {}
     convert_fountain(str(project["source"]), project=project,
                      cue_result=result)
+    add_introductions(project, result["scenes"])
     return {"project": project, "scenes": result["scenes"],
             "files": project["scene_files"], "report": result["report"]}
+
+
+_INTRODUCTIONS = [None]
+
+
+def _introductions():
+    """pam/introductions.py, loaded by its path (pam/__init__ needs
+    Manim; this module needs only numpy)."""
+    if _INTRODUCTIONS[0] is None:
+        import importlib.util
+        path = Path(__file__).resolve().parent / "pam" / "introductions.py"
+        spec = importlib.util.spec_from_file_location(
+            "_pam_introductions", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _INTRODUCTIONS[0] = mod
+    return _INTRODUCTIONS[0]
+
+
+def add_introductions(project: dict, scenes: list) -> None:
+    """(Milestone 11a) A project whose ``project.json`` has
+    ``"introductions"`` (``true``, or ``{"hold", "fade", "with",
+    "font_size", "color", "offset", "clear", "groups", "after", "display"}``) gets an ``introductions`` step at the top
+    of every scene (pam/introductions.py): no name is drawn on a head,
+    and a character's name floats over it the first time it is in the
+    shot.  ``who`` in each step lists the characters that scene may
+    introduce: those named by its steps whose name no earlier scene has
+    used.  Changes *scenes* in place; a project without the setting is
+    compiled exactly as before."""
+    conf = project["data"].get("introductions")
+    if not conf:
+        return
+    if conf is True:
+        conf = {}
+    intro = _introductions()
+    if not isinstance(conf, dict):
+        raise ValueError(f"{project['file']}: 'introductions' must be true "
+                         f"or an object")
+    extra = sorted(set(conf) - set(intro.KEYS) - {"_comment"})
+    bad = intro.check_step(conf) + (
+        [f"unknown key(s) {extra}"] if extra else []) + (
+        ["'who' is worked out for each scene"] if "who" in conf else [])
+    if bad:
+        raise ValueError(f"{project['file']}: 'introductions': "
+                         + "; ".join(bad))
+    cast = project["cast"]
+    for prop, who in (conf.get("with") or {}).items():
+        if who not in cast:
+            raise ValueError(f"{project['file']}: 'introductions': 'with' "
+                             f"ties '{prop}' to '{who}', who is not in "
+                             f"the cast")
+    # (offsets, props to clear, group names, order: every character
+    # they name is in the cast)
+    named = (list(conf.get("offset") or {}) + list(conf.get("clear") or {})
+             + list(conf.get("display") or {})
+             + [c for cs in (conf.get("groups") or {}).values() for c in cs]
+             + [c for kv in (conf.get("after") or {}).items() for c in kv])
+    for who in named:
+        if who not in cast:
+            raise ValueError(f"{project['file']}: 'introductions': "
+                             f"'{who}' is not in the cast")
+    labels = intro.group_labels(
+        {c: (spec.get("style") or {}).get("head_label")
+         for c, spec in cast.items()}, conf.get("groups"))
+    names = project["scenes"]
+    used = {}
+    for name, scene in zip(names, scenes):
+        seen = []
+        for st in _walk_steps(scene):
+            who = st.get("who")
+            for w in (who if isinstance(who, list) else [who]):
+                if isinstance(w, str) and w in cast and w not in seen:
+                    seen.append(w)
+        used[name] = seen
+    plan = intro.first_scenes(names, used, labels)
+    keys = {k: conf[k] for k in intro.KEYS if k in conf and k != "who"}
+    for name, scene in zip(names, scenes):
+        step = {"action": "introductions", "who": plan[name], **keys}
+        at = 0
+        while at < len(scene) and "action" not in scene[at] \
+                and "_comment" in scene[at]:
+            at += 1
+        scene.insert(at, step)
 
 
 def scene_json(actions: list) -> str:

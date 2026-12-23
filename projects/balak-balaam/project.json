@@ -21,5 +21,24 @@
   "scene4.json",
   "scene5.json",
   "scene6.json"
- ]
+ ],
+ "introductions": {
+  "with": {
+   "kemuel_napkin": "kemuel"
+  },
+  "after": {
+   "guard2": "balak",
+   "guard1": "balak"
+  },
+  "offset": {
+   "angel_pov": [
+    -0.3,
+    0.0
+   ]
+  },
+  "display": {
+   "guard1": "Guard",
+   "guard2": "Guard"
+  }
+ }
 }

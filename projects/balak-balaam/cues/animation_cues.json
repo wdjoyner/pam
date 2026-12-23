@@ -2277,6 +2277,10 @@
      ]
     },
     {
+     "action": "introduce",
+     "prop": "kemuel_napkin"
+    },
+    {
      "action": "put_on",
      "who": "kemuel",
      "garment": "kemuel_napkin"
@@ -3956,6 +3960,10 @@
    "scene": "scene5",
    "note": "(An insert on the napkin.) His napkin, NAPKIN printed on it, over the split seam.",
    "steps": [
+    {
+     "action": "introduce",
+     "prop": "kemuel_napkin"
+    },
     {
      "action": "wait",
      "frames": 24,

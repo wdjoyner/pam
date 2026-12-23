@@ -484,6 +484,43 @@ Character speech bubble.
 
 ---
 
+## `introductions` and `introduce`
+
+*(Milestone 11a, `pam/introductions.py`.)* A scene with an `introductions` step draws no name on a head. A character's name floats over its head the first time the character is in the shot, holds, and fades out; from then on the head is blank. A scene without the step is played exactly as before.
+
+### Keys of `introductions`
+
+- `who` — the characters this scene may introduce (a list). Without it, every character of the scene is introduced. `fountain2pam.py --project` writes the step, with `who`, from the project's `"introductions"` setting, so that each name is shown once in a film
+- `hold` — seconds at full strength (default 2.5)
+- `fade` — seconds fading out (default 1.0)
+- `with` — `{prop: character}`: the words printed on that prop (a napkin's `"text"`) stay on the prop and fade on the same frames as that character's name. In a scene that does not introduce the character, they are not drawn
+- `font_size`, `color` — of the floating name (defaults 20 and a dark gray)
+- `offset` — `{character: [dx, dy]}`: that character's name is moved by that much from where it would sit (stage units, for a head of the usual size). For a name that would touch something beside it: `{"angel_pov": [-0.3, 0.0]}` moves the Angel's name clear of his raised sword
+- `clear` — `{character: [prop, ...]}`: props the character carries. On every frame the name sits 0.10 above any of them that is higher than the head and under the name, and comes back down with it: `{"isaac": ["barbell"]}` keeps Isaac's name above the barbell as he presses it overhead
+- `display` changes only the visible text. With `{"display": {"guard1": "Guard", "guard2": "Guard"}}` both roles keep their separate identities, placement and timers.
+- `groups` — `{name: [character, ...]}`: several characters share one name, centered over them all and above the highest of them, shown when all of them are in the shot. Their own names are not used: `{"Guards": ["guard2", "guard1"]}`
+- `after` — `{character: character}`: the first character's name (or its group's) does not start until the second's has finished, so that two names do not compete: `{"guard2": "balak"}`
+
+### Notes
+
+- A character is in the shot when it is drawn and its whole head is inside the camera frame; a name starts on the first such frame where the name itself is inside the frame from side to side. A character that is on stage out of frame waits
+- The time runs only on frames where the character is in the shot. Taken away during the hold (a cut, a fade), the name comes back with the character and holds for what was left; taken away during the fade, the introduction is over
+- Characters with the same name on their heads (`angel` and `angel_pov`) share one introduction, on whichever is in the shot
+- A character with no `head_label` (an animal, an extra) is never introduced
+- The name's bottom is 0.10 above the head, or above whatever the character wears on its head (a crown, a cap: a garment worn on a head socket). Nothing need be said for that
+- At the end of the scene the player reports a name that was to be shown and never was
+- `{"action": "introduce", "who": "kemuel"}` floats a name again; `{"action": "introduce", "prop": "kemuel_napkin"}` shows a prop's printed words again, which hold and fade at the same rate
+- In a trace the name is an overlay of kind `name_intro` on the head joint with an `opacity` list, and `offsets` rows when it moves over its head (`clear`, a group); the words are the prop's `print`; `trace2blender.py` builds both
+
+### Example
+
+```json
+{"action": "introductions", "who": ["kemuel", "zophar"],
+ "with": {"kemuel_napkin": "kemuel"}}
+```
+
+---
+
 ## `wave`
 
 Arm-lift plus wag action.

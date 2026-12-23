@@ -6,6 +6,32 @@
   "_comment": "# SCENE: EXT. PALACE TERRACE OF MOAB - DAY"
  },
  {
+  "action": "introductions",
+  "who": [
+   "balak",
+   "balak_front",
+   "guard1",
+   "guard2"
+  ],
+  "with": {
+   "kemuel_napkin": "kemuel"
+  },
+  "offset": {
+   "angel_pov": [
+    -0.3,
+    0.0
+   ]
+  },
+  "after": {
+   "guard2": "balak",
+   "guard1": "balak"
+  },
+  "display": {
+   "guard1": "Guard",
+   "guard2": "Guard"
+  }
+ },
+ {
   "action": "set_background",
   "color": "#bcdcf0"
  },
@@ -1405,7 +1431,7 @@
   }
  },
  {
-  "_comment": "# CUE s01_napkin (4 steps): Zophar licks his lips. Kemuel discreetly takes a linen napkin from his s"
+  "_comment": "# CUE s01_napkin (5 steps): Zophar licks his lips. Kemuel discreetly takes a linen napkin from his s"
  },
  {
   "action": "body",
@@ -1436,6 +1462,10 @@
     "at": 18
    }
   ]
+ },
+ {
+  "action": "introduce",
+  "prop": "kemuel_napkin"
  },
  {
   "action": "put_on",

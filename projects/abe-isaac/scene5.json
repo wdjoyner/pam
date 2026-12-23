@@ -6,6 +6,15 @@
   "_comment": "# SCENE: EXT. MOUNT MORIAH - CONTINUOUS"
  },
  {
+  "action": "introductions",
+  "who": [],
+  "clear": {
+   "isaac": [
+    "barbell"
+   ]
+  }
+ },
+ {
   "_subscene_marker": "scene5_shot01",
   "_shot_meta": {
    "framing": "insert",

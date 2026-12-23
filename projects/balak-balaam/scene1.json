@@ -6,6 +6,33 @@
   "_comment": "# SCENE: EXT. VINEYARD ROAD - DAY"
  },
  {
+  "action": "introductions",
+  "who": [
+   "angel",
+   "angel_pov",
+   "balaam",
+   "kemuel",
+   "zophar"
+  ],
+  "with": {
+   "kemuel_napkin": "kemuel"
+  },
+  "offset": {
+   "angel_pov": [
+    -0.3,
+    0.0
+   ]
+  },
+  "after": {
+   "guard2": "balak",
+   "guard1": "balak"
+  },
+  "display": {
+   "guard1": "Guard",
+   "guard2": "Guard"
+  }
+ },
+ {
   "action": "set_background",
   "color": "#bcdcf0"
  },

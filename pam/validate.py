@@ -107,6 +107,7 @@ from dataclasses import dataclass, field, asdict
 from pam import action_specs as specs
 from pam import panels as _panels
 from pam import wardrobe
+from pam import introductions as _introductions
 
 ERROR = "error"
 WARNING = "warning"
@@ -1414,6 +1415,20 @@ class _Validator:
                          f"got {off!r}; the bubble is drawn where it "
                          f"usually goes",
                          index, act, f"{path}bubble_offset")
+
+        if act == "introductions":
+            # (Milestone 11a, pam/introductions.py)
+            for bad in _introductions.check_step(step):
+                self.add(WARNING, "bad-key",
+                         f"{bad}; the step is played with its defaults",
+                         index, act, path.rstrip("."))
+        if act == "introduce" and not (
+                isinstance(step.get("who"), str)
+                or isinstance(step.get("prop"), str)):
+            self.add(WARNING, "bad-key",
+                     "'introduce' needs 'who' (a character) or 'prop' (a "
+                     "prop with printed words); the step does nothing",
+                     index, act, path.rstrip("."))
 
         msg = wardrobe.deprecation(act)
         if msg and not step.get("_auto"):

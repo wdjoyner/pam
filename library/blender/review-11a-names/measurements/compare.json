@@ -1,0 +1,127 @@
+{
+ "balak-balaam_scene1": {
+  "before": "balak-balaam_scene1_staged.trace.json.gz",
+  "after": "balak-balaam_scene1_names.trace.json.gz",
+  "exit": 0,
+  "labels_removed": {
+   "angel": [
+    [
+     "Angel"
+    ],
+    [
+     null
+    ]
+   ],
+   "angel_pov": [
+    [
+     "Angel"
+    ],
+    [
+     null
+    ]
+   ],
+   "balaam": [
+    [
+     "Balaam"
+    ],
+    [
+     null
+    ]
+   ],
+   "kemuel": [
+    [
+     "Kemuel"
+    ],
+    [
+     null
+    ]
+   ],
+   "zophar": [
+    [
+     "Zophar"
+    ],
+    [
+     null
+    ]
+   ]
+  },
+  "names": [
+   "balaam",
+   "kemuel",
+   "angel_pov",
+   "angel",
+   "zophar"
+  ],
+  "prints": [
+   "kemuel_napkin"
+  ],
+  "other": {},
+  "events_added": 1,
+  "shapes": [
+   5,
+   5
+  ]
+ },
+ "abe-isaac_scene3": {
+  "before": "abe-isaac_scene3.trace.json.gz",
+  "after": "abe-isaac_scene3_names.trace.json.gz",
+  "exit": 0,
+  "labels_removed": {
+   "abraham": [
+    [
+     "Abe"
+    ],
+    [
+     null
+    ]
+   ],
+   "isaac": [
+    [
+     "Isaac"
+    ],
+    [
+     null
+    ]
+   ]
+  },
+  "names": [],
+  "prints": [],
+  "other": {},
+  "events_added": 1,
+  "shapes": [
+   2,
+   0
+  ]
+ },
+ "abe-isaac_scene6": {
+  "before": "abe-isaac_scene6_staged.trace.json.gz",
+  "after": "abe-isaac_scene6_names.trace.json.gz",
+  "exit": 0,
+  "labels_removed": {
+   "abraham": [
+    [
+     "Abe"
+    ],
+    [
+     null
+    ]
+   ],
+   "isaac": [
+    [
+     "Isaac"
+    ],
+    [
+     null
+    ]
+   ]
+  },
+  "names": [],
+  "prints": [],
+  "other": {},
+  "events_added": 1,
+  "shapes": [
+   4,
+   2
+  ]
+ }
+}

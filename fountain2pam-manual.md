@@ -1276,6 +1276,37 @@ choreography.
   piece.  An entry that matches no uncued line of that character in the
   scene is reported when the project is compiled.
 
+### Introductions *(Milestone 11a)*
+
+A project can take the names off its characters' heads and float each
+name over the head once, the first time the character is in the shot
+(`introductions` in the player manual).  It is one setting in
+`project.json`:
+
+```json
+"introductions": {"with": {"kemuel_napkin": "kemuel"}}
+```
+
+or `"introductions": true` for the defaults.  The object may hold
+`hold` and `fade` (seconds), `font_size`, `color`, and `with`, which
+ties the words printed on a prop to a character.  The optional `display` map changes the text shown for a character without combining introductions. Four more keys place
+and order the names (see the player manual): `offset` moves one
+character's name, `clear` lists props a character carries that its
+name must stay above, `groups` gives several characters one name
+(`"groups": {"Guards": ["guard2", "guard1"]}`; the group's name stands
+for theirs when the scenes are planned), and `after` holds a name back
+until another has finished.  Every character these name must be in the
+cast.  The compiler writes
+an `introductions` step at the top of every scene.  Its `who` lists
+the characters that scene introduces: those named by the scene's steps
+whose name (the cast's `head_label`) no earlier scene has used.
+Characters with the same name are listed together and share one
+introduction.  The player waits, within that scene, for the character
+to come into the shot; if it never does there, the player says so and
+the name is not shown.  A cue can show a name or a prop's words again
+with an `introduce` step.  A project without the setting compiles as
+before.
+
 ### Gestures, comedy routines and acting in cues
 
 *Phase C6b.*  A cue is a list of player steps, so the gestures and
