@@ -20,6 +20,12 @@ pam/introductions.py) it reports, from the trace alone:
   frame.
 * "bubble_frames": frames on which the name's box overlaps a speech
   bubble's box, and the largest overlap (stage units squared).
+* "prop_frames": for every prop a character wears on its head or carries
+  in a hand, and every loose prop that is not scenery, the frames on
+  which the name's box overlaps the prop's box (see ``prop_box``).  A
+  crown under a name, a barbell lifted through it, a sword beside it.
+* "moves": True when the name's offset from its head changes while it
+  shows (the trace's "offsets").
 * "heads": every figure that has a name drawn on its head (there should
   be none in a scene with introductions).
 
@@ -60,6 +66,48 @@ def overlap(a, b):
     return w * h if w > 0 and h > 0 else 0.0
 
 
+SCENERY_AREA = 6.0           # a box this large is a set piece
+HANDS = ("lwrist", "rwrist", "lhand", "rhand", "head")
+
+
+def hold_at(p, f, fps):
+    for h in p.get("holds") or []:
+        if h["t0"] * fps - 1e-6 <= f and (h["t1"] is None
+                                          or f < h["t1"] * fps - 1e-6):
+            return h
+    return None
+
+
+def prop_box(T, r, p, f):
+    """(x0, y0, x1, y1) of prop *p* on frame *f*, or None when it is
+    not one a name could collide with: a prop worn on the head or held
+    in a hand (its box rides on the joint, by the hold's offset), or a
+    loose prop smaller than a set piece that is not behind the stage.
+    Clothes on the body are left out: their boxes take in the figure."""
+    kind = (p.get("model") or {}).get("kind") or ""
+    if kind in ("garment_hull", "garment_band") or not p.get("initial"):
+        return None
+    st = r.prop(p, f)
+    if not st["visible"] or not st["box"]:
+        return None
+    cx, cy, w, h = st["box"]
+    hold = hold_at(p, f, r.fps)
+    if hold is not None:
+        if not set(hold["joints"]) & set(HANDS) or not hold.get("offset"):
+            return None
+        j = r.joints(hold["char"], f)
+        pts = [j[k] for k in hold["joints"] if k in j]
+        if not pts:
+            return None
+        cx = sum(q[0] for q in pts) / len(pts) + hold["offset"][0]
+        cy = sum(q[1] for q in pts) / len(pts) + hold["offset"][1]
+    else:
+        depth = (p.get("meta") or {}).get("depth") or 0.0
+        if w * h > SCENERY_AREA or depth < 0 or p.get("parents"):
+            return None
+    return (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
+
+
 def in_shot(T, r, who, f, radius, name=None):
     """Is *who* drawn on frame *f* with its whole head in the frame,
     and (with *name*, the name's overlay) the name over it inside the
@@ -77,6 +125,7 @@ def in_shot(T, r, who, f, radius, name=None):
     if name is None:
         return True
     half = name["size"][0] / 2
+    x += r.overlay_offset(name, f)[0]
     return b[0] + half <= x <= b[2] - half
 
 
@@ -84,6 +133,9 @@ def check(T):
     r = Replay(T)
     n = int(round(T["duration"] * r.fps))
     names = {}
+    heads = {who: float(c["head_radius"])
+             for who, c in (T.get("cast") or {}).items()
+             if c.get("head_radius")}
     bubbles = {b["id"]: b for b in T.get("bubbles") or []}
     for o in T.get("overlays") or []:
         if o["kind"] != "name_intro":
@@ -91,13 +143,18 @@ def check(T):
         key = o["id"]
         ops = [r.overlay_opacity(o["id"], f) for f in range(n + 1)]
         shown = [f for f, v in enumerate(ops) if v > 0.0]
-        radius = (o["offset"][1] - o["size"][1] / 2) / (1 + 0.10 / HEAD_RADIUS)
-        cut, hits, worst = [], [], 0.0
+        radius = heads.get(o["char"], HEAD_RADIUS)
+        cut, hits, worst, on_props = [], [], 0.0, {}
         for f in shown:
             hx, hy = r.joints(o["char"], f)["head"]
-            cx, cy = hx + o["offset"][0], hy + o["offset"][1]
+            dx, dy = r.overlay_offset(o, f)
+            cx, cy = hx + dx, hy + dy
             box = (cx - o["size"][0] / 2, cy - o["size"][1] / 2,
                    cx + o["size"][0] / 2, cy + o["size"][1] / 2)
+            for p in T.get("prop_objects") or []:
+                pb = prop_box(T, r, p, f)
+                if pb is not None and overlap(box, pb) > 1e-4:
+                    on_props.setdefault(p["name"], []).append(f)
             fb = frame_box(T, r, f)
             if box[0] < fb[0] or box[1] < fb[1] or box[2] > fb[2] \
                     or box[3] > fb[3]:
@@ -125,6 +182,9 @@ def check(T):
             "in_shot": next((f for f in range(n + 1) if in_shot(
                 T, r, o["char"], f, radius, o)), None),
             "head_radius": round(radius, 4),
+            "moves": bool(o.get("offsets")),
+            "prop_frames": {k: [v[0], v[-1], len(v)]
+                            for k, v in sorted(on_props.items())},
             "cut_frames": len(cut),
             "bubble_frames": len(sorted(set(hits))),
             "bubble_overlap": round(worst, 4)}

@@ -6111,6 +6111,20 @@ class OverlayBuilder:
                 if inst is None:
                     continue
                 key_visibility([inst], seq, self.opt.fps)
+                if k == "name_intro" and o.get("offsets"):
+                    # it moves over its head (it rises over a lifted
+                    # prop; a group's name): the offset is keyed
+                    for fr, dx, dz in o["offsets"]:
+                        root.location = (dx, y, dz)
+                        root.keyframe_insert(
+                            "location", frame=frame_of(
+                                fr / float(self.T.get("fps", 15)),
+                                self.opt.fps))
+                    ad = root.animation_data
+                    for fc in _id_fcurves(root) if ad else ():
+                        for kp in fc.keyframe_points:
+                            kp.interpolation = "LINEAR"
+                    stats["moved"] = stats.get("moved", 0) + 1
                 if k == "name_intro" and o.get("opacity"):
                     # it fades out: its own copy of the shape, its
                     # materials keyed (as a card's)

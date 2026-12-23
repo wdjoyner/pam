@@ -25,6 +25,32 @@ added two points:
    frame from 197; Zophar from 45 and 342).
 6. `angel_pov` and `angel` are one character for introductions.
 
+## Revisions after Astra's assessment of #113 (December 23)
+
+Astra accepted the architecture and, from her own Blender renders, asked
+for six things. All six are in this folder's traces and previews.
+
+| | Asked | Done |
+| --- | --- | --- |
+| 1 | One centered "Guards" over the pair in place of "G1" and "G2"; Balak first | `"groups": {"Guards": ["guard2", "guard1"]}` and `"after": {"guard2": "balak"}`. "Balak" shows on frames 24 to 76 of *Balak* 2, "Guards" on 77 to 129 |
+| 2 | Balak's name above his crown | A name now rests 0.10 above whatever its character wears on its head. Nothing is set for it. It lifts the guards' name above their caps too |
+| 3 | Isaac's name over the barbell, *Abraham* 2, frames 31 to 46 | `"clear": {"isaac": ["barbell"]}`: the name rides 0.10 above the barbell while it is higher than his head (frames 31 to 46) and is back over his head at 47 |
+| 4 | The Angel's sword over his name in Manim | `"offset": {"angel_pov": [-0.3, 0.0]}`: 0.30 between the name and the sword. (The name was drawn over the sword, not under it; the last letter touched the handle and was lost against it) |
+| 5 | Keep both later NAPKIN appearances | Kept, and now held by a test |
+| 6 | A configurable offset or an equivalent, with regression tests, checked in Manim and Blender | `offset`, `clear`, `groups`, `after` and the headgear rule, in the step and in `project.json`. `check_names.py` now reports every frame on which a name's box overlaps a prop worn on a head or carried ("prop_frames"); it finds Astra's three collisions in the first-round traces and none in these. Tests in `tests/test_introductions.py`; Blender is probed by `tests/blender_name_probe.py` |
+
+The trace gained one more optional field for this: a floating name that
+moves over its head has `offsets`, rows of [frame, dx, dy] to be joined by
+straight lines. A name that does not move has none.
+
+Where to look: `sheets/abe2_lift_manim.jpg`, `sheets/balak2_manim.jpg`,
+`sheets/balak1_manim.jpg` (frame 258) for Manim, and
+`sheets/revisions_blender.jpg` for the same moments in Blender.
+
+One thing for David in point 1: Balak stands between his two guards, so
+"Guards", centered over the pair, sits directly above Balak's crown once
+his own name has gone (`sheets/balak2_manim.jpg`, frame 100).
+
 ## What was built
 
 * `pam/introductions.py`, the steps `introductions` and `introduce`
@@ -63,7 +89,10 @@ added two points:
 | Preview | What |
 | --- | --- |
 | `previews/balak1_manim.mp4` | *Balak* Scene 1, PAM frames 170 to 410 in Manim: Balaam, Kemuel and NAPKIN, the Angel from both sides, Zophar |
-| `previews/balak1_blender.mp4` | the same scene in Blender: PAM frames 184 to 260, every fourth frame, 20 frames played at 3.75 a second (see "Not checked") |
+| `previews/balak1_blender.mp4` | the same scene in Blender: PAM frames 184 to 252, every fourth frame, 18 frames played at 3.75 a second (first round; see "Not checked") |
+| `previews/balak2_manim.mp4` | *Balak* Scene 2, the first 7.5 s: "Balak" above his crown, then "Guards" |
+| `sheets/abe2_lift_manim.jpg`, `sheets/balak2_manim.jpg` | Isaac's press and the palace steps, in Manim |
+| `sheets/revisions_blender.jpg` | eight Blender frames of the revisions: Isaac's press, Balak and the guards, the Angel from Balaam's side |
 | `previews/abe1_manim.mp4` | *Abraham and Isaac* Scene 1, the first 6 s: "Abe" |
 | `previews/abe2_manim.mp4` | *Abraham and Isaac* Scene 2, the first 4.6 s: "Isaac" |
 | `sheets/balak1_manim.jpg` | eight Manim frames of *Balak* Scene 1 |
@@ -84,8 +113,7 @@ figure shown.
 | *Balak* 1 | Angel (`angel`) | 255 | 280 | 280 | 307 | 28 |
 | *Balak* 1 | Zophar | 45 | 345 | 347 | 399 | 53 |
 | *Balak* 2 | Balak | 18 | 18 | 24 | 76 | 53 |
-| *Balak* 2 | G2 | 24 | 24 | 30 | 82 | 53 |
-| *Balak* 2 | G1 | 30 | 30 | 36 | 88 | 53 |
+| *Balak* 2 | Guards | 24, 30 | 24, 30 | 77 | 129 | 53 |
 | *Abraham* 1 | Abe | 3 | 19 | 19 | 71 | 53 |
 | *Abraham* 2 | Isaac | 9 | 9 | 15 | 67 | 53 |
 
@@ -98,11 +126,11 @@ figure shown.
   over the Angel himself after the cut: 25 + 28 = 53 frames.
 * Isaac is drawn in by his `fade_in` over frames 9 to 14 (the trace marks
   him shown from 9, the start of that play). His head is drawn on frame 14
-  and his name is there from 15. Balak and the two guards in *Balak* 2 are
-  drawn in the same way, so each name starts 6 frames after the trace's
-  "on stage".
-* In the shot from Balaam's side (frames 255 to 279) Manim draws the
-  Angel's sword over the last letter of his name. Blender does not.
+  and his name is there from 15. Balak in *Balak* 2 is drawn in the same
+  way. The guards are on stage from frames 24 and 30; their name waits for
+  Balak's to finish.
+* No name's box overlaps a prop worn on a head or carried, on any frame of
+  any trace.
 * No name is cut by the frame on any frame. One name overlaps a speech
   bubble: the Angel's, fading, under the edge of "The road is that way!" on
   9 frames, by 0.009 square units at most.
@@ -142,28 +170,30 @@ and 2); the heads are blank.
    those two cues, so the word shows again there and fades at the same rate.
    Taking the two steps out of `cues/animation_cues.json` gives the rule as
    given.
-2. **The guards.** Their heads read "G1" and "G2", so those float as names
-   in Scene 2 of *Balak*. An empty `head_label` for them in the sidecar
-   would leave them unnamed.
+2. **The guards.** Settled by Astra's point 1: one "Guards".
 
 ## Not checked
 
 * Seven of the twelve scenes were traced with introductions on: *Balak* 1,
-  2 and 5 and *Abraham* 1, 2, 3 and 6. The other five (*Balak* 3, 4, 6 and
+  2 and 5 and *Abraham* 1, 2, 3 and 6. After the revisions *Balak* 1 and 2
+  and *Abraham* 1 and 2 were traced again; *Balak* 5 and *Abraham* 3 and 6
+  are the first round's traces (no name floats in them). The other five (*Balak* 3, 4, 6 and
   *Abraham* 4, 5) compile and validate; they introduce no one and were not
   traced for this report.
 * The two later NAPKIN beats were traced, not rendered: no picture of them.
 * `tests/test_c4b2.py` (the whole of *Balak* traced, with Blender parity)
   was not run to the end on this branch, and the full test suite was not
   run. What was run is in the pull request.
-* The Blender preview is thin: 28 frames at 640 by 360, EEVEE, 32 samples
-  (`measurements/blender_frames.json` has the record of each). A frame took
-  21 to 135 s on this machine, so the clip is every fourth PAM frame from
-  184 to 260, and stills cover the Angel and Zophar (PAM 282, 296, 304, 350,
-  390). The fade is keyed on every frame; it was checked on the frames
+* Blender is checked on stills, not on a clip: 34 frames in all at 640 by
+  360, EEVEE, 32 samples (`measurements/blender_frames.json` has the record
+  of each; a frame took 15 to 135 s on this machine). The clip is from the
+  first round and stops before the Angel. For the revisions there are eight
+  stills: *Abraham* 2 at PAM 20, 31, 38, 46; *Balak* 2 at 40 and 100;
+  *Balak* 1 at 258 and 270. Between those frames Blender was not looked at. The fade is keyed on every frame; it was checked on the frames
   rendered and, in `tests/test_introductions.py`, on the keys of a small
   scene.
-* No Blender frame of *Abraham and Isaac* was rendered.
+* `clear` looks at a prop's bounding box. A long prop held at an angle
+  would push the name higher than it needs to go.
 * How the names read at full resolution, and against the backgrounds of
   the other scenes.
 * The name's size, color and height above the head are first guesses

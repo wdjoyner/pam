@@ -7,7 +7,12 @@
  },
  {
   "action": "introductions",
-  "who": []
+  "who": [],
+  "clear": {
+   "isaac": [
+    "barbell"
+   ]
+  }
  },
  {
   "_subscene_marker": "scene5_shot01",

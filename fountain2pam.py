@@ -5938,7 +5938,7 @@ def _introductions():
 def add_introductions(project: dict, scenes: list) -> None:
     """(Milestone 11a) A project whose ``project.json`` has
     ``"introductions"`` (``true``, or ``{"hold", "fade", "with",
-    "font_size", "color"}``) gets an ``introductions`` step at the top
+    "font_size", "color", "offset", "clear", "groups", "after"}``) gets an ``introductions`` step at the top
     of every scene (pam/introductions.py): no name is drawn on a head,
     and a character's name floats over it the first time it is in the
     shot.  ``who`` in each step lists the characters that scene may
@@ -5967,8 +5967,18 @@ def add_introductions(project: dict, scenes: list) -> None:
             raise ValueError(f"{project['file']}: 'introductions': 'with' "
                              f"ties '{prop}' to '{who}', who is not in "
                              f"the cast")
-    labels = {c: (spec.get("style") or {}).get("head_label")
-              for c, spec in cast.items()}
+    # (offsets, props to clear, group names, order: every character
+    # they name is in the cast)
+    named = (list(conf.get("offset") or {}) + list(conf.get("clear") or {})
+             + [c for cs in (conf.get("groups") or {}).values() for c in cs]
+             + [c for kv in (conf.get("after") or {}).items() for c in kv])
+    for who in named:
+        if who not in cast:
+            raise ValueError(f"{project['file']}: 'introductions': "
+                             f"'{who}' is not in the cast")
+    labels = intro.group_labels(
+        {c: (spec.get("style") or {}).get("head_label")
+         for c, spec in cast.items()}, conf.get("groups"))
     names = project["scenes"]
     used = {}
     for name, scene in zip(names, scenes):

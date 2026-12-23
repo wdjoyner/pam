@@ -263,6 +263,201 @@ def test_the_step_that_shows_a_name_again(tmp_path):
     assert sum(1 for v in ops if v > 0) == HOLD_F + FADE_F
 
 
+# ── where a name sits ────────────────────────────────────────────────────
+
+STAND = [{"action": "fade_in", "who": "ann", "rt": 0.2},
+         {"action": "wait", "frames": 20}]
+
+
+def _box_on(trace, r, o, f):
+    """The name's box on frame *f*: (x0, y0, x1, y1)."""
+    hx, hy = r.joints(o["char"], f)["head"]
+    dx, dy = r.overlay_offset(o, f)
+    w, h = o["size"]
+    return (hx + dx - w / 2, hy + dy - h / 2, hx + dx + w / 2,
+            hy + dy + h / 2)
+
+
+def test_what_a_name_rests_on():
+    """Without Manim: the highest of the heads and what they wear, and
+    of the props to clear that lie under the name."""
+    assert I.name_base([1.0, 1.3], [], (0.0, 1.0)) == 1.3
+    assert I.name_base([1.0], [(0.2, 0.8, 2.0)], (0.0, 1.0)) == 2.0
+    assert I.name_base([1.0], [(0.2, 0.8, 0.5)], (0.0, 1.0)) == 1.0
+    assert I.name_base([1.0], [(1.0, 1.4, 2.0)], (0.0, 1.0)) == 1.0   # beside
+    assert I.name_base([1.0], [(0.9, 1.4, 2.0)], (0.0, 1.0)) == 2.0
+    assert I.group_labels({"g1": "G1", "g2": "G2", "b": "Balak"},
+                          {"Guards": ["g1", "g2"]}) == {
+        "g1": "Guards", "g2": "Guards", "b": "Balak"}
+    assert I.check_step({"offset": {"a": [0.1, 0]}, "clear": {"a": ["p"]},
+                         "groups": {"G": ["a", "b"]},
+                         "after": {"a": "c"}}) == []
+    assert I.check_step({"offset": {"a": [1]}})
+    assert I.check_step({"clear": {"a": "p"}})
+    assert I.check_step({"groups": {"G": ["a"], "H": ["a"]}})
+    assert I.check_step({"after": {"a": ["b"]}})
+
+
+def test_an_offset_moves_one_name(tmp_path):
+    """``offset`` moves a character's name by [dx, dy] from where it
+    would sit, and no one else's."""
+    cast = {"ann": _person("Ann", -2.0), "bob": _person("Bob", 2.0)}
+    steps = [{"action": "fade_in", "who": "ann", "rt": 0.2},
+             {"action": "fade_in", "who": "bob", "rt": 0.2},
+             {"action": "wait", "frames": 10}]
+    plain, _ = _trace(tmp_path, cast, steps, intro={})
+    moved, _ = _trace(tmp_path, cast, steps,
+                      intro={"offset": {"ann": [-0.3, 0.25]}},
+                      name="moved.json")
+    a0, b0 = sorted(_names(plain), key=lambda o: o["char"])
+    a1, b1 = sorted(_names(moved), key=lambda o: o["char"])
+    assert a1["offset"][0] - a0["offset"][0] == pytest.approx(-0.3, abs=2e-4)
+    assert a1["offset"][1] - a0["offset"][1] == pytest.approx(0.25, abs=2e-4)
+    assert b1["offset"] == b0["offset"]
+    assert "offsets" not in a1 and "offsets" not in b1
+
+
+def test_a_name_floats_above_what_is_worn_on_the_head(tmp_path):
+    """A crown: the name's bottom is 0.10 above the crown's top, not
+    above the head's (it would sit in the crown)."""
+    bare, _ = _trace(tmp_path, {"ann": _person("Ann", 0.0)}, STAND, intro={})
+    cast = {"ann": _person("Ann", 0.0, outfit=[
+        {"type": "tunic", "color": "#f0e6d0"},
+        {"type": "crown", "color": "#e0b030"}])}
+    trace, _ = _trace(tmp_path, cast, STAND, intro={}, name="crown.json")
+    r = Replay(trace)
+    (o,) = _names(trace)
+    (o0,) = _names(bare)
+    crown = next(p for p in trace["prop_objects"] if p["type"] == "crown")
+    f = int(round(o["t0"] * 15)) + 5
+    # (a worn garment rides on its joint: the trace's hold has where)
+    hold = crown["holds"][0]
+    assert hold["char"] == "ann" and hold["joints"] == ["head"]
+    hx, hy = r.joints("ann", f)["head"]
+    top = hy + hold["offset"][1] + crown["initial"][3] / 2
+    assert top > hy + 0.28                          # over the head
+    box = _box_on(trace, r, o, f)
+    assert box[1] - top == pytest.approx(0.10, abs=0.01)
+    assert o["offset"][1] - o0["offset"][1] == \
+        pytest.approx(top - (hy + 0.28), abs=0.01)
+
+
+LIFT = [{"action": "props", "rt": 0, "items": {
+             "bar": {"type": "rock", "x": 0.0, "y": -2.5, "size": 0.9}}},
+        {"action": "fade_in", "who": "ann", "rt": 0.2},
+        {"action": "wait", "frames": 6},
+        {"action": "move_prop", "prop": "bar", "y": 3.6, "rt": 0.8},
+        {"action": "wait", "frames": 8},
+        {"action": "move_prop", "prop": "bar", "y": -2.5, "rt": 0.8},
+        {"action": "wait", "frames": 30}]
+
+
+def _over(trace, r, o, pid):
+    """Frames on which the name's box overlaps prop *pid*'s box."""
+    out = []
+    for f in range(_n(trace) + 1):
+        if r.overlay_opacity(o["id"], f) <= 0 or not r.prop(pid, f)["visible"]:
+            continue
+        a = _box_on(trace, r, o, f)
+        cx, cy, w, h = r.prop(pid, f)["box"]
+        if min(a[2], cx + w / 2) - max(a[0], cx - w / 2) > 1e-3 \
+                and min(a[3], cy + h / 2) - max(a[1], cy - h / 2) > 1e-3:
+            out.append(f)
+    return out
+
+
+def test_a_name_clears_a_prop_lifted_over_the_head(tmp_path):
+    """Isaac's barbell (*Abraham and Isaac* Scene 2, frames 31 to 46):
+    a prop named under ``clear`` is raised past the head and lowered
+    again while the name shows.  Without the key the prop passes
+    through the name; with it the name rides 0.10 above the prop while
+    the prop is higher than the head, and is back over the head when
+    it has gone down.  The trace has the offset frame by frame."""
+    cast = {"ann": _person("Ann", 0.0)}
+    plain, _ = _trace(tmp_path, cast, LIFT, intro={})
+    r0 = Replay(plain)
+    (o0,) = _names(plain)
+    bar0 = next(p for p in plain["prop_objects"] if p["name"] == "bar")
+    assert len(_over(plain, r0, o0, bar0)) >= 3
+    assert "offsets" not in o0
+
+    trace, _ = _trace(tmp_path, cast, LIFT,
+                      intro={"clear": {"ann": ["bar"]}}, name="clear.json")
+    r = Replay(trace)
+    (o,) = _names(trace)
+    bar = next(p for p in trace["prop_objects"] if p["name"] == "bar")
+    assert _over(trace, r, o, bar) == []
+    rows = o["offsets"]
+    assert o["offset"] == rows[0][1:] == o0["offset"]
+    assert rows[-1][1:] == o0["offset"]             # back over the head
+    high = max(rows, key=lambda row: row[2])
+    assert high[2] > o0["offset"][1] + 0.5
+    # on the highest frame the name's bottom is 0.10 above the prop
+    cx, cy, w, h = r.prop(bar, high[0])["box"]
+    assert _box_on(trace, r, o, high[0])[1] - (cy + h / 2) == \
+        pytest.approx(0.10, abs=0.02)
+    # rows join by straight lines: where nothing changes for a while
+    # there is a row on the frame before the change
+    for a, b in zip(rows, rows[1:]):
+        assert b[0] - a[0] == 1 or a[1:] == b[1:]
+    # the replay gives the offset on any frame
+    assert r.overlay_offset(o, high[0]) == pytest.approx(high[1:], abs=1e-6)
+    assert r.overlay_offset(o["id"], rows[0][0] - 3) == \
+        pytest.approx(rows[0][1:])
+
+
+GUARDS = {"balak": _person("Balak", 0.0),
+          "g1": _person("G1", -2.5), "g2": _person("G2", 2.0)}
+GUARD_STEPS = [{"action": "fade_in", "who": "g1", "rt": 0.2},
+               {"action": "fade_in", "who": "g2", "rt": 0.2},
+               {"action": "fade_in", "who": "balak", "rt": 0.2},
+               {"action": "wait", "frames": 130}]
+
+
+def test_a_group_has_one_name_over_its_middle(tmp_path):
+    """The guards: "G1" and "G2" are not shown; one "Guards" sits
+    centered over the pair, 53 frames."""
+    trace, _ = _trace(tmp_path, GUARDS, GUARD_STEPS,
+                      intro={"groups": {"Guards": ["g1", "g2"]}})
+    r = Replay(trace)
+    tags = _names(trace)
+    assert sorted(o["char"] for o in tags) == ["balak", "g1"]
+    g = next(o for o in tags if o["char"] == "g1")
+    f = int(round(g["t0"] * 15)) + 5
+    x1, x2 = (r.joints(c, f)["head"][0] for c in ("g1", "g2"))
+    box = _box_on(trace, r, g, f)
+    assert (box[0] + box[2]) / 2 == pytest.approx((x1 + x2) / 2, abs=2e-3)
+    ops = _shown(r, g, _n(trace))
+    assert sum(1 for v in ops if v > 0) == HOLD_F + FADE_F
+    # wider than "G1" would be: it reads Guards
+    solo, _ = _trace(tmp_path, GUARDS, GUARD_STEPS, intro={},
+                     name="solo.json")
+    g1 = next(o for o in _names(solo) if o["char"] == "g1")
+    assert len(_names(solo)) == 3
+    assert g["size"][0] > 2.5 * g1["size"][0]
+
+
+def test_a_name_can_wait_for_another(tmp_path):
+    """``after``: "Guards" starts on the frame after "Balak" has gone,
+    so the two are never on screen together; without it they are."""
+    intro = {"groups": {"Guards": ["g1", "g2"]}}
+    for after, together in (({"g1": "balak"}, False), (None, True)):
+        step = dict(intro, after=after) if after else intro
+        trace, _ = _trace(tmp_path, GUARDS, GUARD_STEPS, intro=step,
+                          name=f"after_{together}.json")
+        r = Replay(trace)
+        n = _n(trace)
+        b = _shown(r, next(o for o in _names(trace)
+                           if o["char"] == "balak"), n)
+        g = _shown(r, next(o for o in _names(trace) if o["char"] == "g1"), n)
+        assert any(x > 0 and y > 0 for x, y in zip(b, g)) is together
+        assert sum(1 for v in g if v > 0) == HOLD_F + FADE_F
+        if not together:
+            last_b = max(f for f, v in enumerate(b) if v > 0)
+            first_g = min(f for f, v in enumerate(g) if v > 0)
+            assert first_g == last_b + 1
+
+
 # ── words printed on a prop ──────────────────────────────────────────────
 
 NAPKIN_CAST = {"kemuel": _person(
@@ -412,9 +607,16 @@ def test_both_films_have_introductions_on():
             assert len(steps) == 1, (proj, sf)
             for who in steps[0]["who"]:
                 name = cast[who]["style"]["head_label"]
+                for group, members in (conf["introductions"].get("groups")
+                                       or {}).items() \
+                        if isinstance(conf["introductions"], dict) else ():
+                    if who in members:
+                        name = group
                 seen.setdefault((proj, name), set()).add(sf)
     assert all(len(v) == 1 for v in seen.values()), seen
     assert seen[("balak-balaam", "Angel")] == {"scene1.json"}
+    assert seen[("balak-balaam", "Guards")] == {"scene2.json"}
+    assert ("balak-balaam", "G1") not in seen
     assert seen[("abe-isaac", "Abe")] == {"scene1.json"}
     assert seen[("abe-isaac", "Isaac")] == {"scene2.json"}
     balak = json.loads((tt.REPO / "projects" / "balak-balaam"
@@ -591,3 +793,163 @@ def test_napkin_is_read_again_in_the_insert():
     assert all(r.prop_print(nap, f) == 1.0 for f in insert)
     assert r.prop_print(nap, beat - 2) == 0.0
     assert res["prints"]["kemuel_napkin"]["shown_frames"] == 53
+
+
+def test_a_name_that_moves_is_keyed_in_blender(tmp_path):
+    """The name that rises over a lifted prop, and a group's name, sit
+    in the built scene where the trace has them on every frame probed
+    (Blender frame 1 + 2 f): the same offset from the head, across and
+    up, in front of the figure."""
+    import test_blender_build as tb
+    if tb._command(tt.golden_path(tt.FIXTURES[0]),
+                   tmp_path / "x.blend") is None:
+        pytest.skip("Blender is not available")
+    cast = dict(GUARDS, ann=_person("Ann", 5.0))
+    steps = [LIFT[0], {"action": "move_prop", "prop": "bar", "x": 5.0,
+                       "rt": 0}] + [
+        dict(s, who=w) for s in GUARD_STEPS[:3] for w in [s["who"]]] + LIFT[1:]
+    trace, _ = _trace(tmp_path, cast, steps, intro={
+        "groups": {"Guards": ["g1", "g2"]}, "clear": {"ann": ["bar"]},
+        "offset": {"balak": [0.2, 0.3]}})
+    r = Replay(trace)
+    by = {o["char"]: o for o in _names(trace)}
+    assert set(by) == {"ann", "balak", "g1"}
+    assert by["ann"].get("offsets") and not by["balak"].get("offsets")
+    tr = tmp_path / "moves.trace.json"
+    tr.write_text(json.dumps(trace))
+    out = tmp_path / "moves.blend"
+    tb._build(tr, out, tmp_path)
+    rows = by["ann"]["offsets"]
+    pam = sorted({rows[0][0], rows[len(rows) // 3][0],
+                  max(rows, key=lambda q: q[2])[0], rows[-1][0]})
+    probe = tmp_path / "moves.json"
+    proc = subprocess.run(
+        tb._run(tt.REPO / "tests" / "blender_name_probe.py", out, probe,
+                ",".join(str(1 + 2 * f) for f in pam)),
+        cwd=tmp_path, env=tt._env(), capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-4000:]
+    got = json.loads(probe.read_text())["names"]
+    assert len(got) == 3
+    for who, o in by.items():
+        vals = got[f"overlay.{o['id']}.name_intro"]
+        for f in pam:
+            dx, dy = r.overlay_offset(o, f)
+            bx, by_, bz = vals[str(1 + 2 * f)]
+            assert bx == pytest.approx(dx, abs=2e-3), (who, f)
+            assert bz == pytest.approx(dy, abs=2e-3), (who, f)
+            assert by_ < -0.3                       # in front
+
+
+# ── the collisions Astra found on #113 (December 23, 2026) ──────────────
+
+def _stored(name):
+    K = _tool("check_names")
+    T = K.load(NAMES / "traces" / f"{name}_names.trace.json.gz")
+    return K, T, K.check(T)
+
+
+def test_no_name_touches_what_its_character_wears_or_carries():
+    """In every stored trace, no name's box overlaps a prop worn on a
+    head or carried: Balak's crown, the guards' caps, Isaac's barbell,
+    the Angel's sword."""
+    stored = json.loads((NAMES / "measurements" / "names.json").read_text())
+    assert len(stored) == 7
+    for scene, res in stored.items():
+        for n in res["names"]:
+            assert n["prop_frames"] == {}, (scene, n["char"])
+
+
+def test_isaacs_name_rides_over_the_barbell():
+    """*Abraham* 2: Isaac presses the barbell overhead on frames 31 to
+    46, while his name shows (15 to 67).  The name is over his head
+    before and after, and above the barbell in between."""
+    K, T, res = _stored("abe-isaac_scene2")
+    (n,) = res["names"]
+    assert (n["char"], n["first"], n["last"]) == ("isaac", 15, 67)
+    assert n["moves"] and n["cut_frames"] == 0
+    o = next(o for o in T["overlays"] if o["kind"] == "name_intro")
+    rows = o["offsets"]
+    rest = o["offset"][1]
+    up = [row[0] for row in rows if row[2] > rest + 0.05]
+    assert 30 <= min(up) and max(up) <= 46
+    assert max(row[2] for row in rows) - rest > 0.4
+    assert rows[-1][1:] == o["offset"]
+    # with the offset left out (as #113 first had it) the checker finds
+    # the collision Astra saw, on those frames
+    was = json.loads(json.dumps(T))
+    for q in was["overlays"]:
+        q.pop("offsets", None)
+    hit = K.check(was)["names"][0]["prop_frames"]
+    assert set(hit) == {"barbell.left", "barbell.log", "barbell.right"}
+    assert hit["barbell.left"][:2] == [31, 46]
+
+
+def test_balak_then_the_guards():
+    """*Balak* 2: "Balak" above his crown; then one "Guards", centered
+    over the two guards and above their caps, starting the frame after
+    "Balak" has gone.  "G1" and "G2" are not shown."""
+    K, T, res = _stored("balak-balaam_scene2")
+    r = Replay(T)
+    by = {n["char"]: n for n in res["names"]}
+    assert set(by) == {"balak", "guard2"}
+    assert (by["balak"]["first"], by["balak"]["last"]) == (24, 76)
+    assert (by["guard2"]["first"], by["guard2"]["last"]) == (77, 129)
+    ov = {o["char"]: o for o in T["overlays"] if o["kind"] == "name_intro"}
+    f = 100
+    g = ov["guard2"]
+    x = r.joints("guard2", f)["head"][0] + r.overlay_offset(g, f)[0]
+    mid = (r.joints("guard1", f)["head"][0]
+           + r.joints("guard2", f)["head"][0]) / 2
+    assert x == pytest.approx(mid, abs=2e-3)
+    # each name's bottom is 0.10 above the headgear under it
+    for who, hats, f in (("balak", ["balak_crown"], 40),
+                         ("guard2", ["guard1_cap", "guard2_cap"], 100)):
+        o = ov[who]
+        hy = r.joints(who, f)["head"][1]
+        bottom = hy + r.overlay_offset(o, f)[1] - o["size"][1] / 2
+        tops = []
+        for p in T["prop_objects"]:
+            if p["name"] in hats:
+                tops.append(K.prop_box(T, r, p, f)[3])
+        assert len(tops) == len(hats)
+        assert bottom - max(tops) == pytest.approx(0.10, abs=0.02), who
+
+
+def test_the_angels_name_stands_clear_of_his_sword():
+    """*Balak* 1, the shot from Balaam's side: the name is moved 0.3 to
+    the left (``offset``), so there is a gap between it and the sword
+    raised beside the head.  Without the offset they touched."""
+    K, T, res = _stored("balak-balaam_scene1")
+    r = Replay(T)
+    o = next(o for o in T["overlays"]
+             if o["kind"] == "name_intro" and o["char"] == "angel_pov")
+    assert o["offset"][0] == pytest.approx(-0.3, abs=1e-3)
+    f = 260
+    right = r.joints("angel_pov", f)["head"][0] + o["offset"][0] \
+        + o["size"][0] / 2
+    sword = [K.prop_box(T, r, p, f) for p in T["prop_objects"]
+             if p["name"].startswith("sword_pov")]
+    assert len(sword) == 2 and all(sword)
+    left = min(b[0] for b in sword)
+    assert left - right == pytest.approx(0.30, abs=0.01)
+    # the Angel himself, after the cut, has no offset
+    a = next(q for q in T["overlays"]
+             if q["kind"] == "name_intro" and q["char"] == "angel")
+    assert a["offset"][0] == 0.0
+
+
+def test_the_films_settings():
+    balak = json.loads((tt.REPO / "projects" / "balak-balaam"
+                        / "project.json").read_text())["introductions"]
+    assert balak["groups"] == {"Guards": ["guard2", "guard1"]}
+    assert balak["after"] == {"guard2": "balak"}
+    assert balak["offset"] == {"angel_pov": [-0.3, 0.0]}
+    abe = json.loads((tt.REPO / "projects" / "abe-isaac"
+                      / "project.json").read_text())["introductions"]
+    assert abe == {"clear": {"isaac": ["barbell"]}}
+    # the later NAPKIN beats stay (Astra, point 5)
+    cues = json.loads((tt.REPO / "projects" / "balak-balaam" / "cues"
+                       / "animation_cues.json").read_text())["cues"]
+    for cue in ("s01_napkin", "s04_napkin_seam"):
+        assert {"action": "introduce", "prop": "kemuel_napkin"} \
+            in cues[cue]["steps"]

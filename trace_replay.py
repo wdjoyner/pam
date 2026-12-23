@@ -458,6 +458,23 @@ class Replay:
                         lambda a, b, u: [_lerp(x, y, u) for x, y in zip(a, b)])
         return (float(p[0]), float(p[1]))
 
+    def overlay_offset(self, oid, frame):
+        """(dx, dy) of overlay *oid* from its anchor joints on *frame*:
+        its "offset", or for a floating name that moves over its head
+        (Milestone 11a) its "offsets" rows, joined by straight lines."""
+        rec = oid if isinstance(oid, dict) else next(
+            o for o in self.T.get("overlays") or [] if o["id"] == oid)
+        rows = rec.get("offsets")
+        if not rows:
+            return (float(rec["offset"][0]), float(rec["offset"][1]))
+        if frame <= rows[0][0]:
+            return (float(rows[0][1]), float(rows[0][2]))
+        for a, b in zip(rows, rows[1:]):
+            if frame <= b[0]:
+                u = (frame - a[0]) / float(b[0] - a[0])
+                return (_lerp(a[1], b[1], u), _lerp(a[2], b[2], u))
+        return (float(rows[-1][1]), float(rows[-1][2]))
+
     def overlay_opacity(self, oid, frame):
         """How opaque overlay *oid* (a face, a card, ...) is on *frame*."""
         rec = next(o for o in self.T.get("overlays") or [] if o["id"] == oid)

@@ -12,6 +12,8 @@
     "head_in_frame": 19,
     "in_shot": 19,
     "head_radius": 0.26,
+    "moves": false,
+    "prop_frames": {},
     "cut_frames": 0,
     "bubble_frames": 0,
     "bubble_overlap": 0.0
@@ -33,6 +35,8 @@
     "head_in_frame": 9,
     "in_shot": 9,
     "head_radius": 0.3,
+    "moves": true,
+    "prop_frames": {},
     "cut_frames": 0,
     "bubble_frames": 0,
     "bubble_overlap": 0.0
@@ -66,6 +70,8 @@
     "head_in_frame": 184,
     "in_shot": 186,
     "head_radius": 0.28,
+    "moves": false,
+    "prop_frames": {},
     "cut_frames": 0,
     "bubble_frames": 0,
     "bubble_overlap": 0.0
@@ -80,6 +86,8 @@
     "head_in_frame": 200,
     "in_shot": 204,
     "head_radius": 0.3,
+    "moves": false,
+    "prop_frames": {},
     "cut_frames": 0,
     "bubble_frames": 0,
     "bubble_overlap": 0.0
@@ -94,6 +102,8 @@
     "head_in_frame": 255,
     "in_shot": 255,
     "head_radius": 0.28,
+    "moves": false,
+    "prop_frames": {},
     "cut_frames": 0,
     "bubble_frames": 0,
     "bubble_overlap": 0.0
@@ -108,6 +118,8 @@
     "head_in_frame": 280,
     "in_shot": 280,
     "head_radius": 0.28,
+    "moves": false,
+    "prop_frames": {},
     "cut_frames": 0,
     "bubble_frames": 9,
     "bubble_overlap": 0.0087
@@ -122,6 +134,8 @@
     "head_in_frame": 345,
     "in_shot": 347,
     "head_radius": 0.3,
+    "moves": false,
+    "prop_frames": {},
     "cut_frames": 0,
     "bubble_frames": 0,
     "bubble_overlap": 0.0
@@ -168,34 +182,24 @@
     "head_in_frame": 18,
     "in_shot": 18,
     "head_radius": 0.26,
+    "moves": false,
+    "prop_frames": {},
     "cut_frames": 0,
     "bubble_frames": 0,
     "bubble_overlap": 0.0
    },
    {
     "char": "guard2",
-    "first": 30,
-    "last": 82,
+    "first": 77,
+    "last": 129,
     "frames": 53,
     "full": 39,
     "active": 24,
     "head_in_frame": 24,
     "in_shot": 24,
     "head_radius": 0.28,
-    "cut_frames": 0,
-    "bubble_frames": 0,
-    "bubble_overlap": 0.0
-   },
-   {
-    "char": "guard1",
-    "first": 36,
-    "last": 88,
-    "frames": 53,
-    "full": 39,
-    "active": 30,
-    "head_in_frame": 30,
-    "in_shot": 30,
-    "head_radius": 0.28,
+    "moves": false,
+    "prop_frames": {},
     "cut_frames": 0,
     "bubble_frames": 0,
     "bubble_overlap": 0.0

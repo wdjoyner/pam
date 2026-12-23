@@ -1,15 +1,15 @@
 {
  "scenes": {
   "abe-isaac_scene1": {
-   "scene_sha256": "7a49e81fe60a6ca7a60b0699fe91d9fb22f1372f318613641bc3af30057bf206",
-   "trace_sha256": "c2dd24996e700bbc9a3c40c2766aa6978cddb3538110b3ec21c5ee3612261108",
+   "scene_sha256": "5e84c4a94a4d1f6b368ecab2e523f28a80c95a8d313eb1ad627754e64b21e014",
+   "trace_sha256": "898ee9b15c7ea857a5c48181080014aa1665d08ff5ee200689228036fc8f9529",
    "duration": 28.6,
    "frames": 429,
    "trace_version": 5
   },
   "abe-isaac_scene2": {
-   "scene_sha256": "025a04fcd867e77c5c19a5b4369aa93098c32e3383efd3f3baa068bc687eeb0f",
-   "trace_sha256": "fe689c9987bf2ad0d5daea3f2570e8da499a1cb632849fcf3b7cda68317502d4",
+   "scene_sha256": "e5d9c192eb1569fe45e3f14d87b75aa093f629c27da019d66113c06e6af5178e",
+   "trace_sha256": "d705b2f3b1d0485f3f94f3223984992bf423a35757b719324c44745c979ea085",
    "duration": 114.0,
    "frames": 1710,
    "trace_version": 5
@@ -19,25 +19,27 @@
    "trace_sha256": "531190f4a05474fa958dbed136db13eb0e8788a026828f692b794dce8c9949f1",
    "duration": 60.8667,
    "frames": 913,
-   "trace_version": 5
+   "trace_version": 5,
+   "round": 1
   },
   "abe-isaac_scene6": {
    "scene_sha256": "b89a817f1e8695f8ff318cfc369766882f350fd577a783048f7252dd7bd6146b",
    "trace_sha256": "3c142d7c3d0a8906658d072b6ba1a0ad86fabbb1770c9dd2c02ebdaaa499cb80",
    "duration": 105.0,
    "frames": 1575,
-   "trace_version": 5
+   "trace_version": 5,
+   "round": 1
   },
   "balak-balaam_scene1": {
-   "scene_sha256": "0401fd3bbfa52ac30d7caafa55ec6f3bb0d943946dc8ac54762272de1f8763f0",
-   "trace_sha256": "309208eee3b34afdcd500cdc1455613aa2173b8dc437e184891462c923ea811e",
+   "scene_sha256": "2bdf1ff94f1984e10eb99ea83c9bc982ed793b8194e4a850e4aabb597ffe5883",
+   "trace_sha256": "87fcfef3120d588d50b874a5be0694a7c09378ce9beca76b0c3e2e406fd0d0d0",
    "duration": 55.2,
    "frames": 828,
    "trace_version": 5
   },
   "balak-balaam_scene2": {
-   "scene_sha256": "3d72ba58fcb041be215cd71b0e9dfff219e3be195c83dc40f8e5a9c5dbf938fd",
-   "trace_sha256": "07548427e9501c81ada96c79901b112f642ba342fa826e68298b8a661bdf73f6",
+   "scene_sha256": "872e5b23526a24b995390a5f8bb75805e2c2f6e6b38de2e38013904d4c1b8743",
+   "trace_sha256": "645f384ea7703ffdfe0791ad08a46b4f1f2e647caacff29bbf9eaa498a3c7f16",
    "duration": 120.2,
    "frames": 1803,
    "trace_version": 5
@@ -47,7 +49,8 @@
    "trace_sha256": "846518a3f55c798ea3221f8bf1ded2c958c137ae174871ab0e95096a7ac4ffc9",
    "duration": 148.0,
    "frames": 2220,
-   "trace_version": 5
+   "trace_version": 5,
+   "round": 1
   }
  },
  "environment": {
@@ -64,5 +67,6 @@
     0.31
    ]
   }
- }
+ },
+ "_comment": "Scenes marked round 1 were traced before the December 23 revisions (offset, clear, groups, after); their scene files have since gained keys in the introductions step, and nothing in them is placed by those keys."
 }

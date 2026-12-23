@@ -16,6 +16,21 @@
   ],
   "with": {
    "kemuel_napkin": "kemuel"
+  },
+  "offset": {
+   "angel_pov": [
+    -0.3,
+    0.0
+   ]
+  },
+  "groups": {
+   "Guards": [
+    "guard2",
+    "guard1"
+   ]
+  },
+  "after": {
+   "guard2": "balak"
   }
  },
  {

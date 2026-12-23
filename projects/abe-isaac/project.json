@@ -21,5 +21,11 @@
   "scene5.json",
   "scene6.json"
  ],
- "introductions": true
+ "introductions": {
+  "clear": {
+   "isaac": [
+    "barbell"
+   ]
+  }
+ }
 }

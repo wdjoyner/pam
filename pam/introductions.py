@@ -32,6 +32,24 @@ Two characters with the same name on their heads (``angel`` and
 the name, on whichever of them is in the shot.  A character with no
 name on its head (an animal, an extra) is never introduced.
 
+Where the name sits.  Its bottom is 0.10 above the head, or above
+whatever the character wears on its head (a crown, a cap), and it is
+centered on the head.  Three keys move it:
+
+* ``"offset": {"angel_pov": [-0.3, 0.0]}`` moves one character's name
+  by that much (stage units, for a head of the usual size), for a name
+  that would touch something beside it;
+* ``"clear": {"isaac": ["barbell"]}`` names props the character
+  carries: on every frame the name sits above any of them that is over
+  the head and under the name, and comes back down with it;
+* ``"groups": {"Guards": ["guard1", "guard2"]}`` gives several
+  characters one name, centered over them all and above the highest of
+  them, shown when all of them are in the shot.  Their own names are
+  not used.
+
+``"after": {"guard1": "balak"}`` holds a name back until another
+character's name has finished, so that two names do not compete.
+
 A printed prop named under ``with`` is blank in a scene that does not
 introduce its character.  ``{"action": "introduce", "prop": NAME}``
 shows its words again (hold, then fade), and ``{"action": "introduce",
@@ -50,7 +68,8 @@ HEAD_RADIUS = 0.28          # usual size (it grows with the head)
 GAP = 0.10                  # between the head and the name, likewise
 INK = "#1d1d1d"
 Z_INDEX = 995               # over figures, clothes and props; under bubbles
-KEYS = ("who", "hold", "fade", "with", "font_size", "color")
+KEYS = ("who", "hold", "fade", "with", "font_size", "color",
+        "offset", "clear", "groups", "after")
 
 
 # ── what needs no Manim ──────────────────────────────────────────────────
@@ -110,7 +129,55 @@ def check_step(step):
     if w is not None and not (isinstance(w, dict) and all(
             isinstance(a, str) and isinstance(b, str) for a, b in w.items())):
         bad.append("'with' must map a prop to a character")
+    off = step.get("offset")
+    if off is not None and not (isinstance(off, dict) and all(
+            isinstance(k, str) and isinstance(v, (list, tuple))
+            and len(v) == 2 and all(isinstance(x, (int, float))
+                                    and not isinstance(x, bool) for x in v)
+            for k, v in off.items())):
+        bad.append("'offset' must map a character to [dx, dy]")
+    for key, what in (("clear", "a list of props"),
+                      ("groups", "a list of characters")):
+        v = step.get(key)
+        if v is not None and not (isinstance(v, dict) and all(
+                isinstance(k, str) and isinstance(x, list) and x
+                and all(isinstance(i, str) for i in x)
+                for k, x in v.items())):
+            bad.append(f"'{key}' must map a "
+                       f"{'character' if key == 'clear' else 'name'} to "
+                       f"{what}")
+    g = step.get("groups")
+    if isinstance(g, dict) and not bad:
+        seen = [c for cs in g.values() for c in cs]
+        if len(seen) != len(set(seen)):
+            bad.append("'groups': a character is in two groups")
+    a = step.get("after")
+    if a is not None and not (isinstance(a, dict) and all(
+            isinstance(k, str) and isinstance(v, str) for k, v in a.items())):
+        bad.append("'after' must map a character to a character")
     return bad
+
+
+def group_labels(labels, groups):
+    """*labels* (character -> the name on its head) with the members of
+    every group given the group's name."""
+    out = dict(labels)
+    for name, members in (groups or {}).items():
+        for c in members:
+            out[c] = name
+    return out
+
+
+def name_base(tops, clear_boxes, span):
+    """The height a name's bottom rests on, before the gap: the highest
+    of *tops* (the heads and what is worn on them) and of the tops of
+    the *clear_boxes* ``(x0, x1, top)`` that lie under the name's
+    *span* ``(x0, x1)``."""
+    base = max(tops)
+    for x0, x1, top in clear_boxes:
+        if x1 > span[0] and x0 < span[1] and top > base:
+            base = top
+    return base
 
 
 # ── the words printed on a prop ──────────────────────────────────────────
@@ -141,10 +208,14 @@ class Introductions:
     calls ``tick`` on every frame Manim draws (PAMPlayer.update_self),
     after the figures have moved."""
 
-    def __init__(self, scene, cast, prop_mob=None):
+    def __init__(self, scene, cast, prop_mob=None, headgear=None):
         self.scene = scene
         self.cast = cast                 # the player's {name: {"fig", ...}}
         self.prop_mob = prop_mob or (lambda name: None)
+        # what a character wears on its head, as mobjects
+        self.headgear = headgear or (lambda cname: [])
+        self.offset, self.clear = {}, {}
+        self.groups, self.after = {}, {}
         self.on = False
         self.labels = {}                 # character -> the name it had
         self.who = None                  # may be introduced (None: all)
@@ -175,7 +246,10 @@ class Introductions:
         self.prints = {p: {"char": c, "age": None}
                        for p, c in ((step.get("with") or {}) if ok
                                     else {}).items()}
+        for key in ("offset", "clear", "groups", "after"):
+            setattr(self, key, dict(step.get(key) or {}) if ok else {})
         self._blank()
+        self.labels = group_labels(self.labels, self.groups)
         self._watch()
 
     def _blank(self):
@@ -213,9 +287,21 @@ class Introductions:
                                      "done": False, "only": None}
         return st
 
+    def _members(self, name):
+        """The characters of group *name* that are in the cast, or None
+        when it is not a group."""
+        if name not in self.groups:
+            return None
+        return [c for c in self.groups[name] if c in self.cast]
+
     def _candidates(self, name, st):
         if st["only"] is not None:
             return [st["only"]]
+        members = self._members(name)
+        if members is not None:
+            ok = members and all(self.who is None or c in self.who
+                                 for c in members)
+            return members[:1] if ok else []
         return [c for c in self.cast
                 if self.labels.get(c) == name
                 and (self.who is None or c in self.who)]
@@ -293,15 +379,35 @@ class Introductions:
         return head_in_frame(circ.get_center(), circ.width / 2.0,
                              fr.get_center(), fr.width, fr.height)
 
+    def _seen(self, name, cname, on_stage):
+        """Is *cname*, the carrier of *name*, in the shot?  For a group,
+        are all its members?"""
+        members = self._members(name) or [cname]
+        return all(self._in_shot(c, on_stage) for c in members)
+
+    def _held_back(self, name):
+        """Is *name* waiting for another name to finish (``after``)?"""
+        for c in (self._members(name) or
+                  [c for c in self.cast if self.labels.get(c) == name]):
+            other = self.labels.get(self.after.get(c))
+            if other and other != name:
+                st = self._state(other)
+                if not st["done"] and self._candidates(other, st):
+                    return True
+        return False
+
     def _name(self, name, f, step, on_stage):
         st = self._state(name)
         cands = self._candidates(name, st)
         # a name starts where it can be read whole; once started it
         # stays with its head
-        carrier = st["char"] if st["char"] in cands and self._in_shot(
-            st["char"], on_stage) else next(
-                (c for c in cands if self._in_shot(c, on_stage)
+        carrier = st["char"] if st["char"] in cands and self._seen(
+            name, st["char"], on_stage) else next(
+                (c for c in cands if self._seen(name, c, on_stage)
                  and (st["age"] is not None or self._fits(c, name))), None)
+        if carrier is not None and st["age"] is None \
+                and self._held_back(name):
+            carrier = None
         if carrier is None:
             self._drop_tag(st)
             if st["age"] is not None and st["age"] >= self.hold_f:
@@ -324,25 +430,72 @@ class Introductions:
             fig._name_intro = st["tag"]
         elif getattr(fig, "_name_intro", None) is not st["tag"]:
             fig._name_intro = st["tag"]     # (the figure was rebuilt)
-        self._place(st["tag"], fig)
+        st["tag"].move_to(self._where(name, carrier, st["tag"].width,
+                                      st["tag"].height))
         st["tag"].set_opacity(strength(st["age"], self.hold_f, self.fade_f))
 
+    # ── where a name sits ─────────────────────────────────────────────
+    @staticmethod
+    def _box(mob):
+        """(x0, x1, top) of a mobject that is drawn, else None."""
+        try:
+            if not mob.family_members_with_points():
+                return None
+            return (float(mob.get_left()[0]), float(mob.get_right()[0]),
+                    float(mob.get_top()[1]))
+        except Exception:
+            return None
+
+    def _where(self, name, carrier, w, h):
+        """The center of *name*'s tag (*w* by *h*) over *carrier*, or
+        over all the members of a group: above the heads and what is
+        worn on them, above the props to clear, moved by the offset."""
+        members = self._members(name) or [carrier]
+        heads = [self.cast[c]["fig"].dots["head"][0] for c in members]
+        k = (heads[0].width / 2.0) / HEAD_RADIUS
+        dx, dy = (float(v) for v in self.offset.get(carrier, (0.0, 0.0)))
+        x = sum(float(c.get_center()[0]) for c in heads) / len(heads) \
+            + dx * k
+        tops = [float(c.get_top()[1]) for c in heads]
+        boxes = []
+        on_stage = None
+        for c in members:
+            for mob in self.headgear(c):
+                b = self._box(mob)
+                if b is not None:
+                    tops.append(b[2])
+            for pname in self.clear.get(c, ()):
+                mob = self.prop_mob(pname)
+                if mob is None:
+                    continue
+                if on_stage is None:
+                    on_stage = {id(m) for m in
+                                self.scene.get_mobject_family_members()}
+                if id(mob) not in on_stage and not any(
+                        id(m) in on_stage for m in mob.get_family()):
+                    continue
+                b = self._box(mob)
+                if b is not None:
+                    boxes.append(b)
+        base = name_base(tops, boxes, (x - w / 2.0, x + w / 2.0))
+        return np.array([x, base + (GAP + dy) * k + h / 2.0, 0.0])
+
     def _fits(self, cname, name):
-        """Would the name over *cname*'s head be inside the frame from
-        side to side?  (A character walking in is introduced when the
-        name has come in with it.  A shot so tight that the name is cut
-        at the top still introduces: it would otherwise never do so.)"""
+        """Would the name over *cname*'s head (or over its group) be
+        inside the frame from side to side?  (A character walking in is
+        introduced when the name has come in with it.  A shot so tight
+        that the name is cut at the top still introduces: it would
+        otherwise never do so.)"""
         fig = self.cast[cname]["fig"]
         circ = fig.dots["head"][0]
         key = (cname, name, round(float(circ.width), 4))
         if key not in self._dims:
             tag = self._tag(fig, name)
-            self._dims[key] = (float(tag.width), float(tag.height),
-                               float(tag.pam_intro_dy))
-        w = self._dims[key][0]
+            self._dims[key] = (float(tag.width), float(tag.height))
+        w, h = self._dims[key]
+        x = self._where(name, cname, w, h)[0]
         fr = self.scene.camera.frame
-        return abs(circ.get_center()[0] - fr.get_center()[0]) \
-            <= fr.width / 2.0 - w / 2.0
+        return abs(x - fr.get_center()[0]) <= fr.width / 2.0 - w / 2.0
 
     def _drop_tag(self, st):
         tag = st["tag"]
@@ -363,13 +516,7 @@ class Introductions:
                    font_size=self.font_size, color=self.color or INK)
         tag.scale(k)
         tag.set_z_index(Z_INDEX)
-        tag.pam_intro_dy = circ.width / 2.0 + GAP * k + tag.height / 2.0
         return tag
-
-    @staticmethod
-    def _place(tag, fig):
-        c = fig.dots["head"][0].get_center()
-        tag.move_to(np.array([c[0], c[1] + tag.pam_intro_dy, 0.0]))
 
     # ── printed words ─────────────────────────────────────────────────
     def _print(self, pname, step=0):

@@ -165,7 +165,11 @@ on_screen_text card, captions, title text, ...
 A "name_intro" overlay (Milestone 11a, pam/introductions.py) is a
 character's name floating over its head the first time it is in the
 shot: an overlay like a name tag, on the head joint, with an "opacity"
-list for its fade.  A film that turns introductions on has no "label"
+list for its fade.  When the name moves over its head (it rises over a
+prop the character lifts; a group's name stays over the middle of the
+group) it also has "offsets": [[f, dx, dy], ...], its offset from the
+joint on frame f, a row where it changes and one on the frame before,
+to be joined by straight lines; "offset" is then the first row's.  A film that turns introductions on has no "label"
 in its looks (no name on the head).  A prop's "print" (also Milestone
 11a) is there only when the words printed on it (a napkin's "NAPKIN")
 do not simply show with the prop: "parts" are the indexes of the words
@@ -1585,6 +1589,32 @@ class OverlayTracker:
                 if rec is not None:
                     self._set_vis(rec, t, t, True, 1.0)
 
+    def note_offset(self, rec, f):
+        """(Milestone 11a) Where a floating name sits from its head on
+        frame *f*: a name rises over a prop the character lifts and
+        comes back down, and a group's name stays over the middle of
+        the group.  Rows are kept only when the offset changes, with
+        the frame before a change, so that a reader may join the rows
+        with straight lines."""
+        fig = self.tr.figs.get(rec["char"])
+        if fig is None or not getattr(fig, "dots", None):
+            return
+        pts = [fig.dots[j].get_center() for j in rec["joints"]
+               if j in fig.dots]
+        if not pts:
+            return
+        c = rec["_mob"].get_center()
+        off = [_r4(c[0] - sum(p[0] for p in pts) / len(pts)),
+               _r4(c[1] - sum(p[1] for p in pts) / len(pts))]
+        rows = rec.setdefault("_offs", [])
+        if rows and rows[-1][1:] == off:
+            rec["_off_f"] = f
+            return
+        if rows and rec.get("_off_f", rows[-1][0]) > rows[-1][0]:
+            rows.append([rec["_off_f"]] + rows[-1][1:])
+        rows.append([f] + off)
+        rec["_off_f"] = f
+
     def step(self, t0, t1, rate, on_stage, camera):
         tr = self.tr
         known = set()
@@ -2139,6 +2169,8 @@ class Tracer:
                 continue
             on = id(mob) in on_stage
             op = _opacity(mob) if on else 0.0
+            if on and rec["kind"] == "name_intro":
+                self.ot.note_offset(rec, f)
             self._sample_op(("overlay", rec["id"]), f,
                             op if op > 0.01 else 0.0, on)
         for rec in self.bubbles:
@@ -2711,10 +2743,16 @@ class Tracer:
                     if wv != mv:
                         p["print"] = {"parts": print_parts[p["id"]],
                                       "opacity": with_frames(wv)}
+            offs = {r["id"]: r.get("_offs") for r in self.ot.overlays}
             for o in overlays:
                 mv = self.opacity_moves(("overlay", o["id"]))
                 if opacity_worth_writing(mv):
                     o["opacity"] = with_frames(mv)
+                # (Milestone 11a) a floating name that moves over its head
+                rows = offs.get(o["id"])
+                if rows and len(rows) > 1:
+                    o["offset"] = rows[0][1:]
+                    o["offsets"] = rows
             # Milestone 8: a line's bubble fading in and out (frames_in,
             # frames_out)
             for b in out["bubbles"]:

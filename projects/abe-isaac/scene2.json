@@ -9,7 +9,12 @@
   "action": "introductions",
   "who": [
    "isaac"
-  ]
+  ],
+  "clear": {
+   "isaac": [
+    "barbell"
+   ]
+  }
  },
  {
   "action": "set_background",

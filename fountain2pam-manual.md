@@ -1289,7 +1289,14 @@ name over the head once, the first time the character is in the shot
 
 or `"introductions": true` for the defaults.  The object may hold
 `hold` and `fade` (seconds), `font_size`, `color`, and `with`, which
-ties the words printed on a prop to a character.  The compiler writes
+ties the words printed on a prop to a character.  Four more keys place
+and order the names (see the player manual): `offset` moves one
+character's name, `clear` lists props a character carries that its
+name must stay above, `groups` gives several characters one name
+(`"groups": {"Guards": ["guard2", "guard1"]}`; the group's name stands
+for theirs when the scenes are planned), and `after` holds a name back
+until another has finished.  Every character these name must be in the
+cast.  The compiler writes
 an `introductions` step at the top of every scene.  Its `who` lists
 the characters that scene introduces: those named by the scene's steps
 whose name (the cast's `head_label`) no earlier scene has used.

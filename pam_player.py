@@ -4099,6 +4099,22 @@ class PAMPlayer(MovingCameraScene):
             mgr = _pam_prop_states.get(self)
             return mgr.mob_of(pname) if mgr is not None else _tl_prop(pname)
 
+        def _intro_headgear(cname: str) -> list:
+            """What *cname* wears on its head (a crown, a cap), as
+            mobjects: a name floats above it."""
+            mgr = _pam_prop_states.get(self)
+            out = []
+            for pn, rec in (mgr.world.props.items() if mgr is not None
+                            else ()):
+                att = rec.get("attached") or {}
+                if att.get("to") == cname and att.get("mode") == "worn" \
+                        and (att.get("joint") == "head" or str(
+                            att.get("socket") or "").startswith("head")):
+                    mob = mgr.mob_of(pn)
+                    if mob is not None:
+                        out.append(mob)
+            return out
+
         def _prop_transition_now(step: dict) -> None:
             """A prop_transition that takes no time."""
             mgr = _prop_states()
@@ -7068,7 +7084,7 @@ class PAMPlayer(MovingCameraScene):
             if act == "introductions":
                 if _intro[0] is None:
                     _intro[0] = _pam_introductions.Introductions(
-                        self, cast, _intro_prop)
+                        self, cast, _intro_prop, _intro_headgear)
                     self._pam_introductions = _intro[0]
                 _intro[0].start(step)
                 if _pam_hooks.active():
