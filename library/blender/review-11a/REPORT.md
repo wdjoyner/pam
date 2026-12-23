@@ -174,7 +174,8 @@ None of these is a mesh problem. They are the same one-depth problem as Shepard'
 - The as-built probe of Scene 6 also lists `shape.s4`. That is a full-frame dimming card, not an object on the stage.
 - Lines 3 and 7 with the raised bubble were judged by eye from the frames, not measured.
 - No full Blender render of any scene, and no clip. The Blender evidence is thirteen stills and the probes. The seven stills rendered twice gave the same pixels both times.
-- The full test suite was not run. The new tests pass (17 cases).
+- The full test suite was not run. Run and passing on the staging branch: the two new test files (27 cases), the golden-trace comparison (227 passed, 1 expected failure), the film tests of both projects with the validator, cue, catalog and animal tests (329 passed), and `test_performance_6c` with `test_replay` (138 passed).
+- The staged scenes were not rebuilt or rendered in Blender.
 - The head-only probe at the altar covered Blender frames 700 to 1,120, not the whole scene.
 - I did not read either screenplay, so "his relationship with Abraham" in decision 3 is yours to judge.
 
