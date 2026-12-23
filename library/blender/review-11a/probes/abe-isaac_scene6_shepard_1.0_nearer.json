@@ -1,0 +1,320 @@
+{
+ "blend": "abe6.blend",
+ "animal": "shepard",
+ "frames": [
+  1,
+  3150
+ ],
+ "step": 2,
+ "shift": {
+  "shepard": -1.0
+ },
+ "shown": [
+  [
+   45,
+   3149
+  ]
+ ],
+ "attached": [],
+ "others": {
+  "abraham": {
+   "projected": {
+    "frames": 658,
+    "ranges": [
+     [
+      1191,
+      2505
+     ]
+    ],
+    "worst_frame": 1797,
+    "worst_area": 0.1015
+   }
+  },
+  "isaac": {
+   "projected": {
+    "frames": 68,
+    "ranges": [
+     [
+      1067,
+      1177
+     ],
+     [
+      2527,
+      2527
+     ],
+     [
+      2531,
+      2551
+     ]
+    ],
+    "worst_frame": 2531,
+    "worst_area": 0.0551
+   }
+  },
+  "prop.abraham_belt.8": {
+   "projected": {
+    "frames": 10,
+    "ranges": [
+     [
+      1795,
+      1813
+     ]
+    ],
+    "worst_frame": 1797,
+    "worst_area": 0.0074
+   }
+  },
+  "prop.abraham_robe.4": {
+   "projected": {
+    "frames": 656,
+    "ranges": [
+     [
+      1189,
+      2491
+     ],
+     [
+      2497,
+      2503
+     ]
+    ],
+    "worst_frame": 1813,
+    "worst_area": 0.1875
+   }
+  },
+  "prop.abraham_sandals.l.9": {
+   "projected": {
+    "frames": 613,
+    "ranges": [
+     [
+      1209,
+      1225
+     ],
+     [
+      1233,
+      1875
+     ],
+     [
+      1937,
+      2499
+     ]
+    ],
+    "worst_frame": 2495,
+    "worst_area": 0.0029
+   }
+  },
+  "prop.abraham_sandals.r.10": {
+   "projected": {
+    "frames": 613,
+    "ranges": [
+     [
+      1211,
+      1211
+     ],
+     [
+      1215,
+      1229
+     ],
+     [
+      1233,
+      1875
+     ],
+     [
+      1937,
+      2489
+     ],
+     [
+      2497,
+      2505
+     ]
+    ],
+    "worst_frame": 2489,
+    "worst_area": 0.0029
+   }
+  },
+  "prop.abraham_sleeves.l.5": {
+   "projected": {
+    "frames": 9,
+    "ranges": [
+     [
+      1795,
+      1811
+     ]
+    ],
+    "worst_frame": 1797,
+    "worst_area": 0.0362
+   }
+  },
+  "prop.abraham_strap.11": {
+   "projected": {
+    "frames": 30,
+    "ranges": [
+     [
+      1155,
+      1213
+     ]
+    ],
+    "worst_frame": 1161,
+    "worst_area": 0.0023
+   }
+  },
+  "prop.barbell.left.21": {
+   "projected": {
+    "frames": 193,
+    "ranges": [
+     [
+      745,
+      1129
+     ]
+    ],
+    "worst_frame": 1087,
+    "worst_area": 0.3454
+   }
+  },
+  "prop.barbell.right.22": {
+   "projected": {
+    "frames": 174,
+    "ranges": [
+     [
+      733,
+      1079
+     ]
+    ],
+    "worst_frame": 743,
+    "worst_area": 0.345
+   }
+  },
+  "prop.isaac_sandals.l.2": {
+   "projected": {
+    "frames": 38,
+    "ranges": [
+     [
+      1125,
+      1175
+     ],
+     [
+      2527,
+      2527
+     ],
+     [
+      2531,
+      2551
+     ]
+    ],
+    "worst_frame": 2527,
+    "worst_area": 0.0079
+   }
+  },
+  "prop.isaac_sandals.r.3": {
+   "projected": {
+    "frames": 38,
+    "ranges": [
+     [
+      1077,
+      1129
+     ],
+     [
+      2531,
+      2551
+     ]
+    ],
+    "worst_frame": 2533,
+    "worst_area": 0.0079
+   }
+  },
+  "prop.knife.handle.13": {
+   "projected": {
+    "frames": 692,
+    "ranges": [
+     [
+      1201,
+      1875
+     ],
+     [
+      1937,
+      2643
+     ]
+    ],
+    "worst_frame": 1211,
+    "worst_area": 0.0065
+   }
+  },
+  "prop.rock.23": {
+   "projected": {
+    "frames": 818,
+    "ranges": [
+     [
+      1227,
+      2861
+     ]
+    ],
+    "worst_frame": 2825,
+    "worst_area": 0.1685
+   }
+  },
+  "prop.rope.piece_a.18": {
+   "projected": {
+    "frames": 30,
+    "ranges": [
+     [
+      1089,
+      1147
+     ]
+    ],
+    "worst_frame": 1127,
+    "worst_area": 0.0102
+   }
+  },
+  "prop.rope.piece_b.19": {
+   "projected": {
+    "frames": 6,
+    "ranges": [
+     [
+      733,
+      743
+     ]
+    ],
+    "worst_frame": 733,
+    "worst_area": 0.0366
+   }
+  },
+  "prop.satchel.12": {
+   "projected": {
+    "frames": 35,
+    "ranges": [
+     [
+      1149,
+      1217
+     ]
+    ],
+    "worst_frame": 1175,
+    "worst_area": 0.0608
+   }
+  },
+  "prop.scroll.16": {
+   "projected": {
+    "frames": 11,
+    "ranges": [
+     [
+      1793,
+      1813
+     ]
+    ],
+    "worst_frame": 1797,
+    "worst_area": 0.0684
+   }
+  },
+  "shape.s4": {
+   "projected": {
+    "frames": 1490,
+    "ranges": [
+     [
+      45,
+      3023
+     ]
+    ],
+    "worst_frame": 1937,
+    "worst_area": 0.4083
+   }
+  }
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "old": "scene3.trace.json",
+ "new": "scene3.trace.json",
+ "frames": [
+  913,
+  913
+ ],
+ "duration": [
+  60.8667,
+  60.8667
+ ],
+ "figures": {
+  "shepard": {
+   "frames": 601,
+   "ranges": [
+    [
+     30,
+     221
+    ],
+    [
+     500,
+     507
+    ],
+    [
+     512,
+     912
+    ]
+   ],
+   "worst": [
+    0.466,
+    33,
+    "tail"
+   ]
+  }
+ },
+ "camera": {
+  "same": true,
+  "changed": [],
+  "moves": [
+   2,
+   2
+  ]
+ },
+ "bubbles_moved": []
+}

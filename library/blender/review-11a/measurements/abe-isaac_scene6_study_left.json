@@ -1,0 +1,829 @@
+{
+ "trace": "scene6.trace.json",
+ "animal": "shepard",
+ "fps": 15,
+ "frames": 1575,
+ "shown": [
+  [
+   22,
+   1574
+  ]
+ ],
+ "moves": {
+  "trot": [
+   [
+    366,
+    375
+   ],
+   [
+    531,
+    619
+   ],
+   [
+    1319,
+    1330
+   ],
+   [
+    1412,
+    1543
+   ]
+  ],
+  "morph": [
+   [
+    363,
+    365
+   ],
+   [
+    620,
+    628
+   ],
+   [
+    1316,
+    1318
+   ],
+   [
+    1331,
+    1334
+   ],
+   [
+    1338,
+    1338
+   ],
+   [
+    1351,
+    1351
+   ],
+   [
+    1544,
+    1547
+   ]
+  ],
+  "hold": [
+   [
+    22,
+    362
+   ],
+   [
+    376,
+    530
+   ],
+   [
+    629,
+    1315
+   ],
+   [
+    1335,
+    1337
+   ],
+   [
+    1339,
+    1350
+   ],
+   [
+    1352,
+    1411
+   ],
+   [
+    1548,
+    1574
+   ]
+  ]
+ },
+ "trots": [
+  [
+   "trot",
+   366,
+   375
+  ],
+  [
+   "trot",
+   531,
+   619
+  ],
+  [
+   "trot",
+   1319,
+   1330
+  ],
+  [
+   "trot",
+   1412,
+   1543
+  ]
+ ],
+ "rest_lengths": {
+  "head-neck": 0.1732,
+  "neck-spine_front": 0.1349,
+  "spine_front-spine_mid": 0.297,
+  "spine_mid-spine_rear": 0.297,
+  "spine_rear-tail": 0.0733,
+  "spine_front-fl_hip": 0.1044,
+  "fl_hip-fl_knee": 0.1985,
+  "fl_knee-fl_paw": 0.1985,
+  "spine_front-fr_hip": 0.1044,
+  "fr_hip-fr_knee": 0.1985,
+  "fr_knee-fr_paw": 0.1985,
+  "spine_rear-rl_hip": 0.1044,
+  "rl_hip-rl_knee": 0.1992,
+  "rl_knee-rl_paw": 0.1985,
+  "spine_rear-rr_hip": 0.1044,
+  "rr_hip-rr_knee": 0.1992,
+  "rr_knee-rr_paw": 0.1985,
+  "spine_mid-fl_hip": 0.2819,
+  "spine_mid-rl_hip": 0.2819
+ },
+ "lengths": {
+  "trot": {
+   "frames": 243,
+   "min": 0.93,
+   "max": 1.104,
+   "bones": {
+    "head-neck": [
+     1.0,
+     366,
+     1.0,
+     1541
+    ],
+    "neck-spine_front": [
+     1.0,
+     1425,
+     1.001,
+     1536
+    ],
+    "spine_front-spine_mid": [
+     1.0,
+     1508,
+     1.0,
+     1542
+    ],
+    "spine_mid-spine_rear": [
+     1.0,
+     1515,
+     1.0,
+     1543
+    ],
+    "spine_rear-tail": [
+     0.999,
+     1448,
+     1.0,
+     1521
+    ],
+    "spine_front-fl_hip": [
+     1.0,
+     1424,
+     1.0,
+     1540
+    ],
+    "fl_hip-fl_knee": [
+     0.933,
+     537,
+     1.0,
+     375
+    ],
+    "fl_knee-fl_paw": [
+     1.0,
+     375,
+     1.104,
+     554
+    ],
+    "spine_front-fr_hip": [
+     1.0,
+     1424,
+     1.0,
+     1540
+    ],
+    "fr_hip-fr_knee": [
+     0.933,
+     596,
+     1.0,
+     375
+    ],
+    "fr_knee-fr_paw": [
+     1.0,
+     375,
+     1.104,
+     1543
+    ],
+    "spine_rear-rl_hip": [
+     1.0,
+     1435,
+     1.0,
+     1540
+    ],
+    "rl_hip-rl_knee": [
+     0.93,
+     542,
+     1.0,
+     375
+    ],
+    "rl_knee-rl_paw": [
+     1.0,
+     375,
+     1.104,
+     549
+    ],
+    "spine_rear-rr_hip": [
+     1.0,
+     1435,
+     1.0,
+     1540
+    ],
+    "rr_hip-rr_knee": [
+     0.93,
+     571,
+     1.0,
+     375
+    ],
+    "rr_knee-rr_paw": [
+     1.0,
+     375,
+     1.104,
+     544
+    ],
+    "spine_mid-fl_hip": [
+     1.0,
+     1434,
+     1.0,
+     1542
+    ],
+    "spine_mid-rl_hip": [
+     1.0,
+     1437,
+     1.0,
+     1543
+    ]
+   }
+  },
+  "morph": {
+   "frames": 25,
+   "min": 0.717,
+   "max": 1.25,
+   "bones": {
+    "head-neck": [
+     0.94,
+     363,
+     1.0,
+     1351
+    ],
+    "neck-spine_front": [
+     1.0,
+     365,
+     1.203,
+     363
+    ],
+    "spine_front-spine_mid": [
+     0.973,
+     626,
+     1.004,
+     628
+    ],
+    "spine_mid-spine_rear": [
+     0.949,
+     626,
+     1.0,
+     1547
+    ],
+    "spine_rear-tail": [
+     0.821,
+     626,
+     1.14,
+     363
+    ],
+    "spine_front-fl_hip": [
+     0.83,
+     363,
+     1.0,
+     365
+    ],
+    "fl_hip-fl_knee": [
+     0.86,
+     363,
+     1.0,
+     1351
+    ],
+    "fl_knee-fl_paw": [
+     0.785,
+     363,
+     1.075,
+     620
+    ],
+    "spine_front-fr_hip": [
+     0.83,
+     363,
+     1.0,
+     365
+    ],
+    "fr_hip-fr_knee": [
+     0.867,
+     363,
+     1.0,
+     1351
+    ],
+    "fr_knee-fr_paw": [
+     0.717,
+     363,
+     1.099,
+     620
+    ],
+    "spine_rear-rl_hip": [
+     0.781,
+     363,
+     1.0,
+     365
+    ],
+    "rl_hip-rl_knee": [
+     0.751,
+     626,
+     1.112,
+     628
+    ],
+    "rl_knee-rl_paw": [
+     0.853,
+     626,
+     1.104,
+     628
+    ],
+    "spine_rear-rr_hip": [
+     0.781,
+     363,
+     1.0,
+     365
+    ],
+    "rr_hip-rr_knee": [
+     0.751,
+     626,
+     1.112,
+     628
+    ],
+    "rr_knee-rr_paw": [
+     0.853,
+     626,
+     1.104,
+     628
+    ],
+    "spine_mid-fl_hip": [
+     0.854,
+     628,
+     1.0,
+     1338
+    ],
+    "spine_mid-rl_hip": [
+     0.975,
+     363,
+     1.25,
+     628
+    ]
+   }
+  },
+  "hold": {
+   "frames": 1285,
+   "min": 0.74,
+   "max": 1.302,
+   "bones": {
+    "head-neck": [
+     0.93,
+     22,
+     1.0,
+     1411
+    ],
+    "neck-spine_front": [
+     1.0,
+     376,
+     1.249,
+     362
+    ],
+    "spine_front-spine_mid": [
+     0.98,
+     22,
+     1.004,
+     1315
+    ],
+    "spine_mid-spine_rear": [
+     0.978,
+     22,
+     1.0,
+     1574
+    ],
+    "spine_rear-tail": [
+     0.988,
+     629,
+     1.302,
+     362
+    ],
+    "spine_front-fl_hip": [
+     0.8,
+     22,
+     1.0,
+     530
+    ],
+    "fl_hip-fl_knee": [
+     0.894,
+     22,
+     1.0,
+     1411
+    ],
+    "fl_knee-fl_paw": [
+     0.896,
+     22,
+     1.0,
+     1574
+    ],
+    "spine_front-fr_hip": [
+     0.8,
+     22,
+     1.0,
+     530
+    ],
+    "fr_hip-fr_knee": [
+     0.889,
+     22,
+     1.0,
+     1411
+    ],
+    "fr_knee-fr_paw": [
+     0.819,
+     22,
+     1.0,
+     1574
+    ],
+    "spine_rear-rl_hip": [
+     0.74,
+     22,
+     1.0,
+     530
+    ],
+    "rl_hip-rl_knee": [
+     1.0,
+     1548,
+     1.225,
+     362
+    ],
+    "rl_knee-rl_paw": [
+     1.0,
+     376,
+     1.116,
+     362
+    ],
+    "spine_rear-rr_hip": [
+     0.74,
+     22,
+     1.0,
+     530
+    ],
+    "rr_hip-rr_knee": [
+     1.0,
+     1548,
+     1.191,
+     362
+    ],
+    "rr_knee-rr_paw": [
+     1.0,
+     376,
+     1.186,
+     362
+    ],
+    "spine_mid-fl_hip": [
+     0.854,
+     629,
+     1.0,
+     1350
+    ],
+    "spine_mid-rl_hip": [
+     0.971,
+     22,
+     1.25,
+     1315
+    ]
+   }
+  }
+ },
+ "feet": [
+  {
+   "step": "trot",
+   "frames": [
+    366,
+    375
+   ],
+   "travel": 3.185,
+   "slide_per_paw": {
+    "fl_paw": 3.265,
+    "fr_paw": 3.082,
+    "rl_paw": 3.251,
+    "rr_paw": 3.067
+   },
+   "planted_frames": {
+    "fl_paw": 9,
+    "fr_paw": 9,
+    "rl_paw": 9,
+    "rr_paw": 9
+   },
+   "worst_step_slide": 0.5988
+  },
+  {
+   "step": "trot",
+   "frames": [
+    531,
+    619
+   ],
+   "travel": 2.49,
+   "slide_per_paw": {
+    "fl_paw": 3.31,
+    "fr_paw": 3.202,
+    "rl_paw": 3.323,
+    "rr_paw": 3.216
+   },
+   "planted_frames": {
+    "fl_paw": 88,
+    "fr_paw": 88,
+    "rl_paw": 88,
+    "rr_paw": 88
+   },
+   "worst_step_slide": 0.151
+  },
+  {
+   "step": "trot",
+   "frames": [
+    1319,
+    1330
+   ],
+   "travel": 0.577,
+   "slide_per_paw": {
+    "fl_paw": 0.758,
+    "fr_paw": 0.614,
+    "rl_paw": 0.771,
+    "rr_paw": 0.626
+   },
+   "planted_frames": {
+    "fl_paw": 11,
+    "fr_paw": 11,
+    "rl_paw": 11,
+    "rr_paw": 11
+   },
+   "worst_step_slide": 0.2305
+  },
+  {
+   "step": "trot",
+   "frames": [
+    1412,
+    1543
+   ],
+   "travel": 6.178,
+   "slide_per_paw": {
+    "fl_paw": 8.075,
+    "fr_paw": 7.949,
+    "rl_paw": 8.088,
+    "rr_paw": 7.961
+   },
+   "planted_frames": {
+    "fl_paw": 131,
+    "fr_paw": 131,
+    "rl_paw": 131,
+    "rr_paw": 131
+   },
+   "worst_step_slide": 0.2243
+  }
+ ],
+ "legs_people": {
+  "isaac": {
+   "frames": 166,
+   "ranges": [
+    [
+     373,
+     408
+    ],
+    [
+     411,
+     414
+    ],
+    [
+     444,
+     557
+    ],
+    [
+     1263,
+     1263
+    ],
+    [
+     1265,
+     1275
+    ]
+   ],
+   "closest": [
+    -0.155,
+    403
+   ]
+  },
+  "abraham": {
+   "frames": 669,
+   "ranges": [
+    [
+     582,
+     1250
+    ]
+   ],
+   "closest": [
+    -0.174,
+    590
+   ]
+  }
+ },
+ "props_at_head": {
+  "isaac_belt": {
+   "frames": 2,
+   "ranges": [
+    [
+     400,
+     401
+    ]
+   ]
+  },
+  "isaac_sandals.l": {
+   "frames": 1,
+   "ranges": [
+    [
+     446,
+     446
+    ]
+   ]
+  },
+  "abraham_robe": {
+   "frames": 10,
+   "ranges": [
+    [
+     897,
+     906
+    ]
+   ]
+  },
+  "abraham_belt": {
+   "frames": 2,
+   "ranges": [
+    [
+     896,
+     896
+    ],
+    [
+     907,
+     907
+    ]
+   ]
+  },
+  "scroll": {
+   "frames": 263,
+   "ranges": [
+    [
+     627,
+     631
+    ],
+    [
+     635,
+     880
+    ],
+    [
+     895,
+     906
+    ]
+   ]
+  },
+  "quill": {
+   "frames": 1,
+   "ranges": [
+    [
+     1240,
+     1240
+    ]
+   ]
+  },
+  "rope.piece_b": {
+   "frames": 1,
+   "ranges": [
+    [
+     366,
+     366
+    ]
+   ]
+  },
+  "barbell.log": {
+   "frames": 6,
+   "ranges": [
+    [
+     366,
+     371
+    ]
+   ]
+  },
+  "barbell.left": {
+   "frames": 3,
+   "ranges": [
+    [
+     369,
+     371
+    ]
+   ]
+  },
+  "barbell.right": {
+   "frames": 3,
+   "ranges": [
+    [
+     366,
+     368
+    ]
+   ]
+  }
+ },
+ "bubbles": [
+  {
+   "id": 23,
+   "text": "Guys? Dinner's the other way.",
+   "frames": [
+    1362,
+    1391
+   ],
+   "overlaps": {
+    "box:ear_near": {
+     "frames": [
+      [
+       1362,
+       1391
+      ]
+     ],
+     "depth": 0.0
+    },
+    "box:ear_far": {
+     "frames": [
+      [
+       1362,
+       1391
+      ]
+     ],
+     "depth": 0.0
+    }
+   }
+  }
+ ],
+ "camera": {
+  "initial": {
+   "center": [
+    0.0,
+    -0.5
+   ],
+   "width": 14.2
+  },
+  "moves": [
+   {
+    "f0": 157,
+    "f1": 157,
+    "to": [
+     -0.416,
+     -0.662,
+     8.65
+    ]
+   },
+   {
+    "f0": 399,
+    "f1": 399,
+    "to": [
+     0.0,
+     -0.5,
+     14.2
+    ]
+   },
+   {
+    "f0": 938,
+    "f1": 938,
+    "to": [
+     -1.715,
+     -0.757,
+     0.725
+    ]
+   },
+   {
+    "f0": 968,
+    "f1": 968,
+    "to": [
+     -0.416,
+     -0.17,
+     10.761
+    ]
+   },
+   {
+    "f0": 1141,
+    "f1": 1141,
+    "to": [
+     3.814,
+     -6.297,
+     6.571
+    ]
+   },
+   {
+    "f0": 1219,
+    "f1": 1219,
+    "to": [
+     0.0,
+     -0.5,
+     14.2
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,743 @@
+{
+ "trace": "abe-isaac_scene3.trace.json",
+ "animal": "shepard",
+ "fps": 15,
+ "frames": 913,
+ "shown": [
+  [
+   16,
+   912
+  ]
+ ],
+ "moves": {
+  "trot": [
+   [
+    30,
+    64
+   ],
+   [
+    220,
+    240
+   ],
+   [
+    500,
+    504
+   ],
+   [
+    506,
+    520
+   ],
+   [
+    872,
+    894
+   ]
+  ],
+  "morph": [
+   [
+    65,
+    65
+   ],
+   [
+    241,
+    248
+   ],
+   [
+    497,
+    499
+   ],
+   [
+    505,
+    505
+   ],
+   [
+    895,
+    895
+   ]
+  ],
+  "hold": [
+   [
+    16,
+    29
+   ],
+   [
+    66,
+    219
+   ],
+   [
+    249,
+    496
+   ],
+   [
+    521,
+    871
+   ],
+   [
+    896,
+    912
+   ]
+  ]
+ },
+ "trots": [
+  [
+   "trot",
+   30,
+   64
+  ],
+  [
+   "trot",
+   220,
+   240
+  ],
+  [
+   "trot",
+   500,
+   504
+  ],
+  [
+   "trot",
+   506,
+   520
+  ],
+  [
+   "trot",
+   872,
+   894
+  ]
+ ],
+ "rest_lengths": {
+  "head-neck": 0.1732,
+  "neck-spine_front": 0.1349,
+  "spine_front-spine_mid": 0.297,
+  "spine_mid-spine_rear": 0.297,
+  "spine_rear-tail": 0.0733,
+  "spine_front-fl_hip": 0.1044,
+  "fl_hip-fl_knee": 0.1985,
+  "fl_knee-fl_paw": 0.1985,
+  "spine_front-fr_hip": 0.1044,
+  "fr_hip-fr_knee": 0.1985,
+  "fr_knee-fr_paw": 0.1985,
+  "spine_rear-rl_hip": 0.1044,
+  "rl_hip-rl_knee": 0.1992,
+  "rl_knee-rl_paw": 0.1985,
+  "spine_rear-rr_hip": 0.1044,
+  "rr_hip-rr_knee": 0.1992,
+  "rr_knee-rr_paw": 0.1985,
+  "spine_mid-fl_hip": 0.2819,
+  "spine_mid-rl_hip": 0.2819
+ },
+ "lengths": {
+  "trot": {
+   "frames": 99,
+   "min": 0.935,
+   "max": 1.104,
+   "bones": {
+    "head-neck": [
+     1.0,
+     30,
+     1.0,
+     885
+    ],
+    "neck-spine_front": [
+     1.0,
+     30,
+     1.001,
+     887
+    ],
+    "spine_front-spine_mid": [
+     1.0,
+     38,
+     1.0,
+     894
+    ],
+    "spine_mid-spine_rear": [
+     1.0,
+     30,
+     1.0,
+     893
+    ],
+    "spine_rear-tail": [
+     0.999,
+     54,
+     1.0,
+     511
+    ],
+    "spine_front-fl_hip": [
+     1.0,
+     509,
+     1.0,
+     893
+    ],
+    "fl_hip-fl_knee": [
+     0.938,
+     224,
+     1.0,
+     511
+    ],
+    "fl_knee-fl_paw": [
+     1.0,
+     511,
+     1.104,
+     64
+    ],
+    "spine_front-fr_hip": [
+     1.0,
+     509,
+     1.0,
+     893
+    ],
+    "fr_hip-fr_knee": [
+     0.938,
+     229,
+     1.0,
+     511
+    ],
+    "fr_knee-fr_paw": [
+     1.0,
+     511,
+     1.104,
+     47
+    ],
+    "spine_rear-rl_hip": [
+     1.0,
+     506,
+     1.0,
+     893
+    ],
+    "rl_hip-rl_knee": [
+     0.935,
+     227,
+     1.0,
+     520
+    ],
+    "rl_knee-rl_paw": [
+     1.0,
+     511,
+     1.104,
+     48
+    ],
+    "spine_rear-rr_hip": [
+     1.0,
+     506,
+     1.0,
+     893
+    ],
+    "rr_hip-rr_knee": [
+     0.935,
+     230,
+     1.0,
+     520
+    ],
+    "rr_knee-rr_paw": [
+     1.0,
+     511,
+     1.104,
+     49
+    ],
+    "spine_mid-fl_hip": [
+     1.0,
+     38,
+     1.0,
+     894
+    ],
+    "spine_mid-rl_hip": [
+     1.0,
+     30,
+     1.0,
+     891
+    ]
+   }
+  },
+  "morph": {
+   "frames": 14,
+   "min": 0.751,
+   "max": 1.25,
+   "bones": {
+    "head-neck": [
+     1.0,
+     65,
+     1.0,
+     499
+    ],
+    "neck-spine_front": [
+     1.0,
+     895,
+     1.0,
+     497
+    ],
+    "spine_front-spine_mid": [
+     0.973,
+     246,
+     1.004,
+     248
+    ],
+    "spine_mid-spine_rear": [
+     0.949,
+     246,
+     1.0,
+     248
+    ],
+    "spine_rear-tail": [
+     0.821,
+     246,
+     1.0,
+     895
+    ],
+    "spine_front-fl_hip": [
+     0.982,
+     248,
+     1.0,
+     65
+    ],
+    "fl_hip-fl_knee": [
+     0.967,
+     241,
+     1.0,
+     895
+    ],
+    "fl_knee-fl_paw": [
+     0.998,
+     248,
+     1.096,
+     241
+    ],
+    "spine_front-fr_hip": [
+     0.982,
+     248,
+     1.0,
+     65
+    ],
+    "fr_hip-fr_knee": [
+     0.95,
+     241,
+     1.0,
+     895
+    ],
+    "fr_knee-fr_paw": [
+     0.998,
+     248,
+     1.072,
+     241
+    ],
+    "spine_rear-rl_hip": [
+     0.968,
+     248,
+     1.0,
+     499
+    ],
+    "rl_hip-rl_knee": [
+     0.751,
+     246,
+     1.112,
+     248
+    ],
+    "rl_knee-rl_paw": [
+     0.853,
+     246,
+     1.104,
+     248
+    ],
+    "spine_rear-rr_hip": [
+     0.968,
+     248,
+     1.0,
+     499
+    ],
+    "rr_hip-rr_knee": [
+     0.751,
+     246,
+     1.112,
+     248
+    ],
+    "rr_knee-rr_paw": [
+     0.853,
+     246,
+     1.104,
+     248
+    ],
+    "spine_mid-fl_hip": [
+     0.854,
+     248,
+     1.0,
+     895
+    ],
+    "spine_mid-rl_hip": [
+     1.0,
+     65,
+     1.25,
+     248
+    ]
+   }
+  },
+  "hold": {
+   "frames": 784,
+   "min": 0.854,
+   "max": 1.25,
+   "bones": {
+    "head-neck": [
+     1.0,
+     16,
+     1.0,
+     871
+    ],
+    "neck-spine_front": [
+     1.0,
+     16,
+     1.0,
+     496
+    ],
+    "spine_front-spine_mid": [
+     1.0,
+     521,
+     1.004,
+     496
+    ],
+    "spine_mid-spine_rear": [
+     1.0,
+     16,
+     1.0,
+     871
+    ],
+    "spine_rear-tail": [
+     0.988,
+     249,
+     1.0,
+     912
+    ],
+    "spine_front-fl_hip": [
+     0.982,
+     249,
+     1.0,
+     871
+    ],
+    "fl_hip-fl_knee": [
+     0.998,
+     249,
+     1.0,
+     912
+    ],
+    "fl_knee-fl_paw": [
+     0.998,
+     249,
+     1.0,
+     871
+    ],
+    "spine_front-fr_hip": [
+     0.982,
+     249,
+     1.0,
+     871
+    ],
+    "fr_hip-fr_knee": [
+     0.998,
+     249,
+     1.0,
+     912
+    ],
+    "fr_knee-fr_paw": [
+     0.998,
+     249,
+     1.0,
+     871
+    ],
+    "spine_rear-rl_hip": [
+     0.968,
+     249,
+     1.0,
+     871
+    ],
+    "rl_hip-rl_knee": [
+     1.0,
+     16,
+     1.112,
+     496
+    ],
+    "rl_knee-rl_paw": [
+     1.0,
+     16,
+     1.104,
+     496
+    ],
+    "spine_rear-rr_hip": [
+     0.968,
+     249,
+     1.0,
+     871
+    ],
+    "rr_hip-rr_knee": [
+     1.0,
+     16,
+     1.112,
+     496
+    ],
+    "rr_knee-rr_paw": [
+     1.0,
+     16,
+     1.104,
+     496
+    ],
+    "spine_mid-fl_hip": [
+     0.854,
+     249,
+     1.0,
+     912
+    ],
+    "spine_mid-rl_hip": [
+     1.0,
+     16,
+     1.25,
+     496
+    ]
+   }
+  }
+ },
+ "feet": [
+  {
+   "step": "trot",
+   "frames": [
+    30,
+    64
+   ],
+   "travel": 5.218,
+   "slide_per_paw": {
+    "fl_paw": 6.389,
+    "fr_paw": 6.67,
+    "rl_paw": 6.389,
+    "rr_paw": 6.67
+   },
+   "planted_frames": {
+    "fl_paw": 34,
+    "fr_paw": 34,
+    "rl_paw": 34,
+    "rr_paw": 34
+   },
+   "worst_step_slide": 0.3244
+  },
+  {
+   "step": "trot",
+   "frames": [
+    220,
+    240
+   ],
+   "travel": 2.347,
+   "slide_per_paw": {
+    "fl_paw": 2.279,
+    "fr_paw": 2.434,
+    "rl_paw": 2.291,
+    "rr_paw": 2.446
+   },
+   "planted_frames": {
+    "fl_paw": 20,
+    "fr_paw": 20,
+    "rl_paw": 20,
+    "rr_paw": 20
+   },
+   "worst_step_slide": 0.3639
+  },
+  {
+   "step": "trot",
+   "frames": [
+    500,
+    504
+   ],
+   "travel": 1.12,
+   "slide_per_paw": {
+    "fl_paw": 1.12,
+    "fr_paw": 1.12,
+    "rl_paw": 1.12,
+    "rr_paw": 1.12
+   },
+   "planted_frames": {
+    "fl_paw": 4,
+    "fr_paw": 4,
+    "rl_paw": 4,
+    "rr_paw": 4
+   },
+   "worst_step_slide": 0.28
+  },
+  {
+   "step": "trot",
+   "frames": [
+    506,
+    520
+   ],
+   "travel": 6.269,
+   "slide_per_paw": {
+    "fl_paw": 3.5,
+    "fr_paw": 3.5,
+    "rl_paw": 3.5,
+    "rr_paw": 3.5
+   },
+   "planted_frames": {
+    "fl_paw": 9,
+    "fr_paw": 9,
+    "rl_paw": 9,
+    "rr_paw": 9
+   },
+   "worst_step_slide": 0.6033
+  },
+  {
+   "step": "trot",
+   "frames": [
+    872,
+    894
+   ],
+   "travel": 4.423,
+   "slide_per_paw": {
+    "fl_paw": 4.965,
+    "fr_paw": 4.965,
+    "rl_paw": 4.965,
+    "rr_paw": 4.965
+   },
+   "planted_frames": {
+    "fl_paw": 22,
+    "fr_paw": 22,
+    "rl_paw": 22,
+    "rr_paw": 22
+   },
+   "worst_step_slide": 0.3216
+  }
+ ],
+ "legs_people": {
+  "isaac": {
+   "frames": 656,
+   "ranges": [
+    [
+     66,
+     118
+    ],
+    [
+     239,
+     466
+    ],
+    [
+     517,
+     890
+    ],
+    [
+     892,
+     892
+    ]
+   ],
+   "closest": [
+    -0.174,
+    67
+   ]
+  },
+  "abraham": {
+   "frames": 124,
+   "ranges": [
+    [
+     16,
+     29
+    ],
+    [
+     126,
+     194
+    ],
+    [
+     221,
+     232
+    ],
+    [
+     478,
+     506
+    ]
+   ],
+   "closest": [
+    -0.17,
+    191
+   ]
+  }
+ },
+ "props_at_head": {
+  "isaac_sandals.l": {
+   "frames": 3,
+   "ranges": [
+    [
+     875,
+     877
+    ]
+   ]
+  },
+  "satchel": {
+   "frames": 19,
+   "ranges": [
+    [
+     152,
+     153
+    ],
+    [
+     187,
+     193
+    ],
+    [
+     221,
+     226
+    ],
+    [
+     497,
+     500
+    ]
+   ]
+  }
+ },
+ "bubbles": [
+  {
+   "id": 9,
+   "text": "Just to be perfectly clear, I am not a lamb.",
+   "frames": [
+    378,
+    405
+   ],
+   "overlaps": {
+    "box:head": {
+     "frames": [
+      [
+       378,
+       405
+      ]
+     ],
+     "depth": 0.019
+    }
+   }
+  },
+  {
+   "id": 10,
+   "text": "I'm a sheepdog.",
+   "frames": [
+    406,
+    423
+   ],
+   "overlaps": {}
+  }
+ ],
+ "camera": {
+  "initial": {
+   "center": [
+    0.0,
+    -0.5
+   ],
+   "width": 14.2
+  },
+  "moves": [
+   {
+    "f0": 578,
+    "f1": 578,
+    "to": [
+     -1.74,
+     0.256,
+     9.112
+    ]
+   },
+   {
+    "f0": 602,
+    "f1": 602,
+    "to": [
+     0.0,
+     -0.5,
+     14.2
+    ]
+   }
+  ]
+ }
+}
