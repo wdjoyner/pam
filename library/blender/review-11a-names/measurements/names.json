@@ -203,6 +203,22 @@
     "cut_frames": 0,
     "bubble_frames": 0,
     "bubble_overlap": 0.0
+   },
+   {
+    "char": "guard1",
+    "first": 77,
+    "last": 129,
+    "frames": 53,
+    "full": 39,
+    "active": 30,
+    "head_in_frame": 30,
+    "in_shot": 30,
+    "head_radius": 0.28,
+    "moves": false,
+    "prop_frames": {},
+    "cut_frames": 0,
+    "bubble_frames": 0,
+    "bubble_overlap": 0.0
    }
   ],
   "heads": [],

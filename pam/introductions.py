@@ -69,7 +69,7 @@ GAP = 0.10                  # between the head and the name, likewise
 INK = "#1d1d1d"
 Z_INDEX = 995               # over figures, clothes and props; under bubbles
 KEYS = ("who", "hold", "fade", "with", "font_size", "color",
-        "offset", "clear", "groups", "after")
+        "offset", "clear", "groups", "after", "display")
 
 
 # ── what needs no Manim ──────────────────────────────────────────────────
@@ -129,6 +129,11 @@ def check_step(step):
     if w is not None and not (isinstance(w, dict) and all(
             isinstance(a, str) and isinstance(b, str) for a, b in w.items())):
         bad.append("'with' must map a prop to a character")
+    display = step.get("display", {})
+    if not isinstance(display, dict) or not all(
+            isinstance(k, str) and isinstance(v, str) and v.strip()
+            for k, v in display.items()):
+        bad.append("'display' must map characters to nonempty text")
     off = step.get("offset")
     if off is not None and not (isinstance(off, dict) and all(
             isinstance(k, str) and isinstance(v, (list, tuple))
@@ -246,7 +251,7 @@ class Introductions:
         self.prints = {p: {"char": c, "age": None}
                        for p, c in ((step.get("with") or {}) if ok
                                     else {}).items()}
-        for key in ("offset", "clear", "groups", "after"):
+        for key in ("offset", "clear", "groups", "after", "display"):
             setattr(self, key, dict(step.get(key) or {}) if ok else {})
         self._blank()
         self.labels = group_labels(self.labels, self.groups)
@@ -425,7 +430,7 @@ class Introductions:
         fig = self.cast[carrier]["fig"]
         if st["tag"] is None or st["char"] != carrier:
             self._drop_tag(st)
-            st["tag"], st["char"] = self._tag(fig, name), carrier
+            st["tag"], st["char"] = self._tag(fig, self.display.get(carrier, name)), carrier
             self.scene.add(st["tag"])
             fig._name_intro = st["tag"]
         elif getattr(fig, "_name_intro", None) is not st["tag"]:
@@ -490,7 +495,7 @@ class Introductions:
         circ = fig.dots["head"][0]
         key = (cname, name, round(float(circ.width), 4))
         if key not in self._dims:
-            tag = self._tag(fig, name)
+            tag = self._tag(fig, self.display.get(cname, name))
             self._dims[key] = (float(tag.width), float(tag.height))
         w, h = self._dims[key]
         x = self._where(name, cname, w, h)[0]

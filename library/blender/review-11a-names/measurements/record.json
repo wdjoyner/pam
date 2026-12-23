@@ -38,8 +38,8 @@
    "trace_version": 5
   },
   "balak-balaam_scene2": {
-   "scene_sha256": "872e5b23526a24b995390a5f8bb75805e2c2f6e6b38de2e38013904d4c1b8743",
-   "trace_sha256": "645f384ea7703ffdfe0791ad08a46b4f1f2e647caacff29bbf9eaa498a3c7f16",
+   "scene_sha256": "e165fd8639d3a8b4246cf8d3ab03bca50058ca03dc018782525d916d989adf64",
+   "trace_sha256": "d86c513469affc68f4d93820a60fce82a433fc5f0a361b053b2ddd3584fd4c86",
    "duration": 120.2,
    "frames": 1803,
    "trace_version": 5
@@ -68,5 +68,5 @@
    ]
   }
  },
- "_comment": "Scenes marked round 1 were traced before the December 23 revisions (offset, clear, groups, after); their scene files have since gained keys in the introductions step, and nothing in them is placed by those keys."
+ "_comment": "Scenes marked round 1 were traced before the December 23 revisions (offset, clear, groups, after); their scene files have since gained keys in the introductions step, and nothing in them is placed by those keys. The independent Guard labels were recorded in Balak Scene 2 only. Scenes 1 and 5 retain their earlier introduction settings."
 }

@@ -32,8 +32,8 @@ for six things. All six are in this folder's traces and previews.
 
 | | Asked | Done |
 | --- | --- | --- |
-| 1 | One centered "Guards" over the pair in place of "G1" and "G2"; Balak first | `"groups": {"Guards": ["guard2", "guard1"]}` and `"after": {"guard2": "balak"}`. "Balak" shows on frames 24 to 76 of *Balak* 2, "Guards" on 77 to 129 |
-| 2 | Balak's name above his crown | A name now rests 0.10 above whatever its character wears on its head. Nothing is set for it. It lifts the guards' name above their caps too |
+| 1 | David’s revised direction for the guards | Balak appears first on frames 24–76. Each guard then displays “Guard” over his own cap on frames 77–129. Both use the same text through `display` and wait for Balak through `after`. |
+| 2 | Balak's name above his crown | A name now rests 0.10 above whatever its character wears on its head. Nothing is set for it. It lifts the guards' names above their caps too |
 | 3 | Isaac's name over the barbell, *Abraham* 2, frames 31 to 46 | `"clear": {"isaac": ["barbell"]}`: the name rides 0.10 above the barbell while it is higher than his head (frames 31 to 46) and is back over his head at 47 |
 | 4 | The Angel's sword over his name in Manim | `"offset": {"angel_pov": [-0.3, 0.0]}`: 0.30 between the name and the sword. (The name was drawn over the sword, not under it; the last letter touched the handle and was lost against it) |
 | 5 | Keep both later NAPKIN appearances | Kept, and now held by a test |
@@ -47,9 +47,11 @@ Where to look: `sheets/abe2_lift_manim.jpg`, `sheets/balak2_manim.jpg`,
 `sheets/balak1_manim.jpg` (frame 258) for Manim, and
 `sheets/revisions_blender.jpg` for the same moments in Blender.
 
-One thing for David in point 1: Balak stands between his two guards, so
-"Guards", centered over the pair, sits directly above Balak's crown once
-his own name has gone (`sheets/balak2_manim.jpg`, frame 100).
+The original group study placed “Guards” above the king. The earlier
+sheets retain that comparison. See [the revised shot](sheets/guards.png)
+and the updated Manim clip for the two independent labels. Only Scene 2
+of Balak was recorded again for this change. Other stored traces retain
+their earlier settings.
 
 ## What was built
 
@@ -90,7 +92,7 @@ his own name has gone (`sheets/balak2_manim.jpg`, frame 100).
 | --- | --- |
 | `previews/balak1_manim.mp4` | *Balak* Scene 1, PAM frames 170 to 410 in Manim: Balaam, Kemuel and NAPKIN, the Angel from both sides, Zophar |
 | `previews/balak1_blender.mp4` | the same scene in Blender: PAM frames 184 to 252, every fourth frame, 18 frames played at 3.75 a second (first round; see "Not checked") |
-| `previews/balak2_manim.mp4` | *Balak* Scene 2, the first 7.5 s: "Balak" above his crown, then "Guards" |
+| `previews/balak2_manim.mp4` | *Balak* Scene 2, Balak above his crown followed by one “Guard” per cap |
 | `sheets/abe2_lift_manim.jpg`, `sheets/balak2_manim.jpg` | Isaac's press and the palace steps, in Manim |
 | `sheets/revisions_blender.jpg` | eight Blender frames of the revisions: Isaac's press, Balak and the guards, the Angel from Balaam's side |
 | `previews/abe1_manim.mp4` | *Abraham and Isaac* Scene 1, the first 6 s: "Abe" |
@@ -113,7 +115,7 @@ figure shown.
 | *Balak* 1 | Angel (`angel`) | 255 | 280 | 280 | 307 | 28 |
 | *Balak* 1 | Zophar | 45 | 345 | 347 | 399 | 53 |
 | *Balak* 2 | Balak | 18 | 18 | 24 | 76 | 53 |
-| *Balak* 2 | Guards | 24, 30 | 24, 30 | 77 | 129 | 53 |
+| *Balak* 2 | Guard (each) | 24, 30 | 24, 30 | 77 | 129 | 53 |
 | *Abraham* 1 | Abe | 3 | 19 | 19 | 71 | 53 |
 | *Abraham* 2 | Isaac | 9 | 9 | 15 | 67 | 53 |
 
@@ -127,7 +129,7 @@ figure shown.
 * Isaac is drawn in by his `fade_in` over frames 9 to 14 (the trace marks
   him shown from 9, the start of that play). His head is drawn on frame 14
   and his name is there from 15. Balak in *Balak* 2 is drawn in the same
-  way. The guards are on stage from frames 24 and 30; their name waits for
+  way. The guards are on stage from frames 24 and 30; their names wait for
   Balak's to finish.
 * No name's box overlaps a prop worn on a head or carried, on any frame of
   any trace.
@@ -170,7 +172,7 @@ and 2); the heads are blank.
    those two cues, so the word shows again there and fades at the same rate.
    Taking the two steps out of `cues/animation_cues.json` gives the rule as
    given.
-2. **The guards.** Settled by Astra's point 1: one "Guards".
+2. **The guards.** David chose one “Guard” over each cap.
 
 ## Not checked
 

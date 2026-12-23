@@ -497,6 +497,7 @@ Character speech bubble.
 - `font_size`, `color` — of the floating name (defaults 20 and a dark gray)
 - `offset` — `{character: [dx, dy]}`: that character's name is moved by that much from where it would sit (stage units, for a head of the usual size). For a name that would touch something beside it: `{"angel_pov": [-0.3, 0.0]}` moves the Angel's name clear of his raised sword
 - `clear` — `{character: [prop, ...]}`: props the character carries. On every frame the name sits 0.10 above any of them that is higher than the head and under the name, and comes back down with it: `{"isaac": ["barbell"]}` keeps Isaac's name above the barbell as he presses it overhead
+- `display` changes only the visible text. With `{"display": {"guard1": "Guard", "guard2": "Guard"}}` both roles keep their separate identities, placement and timers.
 - `groups` — `{name: [character, ...]}`: several characters share one name, centered over them all and above the highest of them, shown when all of them are in the shot. Their own names are not used: `{"Guards": ["guard2", "guard1"]}`
 - `after` — `{character: character}`: the first character's name (or its group's) does not start until the second's has finished, so that two names do not compete: `{"guard2": "balak"}`
 

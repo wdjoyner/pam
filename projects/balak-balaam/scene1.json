@@ -23,14 +23,13 @@
     0.0
    ]
   },
-  "groups": {
-   "Guards": [
-    "guard2",
-    "guard1"
-   ]
-  },
   "after": {
-   "guard2": "balak"
+   "guard2": "balak",
+   "guard1": "balak"
+  },
+  "display": {
+   "guard1": "Guard",
+   "guard2": "Guard"
   }
  },
  {

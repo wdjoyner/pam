@@ -1289,7 +1289,7 @@ name over the head once, the first time the character is in the shot
 
 or `"introductions": true` for the defaults.  The object may hold
 `hold` and `fade` (seconds), `font_size`, `color`, and `with`, which
-ties the words printed on a prop to a character.  Four more keys place
+ties the words printed on a prop to a character.  The optional `display` map changes the text shown for a character without combining introductions. Four more keys place
 and order the names (see the player manual): `offset` moves one
 character's name, `clear` lists props a character carries that its
 name must stay above, `groups` gives several characters one name

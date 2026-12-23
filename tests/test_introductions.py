@@ -581,6 +581,7 @@ def test_a_project_without_the_setting_compiles_as_before():
 
 @pytest.mark.parametrize("conf", [
     {"who": ["ann"]}, {"hold": "long"}, {"with": {"napkin": "nobody"}},
+    {"display": {"ann": " "}}, {"display": {"nobody": "Guard"}},
     {"speed": 2}, "yes"])
 def test_a_bad_setting_stops_the_compile(conf):
     import fountain2pam as f2p
@@ -615,8 +616,8 @@ def test_both_films_have_introductions_on():
                 seen.setdefault((proj, name), set()).add(sf)
     assert all(len(v) == 1 for v in seen.values()), seen
     assert seen[("balak-balaam", "Angel")] == {"scene1.json"}
-    assert seen[("balak-balaam", "Guards")] == {"scene2.json"}
-    assert ("balak-balaam", "G1") not in seen
+    for identity in ("G1", "G2"):
+        assert seen[("balak-balaam", identity)] == {"scene2.json"}
     assert seen[("abe-isaac", "Abe")] == {"scene1.json"}
     assert seen[("abe-isaac", "Isaac")] == {"scene2.json"}
     balak = json.loads((tt.REPO / "projects" / "balak-balaam"
@@ -885,25 +886,22 @@ def test_isaacs_name_rides_over_the_barbell():
 
 
 def test_balak_then_the_guards():
-    """*Balak* 2: "Balak" above his crown; then one "Guards", centered
-    over the two guards and above their caps, starting the frame after
-    "Balak" has gone.  "G1" and "G2" are not shown."""
+    """Each guard gets the same text above his own cap after Balak."""
     K, T, res = _stored("balak-balaam_scene2")
     r = Replay(T)
     by = {n["char"]: n for n in res["names"]}
-    assert set(by) == {"balak", "guard2"}
+    assert set(by) == {"balak", "guard1", "guard2"}
     assert (by["balak"]["first"], by["balak"]["last"]) == (24, 76)
     assert (by["guard2"]["first"], by["guard2"]["last"]) == (77, 129)
     ov = {o["char"]: o for o in T["overlays"] if o["kind"] == "name_intro"}
-    f = 100
-    g = ov["guard2"]
-    x = r.joints("guard2", f)["head"][0] + r.overlay_offset(g, f)[0]
-    mid = (r.joints("guard1", f)["head"][0]
-           + r.joints("guard2", f)["head"][0]) / 2
-    assert x == pytest.approx(mid, abs=2e-3)
-    # each name's bottom is 0.10 above the headgear under it
+    assert ov["guard1"]["shape"] == ov["guard2"]["shape"]
+    for who in ("guard1", "guard2"):
+        assert (by[who]["first"], by[who]["last"]) == (77, 129)
+        for f in range(77, 130):
+            assert abs(r.overlay_offset(ov[who], f)[0]) < 0.002
     for who, hats, f in (("balak", ["balak_crown"], 40),
-                         ("guard2", ["guard1_cap", "guard2_cap"], 100)):
+                         ("guard1", ["guard1_cap"], 100),
+                         ("guard2", ["guard2_cap"], 100)):
         o = ov[who]
         hy = r.joints(who, f)["head"][1]
         bottom = hy + r.overlay_offset(o, f)[1] - o["size"][1] / 2
@@ -941,8 +939,8 @@ def test_the_angels_name_stands_clear_of_his_sword():
 def test_the_films_settings():
     balak = json.loads((tt.REPO / "projects" / "balak-balaam"
                         / "project.json").read_text())["introductions"]
-    assert balak["groups"] == {"Guards": ["guard2", "guard1"]}
-    assert balak["after"] == {"guard2": "balak"}
+    assert balak["display"] == {"guard1": "Guard", "guard2": "Guard"}
+    assert balak["after"] == {"guard1": "balak", "guard2": "balak"}
     assert balak["offset"] == {"angel_pov": [-0.3, 0.0]}
     abe = json.loads((tt.REPO / "projects" / "abe-isaac"
                       / "project.json").read_text())["introductions"]
@@ -953,3 +951,11 @@ def test_the_films_settings():
     for cue in ("s01_napkin", "s04_napkin_seam"):
         assert {"action": "introduce", "prop": "kemuel_napkin"} \
             in cues[cue]["steps"]
+
+def test_matching_display_text_preserves_independent_tags(tmp_path):
+    trace, _ = _trace(tmp_path, GUARDS, GUARD_STEPS,
+                      intro={"display": {"g1": "Guard", "g2": "Guard"}})
+    tags = {o["char"]: o for o in _names(trace)}
+    assert set(tags) == {"balak", "g1", "g2"}
+    assert tags["g1"]["shape"] == tags["g2"]["shape"]
+    assert tags["g1"]["size"][0] > 0.5
