@@ -14,7 +14,7 @@ Main is at 4238bed (the Milestone 11 plan, Draft 2). All frame numbers are PAM's
 2. **Shepard and people's legs.** Manim already draws him in front. Blender puts every figure at the same depth, so he is inside Isaac's shins there. Moving him 0.85 nearer the camera in Blender removes every intersection in Scene 3 and changes nothing in Manim ([sheet](sheets/abe3_legs.jpg)). I propose doing this for every animal build in the importer (11b.2), as a build option, with nothing added to the trace.
 3. **Shepard at the altar.** His mark is the center of the altar. Two marks clear it: left of it, next to Isaac and Abraham, or right of it, where he was lying ([sheet](sheets/abe6_altar.jpg)). I lean left. Which one, or neither?
 4. **The donkey's lines.** All four of her lines in Balak Scene 1 sit on her head and the taxi meter. No existing option moves a line clear. Raising a line works for the first one and puts the other three on the Angel ([sheet](sheets/balak1_bubble.jpg)). I propose an optional offset on `say`, used line by line. It is new syntax, so it needs your approval.
-5. **Issue #108, the shoulders.** Every robe and tunic seen from the side narrows to the neck, so the shoulder sits at the garment's edge or outside it ([sheet](sheets/shoulders_108.jpg)). It is a wardrobe matter, not an animal one. I propose recording it as a known exception for Milestone 12 and leaving the clothing alone.
+5. **Issue #108, the shoulders.** Every robe and tunic seen from the side narrows to the neck, so the shoulder sits at the garment's edge or outside it ([sheet](sheets/shoulders_108.jpg)). It is a wardrobe matter, not an animal one. I propose recording it as a known exception for Milestone 12 and leaving the clothing alone. **Since recorded:** see "Known exceptions, owned by Milestone 12" below, which also lists Isaac's chest and the barbell carry.
 6. **Shepard cut off by the frame.** In Scene 6, PAM 157 to 398, the shot is fitted to Abraham and Isaac, and Shepard, lying at the right, has his hindquarters outside the picture ([frame](frames/original/abe6_manim_0300.png)). Leave it, or widen the shot?
 
 ## What was recorded
@@ -81,12 +81,38 @@ Astra's note was correct: the donkey's proportions changed the fitted framing an
 - **Study.** Raised 0.55, the first line is clear of her head, ears and meter. The other three are spoken with the Angel standing in front of her, and the raised line lands on him.
 - So each line needs its own placement. That takes an optional per-line offset on `say`.
 
-## Issue #108: the shoulders
+## Known exceptions, owned by Milestone 12
+
+Three defects of the human figures are in the baseline frames. They are recorded here so that the baseline does not read as approval of them. **None is corrected in Milestone 11.** Each belongs to Milestone 12 (human characters and garments), and each fix changes how a film looks, so it needs David's approval first.
+
+| | Exception | Issue | Reference frames |
+|---|---|---|---|
+| A | Robes and tunics do not fit around the shoulder | [#108](https://github.com/wdjoyner/pam/issues/108), part 1 | [sheet](sheets/shoulders_108.jpg): *Balak* 1, PAM 700 (Blender 1401) and PAM 440 |
+| B | Isaac's chest is open between the neck and the shoulders | [#108](https://github.com/wdjoyner/pam/issues/108), part 2 | [sheet](sheets/exceptions_isaac_612.jpg): *Abraham* 3, PAM 612 (Blender 1225) |
+| C | Isaac carries the barbell on his shoulder joints with his arms hanging | [#112](https://github.com/wdjoyner/pam/issues/112) | the same sheet and frame |
+
+### A. The shoulders of robes and tunics
 
 - **What it is.** Seen from the side, a robe or tunic is drawn from the hips to a point at the neck. The shoulder joint sits on the garment's front edge. With short sleeves the shoulder is bare and in front of the cloth; with long sleeves the arm starts outside the body.
 - **Who.** Zophar, Kemuel, Balaam and the Angel in *Balak* 1, and Abraham in *Abraham* 6. I expect every side view of a robe or tunic in both films.
 - **Where.** In Manim and in Blender.
 - **Not looked at:** the terrace scenes (Balak, the guards, the peasants) and front views. I did not look for the cause in the wardrobe code.
+
+### B. Isaac's chest
+
+- **What it is.** In Blender, Isaac's neck-to-shoulder limbs form an inverted V above his chest block, and the top of the chest stops below them. The triangle between his neck, his shoulders and his upper chest is open, and the background shows through it.
+- **Where.** *Abraham* 3, clearly at PAM 612. In Blender only; in Manim the same triangle is the open frame of the stick figure.
+- **Proposed by David and Astra:** extend the chest mesh upward to the neck, with rounded shoulder transitions.
+- **Not looked at:** other figures and other frames.
+
+### C. The barbell carry
+
+- **What it is.** A boulder is drawn on each of Isaac's shoulder joints with the log between them, across the top of his chest. Both arms hang at his sides and neither hand holds anything.
+- **Where.** *Abraham* 3, clearly at PAM 612, in Manim and in Blender.
+- **Wanted:** the log across his upper back, the weights beyond his shoulders, bent elbows and both hands gripping the log.
+- **Not looked at:** how the barbell is attached in the cue file, and the other frames of the carry.
+
+The reference frames for B and C are `frames/original/abe3_manim_0612.png` and `frames/original/abe3_blender_1225.png`, with their records in `frames/manim_frames.json` and `frames/blender_frames.json`.
 
 ## Baseline numbers for 11b to 11g
 
