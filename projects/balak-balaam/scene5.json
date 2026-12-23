@@ -6,6 +6,13 @@
   "_comment": "# SCENE: EXT. PALACE TERRACE OF MOAB - NEXT DAY"
  },
  {
+  "action": "introductions",
+  "who": [],
+  "with": {
+   "kemuel_napkin": "kemuel"
+  }
+ },
+ {
   "action": "set_background",
   "color": "#bcdcf0"
  },
@@ -615,7 +622,11 @@
   }
  },
  {
-  "_comment": "# CUE s04_napkin_seam (1 step): Kemuel's tunic is held together by his napkin. The word \"NAPKIN\" is stil"
+  "_comment": "# CUE s04_napkin_seam (2 steps): Kemuel's tunic is held together by his napkin. The word \"NAPKIN\" is stil"
+ },
+ {
+  "action": "introduce",
+  "prop": "kemuel_napkin"
  },
  {
   "action": "wait",

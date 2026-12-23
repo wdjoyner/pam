@@ -20,5 +20,6 @@
   "scene4.json",
   "scene5.json",
   "scene6.json"
- ]
+ ],
+ "introductions": true
 }

@@ -84,6 +84,9 @@ PLAYER_ACTIONS = frozenset({
     # staging and timing
     "end_scene", "focus", "focus_reset", "group_translate", "parallel",
     "set_background", "wait",
+    # (Milestone 11a, pam/introductions.py) names that float over a
+    # head once
+    "introductions", "introduce",
     # the whole frame fades to a color, or back (Milestone 6, Stage 6c)
     "screen_fade",
     # timeline and contact constraints (pam/timeline.py, constraints.py)

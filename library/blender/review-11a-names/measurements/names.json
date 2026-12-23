@@ -1,0 +1,158 @@
+{
+ "abe-isaac_scene1_names.trace.json.gz": {
+  "frames": 429,
+  "names": [
+   {
+    "char": "abraham",
+    "first": 19,
+    "last": 71,
+    "frames": 53,
+    "full": 39,
+    "active": 3,
+    "head_in_frame": 19,
+    "in_shot": 19,
+    "head_radius": 0.26,
+    "cut_frames": 0,
+    "bubble_frames": 0,
+    "bubble_overlap": 0.0
+   }
+  ],
+  "heads": [],
+  "prints": {}
+ },
+ "abe-isaac_scene2_names.trace.json.gz": {
+  "frames": 1710,
+  "names": [
+   {
+    "char": "isaac",
+    "first": 15,
+    "last": 67,
+    "frames": 53,
+    "full": 39,
+    "active": 9,
+    "head_in_frame": 9,
+    "in_shot": 9,
+    "head_radius": 0.3,
+    "cut_frames": 0,
+    "bubble_frames": 0,
+    "bubble_overlap": 0.0
+   }
+  ],
+  "heads": [],
+  "prints": {}
+ },
+ "abe-isaac_scene3_names.trace.json.gz": {
+  "frames": 913,
+  "names": [],
+  "heads": [],
+  "prints": {}
+ },
+ "abe-isaac_scene6_names.trace.json.gz": {
+  "frames": 1575,
+  "names": [],
+  "heads": [],
+  "prints": {}
+ },
+ "balak-balaam_scene1_names.trace.json.gz": {
+  "frames": 828,
+  "names": [
+   {
+    "char": "balaam",
+    "first": 186,
+    "last": 238,
+    "frames": 53,
+    "full": 39,
+    "active": 33,
+    "head_in_frame": 184,
+    "in_shot": 186,
+    "head_radius": 0.28,
+    "cut_frames": 0,
+    "bubble_frames": 0,
+    "bubble_overlap": 0.0
+   },
+   {
+    "char": "kemuel",
+    "first": 204,
+    "last": 254,
+    "frames": 51,
+    "full": 39,
+    "active": 39,
+    "head_in_frame": 200,
+    "in_shot": 204,
+    "head_radius": 0.3,
+    "cut_frames": 0,
+    "bubble_frames": 0,
+    "bubble_overlap": 0.0
+   },
+   {
+    "char": "angel_pov",
+    "first": 255,
+    "last": 279,
+    "frames": 25,
+    "full": 25,
+    "active": 226,
+    "head_in_frame": 255,
+    "in_shot": 255,
+    "head_radius": 0.28,
+    "cut_frames": 0,
+    "bubble_frames": 0,
+    "bubble_overlap": 0.0
+   },
+   {
+    "char": "angel",
+    "first": 280,
+    "last": 307,
+    "frames": 28,
+    "full": 14,
+    "active": 255,
+    "head_in_frame": 280,
+    "in_shot": 280,
+    "head_radius": 0.28,
+    "cut_frames": 0,
+    "bubble_frames": 9,
+    "bubble_overlap": 0.0087
+   },
+   {
+    "char": "zophar",
+    "first": 347,
+    "last": 399,
+    "frames": 53,
+    "full": 39,
+    "active": 45,
+    "head_in_frame": 345,
+    "in_shot": 347,
+    "head_radius": 0.3,
+    "cut_frames": 0,
+    "bubble_frames": 0,
+    "bubble_overlap": 0.0
+   }
+  ],
+  "heads": [],
+  "prints": {
+   "kemuel_napkin": {
+    "parts": 6,
+    "moves": [
+     [
+      45,
+      45,
+      0.0,
+      1.0
+     ],
+     [
+      242,
+      254,
+      1.0,
+      0.2
+     ],
+     [
+      254,
+      255,
+      0.2,
+      0.0
+     ]
+    ],
+    "shown_frames": 210
+   }
+  }
+ }
+}

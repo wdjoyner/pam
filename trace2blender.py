@@ -3944,6 +3944,7 @@ class PropBuilder:
         self.bpy, self.sc, self.T = bpy, sc, T
         self.rates, self.opt, self.native = rates, opt, native
         self.mats = {}
+        self.print_objs = {}        # prop id -> its printed words' objects
         self.col = bpy.data.collections.new("props")
         sc.collection.children.link(self.col)
         self.font = None
@@ -5169,19 +5170,32 @@ class PropBuilder:
         geometry) may be given, *order0* of *total* in drawing order (a
         layered prop's layers, Phase C4b)."""
         bpy = self.bpy
+        # (Milestone 11a) words printed on the prop that fade by
+        # themselves (the trace's "print"): their own objects
+        words = set()
         if parts is None:
             geo = plan.rec.get("geometry") or {}
             parts = geo.get("parts") or []
+            pr = plan.rec.get("print")
+            if pr:
+                words = set(pr.get("parts") or ())
+                if not pr.get("opacity"):
+                    # never shown in this scene
+                    parts = [dict(p, fill_opacity=0.0, stroke_width=0.0)
+                             if i in words else p
+                             for i, p in enumerate(parts)]
         out = []
         merge = len(parts) > 24
         groups = {}
         for i, p in enumerate(parts):
+            w = ("print",) if i in words else ()
             if p["fill_opacity"] >= 0.2:
-                groups.setdefault(("fill", p["fill"]) if merge else
-                                  ("fill", i), []).append((i, p))
+                groups.setdefault((("fill", p["fill"]) if merge else
+                                   ("fill", i)) + w, []).append((i, p))
             if p["stroke_width"] > 0 and p["stroke_opacity"] >= 0.2:
-                groups.setdefault(("stroke", p["stroke"], p["stroke_width"])
-                                  if merge else ("stroke", i), []).append((i, p))
+                groups.setdefault(
+                    (("stroke", p["stroke"], p["stroke_width"])
+                     if merge else ("stroke", i)) + w, []).append((i, p))
         n = max(total or len(parts), 1)
         for key, items in groups.items():
             kind = key[0]
@@ -5204,7 +5218,9 @@ class PropBuilder:
                 bpy.data.curves.remove(cu)
                 continue
             order = order0 + min(i for i, _ in items)
-            ob = bpy.data.objects.new(f"{tag}.{kind}", cu)
+            ob = bpy.data.objects.new(
+                f"{tag}.print.{kind}" if key[-1] == "print"
+                else f"{tag}.{kind}", cu)
             self.col.objects.link(ob)
             ob.parent = root
             ob.rotation_euler = (math.pi / 2, 0, 0)
@@ -5213,6 +5229,8 @@ class PropBuilder:
             cu.materials.append(self.mat("cut " + color, hex_rgba(color),
                                          roughness=0.55))
             out.append(ob)
+            if key[-1] == "print":
+                self.print_objs.setdefault(plan.rec["id"], []).append(ob)
         return out
 
     @staticmethod
@@ -5368,6 +5386,13 @@ class PropBuilder:
     def fade(self, parts, rec, tag):
         """A prop that fades in or out (its "opacity", trace version 5):
         its parts and everything parented to them."""
+        # (Milestone 11a) printed words with a fade of their own: keyed
+        # from the trace's "print", which is their whole opacity
+        words = self.print_objs.get(rec["id"]) or []
+        if words and (rec.get("print") or {}).get("opacity"):
+            n = fade_objects(self.bpy, words, rec["print"]["opacity"],
+                             self.opt.fps, tag + ".print", self.rates)
+            self.faded = getattr(self, "faded", 0) + n
         if not rec.get("opacity"):
             return
         objs, todo = [], list(parts)
@@ -5375,7 +5400,8 @@ class PropBuilder:
             o = todo.pop()
             if o in objs:
                 continue
-            objs.append(o)
+            if o not in words:
+                objs.append(o)
             todo.extend(o.children)
         n = fade_objects(self.bpy, objs, rec["opacity"], self.opt.fps, tag,
                          self.rates)
@@ -5551,7 +5577,10 @@ def build_props(bpy, sc, T, rates, opt, native, empties):
 # even when the Blender camera differs (--camera wide).
 
 DECAL_Y = {"face": -0.30, "torso_icon": -0.36, "name_tag": -0.38,
-           "harness": -0.16}
+           "harness": -0.16,
+           # (Milestone 11a) a name floating over a head
+           # (pam/introductions.py), in front of the rest
+           "name_intro": -0.42}
 CARD_DIST = 1.0            # cards sit this far in front of the camera,
                            # ahead of everything (the camera is
                            # orthographic, so their size does not change)
@@ -6082,6 +6111,12 @@ class OverlayBuilder:
                 if inst is None:
                     continue
                 key_visibility([inst], seq, self.opt.fps)
+                if k == "name_intro" and o.get("opacity"):
+                    # it fades out: its own copy of the shape, its
+                    # materials keyed (as a card's)
+                    fade_objects(self.bpy, [inst], o["opacity"],
+                                 self.opt.fps, tag, self.rates)
+                    stats["faded"] = stats.get("faded", 0) + 1
                 stats["decals"] += 1
         return stats
 

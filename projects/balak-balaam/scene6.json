@@ -6,6 +6,13 @@
   "_comment": "# SCENE: EXT. VINEYARD ROAD - CONTINUOUS"
  },
  {
+  "action": "introductions",
+  "who": [],
+  "with": {
+   "kemuel_napkin": "kemuel"
+  }
+ },
+ {
   "action": "set_background",
   "color": "#bcdcf0"
  },

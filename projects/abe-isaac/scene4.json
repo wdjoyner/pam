@@ -6,6 +6,10 @@
   "_comment": "# SCENE: EXT. MOUNT MORIAH - DAY"
  },
  {
+  "action": "introductions",
+  "who": []
+ },
+ {
   "action": "set_background",
   "color": "#a9c8e6"
  },

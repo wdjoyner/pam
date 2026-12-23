@@ -1498,6 +1498,10 @@ def _printed(text, at, max_w, max_h, color=None):
         words.scale_to_fit_height(max_h)
     words.move_to(at)
     words.pam_readable = True
+    # (Milestone 11a) the words can fade by themselves
+    # (pam/introductions.py); the tracer finds them by this mark
+    for m in words.get_family():
+        m.pam_print = True
     return words
 
 

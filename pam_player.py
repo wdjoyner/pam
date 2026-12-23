@@ -591,6 +591,7 @@ from pam import constraints as _pam_constraints
 from pam import choreography as _pam_choreography
 from pam import shot_targets as _pam_shot_targets
 from pam import panels as _pam_panels
+from pam import introductions as _pam_introductions
 from pam.grid_camera import GridCamera, GridStage
 from pam.grid_camera import mark_screen as _mark_screen
 
@@ -2541,6 +2542,15 @@ class PAMPlayer(MovingCameraScene):
             return list(self.mobjects)
         return super().get_moving_mobjects(*animations)
 
+    def update_self(self, dt):
+        """(Milestone 11a) After every scene updater has run (a timed
+        block moves its figures in one), the scene's introductions
+        place their names for the frame about to be drawn."""
+        super().update_self(dt)
+        intro = getattr(self, "_pam_introductions", None)
+        if intro is not None:
+            intro.tick()
+
     def tear_down(self):
         """Write the editing markers (PAM_MARKERS=1) next to the video."""
         rec = getattr(self, "_pam_marker_rec", None)
@@ -4081,6 +4091,13 @@ class PAMPlayer(MovingCameraScene):
             return mgr
 
         _states = _prop_states() if _states_on else None
+
+        # (Milestone 11a) the scene's introductions, when it has the step
+        _intro = [None]
+
+        def _intro_prop(pname: str):
+            mgr = _pam_prop_states.get(self)
+            return mgr.mob_of(pname) if mgr is not None else _tl_prop(pname)
 
         def _prop_transition_now(step: dict) -> None:
             """A prop_transition that takes no time."""
@@ -7045,6 +7062,26 @@ class PAMPlayer(MovingCameraScene):
                               frozen_frame=False)
                 continue
 
+            # ── introductions (Milestone 11a, pam/introductions.py) ───────
+            # No name on a head; a character's name floats over it the
+            # first time it is in the shot, then fades.
+            if act == "introductions":
+                if _intro[0] is None:
+                    _intro[0] = _pam_introductions.Introductions(
+                        self, cast, _intro_prop)
+                    self._pam_introductions = _intro[0]
+                _intro[0].start(step)
+                if _pam_hooks.active():
+                    _pam_hooks.emit("introductions", scene=self, step=step)
+                continue
+            if act == "introduce":
+                if _intro[0] is None:
+                    print("PAMPlayer: introduce — this scene has no "
+                          "'introductions' step; nothing to do.")
+                else:
+                    _intro[0].introduce(step)
+                continue
+
             if act == "set_background":
                 color = step.get("color")
                 if color:
@@ -7080,6 +7117,8 @@ class PAMPlayer(MovingCameraScene):
 
         # v0.9.23 (item 18): a final step's end-triggered sfx has no
         # next iteration to flush it — flush here.
+        if _intro[0] is not None:
+            _intro[0].report()
         _flush_end_sfx()
 
         # ── stateful props: close the books ──────────────────────────────

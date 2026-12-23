@@ -17,6 +17,7 @@ Usage:
     r.camera(120)                   # {"center": (x, y), "width": w}
     r.prop(5, 120)                  # prop object 5: box, opacity, ...
     r.prop_state("knife", 120)      # {"state", "display", "text"}
+    r.prop_print(27, 120)           # how opaque its printed words are
     r.events_on(120)                # the semantic events of frame 120
     r.windows_shown(120)            # (a meeting grid) the windows shown
     r.window("douglas", 120)        # its tile, camera, video, muted ...
@@ -389,6 +390,20 @@ class Replay:
         if shape:
             out["points"] = self._shape(shape, frame)
         return out
+
+    def prop_print(self, pid, frame):
+        """(Milestone 11a) How opaque the words printed on prop *pid*
+        are on *frame*.  A prop whose words fade by themselves has a
+        "print" (its "opacity" starts from 0; an empty list: never
+        shown); otherwise the words show as the prop does."""
+        rec = pid if isinstance(pid, dict) else self.prop_record(pid)
+        pr = rec.get("print")
+        if pr is None:
+            return self.prop(rec, frame)["op"]
+        if not pr.get("opacity"):
+            return 0.0
+        return float(self._moves(0.0, pr["opacity"], frame,
+                                 lambda a, b, u: _lerp(a, b, u)))
 
     @staticmethod
     def _shape(runs, frame):

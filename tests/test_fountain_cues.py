@@ -299,7 +299,10 @@ def test_recompiling_keeps_the_hand_authored_choreography(compiled):
         for cid, c in mine.items():
             assert runs[cid] == c["steps"], (sid, cid)
         setup = cues["scenes"][sid]
-        body = [a for a in scene if "action" in a]
+        # (Milestone 11a: the compiler opens each scene of this
+        # project with its introductions step, which no cue wrote)
+        body = [a for a in scene if "action" in a
+                and a["action"] != "introductions"]
         n = len(setup.get("before", []))
         assert body[:n] == setup.get("before", []), sid
         m = len(setup.get("after", []))

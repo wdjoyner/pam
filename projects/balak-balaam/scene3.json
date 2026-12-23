@@ -6,6 +6,13 @@
   "_comment": "# SCENE: EXT. PALACE TERRACE OF MOAB - NEXT DAY"
  },
  {
+  "action": "introductions",
+  "who": [],
+  "with": {
+   "kemuel_napkin": "kemuel"
+  }
+ },
+ {
   "action": "set_background",
   "color": "#bcdcf0"
  },

@@ -21,5 +21,10 @@
   "scene4.json",
   "scene5.json",
   "scene6.json"
- ]
+ ],
+ "introductions": {
+  "with": {
+   "kemuel_napkin": "kemuel"
+  }
+ }
 }

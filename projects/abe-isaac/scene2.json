@@ -6,6 +6,12 @@
   "_comment": "# SCENE: INT. ABRAHAM'S CAVE - DAY"
  },
  {
+  "action": "introductions",
+  "who": [
+   "isaac"
+  ]
+ },
+ {
   "action": "set_background",
   "color": "#a9c8e6"
  },
