@@ -470,6 +470,27 @@ def profile_facing(fig, name, pose):
     return "right" if key in _ap.ACTING_POSES else None
 
 
+def _bubble_offset(fig, bx, by, x_min, x_max):
+    """(Milestone 11a) Where a speech bubble goes when its line asks for
+    it to be moved: the ``say`` key ``"bubble_offset": [dx, dy]``, in
+    stage units, which the player hands over as ``fig.pam_bubble_offset``
+    for the one line.  The bubble is drawn where it would have been,
+    moved by that much (and still kept inside the stage's width); its
+    tail stays under it, as near the speaker's head as the box allows.
+    Absent, or [0, 0]: exactly as before."""
+    off = getattr(fig, "pam_bubble_offset", None)
+    if not off:
+        return bx, by
+    dx, dy = float(off[0]), float(off[1])
+    if dx == 0.0 and dy == 0.0:
+        return bx, by
+    if x_min <= x_max:
+        bx = float(np.clip(bx + dx, x_min, x_max))
+    else:
+        bx = bx + dx
+    return bx, by + dy
+
+
 def _window_bubble(bounds, bw, bh, by, k):
     """Where a speech bubble may go in a window of a meeting grid
     (Phase C6a, pam/panels.py): *bounds* is (x0, x1, y_top) of what the
@@ -1909,6 +1930,7 @@ class HumanGraph:
             bx = np.clip(hx - bw / 2 - 0.3 * k, x_min, x_max)
         else:
             bx = np.clip(hx + bw / 2 + 0.3 * k, x_min, x_max)
+        bx, by = _bubble_offset(self, bx, by, x_min, x_max)
 
         if is_os:
             # ── O.S. / phone bubble: dashed border, cooler fill ──────────
@@ -2911,6 +2933,7 @@ class DogGraph:
             bx = np.clip(hx - bw / 2 - 0.25 * k, x_min, x_max)
         else:
             bx = np.clip(hx + bw / 2 + 0.25 * k, x_min, x_max)
+        bx, by = _bubble_offset(self, bx, by, x_min, x_max)
 
         box = RoundedRectangle(
             width=bw, height=bh, corner_radius=0.12,

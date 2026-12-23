@@ -3,6 +3,7 @@
   "original": "the film at main 4238bed; the whole sequences' digests are in baseline.json",
   "pre107": "the same scene files played by PAM at 45ef00a, the commit before #107",
   "render": "PYTHONHASHSEED=0 OPENBLAS_NUM_THREADS=1 manim -ql -r 640,360 --fps 15 --seed 1 --disable_caching --progress_bar none --format=png-sequence -o shot pam_player.py PAMPlayer, with PAM_SCRIPT set to the scene file; the 720p frames with -r 1280,720",
+  "staged": "the films with David's staging decisions of December 23, 2026 applied (pam pull request after #110): Shepard's altar mark at x = -0.1 and the Scene 6 shot widened to hold him; the donkey's four lines in Balak and Balaam Scene 1 placed one by one",
   "study": "private copies, not applied to either film: the altar marks are scene6.json with Shepard's trot_to x changed (left: -0.1; right: 3.7, and his fade_in x 3.75); the raised bubble is PAM with an animal's bubble drawn 0.55 higher, a change made only for these frames and not committed",
   "tools": "Manim 0.22.1, Python 3.11, Linux x86_64",
   "what": "Every Manim reference frame of Milestone 11a. Frames are PAM's (15 fps, zero-based)."
@@ -63,11 +64,33 @@
     360
    ]
   },
+  "abe6_manim_0300_staged.png": {
+   "file_sha256": "b939f468bd1ca2612cb72d25482bc4579a4316640b3e354e7701565803635acc",
+   "folder": "staged",
+   "pam_frame": 300,
+   "pixels_sha256": "3f2f2122585e3580e707b6563493620a31157a066b74f496a8361f7272abfd04",
+   "scene": "abe-isaac scene 6",
+   "size": [
+    640,
+    360
+   ]
+  },
   "abe6_manim_0448.png": {
    "file_sha256": "279dbc4059ab734375fe0efe786ba30714fee6e36f227ca1482f9e8d25cdde15",
    "folder": "original",
    "pam_frame": 448,
    "pixels_sha256": "a1027efb9f1b036e92a4314d9144fa3af0ef74fc12024081c8c12c07578dab51",
+   "scene": "abe-isaac scene 6",
+   "size": [
+    640,
+    360
+   ]
+  },
+  "abe6_manim_0448_staged.png": {
+   "file_sha256": "c691dadf1648cdb18227cec351c53fe84d1ee1b4a9ac179188f971fc7dfdcd72",
+   "folder": "staged",
+   "pam_frame": 448,
+   "pixels_sha256": "6b0a75e22926d03705e635df38fd92c9186b3e67edf5b2c36153ae4775c18abc",
    "scene": "abe-isaac scene 6",
    "size": [
     640,
@@ -107,11 +130,33 @@
     360
    ]
   },
+  "abe6_manim_0449_staged.png": {
+   "file_sha256": "5ef6948c15392a3fd66b688689a43dbf9b3fd4e231fcefeb937089b194fd392b",
+   "folder": "staged",
+   "pam_frame": 449,
+   "pixels_sha256": "b7441fb8dc24cea273351b11a01023114321750409d3b7788deac0aac0269292",
+   "scene": "abe-isaac scene 6",
+   "size": [
+    640,
+    360
+   ]
+  },
   "abe6_manim_0450.png": {
    "file_sha256": "1423c0b59690c0c0e043a0ac14ce448ee2627cb555748b228b6ab1d3420d30c4",
    "folder": "original",
    "pam_frame": 450,
    "pixels_sha256": "14473e55d081a49f286c6fc72acabcd805add000654465385fbe6577e5a5e85e",
+   "scene": "abe-isaac scene 6",
+   "size": [
+    640,
+    360
+   ]
+  },
+  "abe6_manim_0450_staged.png": {
+   "file_sha256": "db1c7a61697c93a49ac7aa749dca82c9a4d1f8941d0fd51ce142765688174a5b",
+   "folder": "staged",
+   "pam_frame": 450,
+   "pixels_sha256": "1bf865153c770f66121ff61e31534075b25f3511049c310490eb0e2a9bc364fb",
    "scene": "abe-isaac scene 6",
    "size": [
     640,
@@ -173,6 +218,17 @@
     360
    ]
   },
+  "balak1_manim_0240_staged.png": {
+   "file_sha256": "1def6afbb7fa7db0b190754a41192c1704b7047548ef33b23ee75a7f5cdc0f4e",
+   "folder": "staged",
+   "pam_frame": 240,
+   "pixels_sha256": "a116f8c12dc8b1838ed3d096e62faf5a7467ca08e5c130969d9bd9fb573e42d8",
+   "scene": "balak-balaam scene 1",
+   "size": [
+    640,
+    360
+   ]
+  },
   "balak1_manim_0241.png": {
    "file_sha256": "587ab6236e21e099e7781c9a96dec9a16762e25c2387e9573e2942668800409f",
    "folder": "original",
@@ -206,11 +262,33 @@
     360
    ]
   },
+  "balak1_manim_0241_staged.png": {
+   "file_sha256": "e6f852f3e4510978464b29ac86e45a2cfa18222ff18e79d8ef89c9388e82253e",
+   "folder": "staged",
+   "pam_frame": 241,
+   "pixels_sha256": "9d1533091ac5f99fb2884ec2ad9522e286ebc14b6794bd7c2c4ca8b012d56bb7",
+   "scene": "balak-balaam scene 1",
+   "size": [
+    640,
+    360
+   ]
+  },
   "balak1_manim_0242.png": {
    "file_sha256": "9414f8eada9f7f6a6120c97a3356cd0bc8dc3cbf7b1e3a19fff8b572007e55d1",
    "folder": "original",
    "pam_frame": 242,
    "pixels_sha256": "0ffb6b5096f0910535b4731621ff529814e7c288d4c2a4a71182bcb51a12efab",
+   "scene": "balak-balaam scene 1",
+   "size": [
+    640,
+    360
+   ]
+  },
+  "balak1_manim_0242_staged.png": {
+   "file_sha256": "f5bf17b22be76dcbe1e4d602372cc838fac7c3be7eac0aa9e9b0bbc73e415df4",
+   "folder": "staged",
+   "pam_frame": 242,
+   "pixels_sha256": "af49bbbf9ea7f39d3a6e6ebe68e1eb534a687605ca45b189317f29564c5c6166",
    "scene": "balak-balaam scene 1",
    "size": [
     640,
@@ -233,6 +311,28 @@
    "folder": "pre107",
    "pam_frame": 400,
    "pixels_sha256": "5f7773b9f122d39bd22ed3640d07d62b9a4d5c06af17961a93d703828499bdc0",
+   "scene": "balak-balaam scene 1",
+   "size": [
+    640,
+    360
+   ]
+  },
+  "balak1_manim_0428.png": {
+   "file_sha256": "0c930db99d30f841f0e15cd563bbbe2a794ae73d3ddcca4efbcbb77ac052d632",
+   "folder": "original",
+   "pam_frame": 428,
+   "pixels_sha256": "ab52f0c7b4b9d24a7a40e763ff81b600e64bc86c2fc0c2c2b202195e0480d089",
+   "scene": "balak-balaam scene 1",
+   "size": [
+    640,
+    360
+   ]
+  },
+  "balak1_manim_0428_staged.png": {
+   "file_sha256": "6292a15bdc1a629aaed17fd3213788482566c45020d57d43c07784872e19a119",
+   "folder": "staged",
+   "pam_frame": 428,
+   "pixels_sha256": "b94767ba4ea14a8e9a2399776a633db29c89bc5fe72dad4eca7fecfd9b234137",
    "scene": "balak-balaam scene 1",
    "size": [
     640,
@@ -266,6 +366,39 @@
    "folder": "study",
    "pam_frame": 560,
    "pixels_sha256": "bb9d9d665fb6f6c9a6f5535e593993d2389ebba113e2f0ebb255067d976f528e",
+   "scene": "balak-balaam scene 1",
+   "size": [
+    640,
+    360
+   ]
+  },
+  "balak1_manim_0560_staged.png": {
+   "file_sha256": "4920b9d4805a269225dcb71a9f2a5f17387680343d4d77c1a7437b5dfb48b6eb",
+   "folder": "staged",
+   "pam_frame": 560,
+   "pixels_sha256": "15c8ae5aec72d10baee3034e4849a411a7fe6211fbc1f398a2c4d704d3c0f427",
+   "scene": "balak-balaam scene 1",
+   "size": [
+    640,
+    360
+   ]
+  },
+  "balak1_manim_0648.png": {
+   "file_sha256": "e6585278d7fecd56bddacd761e4461f2d4c2809a24dc900d0bbeab059f797e0f",
+   "folder": "original",
+   "pam_frame": 648,
+   "pixels_sha256": "c459954a8a6819b20be2069be1c0978bbe525a61111fffbb12fa915911db005e",
+   "scene": "balak-balaam scene 1",
+   "size": [
+    640,
+    360
+   ]
+  },
+  "balak1_manim_0648_staged.png": {
+   "file_sha256": "675bdef22600eb6bd26af0dd393afa110c065a79fecfe1cf4764b47a604d3dd2",
+   "folder": "staged",
+   "pam_frame": 648,
+   "pixels_sha256": "20c75c2bc2a90620c38fc8c23e71960aae7ad10ce9e774e2b140c6d8e3760043",
    "scene": "balak-balaam scene 1",
    "size": [
     640,

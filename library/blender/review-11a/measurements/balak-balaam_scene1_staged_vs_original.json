@@ -1,0 +1,71 @@
+{
+ "old": "balak-balaam_scene1.trace.json.gz",
+ "new": "balak-balaam_scene1_staged.trace.json.gz",
+ "frames": [
+  828,
+  828
+ ],
+ "duration": [
+  55.2,
+  55.2
+ ],
+ "figures": {},
+ "camera": {
+  "same": true,
+  "changed": [],
+  "moves": [
+   8,
+   8
+  ]
+ },
+ "bubbles_moved": [
+  {
+   "id": 1,
+   "owner": "donkey",
+   "old": [
+    -1.721,
+    -1.046
+   ],
+   "new": [
+    -1.721,
+    -0.496
+   ]
+  },
+  {
+   "id": 3,
+   "owner": "donkey",
+   "old": [
+    2.479,
+    -0.679
+   ],
+   "new": [
+    1.56,
+    0.551
+   ]
+  },
+  {
+   "id": 5,
+   "owner": "donkey",
+   "old": [
+    4.979,
+    -1.207
+   ],
+   "new": [
+    4.249,
+    0.653
+   ]
+  },
+  {
+   "id": 7,
+   "owner": "donkey",
+   "old": [
+    5.509,
+    -1.457
+   ],
+   "new": [
+    4.249,
+    0.483
+   ]
+  }
+ ]
+}

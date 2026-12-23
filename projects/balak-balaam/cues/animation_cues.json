@@ -228,7 +228,21 @@
      "side": "left"
     },
     "donkey": {
-     "side": "right"
+     "side": "right",
+     "lines": {
+      "Buckle your seatbelt, Mr. Balaam.": {
+       "bubble_offset": [0.0, 0.55]
+      },
+      "Watch your feet.": {
+       "bubble_offset": [-0.92, 1.23]
+      },
+      "I brake for angels.": {
+       "bubble_offset": [-0.73, 1.86]
+      },
+      "Three smitings. That's a surcharge.": {
+       "bubble_offset": [-1.26, 1.94]
+      }
+     }
     },
     "angel": {
      "side": "left"

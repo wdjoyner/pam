@@ -290,6 +290,8 @@ def test_only_an_animal_build_is_measured(tmp_path):
     ("abe-isaac_scene3", "shepard", ()),
     ("abe-isaac_scene6", "shepard", ()),
     ("balak-balaam_scene1", "donkey", ("--rider", "balaam")),
+    ("abe-isaac_scene6_staged", "shepard", ()),
+    ("balak-balaam_scene1_staged", "donkey", ("--rider", "balaam")),
 ])
 def test_the_stored_measurements_come_from_the_stored_traces(
         tmp_path, scene, animal, more):
@@ -314,6 +316,8 @@ def test_every_reference_frame_has_its_record():
     manim = json.loads((frames / "manim_frames.json").read_text())
     base = json.loads((TOOLS / "baseline.json").read_text())
     traces = {v["trace_sha256"] for v in base["reference_scenes"].values()}
+    assert {v["trace_sha256"] for k, v in base["staged_scenes"].items()
+            if k != "about"}.isdisjoint(traces)
     pngs = sorted(frames.glob("*/*.png"))
     assert len(pngs) == len(blender["frames"]) + len(manim["frames"])
     for path in pngs:
@@ -339,6 +343,41 @@ def test_every_reference_frame_has_its_record():
     for stem, f in (("abe3", 1225), ("abe6", 899), ("balak1", 483)):
         for g in (f - 1, f, f + 1):
             assert f"{stem}_blender_{g:04d}.png" in blender["frames"]
+
+
+def test_the_staging_david_approved_is_in_the_staged_traces():
+    """December 23, 2026 (decisions 3, 4 and 6 of the 11a report), as
+    measured on the staged traces stored beside the originals.
+
+    Abraham and Isaac Scene 6: Shepard holds left of the altar, so the
+    log is over his head only while he trots past (it was 174 frames);
+    the fitted shot from frame 157 is wider and holds him.  Balak and
+    Balaam Scene 1: none of the donkey's four lines touches her head, an
+    ear, her muzzle or the taxi meter (all four did), and nothing else
+    in the scene moved."""
+    m = TOOLS / "measurements"
+
+    def load(name):
+        return json.loads((m / f"{name}.json").read_text())
+
+    was, now = load("abe-isaac_scene6"), load("abe-isaac_scene6_staged")
+    assert was["props_at_head"]["barbell.log"]["frames"] == 174
+    assert now["props_at_head"]["barbell.log"]["ranges"] == [[366, 371]]
+    cut = {c["f0"]: c["to"] for c in now["camera"]["moves"]}
+    old = {c["f0"]: c["to"] for c in was["camera"]["moves"]}
+    assert cut[157][2] > old[157][2] and cut[157][0] > old[157][0]
+    diff = load("abe-isaac_scene6_staged_vs_original")
+    assert set(diff["figures"]) == {"shepard"}
+    assert diff["frames"][0] == diff["frames"][1]
+
+    was = load("balak-balaam_scene1")
+    now = load("balak-balaam_scene1_staged")
+    assert all(b["overlaps"] for b in was["bubbles"])
+    assert len(now["bubbles"]) == 4
+    assert all(b["overlaps"] == {} for b in now["bubbles"])
+    diff = load("balak-balaam_scene1_staged_vs_original")
+    assert diff["figures"] == {} and diff["camera"]["same"]
+    assert [b["id"] for b in diff["bubbles_moved"]] == [1, 3, 5, 7]
 
 
 # ── two recordings ───────────────────────────────────────────────────────

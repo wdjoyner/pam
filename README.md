@@ -2096,6 +2096,7 @@ The checks for Stage 6b are in `tests/test_performance_6b.py`: the two routines 
 | `hoist_overhead` | A routine: phases `grab`, `lift`, `carry`; keys `x`, `release`. One man hoists the other overhead, lying flat, and runs with him. Both move. |
 | `screen_fade` | The whole frame fades to a color, or back: `frames` (or `rt`), `to` (`out` or `in`), `color`; also a step of a timed block. |
 | `bubble_scale` on `say` | The bubble drawn at that size (text, padding, height above the head, tail); default 1, as before. For shots framed closer than the full width. |
+| `bubble_offset` on `say` | *(Milestone 11a)* `[dx, dy]` in stage units: this one line's bubble moved by that much from where it would be drawn. For a line whose bubble would sit on a head, a prop or another figure. In a cue file, a scene's `say` block can give it to one named line: `"say": {"donkey": {"side": "right", "lines": {"Watch your feet.": {"bubble_offset": [-0.92, 1.23]}}}}`. |
 | Tic fragments | `fumble_l`, `count_off_l`, `gnaw`. |
 | Acting poses | `raise_count`, `raise_high`, `back_step`, `look_down`, `recline_stare`, `bite_knot`, `hold_write`, `sit_ground`, `pile_on` (each with its `_left` mirror; `pile_on` is built on `lying_flat_right`). |
 

@@ -350,6 +350,10 @@
   "text": "Buckle your seatbelt, Mr. Balaam.",
   "side": "right",
   "hold": 0.9,
+  "bubble_offset": [
+   0.0,
+   0.55
+  ],
   "bubble_scale": 0.5
  },
  {
@@ -606,6 +610,10 @@
   "text": "Watch your feet.",
   "side": "right",
   "hold": 0.9,
+  "bubble_offset": [
+   -0.92,
+   1.23
+  ],
   "bubble_scale": 0.5
  },
  {
@@ -772,7 +780,11 @@
   "who": "donkey",
   "text": "I brake for angels.",
   "side": "right",
-  "hold": 0.9
+  "hold": 0.9,
+  "bubble_offset": [
+   -0.73,
+   1.86
+  ]
  },
  {
   "action": "say",
@@ -871,6 +883,10 @@
   "text": "Three smitings. That's a surcharge.",
   "side": "right",
   "hold": 0.9,
+  "bubble_offset": [
+   -1.26,
+   1.94
+  ],
   "bubble_scale": 0.5
  },
  {

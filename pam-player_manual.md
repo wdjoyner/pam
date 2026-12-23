@@ -474,6 +474,7 @@ Character speech bubble.
 - `duration` — keep the bubble for this many seconds, then let it expire
 - `frames`, `frames_in`, `frames_out` — length of the whole line, and of its fades, in frames at 15 per second (section 9)
 - `bubble_lift` — *(Dec 2026, a `style` key of a cast entry, not of a `say`)* how much higher a person's bubbles sit than usual, in stage units: `"style": {"bubble_lift": 0.55}`. For a figure whose drawn head (`attach_face` at a large scale) is bigger than the head ball, so that a bubble would sit on its hair. 0 or absent: as before. People only
+- `bubble_offset` — *(Milestone 11a)* `[dx, dy]`, in stage units: this one line's bubble is drawn where it would have been, moved by that much, and still kept inside the stage's width. The tail stays under the bubble, as near the speaker's head as the box allows. The next line is drawn as usual. For a line whose bubble would sit on something: `{"action": "say", "who": "donkey", "text": "Watch your feet.", "bubble_offset": [-0.92, 1.23]}` puts it above everyone's heads. Absent or `[0, 0]`: as before. People and animals; a `say` with `frames` in a timed block takes it too. Anything that is not two numbers is reported by `pam-validate` and ignored
 - `bubble_scale` — size of the whole bubble (text, padding, its height above the head, tail, widest line) relative to the usual one; default 1, as before. For a shot framed closer than the full width: at 0.6, a bubble in a frame 0.6 of the full width looks the size it does in a full-width shot (Milestone 6, Stage 6c). Human figures
 
 ### Notes

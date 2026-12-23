@@ -1,0 +1,56 @@
+{
+ "old": "abe-isaac_scene6.trace.json.gz",
+ "new": "abe-isaac_scene6_staged.trace.json.gz",
+ "frames": [
+  1575,
+  1575
+ ],
+ "duration": [
+  105.0,
+  105.0
+ ],
+ "figures": {
+  "shepard": {
+   "frames": 258,
+   "ranges": [
+    [
+     366,
+     623
+    ]
+   ],
+   "worst": [
+    1.745,
+    374,
+    "fr_paw"
+   ]
+  }
+ },
+ "camera": {
+  "same": false,
+  "changed": [
+   [
+    [
+     157,
+     [
+      -0.416,
+      -0.662,
+      8.65
+     ]
+    ],
+    [
+     157,
+     [
+      0.26,
+      -0.662,
+      9.512
+     ]
+    ]
+   ]
+  ],
+  "moves": [
+   6,
+   6
+  ]
+ },
+ "bubbles_moved": []
+}

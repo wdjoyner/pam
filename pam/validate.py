@@ -1404,6 +1404,17 @@ class _Validator:
                          f"{k!r}; the bubble is drawn at its usual size",
                          index, act, f"{path}bubble_scale")
 
+        if act == "say" and "bubble_offset" in step:
+            off = step["bubble_offset"]
+            if not (isinstance(off, (list, tuple)) and len(off) == 2
+                    and all(isinstance(v, (int, float))
+                            and not isinstance(v, bool) for v in off)):
+                self.add(WARNING, "bad-key",
+                         f"'bubble_offset' must be [dx, dy], two numbers, "
+                         f"got {off!r}; the bubble is drawn where it "
+                         f"usually goes",
+                         index, act, f"{path}bubble_offset")
+
         msg = wardrobe.deprecation(act)
         if msg and not step.get("_auto"):
             # an old clothing action (Phase C2): still played as before
