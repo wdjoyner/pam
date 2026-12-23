@@ -16,7 +16,7 @@ Main is at 4238bed (the Milestone 11 plan, Draft 2). All frame numbers are PAM's
 | 2 | Yes: animals a lane nearer the camera in Blender. | For the importer, stage 11b.2. Nothing changed yet. |
 | 3 | Left of the altar. | **Applied.** Shepard's mark in Scene 6 is x = -0.1. |
 | 4 | Yes: a per-line offset on `say`. | **Applied.** New key `bubble_offset`; the donkey's four lines in *Balak* 1 are placed one by one. |
-| 5 | Not sure. | Open. #108 stays open and nothing in the wardrobe is changed. |
+| 5 | Not sure; then, with Astra: record it, with Isaac's chest and the barbell carry, as known exceptions for Milestone 12. | **Recorded** under "Known exceptions, owned by Milestone 12". #108 and #112 stay open and nothing in the wardrobe or the poses is changed. |
 | 6 | Widen the shot. | **Applied.** The Scene 6 shot names Shepard, with a margin of 0.11. |
 
 ### What the applied staging does
