@@ -36,6 +36,7 @@
     814
    ]
   ],
+  "jump": [],
   "morph": [
    [
     211,
@@ -152,35 +153,36 @@
  "trots": [
   [
    "trot",
-   159,
+   158,
    210
   ],
   [
    "trot",
-   285,
+   284,
    291
   ],
   [
    "trot",
-   329,
+   328,
    336
   ],
   [
    "trot",
-   342,
+   341,
    379
   ],
   [
    "trot",
-   485,
+   484,
    518
   ],
   [
    "trot",
-   767,
+   766,
    814
   ]
  ],
+ "jumps": [],
  "rest_lengths": {
   "head-neck": 0.3391,
   "neck-spine_front": 0.3112,
@@ -571,126 +573,132 @@
   {
    "step": "trot",
    "frames": [
-    159,
+    158,
     210
    ],
-   "travel": 4.461,
+   "steps": 52,
+   "travel": 4.6,
    "slide_per_paw": {
-    "fl_paw": 8.269,
-    "fr_paw": 8.269,
-    "rl_paw": 8.269,
-    "rr_paw": 8.269
+    "fl_paw": 8.294,
+    "fr_paw": 8.553,
+    "rl_paw": 8.315,
+    "rr_paw": 8.574
    },
-   "planted_frames": {
-    "fl_paw": 51,
-    "fr_paw": 51,
-    "rl_paw": 51,
-    "rr_paw": 51
+   "planted_steps": {
+    "fl_paw": 52,
+    "fr_paw": 52,
+    "rl_paw": 52,
+    "rr_paw": 52
    },
    "worst_step_slide": 0.3978
   },
   {
    "step": "trot",
    "frames": [
-    285,
+    284,
     291
    ],
-   "travel": 0.45,
+   "steps": 7,
+   "travel": 0.6,
    "slide_per_paw": {
-    "fl_paw": 0.625,
-    "fr_paw": 0.925,
-    "rl_paw": 0.625,
-    "rr_paw": 0.925
+    "fl_paw": 0.889,
+    "fr_paw": 0.93,
+    "rl_paw": 0.868,
+    "rr_paw": 0.941
    },
-   "planted_frames": {
-    "fl_paw": 6,
-    "fr_paw": 6,
-    "rl_paw": 6,
-    "rr_paw": 6
-   },
-   "worst_step_slide": 0.2042
-  },
-  {
-   "step": "trot",
-   "frames": [
-    329,
-    336
-   ],
-   "travel": 0.667,
-   "slide_per_paw": {
-    "fl_paw": 1.425,
-    "fr_paw": 1.159,
-    "rl_paw": 1.425,
-    "rr_paw": 1.159
-   },
-   "planted_frames": {
+   "planted_steps": {
     "fl_paw": 7,
     "fr_paw": 7,
     "rl_paw": 7,
     "rr_paw": 7
+   },
+   "worst_step_slide": 0.2637
+  },
+  {
+   "step": "trot",
+   "frames": [
+    328,
+    336
+   ],
+   "steps": 8,
+   "travel": 0.8,
+   "slide_per_paw": {
+    "fl_paw": 1.445,
+    "fr_paw": 1.437,
+    "rl_paw": 1.466,
+    "rr_paw": 1.457
+   },
+   "planted_steps": {
+    "fl_paw": 8,
+    "fr_paw": 8,
+    "rl_paw": 8,
+    "rr_paw": 8
    },
    "worst_step_slide": 0.3918
   },
   {
    "step": "trot",
    "frames": [
-    342,
+    341,
     379
    ],
-   "travel": 4.258,
+   "steps": 38,
+   "travel": 4.4,
    "slide_per_paw": {
-    "fl_paw": 7.752,
-    "fr_paw": 7.752,
-    "rl_paw": 7.752,
-    "rr_paw": 7.752
+    "fl_paw": 7.78,
+    "fr_paw": 8.039,
+    "rl_paw": 7.801,
+    "rr_paw": 8.059
    },
-   "planted_frames": {
-    "fl_paw": 37,
-    "fr_paw": 37,
-    "rl_paw": 37,
-    "rr_paw": 37
+   "planted_steps": {
+    "fl_paw": 38,
+    "fr_paw": 38,
+    "rl_paw": 38,
+    "rr_paw": 38
    },
    "worst_step_slide": 0.4004
   },
   {
    "step": "trot",
    "frames": [
-    485,
+    484,
     518
    ],
-   "travel": 2.857,
+   "steps": 34,
+   "travel": 3.0,
    "slide_per_paw": {
-    "fl_paw": 5.168,
-    "fr_paw": 5.168,
-    "rl_paw": 5.168,
-    "rr_paw": 5.168
+    "fl_paw": 5.197,
+    "fr_paw": 5.455,
+    "rl_paw": 5.218,
+    "rr_paw": 5.476
    },
-   "planted_frames": {
-    "fl_paw": 33,
-    "fr_paw": 33,
-    "rl_paw": 33,
-    "rr_paw": 33
+   "planted_steps": {
+    "fl_paw": 34,
+    "fr_paw": 34,
+    "rl_paw": 34,
+    "rr_paw": 34
    },
    "worst_step_slide": 0.4013
   },
   {
    "step": "trot",
    "frames": [
-    767,
+    766,
     814
    ],
-   "travel": 6.261,
+   "steps": 48,
+   "travel": 6.4,
    "slide_per_paw": {
-    "fl_paw": 11.767,
-    "fr_paw": 11.489,
-    "rl_paw": 11.767,
-    "rr_paw": 11.489
+    "fl_paw": 11.793,
+    "fr_paw": 11.773,
+    "rl_paw": 11.813,
+    "rr_paw": 11.793
    },
-   "planted_frames": {
-    "fl_paw": 47,
-    "fr_paw": 47,
-    "rl_paw": 47,
-    "rr_paw": 47
+   "planted_steps": {
+    "fl_paw": 48,
+    "fr_paw": 48,
+    "rl_paw": 48,
+    "rr_paw": 48
    },
    "worst_step_slide": 0.3976
   }

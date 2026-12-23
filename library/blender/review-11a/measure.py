@@ -8,17 +8,23 @@ Reads only the trace (through trace_replay.Replay), on PAM's own frames
 
   shown        the frame ranges on which the animal is on screen
   moves        what it is doing on each frame, read from the motion:
-               "trot" (its body travels along the floor), "morph" (a
+               "trot" (its body travels along the floor), "jump" (it
+               travels and its paws leave the floor's level: a deliberate
+               leap, written as pose changes with dx and dy), "morph" (a
                pose change on the spot), "hold" (nothing moves)
+  trots,       each trot and each jump as [first, last] frames.  *first*
+  jumps        is the frame it moves from, so the first step is counted;
+               a jump also has its travel and its rise
   lengths      every bone of its skeleton, as a ratio to its length in
                its build's standing pose at its size, by kind of move:
                min, max and the frame of each.  PAM's poses are drawn,
                not rigged, and it moves joints in straight lines between
                them, so a bone changes length from pose to pose and on
                the way; this is that variation, measured.
-  feet         how far each paw or hoof slides along the floor while it
-               is the lowest point of its leg and within 0.01 of the
-               floor ("planted"), per trot
+  feet         per trot, from its first frame: how far each paw or hoof
+               slides along the floor on the steps it is within 0.01 of
+               the floor at both ends ("planted"), and the largest slide
+               in one step.  Jumps are not trots and are left out.
   legs_people  frames on which a person's leg (hip-knee-ankle, as a line)
                passes through the animal's drawn body or head, in the
                picture plane
@@ -86,6 +92,73 @@ def ranges(frames):
         else:
             out.append([f, f])
     return out
+
+
+def classify_moves(shown, x, low, moved, tol=0.01):
+    """What an animal is doing, read from its motion alone.
+
+    *shown* is the sorted list of frames it is on screen; x[f] is where
+    its body is along the floor (the spine's middle), low[f] the height
+    of its lowest paw, and moved[f] whether any joint moved between
+    frame f - 1 and frame f.  A *step* f is that move from f - 1 to f.
+
+    A step on which the body travels along the floor belongs to a run of
+    travel.  A run of one or two steps is a pose change that shifts the
+    animal (sitting down, say) and is left as "morph".  In a longer run:
+
+      a jump   every step on which the lowest paw changes height by more
+               than *tol*, and the level steps between a take-off and
+               the landing that follows it in the same run (the top of a
+               leap).  PAM has no jump action for an animal; a deliberate
+               jump is written as pose changes with dx and dy, and this
+               is how it shows in the motion.
+      a trot   every other step of the run: the body travels and no paw
+               leaves the floor's level.
+
+    Returns (kind, trots, jumps).  kind[f] is "trot", "jump", "morph" or
+    "hold" for the step that arrives at f (the first frame shown is
+    "hold").  trots and jumps are lists of [first, last] frames, where
+    *first* is the frame the animal moves FROM, still at rest or just
+    landed, so that the first step of every trot and jump is inside its
+    range; consecutive ranges share that frame.
+    """
+    kind = {f: "hold" for f in shown}
+    step = {}
+    prev = None
+    for f in shown:
+        if prev is not None and prev == f - 1:
+            if abs(x[f] - x[prev]) > 1e-4:
+                step[f] = "travel"
+            elif moved.get(f):
+                step[f] = "pose"
+        prev = f
+    for f, k in step.items():
+        if k == "pose":
+            kind[f] = "morph"
+    trots, jumps = [], []
+    for a, b in ranges([f for f, k in step.items() if k == "travel"]):
+        if b - a + 1 < 3:
+            for f in range(a, b + 1):
+                kind[f] = "morph"
+            continue
+        up = {f: abs(low[f] - low[f - 1]) > tol for f in range(a, b + 1)}
+        air, level = False, None
+        for f in range(a, b + 1):
+            if up[f]:
+                if not air:
+                    air, level = True, low[f - 1]
+                kind[f] = "jump"
+                if abs(low[f] - level) <= tol:
+                    air = False                  # back at the take-off level
+            elif air and any(up[g] for g in range(f + 1, b + 1)):
+                kind[f] = "jump"                 # level at the top of a leap
+            else:
+                air = False                      # landed, on a new level
+                kind[f] = "trot"
+        for k, into in (("trot", trots), ("jump", jumps)):
+            for p, q in ranges([f for f in range(a, b + 1) if kind[f] == k]):
+                into.append([p - 1, q])
+    return kind, sorted(trots), sorted(jumps)
 
 
 def dist(a, b):
@@ -158,34 +231,29 @@ def main(argv):
            "animal": animal, "fps": fps, "frames": N,
            "shown": ranges(shown)}
 
-    # what the animal is doing on each frame.  An animal's only
-    # locomotion is the trot (trot_to, and ride_to, which trots the
-    # mount), written as a step, a parallel step or an item of a timed
-    # block; rather than read all three, find it in the motion: a run of
-    # frames on which its body travels along the floor and its legs move.
-    kind = {f: "hold" for f in shown}
-    trots = []
+    # what the animal is doing on each frame, found in the motion (see
+    # classify_moves): trots, deliberate jumps, pose changes, holds
     J = {f: r.joints(animal, f) for f in shown}
+    paws = [j for j in info["joints"] if j.endswith("_paw")]
+    moved = {}
     for i, f in enumerate(shown):
-        if not i or shown[i - 1] != f - 1:
-            continue
-        d = {j: (J[f][j][0] - J[f - 1][j][0], J[f][j][1] - J[f - 1][j][1])
-             for j in J[f]}
-        if all(abs(v[0]) < 1e-4 and abs(v[1]) < 1e-4 for v in d.values()):
-            continue
-        # its body travels along the floor: the trot, whether or not
-        # the legs changed on this frame (a keyframe held for two frames
-        # moves the whole animal on the second)
-        kind[f] = "trot" if abs(d["spine_mid"][0]) > 1e-4 else "morph"
-    for a, b in ranges([f for f in shown if kind[f] == "trot"]):
-        if b - a >= 2:
-            trots.append(["trot", a, b])
-        else:
-            for f in range(a, b + 1):
-                kind[f] = "morph"
+        if i and shown[i - 1] == f - 1:
+            moved[f] = any(abs(J[f][j][0] - J[f - 1][j][0]) > 1e-4
+                           or abs(J[f][j][1] - J[f - 1][j][1]) > 1e-4
+                           for j in J[f])
+    kind, trots, jumps = classify_moves(
+        shown, {f: J[f]["spine_mid"][0] for f in shown},
+        {f: min(J[f][p][1] for p in paws) for f in shown}, moved)
     out["moves"] = {k: ranges([f for f in shown if kind[f] == k])
-                    for k in ("trot", "morph", "hold")}
-    out["trots"] = trots
+                    for k in ("trot", "jump", "morph", "hold")}
+    out["trots"] = [["trot", a, b] for a, b in trots]
+    out["jumps"] = [
+        {"frames": [a, b],
+         "travel": round(abs(J[b]["spine_mid"][0] - J[a]["spine_mid"][0]), 3),
+         "rise": round(max(min(J[f][p][1] for p in paws)
+                           for f in range(a, b + 1))
+                       - min(J[a][p][1] for p in paws), 3)}
+        for a, b in jumps]
 
     # bone lengths against the build's standing pose at the animal's
     # size (pam/poses.py through pam/animal_shapes.build_pose, as
@@ -194,7 +262,7 @@ def main(argv):
     L = {(a, b): dist(I[a], I[b]) for a, b in edges}
     out["rest_lengths"] = {f"{a}-{b}": round(v, 4) for (a, b), v in L.items()}
     lengths = {}
-    for k in ("trot", "morph", "hold"):
+    for k in ("trot", "jump", "morph", "hold"):
         fr = [f for f in shown if kind[f] == k]
         if not fr:
             continue
@@ -210,13 +278,12 @@ def main(argv):
         lengths[k] = {"frames": len(fr), "min": lo, "max": hi, "bones": row}
     out["lengths"] = lengths
 
-    # planted feet during each trot
+    # the paws during each trot.  A trot's frames run from the frame it
+    # starts from (the animal still at rest there) to its last, so the
+    # first step is counted like every other.
     feet = []
-    paws = [j for j in info["joints"] if j.endswith("_paw")]
-    for act, f0, f1 in trots:
-        fr = [f for f in range(f0, f1 + 1) if f in J]
-        if len(fr) < 2:
-            continue
+    for act, f0, f1 in out["trots"]:
+        fr = list(range(f0, f1 + 1))
         floor = min(J[f][p][1] for f in fr for p in paws)
         worst = 0.0
         total = {p: 0.0 for p in paws}
@@ -231,10 +298,11 @@ def main(argv):
                     worst = max(worst, d)
         travel = abs(J[fr[-1]]["spine_mid"][0] - J[fr[0]]["spine_mid"][0])
         feet.append({"step": act, "frames": [fr[0], fr[-1]],
+                     "steps": len(fr) - 1,
                      "travel": round(travel, 3),
                      "slide_per_paw": {p: round(v, 3)
                                        for p, v in total.items()},
-                     "planted_frames": planted,
+                     "planted_steps": planted,
                      "worst_step_slide": round(worst, 4)})
     out["feet"] = feet
 

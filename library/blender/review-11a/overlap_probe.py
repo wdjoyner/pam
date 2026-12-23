@@ -2,7 +2,7 @@
 Milestone 11a: where does an animal's body meet a person or a prop?
 
     python overlap_probe.py scene.blend ANIMAL out.json [--frames A-B]
-        [--step N] [--shift NAME=dy[,NAME=dy]]
+        [--step N] [--shift NAME=dy[,NAME=dy]] [--parts TEXT[,TEXT]]
 
 Reads a saved Blender scene built by trace2blender.py (any look) and, on
 every Blender frame on which ANIMAL is shown, reports two kinds of overlap
@@ -18,6 +18,10 @@ A depth offset cures the first and leaves the second, so both are kept.
 An animal's own parts, its bubbles and anything parented to it (a prop it
 carries, a rider locked to its back) are reported under "attached" and
 are not counted as problems.
+
+--parts keeps only the animal's meshes whose names contain one of the
+given texts (--parts head,ear,muzzle,nose,eye,mouth for the head alone),
+to ask which part of it an overlap is about.
 
 Nothing is changed in the scene.  The result is JSON: per other owner,
 the frame ranges of each kind and the worst frame.
@@ -147,6 +151,9 @@ def main(argv):
         lo, hi = int(a), int(b)
     if "--step" in argv:
         step = int(argv[argv.index("--step") + 1])
+    parts = None
+    if "--parts" in argv:
+        parts = argv[argv.index("--parts") + 1].split(",")
     shifts = {}
     if "--shift" in argv:
         # a staging study: NAME=dy[,NAME=dy] moves a figure in depth
@@ -164,7 +171,9 @@ def main(argv):
     meshes = [o for o in bpy.data.objects
               if o.type in ("MESH", "CURVE", "FONT")
               and o.name not in ("Floor", "BackWall")]
-    mine = [o for o in meshes if owner_of(o.name) == animal]
+    mine = [o for o in meshes if owner_of(o.name) == animal
+            and (parts is None
+                 or any(t in o.name.split(".", 1)[1] for t in parts))]
     others = [o for o in meshes if owner_of(o.name) != animal]
     res = {}          # owner -> {"world": {f: n}, "projected": {f: area}}
     attached = set()
@@ -226,6 +235,7 @@ def main(argv):
                 r["projected"][f] = max(r["projected"].get(f, 0.0), area)
     out = {"blend": blend.split("/")[-1], "animal": animal,
            "frames": [lo, hi], "step": step, "shift": shifts,
+           "parts": parts,
            "shown": ranges(shown_frames, step), "attached": sorted(attached),
            "others": {}}
     for own, r in sorted(res.items()):

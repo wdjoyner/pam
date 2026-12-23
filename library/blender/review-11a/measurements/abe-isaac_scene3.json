@@ -24,12 +24,18 @@
     504
    ],
    [
-    506,
+    512,
     520
    ],
    [
     872,
     894
+   ]
+  ],
+  "jump": [
+   [
+    506,
+    511
    ]
   ],
   "morph": [
@@ -80,29 +86,39 @@
  "trots": [
   [
    "trot",
-   30,
+   29,
    64
   ],
   [
    "trot",
-   220,
+   219,
    240
   ],
   [
    "trot",
-   500,
+   499,
    504
   ],
   [
    "trot",
-   506,
+   511,
    520
   ],
   [
    "trot",
-   872,
+   871,
    894
   ]
+ ],
+ "jumps": [
+  {
+   "frames": [
+    505,
+    511
+   ],
+   "travel": 3.0,
+   "rise": 0.9
+  }
  ],
  "rest_lengths": {
   "head-neck": 0.1732,
@@ -127,7 +143,7 @@
  },
  "lengths": {
   "trot": {
-   "frames": 99,
+   "frames": 93,
    "min": 0.935,
    "max": 1.104,
    "bones": {
@@ -159,11 +175,11 @@
      0.999,
      54,
      1.0,
-     511
+     894
     ],
     "spine_front-fl_hip": [
      1.0,
-     509,
+     30,
      1.0,
      893
     ],
@@ -171,17 +187,17 @@
      0.938,
      224,
      1.0,
-     511
+     520
     ],
     "fl_knee-fl_paw": [
      1.0,
-     511,
+     520,
      1.104,
      64
     ],
     "spine_front-fr_hip": [
      1.0,
-     509,
+     30,
      1.0,
      893
     ],
@@ -189,17 +205,17 @@
      0.938,
      229,
      1.0,
-     511
+     520
     ],
     "fr_knee-fr_paw": [
      1.0,
-     511,
+     520,
      1.104,
      47
     ],
     "spine_rear-rl_hip": [
      1.0,
-     506,
+     30,
      1.0,
      893
     ],
@@ -211,13 +227,13 @@
     ],
     "rl_knee-rl_paw": [
      1.0,
-     511,
+     520,
      1.104,
      48
     ],
     "spine_rear-rr_hip": [
      1.0,
-     506,
+     30,
      1.0,
      893
     ],
@@ -229,7 +245,7 @@
     ],
     "rr_knee-rr_paw": [
      1.0,
-     511,
+     520,
      1.104,
      49
     ],
@@ -244,6 +260,127 @@
      30,
      1.0,
      891
+    ]
+   }
+  },
+  "jump": {
+   "frames": 6,
+   "min": 0.946,
+   "max": 1.104,
+   "bones": {
+    "head-neck": [
+     1.0,
+     506,
+     1.0,
+     507
+    ],
+    "neck-spine_front": [
+     1.0,
+     508,
+     1.001,
+     510
+    ],
+    "spine_front-spine_mid": [
+     1.0,
+     510,
+     1.0,
+     511
+    ],
+    "spine_mid-spine_rear": [
+     1.0,
+     511,
+     1.0,
+     510
+    ],
+    "spine_rear-tail": [
+     0.999,
+     507,
+     1.0,
+     511
+    ],
+    "spine_front-fl_hip": [
+     1.0,
+     509,
+     1.0,
+     511
+    ],
+    "fl_hip-fl_knee": [
+     0.966,
+     508,
+     1.0,
+     511
+    ],
+    "fl_knee-fl_paw": [
+     1.0,
+     511,
+     1.104,
+     508
+    ],
+    "spine_front-fr_hip": [
+     1.0,
+     509,
+     1.0,
+     511
+    ],
+    "fr_hip-fr_knee": [
+     0.949,
+     508,
+     1.0,
+     511
+    ],
+    "fr_knee-fr_paw": [
+     1.0,
+     511,
+     1.08,
+     508
+    ],
+    "spine_rear-rl_hip": [
+     1.0,
+     506,
+     1.0,
+     511
+    ],
+    "rl_hip-rl_knee": [
+     0.946,
+     508,
+     1.0,
+     511
+    ],
+    "rl_knee-rl_paw": [
+     1.0,
+     511,
+     1.08,
+     508
+    ],
+    "spine_rear-rr_hip": [
+     1.0,
+     506,
+     1.0,
+     511
+    ],
+    "rr_hip-rr_knee": [
+     0.959,
+     509,
+     1.0,
+     511
+    ],
+    "rr_knee-rr_paw": [
+     1.0,
+     511,
+     1.104,
+     508
+    ],
+    "spine_mid-fl_hip": [
+     1.0,
+     510,
+     1.0,
+     511
+    ],
+    "spine_mid-rl_hip": [
+     1.0,
+     511,
+     1.0,
+     506
     ]
    }
   },
@@ -494,80 +631,84 @@
   {
    "step": "trot",
    "frames": [
-    30,
+    29,
     64
    ],
-   "travel": 5.218,
+   "steps": 35,
+   "travel": 5.5,
    "slide_per_paw": {
-    "fl_paw": 6.389,
-    "fr_paw": 6.67,
-    "rl_paw": 6.389,
-    "rr_paw": 6.67
+    "fl_paw": 6.774,
+    "fr_paw": 6.872,
+    "rl_paw": 6.788,
+    "rr_paw": 6.886
    },
-   "planted_frames": {
-    "fl_paw": 34,
-    "fr_paw": 34,
-    "rl_paw": 34,
-    "rr_paw": 34
+   "planted_steps": {
+    "fl_paw": 35,
+    "fr_paw": 35,
+    "rl_paw": 35,
+    "rr_paw": 35
    },
-   "worst_step_slide": 0.3244
+   "worst_step_slide": 0.3994
   },
   {
    "step": "trot",
    "frames": [
-    220,
+    219,
     240
    ],
-   "travel": 2.347,
+   "steps": 21,
+   "travel": 2.4,
    "slide_per_paw": {
-    "fl_paw": 2.279,
-    "fr_paw": 2.434,
-    "rl_paw": 2.291,
-    "rr_paw": 2.446
+    "fl_paw": 2.319,
+    "fr_paw": 2.503,
+    "rl_paw": 2.334,
+    "rr_paw": 2.517
    },
-   "planted_frames": {
-    "fl_paw": 20,
-    "fr_paw": 20,
-    "rl_paw": 20,
-    "rr_paw": 20
+   "planted_steps": {
+    "fl_paw": 21,
+    "fr_paw": 21,
+    "rl_paw": 21,
+    "rr_paw": 21
    },
    "worst_step_slide": 0.3639
   },
   {
    "step": "trot",
    "frames": [
-    500,
+    499,
     504
    ],
-   "travel": 1.12,
+   "steps": 5,
+   "travel": 1.4,
    "slide_per_paw": {
-    "fl_paw": 1.12,
-    "fr_paw": 1.12,
-    "rl_paw": 1.12,
-    "rr_paw": 1.12
+    "fl_paw": 1.503,
+    "fr_paw": 1.319,
+    "rl_paw": 1.517,
+    "rr_paw": 1.334
    },
-   "planted_frames": {
-    "fl_paw": 4,
-    "fr_paw": 4,
-    "rl_paw": 4,
-    "rr_paw": 4
+   "planted_steps": {
+    "fl_paw": 5,
+    "fr_paw": 5,
+    "rl_paw": 5,
+    "rr_paw": 5
    },
-   "worst_step_slide": 0.28
+   "worst_step_slide": 0.3973
   },
   {
    "step": "trot",
    "frames": [
-    506,
+    511,
     520
    ],
-   "travel": 6.269,
+   "steps": 9,
+   "travel": 3.5,
    "slide_per_paw": {
     "fl_paw": 3.5,
     "fr_paw": 3.5,
     "rl_paw": 3.5,
     "rr_paw": 3.5
    },
-   "planted_frames": {
+   "planted_steps": {
     "fl_paw": 9,
     "fr_paw": 9,
     "rl_paw": 9,
@@ -578,23 +719,24 @@
   {
    "step": "trot",
    "frames": [
-    872,
+    871,
     894
    ],
-   "travel": 4.423,
+   "steps": 23,
+   "travel": 4.7,
    "slide_per_paw": {
-    "fl_paw": 4.965,
-    "fr_paw": 4.965,
-    "rl_paw": 4.965,
-    "rr_paw": 4.965
+    "fl_paw": 5.344,
+    "fr_paw": 5.161,
+    "rl_paw": 5.358,
+    "rr_paw": 5.175
    },
-   "planted_frames": {
-    "fl_paw": 22,
-    "fr_paw": 22,
-    "rl_paw": 22,
-    "rr_paw": 22
+   "planted_steps": {
+    "fl_paw": 23,
+    "fr_paw": 23,
+    "rl_paw": 23,
+    "rr_paw": 23
    },
-   "worst_step_slide": 0.3216
+   "worst_step_slide": 0.3938
   }
  ],
  "legs_people": {

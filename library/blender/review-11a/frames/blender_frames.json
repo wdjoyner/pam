@@ -1,0 +1,692 @@
+{
+ "about": {
+  "adjacent": "each problem frame has the Blender frame before and after it (1224 and 1226, 898 and 900, 482 and 484). Those are in-between frames: Blender draws two frames for each of PAM's.",
+  "lighting_and_exposure": "as trace2blender.py builds them; nothing was changed before rendering. Color management is in each record.",
+  "look": "trace2blender.py's default look (eevee), no option given: 30 fps, PAM frame f is Blender frame 1 + 2f, bubbles and names drawn, no --parity, no --armatures",
+  "machine": "Linux x86_64, two cores, no graphics card; Blender 4.5.18 LTS as the bpy module (Python 3.11), EEVEE drawn in software",
+  "pam_commit": "4238bed1 (main; the Milestone 11 plan, Draft 2)",
+  "repeat": "the seven frames first rendered for the report (abe3 1225, abe6 899, balak1 483 and 1401, the 1401 crop and the two depth studies) were rendered a second time for this file; all seven gave the same pixel digest",
+  "scene_sha256_note": "the digest of the .blend file as built on this machine; a rebuild may differ in bytes. The trace digest and the pixel digest are the ones to compare.",
+  "scenes": {
+   "abe3.blend": "python trace2blender.py traces/abe-isaac_scene3.trace.json abe3.blend",
+   "abe6.blend": "python trace2blender.py traces/abe-isaac_scene6.trace.json abe6.blend",
+   "balak1.blend": "python trace2blender.py traces/balak-balaam_scene1.trace.json balak1.blend"
+  },
+  "seconds_note": "render times were taken with other jobs running on the two cores",
+  "what": "Every Blender reference frame of Milestone 11a under frames/original and frames/study. The records under \"frames\" are written by render_frames.py --meta as it renders; this block and each record's \"folder\" are added by hand."
+ },
+ "frames": {
+  "abe3_blender_1224.png": {
+   "between_pam_frames": [
+    611,
+    612
+   ],
+   "blender": "4.5.18 LTS",
+   "blender_frame": 1224,
+   "border": null,
+   "camera": {
+    "lens": null,
+    "location": [
+     0.0,
+     -19.8054,
+     2.2835
+    ],
+    "ortho_scale": 14.2,
+    "rotation_deg": [
+     82.0,
+     -0.0,
+     0.0
+    ],
+    "type": "ORTHO"
+   },
+   "color": {
+    "display": "sRGB",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "look": "None",
+    "view_transform": "Standard"
+   },
+   "engine": "BLENDER_EEVEE_NEXT",
+   "file_sha256": "127572fb1bf0b3da7fc9254cf127384cc9e7185e96b23c82bc773121be5b03b8",
+   "film_transparent": false,
+   "folder": "original",
+   "pam_frame": null,
+   "pixels_sha256": "5ca8321405f4ca5526c7b4d7e26099c114810ac3f0f0d23aa82da846f718f555",
+   "samples": 32,
+   "scene_file": "abe3.blend",
+   "scene_sha256": "ddc1832e113109226092a328c3402c4ea4e5579b0e582b1b79733ef43ab9a4dd",
+   "seconds": 19.5,
+   "shift": null,
+   "size": [
+    960,
+    540
+   ],
+   "trace_sha256": "ae2f6497afef67dd755aefec9ab6e42c4c14dfdc44dfaa8a4eb6f64309e4aae4",
+   "world_color": [
+    0.3968,
+    0.5776,
+    0.7913,
+    1.0
+   ]
+  },
+  "abe3_blender_1225.png": {
+   "between_pam_frames": null,
+   "blender": "4.5.18 LTS",
+   "blender_frame": 1225,
+   "border": null,
+   "camera": {
+    "lens": null,
+    "location": [
+     0.0,
+     -19.8054,
+     2.2835
+    ],
+    "ortho_scale": 14.2,
+    "rotation_deg": [
+     82.0,
+     -0.0,
+     0.0
+    ],
+    "type": "ORTHO"
+   },
+   "color": {
+    "display": "sRGB",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "look": "None",
+    "view_transform": "Standard"
+   },
+   "engine": "BLENDER_EEVEE_NEXT",
+   "file_sha256": "7db46fc5c9d65b7109b8c10a18e0bb3ef30e75902b677e5fc1fa4191fa9dbb63",
+   "film_transparent": false,
+   "folder": "original",
+   "pam_frame": 612.0,
+   "pixels_sha256": "10566c2964632f2cabf5bec3b2672ec38018014f9e4b95119674955247ed1fb8",
+   "samples": 32,
+   "scene_file": "abe3.blend",
+   "scene_sha256": "ddc1832e113109226092a328c3402c4ea4e5579b0e582b1b79733ef43ab9a4dd",
+   "seconds": 49.0,
+   "shift": null,
+   "size": [
+    960,
+    540
+   ],
+   "trace_sha256": "ae2f6497afef67dd755aefec9ab6e42c4c14dfdc44dfaa8a4eb6f64309e4aae4",
+   "world_color": [
+    0.3968,
+    0.5776,
+    0.7913,
+    1.0
+   ]
+  },
+  "abe3_blender_1225_shepard_0.85_nearer.png": {
+   "between_pam_frames": null,
+   "blender": "4.5.18 LTS",
+   "blender_frame": 1225,
+   "border": null,
+   "camera": {
+    "lens": null,
+    "location": [
+     0.0,
+     -19.8054,
+     2.2835
+    ],
+    "ortho_scale": 14.2,
+    "rotation_deg": [
+     82.0,
+     -0.0,
+     0.0
+    ],
+    "type": "ORTHO"
+   },
+   "color": {
+    "display": "sRGB",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "look": "None",
+    "view_transform": "Standard"
+   },
+   "engine": "BLENDER_EEVEE_NEXT",
+   "file_sha256": "8a2da93398a5cd502a918da9f66abb5332beea97548b1c0c164b8b8b819d564e",
+   "film_transparent": false,
+   "folder": "study",
+   "pam_frame": 612.0,
+   "pixels_sha256": "f7780d1b1a74d3bdcda6476a84e5570c7e5eed56deca4ad2bc47f47cb4ea4083",
+   "samples": 32,
+   "scene_file": "abe3.blend",
+   "scene_sha256": "ddc1832e113109226092a328c3402c4ea4e5579b0e582b1b79733ef43ab9a4dd",
+   "seconds": 17.7,
+   "shift": {
+    "shepard": -0.85
+   },
+   "size": [
+    960,
+    540
+   ],
+   "trace_sha256": "ae2f6497afef67dd755aefec9ab6e42c4c14dfdc44dfaa8a4eb6f64309e4aae4",
+   "world_color": [
+    0.3968,
+    0.5776,
+    0.7913,
+    1.0
+   ]
+  },
+  "abe3_blender_1226.png": {
+   "between_pam_frames": [
+    612,
+    613
+   ],
+   "blender": "4.5.18 LTS",
+   "blender_frame": 1226,
+   "border": null,
+   "camera": {
+    "lens": null,
+    "location": [
+     0.0,
+     -19.8054,
+     2.2835
+    ],
+    "ortho_scale": 14.2,
+    "rotation_deg": [
+     82.0,
+     -0.0,
+     0.0
+    ],
+    "type": "ORTHO"
+   },
+   "color": {
+    "display": "sRGB",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "look": "None",
+    "view_transform": "Standard"
+   },
+   "engine": "BLENDER_EEVEE_NEXT",
+   "file_sha256": "921b1d75585f9e5f7259f6d107eb3df487ba606f493b141bdf426c704d2c333e",
+   "film_transparent": false,
+   "folder": "original",
+   "pam_frame": null,
+   "pixels_sha256": "5ca8321405f4ca5526c7b4d7e26099c114810ac3f0f0d23aa82da846f718f555",
+   "samples": 32,
+   "scene_file": "abe3.blend",
+   "scene_sha256": "ddc1832e113109226092a328c3402c4ea4e5579b0e582b1b79733ef43ab9a4dd",
+   "seconds": 54.6,
+   "shift": null,
+   "size": [
+    960,
+    540
+   ],
+   "trace_sha256": "ae2f6497afef67dd755aefec9ab6e42c4c14dfdc44dfaa8a4eb6f64309e4aae4",
+   "world_color": [
+    0.3968,
+    0.5776,
+    0.7913,
+    1.0
+   ]
+  },
+  "abe6_blender_0898.png": {
+   "between_pam_frames": [
+    448,
+    449
+   ],
+   "blender": "4.5.18 LTS",
+   "blender_frame": 898,
+   "border": null,
+   "camera": {
+    "lens": null,
+    "location": [
+     0.0,
+     -19.8054,
+     2.2835
+    ],
+    "ortho_scale": 14.2,
+    "rotation_deg": [
+     82.0,
+     -0.0,
+     0.0
+    ],
+    "type": "ORTHO"
+   },
+   "color": {
+    "display": "sRGB",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "look": "None",
+    "view_transform": "Standard"
+   },
+   "engine": "BLENDER_EEVEE_NEXT",
+   "file_sha256": "dbfceaeec3e73364aca411ce3415587e06aebc59ae3b1ec995ad33e4ad8c5e37",
+   "film_transparent": false,
+   "folder": "original",
+   "pam_frame": null,
+   "pixels_sha256": "70809969200f4e5292e54e4a49b5ee8fea37b5877f4467747aa665acc82c54fc",
+   "samples": 32,
+   "scene_file": "abe6.blend",
+   "scene_sha256": "2538c1be3fa9df3dff34c1446e7c8109d5e8607929ac9ba6237ee344a6a6ae2e",
+   "seconds": 29.3,
+   "shift": null,
+   "size": [
+    960,
+    540
+   ],
+   "trace_sha256": "e23ec9c050709b3e2d0229086ccb66b9c93a2d38f24b95ccc6f6f01ef4b982d7",
+   "world_color": [
+    0.3968,
+    0.5776,
+    0.7913,
+    1.0
+   ]
+  },
+  "abe6_blender_0899.png": {
+   "between_pam_frames": null,
+   "blender": "4.5.18 LTS",
+   "blender_frame": 899,
+   "border": null,
+   "camera": {
+    "lens": null,
+    "location": [
+     0.0,
+     -19.8054,
+     2.2835
+    ],
+    "ortho_scale": 14.2,
+    "rotation_deg": [
+     82.0,
+     -0.0,
+     0.0
+    ],
+    "type": "ORTHO"
+   },
+   "color": {
+    "display": "sRGB",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "look": "None",
+    "view_transform": "Standard"
+   },
+   "engine": "BLENDER_EEVEE_NEXT",
+   "file_sha256": "bac8aded2918d728ffdbc12fe7ec82ac058e0108cc002fb72e01f890bc6bcb9e",
+   "film_transparent": false,
+   "folder": "original",
+   "pam_frame": 449.0,
+   "pixels_sha256": "18b136c183a5a7a8c7032820f4454af6240e433d58d2e2311357ef1c1cdd7e01",
+   "samples": 32,
+   "scene_file": "abe6.blend",
+   "scene_sha256": "2538c1be3fa9df3dff34c1446e7c8109d5e8607929ac9ba6237ee344a6a6ae2e",
+   "seconds": 67.4,
+   "shift": null,
+   "size": [
+    960,
+    540
+   ],
+   "trace_sha256": "e23ec9c050709b3e2d0229086ccb66b9c93a2d38f24b95ccc6f6f01ef4b982d7",
+   "world_color": [
+    0.3968,
+    0.5776,
+    0.7913,
+    1.0
+   ]
+  },
+  "abe6_blender_0899_shepard_1.0_nearer.png": {
+   "between_pam_frames": null,
+   "blender": "4.5.18 LTS",
+   "blender_frame": 899,
+   "border": null,
+   "camera": {
+    "lens": null,
+    "location": [
+     0.0,
+     -19.8054,
+     2.2835
+    ],
+    "ortho_scale": 14.2,
+    "rotation_deg": [
+     82.0,
+     -0.0,
+     0.0
+    ],
+    "type": "ORTHO"
+   },
+   "color": {
+    "display": "sRGB",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "look": "None",
+    "view_transform": "Standard"
+   },
+   "engine": "BLENDER_EEVEE_NEXT",
+   "file_sha256": "537c14208d57c127b6bf246f4f25ffe0a34ff959bb1287a4807bc202f044173d",
+   "film_transparent": false,
+   "folder": "study",
+   "pam_frame": 449.0,
+   "pixels_sha256": "70ed1803a87ea873626f7939759276f2275819c9e570c8192399039de6281d03",
+   "samples": 32,
+   "scene_file": "abe6.blend",
+   "scene_sha256": "2538c1be3fa9df3dff34c1446e7c8109d5e8607929ac9ba6237ee344a6a6ae2e",
+   "seconds": 17.8,
+   "shift": {
+    "shepard": -1.0
+   },
+   "size": [
+    960,
+    540
+   ],
+   "trace_sha256": "e23ec9c050709b3e2d0229086ccb66b9c93a2d38f24b95ccc6f6f01ef4b982d7",
+   "world_color": [
+    0.3968,
+    0.5776,
+    0.7913,
+    1.0
+   ]
+  },
+  "abe6_blender_0900.png": {
+   "between_pam_frames": [
+    449,
+    450
+   ],
+   "blender": "4.5.18 LTS",
+   "blender_frame": 900,
+   "border": null,
+   "camera": {
+    "lens": null,
+    "location": [
+     0.0,
+     -19.8054,
+     2.2835
+    ],
+    "ortho_scale": 14.2,
+    "rotation_deg": [
+     82.0,
+     -0.0,
+     0.0
+    ],
+    "type": "ORTHO"
+   },
+   "color": {
+    "display": "sRGB",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "look": "None",
+    "view_transform": "Standard"
+   },
+   "engine": "BLENDER_EEVEE_NEXT",
+   "file_sha256": "5975b58f29f2b4221587fbf3834fe195e31640fac22ffc840dabca14ab11a9ae",
+   "film_transparent": false,
+   "folder": "original",
+   "pam_frame": null,
+   "pixels_sha256": "dadb4aaa9f3da22f2b27a56ae46515ac412d9aa07943c9849a3596c1b56de090",
+   "samples": 32,
+   "scene_file": "abe6.blend",
+   "scene_sha256": "2538c1be3fa9df3dff34c1446e7c8109d5e8607929ac9ba6237ee344a6a6ae2e",
+   "seconds": 68.8,
+   "shift": null,
+   "size": [
+    960,
+    540
+   ],
+   "trace_sha256": "e23ec9c050709b3e2d0229086ccb66b9c93a2d38f24b95ccc6f6f01ef4b982d7",
+   "world_color": [
+    0.3968,
+    0.5776,
+    0.7913,
+    1.0
+   ]
+  },
+  "balak1_blender_0482.png": {
+   "between_pam_frames": [
+    240,
+    241
+   ],
+   "blender": "4.5.18 LTS",
+   "blender_frame": 482,
+   "border": null,
+   "camera": {
+    "lens": null,
+    "location": [
+     -2.4053,
+     -19.8054,
+     1.2125
+    ],
+    "ortho_scale": 9.3893,
+    "rotation_deg": [
+     82.0,
+     -0.0,
+     0.0
+    ],
+    "type": "ORTHO"
+   },
+   "color": {
+    "display": "sRGB",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "look": "None",
+    "view_transform": "Standard"
+   },
+   "engine": "BLENDER_EEVEE_NEXT",
+   "file_sha256": "eb3c3b8e9fca684aa8b936c511d20f38b1d5e5cbb8f659fa77580218eed32769",
+   "film_transparent": false,
+   "folder": "original",
+   "pam_frame": null,
+   "pixels_sha256": "fb24245e70bea40aea42b294a3e8a743ef487dce29e3b60c47988028e60500b5",
+   "samples": 32,
+   "scene_file": "balak1.blend",
+   "scene_sha256": "8bb1538f4687414328cb9a322fb4e2ae027b0efaece8ac2f06aaf7f38a32eb9b",
+   "seconds": 52.5,
+   "shift": null,
+   "size": [
+    960,
+    540
+   ],
+   "trace_sha256": "451a770369dadd9a03c7d97ee2aa1cb55d59f5bb37e75484c645eabd21d74734",
+   "world_color": [
+    0.5029,
+    0.7157,
+    0.8714,
+    1.0
+   ]
+  },
+  "balak1_blender_0483.png": {
+   "between_pam_frames": null,
+   "blender": "4.5.18 LTS",
+   "blender_frame": 483,
+   "border": null,
+   "camera": {
+    "lens": null,
+    "location": [
+     -2.4053,
+     -19.8054,
+     1.2125
+    ],
+    "ortho_scale": 9.3893,
+    "rotation_deg": [
+     82.0,
+     -0.0,
+     0.0
+    ],
+    "type": "ORTHO"
+   },
+   "color": {
+    "display": "sRGB",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "look": "None",
+    "view_transform": "Standard"
+   },
+   "engine": "BLENDER_EEVEE_NEXT",
+   "file_sha256": "159e6933bea251a28308f0743bb0de2abf70a26ce30cdffdec1f9afb23fee184",
+   "film_transparent": false,
+   "folder": "original",
+   "pam_frame": 241.0,
+   "pixels_sha256": "b0e84c8a5baa78cab299a7e8d859c87cee9e604977083d912b49f58e64f0839c",
+   "samples": 32,
+   "scene_file": "balak1.blend",
+   "scene_sha256": "8bb1538f4687414328cb9a322fb4e2ae027b0efaece8ac2f06aaf7f38a32eb9b",
+   "seconds": 89.2,
+   "shift": null,
+   "size": [
+    960,
+    540
+   ],
+   "trace_sha256": "451a770369dadd9a03c7d97ee2aa1cb55d59f5bb37e75484c645eabd21d74734",
+   "world_color": [
+    0.5029,
+    0.7157,
+    0.8714,
+    1.0
+   ]
+  },
+  "balak1_blender_0484.png": {
+   "between_pam_frames": [
+    241,
+    242
+   ],
+   "blender": "4.5.18 LTS",
+   "blender_frame": 484,
+   "border": null,
+   "camera": {
+    "lens": null,
+    "location": [
+     -2.4053,
+     -19.8054,
+     1.2125
+    ],
+    "ortho_scale": 9.3893,
+    "rotation_deg": [
+     82.0,
+     -0.0,
+     0.0
+    ],
+    "type": "ORTHO"
+   },
+   "color": {
+    "display": "sRGB",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "look": "None",
+    "view_transform": "Standard"
+   },
+   "engine": "BLENDER_EEVEE_NEXT",
+   "file_sha256": "84d0c0a6ef43c6d4aed3440c1f48900ee67ea2a492dee3c423c80f7b2e40ed7f",
+   "film_transparent": false,
+   "folder": "original",
+   "pam_frame": null,
+   "pixels_sha256": "46583813553301082c4765601b466f277d14a12b0b182c2488f5d3abd3db5bab",
+   "samples": 32,
+   "scene_file": "balak1.blend",
+   "scene_sha256": "8bb1538f4687414328cb9a322fb4e2ae027b0efaece8ac2f06aaf7f38a32eb9b",
+   "seconds": 74.1,
+   "shift": null,
+   "size": [
+    960,
+    540
+   ],
+   "trace_sha256": "451a770369dadd9a03c7d97ee2aa1cb55d59f5bb37e75484c645eabd21d74734",
+   "world_color": [
+    0.5029,
+    0.7157,
+    0.8714,
+    1.0
+   ]
+  },
+  "balak1_blender_1401.png": {
+   "between_pam_frames": null,
+   "blender": "4.5.18 LTS",
+   "blender_frame": 1401,
+   "border": null,
+   "camera": {
+    "lens": null,
+    "location": [
+     0.0,
+     -19.8054,
+     2.2835
+    ],
+    "ortho_scale": 14.2,
+    "rotation_deg": [
+     82.0,
+     -0.0,
+     0.0
+    ],
+    "type": "ORTHO"
+   },
+   "color": {
+    "display": "sRGB",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "look": "None",
+    "view_transform": "Standard"
+   },
+   "engine": "BLENDER_EEVEE_NEXT",
+   "file_sha256": "bf7ecf55cd9d7e4cad484715b458c8b2076b2591707a9fcb312170aaa51b77d5",
+   "film_transparent": false,
+   "folder": "original",
+   "pam_frame": 700.0,
+   "pixels_sha256": "f5ec4144f7b24d495868103b83cce469611f839c34da70870fa3543b2013b3b9",
+   "samples": 32,
+   "scene_file": "balak1.blend",
+   "scene_sha256": "8bb1538f4687414328cb9a322fb4e2ae027b0efaece8ac2f06aaf7f38a32eb9b",
+   "seconds": 55.1,
+   "shift": null,
+   "size": [
+    960,
+    540
+   ],
+   "trace_sha256": "451a770369dadd9a03c7d97ee2aa1cb55d59f5bb37e75484c645eabd21d74734",
+   "world_color": [
+    0.5029,
+    0.7157,
+    0.8714,
+    1.0
+   ]
+  },
+  "balak1_blender_1401_people.png": {
+   "between_pam_frames": null,
+   "blender": "4.5.18 LTS",
+   "blender_frame": 1401,
+   "border": "0.47,0.2,0.85,0.62",
+   "camera": {
+    "lens": null,
+    "location": [
+     0.0,
+     -19.8054,
+     2.2835
+    ],
+    "ortho_scale": 14.2,
+    "rotation_deg": [
+     82.0,
+     -0.0,
+     0.0
+    ],
+    "type": "ORTHO"
+   },
+   "color": {
+    "display": "sRGB",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "look": "None",
+    "view_transform": "Standard"
+   },
+   "engine": "BLENDER_EEVEE_NEXT",
+   "file_sha256": "073b74ddd16f94a1755d62760c3252c6cab85ca3cce1fe0442e93df4f9b4bc4c",
+   "film_transparent": false,
+   "folder": "original",
+   "pam_frame": 700.0,
+   "pixels_sha256": "3248aed7e4a55081f9252acacc4f5bf59a5f57057772c368647151abf42c6946",
+   "samples": 32,
+   "scene_file": "balak1.blend",
+   "scene_sha256": "8bb1538f4687414328cb9a322fb4e2ae027b0efaece8ac2f06aaf7f38a32eb9b",
+   "seconds": 20.9,
+   "shift": null,
+   "size": [
+    1920,
+    1080
+   ],
+   "trace_sha256": "451a770369dadd9a03c7d97ee2aa1cb55d59f5bb37e75484c645eabd21d74734",
+   "world_color": [
+    0.5029,
+    0.7157,
+    0.8714,
+    1.0
+   ]
+  }
+ }
+}

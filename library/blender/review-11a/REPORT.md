@@ -4,6 +4,8 @@ Claude, December 23, 2026. For David's decisions and Astra's review.
 
 **The baseline is recorded and measured. Nothing in either film, in PAM or in the trace format was changed.** The staging corrections are studies on private copies. Each one needs David's decision before it lands, and two of them need something PAM does not have yet.
 
+**Revised after Astra's review of #110.** A trot is now measured from the frame it starts from, Shepard's leap in Scene 3 is measured as a jump and not as a trot, the altar finding is restated, and every Blender reference frame has its record. The measurements were regenerated; the numbers below are the new ones.
+
 Main is at 4238bed (the Milestone 11 plan, Draft 2). All frame numbers are PAM's (15 fps, zero-based) unless they say Blender; PAM frame *f* is Blender frame 1 + 2*f*.
 
 ## Decisions for David
@@ -53,10 +55,13 @@ Astra's note was correct: the donkey's proportions changed the fitted framing an
 ### 2. Shepard at the altar (*Abraham* 6, PAM 449)
 
 - His cue trots him to x = 1.6, which is the center of the log. He holds there from 374 to 530.
-- **In Manim** the log lies across his head from 367 to 540 (174 frames) and the left boulder is behind his head from 372 to 543.
-- **In Blender, as built,** nothing of the altar intersects him: the altar already stands behind the figures. The outlines overlap from the camera on 344 Blender frames for the log and 385 for the left boulder. Depth does not cure this one.
+- **He is in front of the altar, not behind it,** in Manim and in Blender. Nothing of the altar covers him. The problem is what his head is in front of.
+- **The log.** His head is a disc 0.35 tall. Its top reaches 0.083 above the underside of the log, which is 0.21 thick. So the top quarter of his head is drawn over the lower edge of the log, and he reads as attached to it. In Manim this holds from 367 to 540 (174 frames): the end of his trot in, the whole hold and the first steps away.
+- **The left boulder.** While he holds, his head is exactly in front of the left boulder (372 to 543).
+- **In Blender, as built,** no mesh of the altar intersects him; the altar stands behind the plane of the figures. From the camera, the outline of his head overlaps the log's on Blender frames 735 to 1,078, which are PAM 367 to 538, by at most 0.009 square units of a head of about 0.10. It overlaps the left boulder's on Blender 745 to 1,082 by up to 0.087, nearly all of it.
+- **What depth does.** With Shepard 1.0 nearer, the camera looks down on him and he is drawn lower in the Blender frame. His head no longer reaches the log on any sampled frame. He still stands in front of both boulders. Manim has no depth, so the Manim film is unchanged: there, only a new mark moves his head off the log. My first report said depth does not help here; that was wrong for the log in Blender.
 - **People in Scene 6.** As built, his meshes intersect Abraham's on 1,316 of 3,106 Blender frames, Abraham's robe on 1,315 and Isaac's on 136. With Shepard 1.0 nearer the camera, nothing intersects him on any of the 1,553 frames sampled.
-- **Study L, mark at x = -0.1.** He is clear of the altar during the hold; the log crosses his head on 6 frames while he trots past. Isaac's legs are behind him on 166 frames instead of 62.
+- **Study L, mark at x = -0.1.** He is clear of the altar during the hold; his head passes in front of the log on 6 frames while he trots past. Isaac's legs are behind him on 166 frames instead of 62.
 - **Study R, he stays at x = 3.7.** He is clear of the altar, Isaac and Abraham during the hold. He then crosses in front of the altar on 31 frames on his way left. He is also the one cut off by the frame in decision 6, and this mark puts more of him outside it.
 - Standing, he is clear of the altar by 0.15 only at x ≤ -0.08 or x ≥ 3.65. The nearest clear mark on the left puts him at Isaac's feet.
 
@@ -89,19 +94,27 @@ Astra's note was correct: the donkey's proportions changed the fitted framing an
 
 Ratios are the drawn length over the length in the build's standing pose.
 
-| | In the trot | In held poses | In pose changes |
-|---|---|---|---|
-| Shepard, Scenes 3 and 6 | 0.94 to 1.10 | 0.74 to 1.30 | 0.72 to 1.25 |
-| The donkey, *Balak* 1 | 0.93 to 1.09 | 0.59 to 1.67 | 0.54 to 1.67 |
+| | In the trot | In the jump | In held poses | In pose changes |
+|---|---|---|---|---|
+| Shepard, Scenes 3 and 6 | 0.94 to 1.10 | 0.95 to 1.10 | 0.74 to 1.30 | 0.72 to 1.25 |
+| The donkey, *Balak* 1 | 0.93 to 1.09 | none | 0.59 to 1.67 | 0.54 to 1.67 |
 
 - PAM's animal poses are drawn, not rigged. The donkey's lower foreleg is 41% shorter in one held pose and her neck 67% longer in another.
 - The plan's 0.5% limit is right for the new solved gait. It cannot apply to held poses or to today's trot, and the 11b armature has to stretch or re-solve to follow them.
 
 ### No paw is planted today
 
-- In every trot, all four paws stay on the floor and slide. A paw moves up to 0.60 units between two frames (Shepard, Scene 3) and 0.40 (the donkey).
-- Over a trot, each of the donkey's hooves slides about 1.8 times as far as she travels. Shepard's slide 0.6 to 1.3 times.
+- A trot is measured from the frame the animal starts from, so its first step is counted.
+- In every trot, all four paws stay at the floor's level on every step and slide along it. A paw moves up to 0.60 units in one step (Shepard, Scene 3, the fast trot he lands in) and 0.40 (the donkey).
+- Over a trot, each of the donkey's hooves slides 1.5 to 1.8 times as far as she travels. Shepard's slide 1.0 to 1.3 times.
 - The plan's limit for the new gait is 0.005 of drift.
+
+### Shepard's leap is not a trot
+
+- In Scene 3, PAM 505 to 511, Shepard leaps 3.0 across and 0.9 up. It is written as two pose changes with `dx` and `dy`; PAM has no jump action for an animal.
+- It is measured apart from the trots: his paws are in the air, so it has no place in the sliding numbers.
+- The other two reference scenes have no jump.
+- The new gait (11d) has to leave a leap like this alone, or the plan has to say how a quadruped jumps.
 
 ### The rider
 
@@ -136,8 +149,9 @@ None of these is a mesh problem. They are the same one-depth problem as Shepard'
 - No depth offset was tried on the donkey. With a rider it is not one number, and it belongs to 11f.
 - The as-built probe of Scene 6 also lists `shape.s4`. That is a full-frame dimming card, not an object on the stage.
 - Lines 3 and 7 with the raised bubble were judged by eye from the frames, not measured.
-- No full Blender render of any scene, and no clip. The Blender evidence is five stills and the probes.
-- The full test suite was not run. The new tests pass (13 cases).
+- No full Blender render of any scene, and no clip. The Blender evidence is thirteen stills and the probes. The seven stills rendered twice gave the same pixels both times.
+- The full test suite was not run. The new tests pass (17 cases).
+- The head-only probe at the altar covered Blender frames 700 to 1,120, not the whole scene.
 - I did not read either screenplay, so "his relationship with Abraham" in decision 3 is yours to judge.
 
 ## Rebuild
@@ -153,7 +167,10 @@ python $R/measure.py "$out/balak/scene1.trace.json" donkey balak1.json --rider b
 python trace2blender.py "$out/abe/scene3.trace.json" abe3.blend
 python $R/overlap_probe.py abe3.blend shepard probe.json
 python $R/overlap_probe.py abe3.blend shepard study.json --shift shepard=-0.85
-python $R/render_frames.py abe3.blend "$out/stills" 1225 --res 960x540
+python $R/render_frames.py abe3.blend "$out/stills" 1224,1225,1226 --res 960x540 \
+  --name abe3_blender --meta "$out/stills/blender_frames.json"
+python $R/overlap_probe.py abe6.blend shepard head.json --frames 700-1120 \
+  --parts head,ear_,muzzle,nose,eye,mouth
 python -m pytest -k review_11a
 ```
 
@@ -173,8 +190,9 @@ python $R/sequence_digest.py "$dest/images/pam_player/shot"
 | `baseline.json` | digests, versions, camera and frame counts of the reference scenes |
 | `traces/` | the three baseline traces, compressed |
 | `measurements/` | `measure.py` on each trace, the comparisons with the recording before #107, and the two altar studies |
-| `probes/` | `overlap_probe.py` on each built scene, as built and with the depth offset |
-| `frames/original/` | the films as they are: each problem frame with its neighbors (Manim) and as Blender builds it |
+| `probes/` | `overlap_probe.py` on each built scene, as built and with the depth offset, and on Shepard's head alone at the altar |
+| `frames/original/` | the films as they are: each problem frame with its neighbors, in Manim and as Blender builds it |
+| `frames/blender_frames.json`, `frames/manim_frames.json` | how each reference frame was made: trace, frame, size, engine, samples, color management, camera, depth shift, render time, file and pixel digests |
 | `frames/study/` | the proposed staging, not applied to either film |
 | `frames/pre107/` | the same frames before #107 |
 | `sheets/` | the frames side by side, labeled |
