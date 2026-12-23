@@ -40,7 +40,9 @@ added two points:
   left; taken away during the fade, the introduction is over.
 * Characters with the same name on their heads share one introduction. This
   covers `angel` and `angel_pov` (both "Angel") and `balak` and
-  `balak_front` (both "Balak") without naming them anywhere.
+  `balak_front` (both "Balak") without naming them anywhere. (In *Balak* 2
+  `balak_front` comes on after "Balak" has been introduced, and gets no
+  name.)
 * Each name belongs to the first scene whose steps use a character that
   carries it. The player waits within that scene for the character to be in
   the shot, and says so at the end of the scene if it never was.
@@ -61,7 +63,7 @@ added two points:
 | Preview | What |
 | --- | --- |
 | `previews/balak1_manim.mp4` | *Balak* Scene 1, PAM frames 170 to 410 in Manim: Balaam, Kemuel and NAPKIN, the Angel from both sides, Zophar |
-| `previews/balak1_blender.mp4` | the same scene in Blender, PAM frames 180 to 260, every fourth frame from 192 (see "Not checked") |
+| `previews/balak1_blender.mp4` | the same scene in Blender: PAM frames 184 to 260, every fourth frame, 20 frames played at 3.75 a second (see "Not checked") |
 | `previews/abe1_manim.mp4` | *Abraham and Isaac* Scene 1, the first 6 s: "Abe" |
 | `previews/abe2_manim.mp4` | *Abraham and Isaac* Scene 2, the first 4.6 s: "Isaac" |
 | `sheets/balak1_manim.jpg` | eight Manim frames of *Balak* Scene 1 |
@@ -71,7 +73,8 @@ added two points:
 ## What was measured
 
 From the stored traces, by `check_names.py` (`measurements/names.json`).
-Frames are PAM frames.
+Frames are PAM frames. "On stage" is the first frame the trace has the
+figure shown.
 
 | Scene | Name | On stage | Head in frame | Name starts | Name ends | Frames |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -80,6 +83,9 @@ Frames are PAM frames.
 | *Balak* 1 | Angel (`angel_pov`) | 226 | 255 | 255 | 279 | 25 |
 | *Balak* 1 | Angel (`angel`) | 255 | 280 | 280 | 307 | 28 |
 | *Balak* 1 | Zophar | 45 | 345 | 347 | 399 | 53 |
+| *Balak* 2 | Balak | 18 | 18 | 24 | 76 | 53 |
+| *Balak* 2 | G2 | 24 | 24 | 30 | 82 | 53 |
+| *Balak* 2 | G1 | 30 | 30 | 36 | 88 | 53 |
 | *Abraham* 1 | Abe | 3 | 19 | 19 | 71 | 53 |
 | *Abraham* 2 | Isaac | 9 | 9 | 15 | 67 | 53 |
 
@@ -92,15 +98,22 @@ Frames are PAM frames.
   over the Angel himself after the cut: 25 + 28 = 53 frames.
 * Isaac is drawn in by his `fade_in` over frames 9 to 14 (the trace marks
   him shown from 9, the start of that play). His head is drawn on frame 14
-  and his name is there from 15.
-* In the shot from Balaam's side (frames 255 to 279) the Angel's sword is
-  drawn over the last letter of his name.
+  and his name is there from 15. Balak and the two guards in *Balak* 2 are
+  drawn in the same way, so each name starts 6 frames after the trace's
+  "on stage".
+* In the shot from Balaam's side (frames 255 to 279) Manim draws the
+  Angel's sword over the last letter of his name. Blender does not.
 * No name is cut by the frame on any frame. One name overlaps a speech
   bubble: the Angel's, fading, under the edge of "The road is that way!" on
   9 frames, by 0.009 square units at most.
 * NAPKIN is at full strength until frame 242 and gone at 255, the frames of
   Kemuel's name.
-* No figure has a name on its head in any of the five traces.
+* The two later NAPKIN beats (see below). *Balak* 2: the word shows from
+  frame 1380, as he takes the napkin from his sash; he ties it on at 1398;
+  it fades from 1418 to 1433; he unties it at 1443. *Balak* 5: the word is
+  at full strength through the whole insert (frames 537 to 560) and fades
+  from 575 to 590. In both scenes it is blank the rest of the time.
+* No figure has a name on its head in any of the seven traces.
 
 ## What did not change
 
@@ -135,15 +148,21 @@ and 2); the heads are blank.
 
 ## Not checked
 
-* Only five scenes were traced with introductions on: *Balak* 1 and
-  *Abraham* 1, 2, 3 and 6. The other seven compile and validate; they were
-  not traced for this report, so their names are not measured here.
-* The two NAPKIN beats were not rendered. The `introduce` step is tested on
-  a small scene.
-* The Blender preview is 26 frames at 640 by 360, EEVEE, 32 samples. A frame
-  took 43 to 135 s on this machine, so the clip is every fourth frame from
-  192 to 260, with frames 180 to 188 before it. Stills cover the Angel and
-  Zophar.
+* Seven of the twelve scenes were traced with introductions on: *Balak* 1,
+  2 and 5 and *Abraham* 1, 2, 3 and 6. The other five (*Balak* 3, 4, 6 and
+  *Abraham* 4, 5) compile and validate; they introduce no one and were not
+  traced for this report.
+* The two later NAPKIN beats were traced, not rendered: no picture of them.
+* `tests/test_c4b2.py` (the whole of *Balak* traced, with Blender parity)
+  was not run to the end on this branch, and the full test suite was not
+  run. What was run is in the pull request.
+* The Blender preview is thin: 28 frames at 640 by 360, EEVEE, 32 samples
+  (`measurements/blender_frames.json` has the record of each). A frame took
+  21 to 135 s on this machine, so the clip is every fourth PAM frame from
+  184 to 260, and stills cover the Angel and Zophar (PAM 282, 296, 304, 350,
+  390). The fade is keyed on every frame; it was checked on the frames
+  rendered and, in `tests/test_introductions.py`, on the keys of a small
+  scene.
 * No Blender frame of *Abraham and Isaac* was rendered.
 * How the names read at full resolution, and against the backgrounds of
   the other scenes.
@@ -170,7 +189,7 @@ python library/blender/review-11a/render_frames.py balak1.blend frames 409,461 -
 
 * `check_names.py`: what a trace says about its introductions.
 * `compare_names.py`: what differs between two traces besides them.
-* `traces/`: the five traces, gzipped. `measurements/record.json` has the
+* `traces/`: the seven traces, gzipped. `measurements/record.json` has the
   digest of each scene file and trace and the versions they were made with.
 * `measurements/names.json`, `measurements/compare.json`: the tables above.
 * `previews/`, `sheets/`: see "What the previews show".

@@ -154,5 +154,98 @@
     "shown_frames": 210
    }
   }
+ },
+ "balak-balaam_scene2_names.trace.json.gz": {
+  "frames": 1803,
+  "names": [
+   {
+    "char": "balak",
+    "first": 24,
+    "last": 76,
+    "frames": 53,
+    "full": 39,
+    "active": 18,
+    "head_in_frame": 18,
+    "in_shot": 18,
+    "head_radius": 0.26,
+    "cut_frames": 0,
+    "bubble_frames": 0,
+    "bubble_overlap": 0.0
+   },
+   {
+    "char": "guard2",
+    "first": 30,
+    "last": 82,
+    "frames": 53,
+    "full": 39,
+    "active": 24,
+    "head_in_frame": 24,
+    "in_shot": 24,
+    "head_radius": 0.28,
+    "cut_frames": 0,
+    "bubble_frames": 0,
+    "bubble_overlap": 0.0
+   },
+   {
+    "char": "guard1",
+    "first": 36,
+    "last": 88,
+    "frames": 53,
+    "full": 39,
+    "active": 30,
+    "head_in_frame": 30,
+    "in_shot": 30,
+    "head_radius": 0.28,
+    "cut_frames": 0,
+    "bubble_frames": 0,
+    "bubble_overlap": 0.0
+   }
+  ],
+  "heads": [],
+  "prints": {
+   "kemuel_napkin": {
+    "parts": 6,
+    "moves": [
+     [
+      1379,
+      1380,
+      0.0,
+      1.0
+     ],
+     [
+      1418,
+      1433,
+      1.0,
+      0.0
+     ]
+    ],
+    "shown_frames": 53
+   }
+  }
+ },
+ "balak-balaam_scene5_names.trace.json.gz": {
+  "frames": 2220,
+  "names": [],
+  "heads": [],
+  "prints": {
+   "kemuel_napkin": {
+    "parts": 6,
+    "moves": [
+     [
+      536,
+      537,
+      0.0,
+      1.0
+     ],
+     [
+      575,
+      590,
+      1.0,
+      0.0
+     ]
+    ],
+    "shown_frames": 53
+   }
+  }
  }
 }

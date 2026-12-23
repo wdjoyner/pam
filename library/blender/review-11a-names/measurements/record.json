@@ -1,12 +1,5 @@
 {
  "scenes": {
-  "balak-balaam_scene1": {
-   "scene_sha256": "0401fd3bbfa52ac30d7caafa55ec6f3bb0d943946dc8ac54762272de1f8763f0",
-   "trace_sha256": "309208eee3b34afdcd500cdc1455613aa2173b8dc437e184891462c923ea811e",
-   "duration": 55.2,
-   "frames": 828,
-   "trace_version": 5
-  },
   "abe-isaac_scene1": {
    "scene_sha256": "7a49e81fe60a6ca7a60b0699fe91d9fb22f1372f318613641bc3af30057bf206",
    "trace_sha256": "c2dd24996e700bbc9a3c40c2766aa6978cddb3538110b3ec21c5ee3612261108",
@@ -33,6 +26,27 @@
    "trace_sha256": "3c142d7c3d0a8906658d072b6ba1a0ad86fabbb1770c9dd2c02ebdaaa499cb80",
    "duration": 105.0,
    "frames": 1575,
+   "trace_version": 5
+  },
+  "balak-balaam_scene1": {
+   "scene_sha256": "0401fd3bbfa52ac30d7caafa55ec6f3bb0d943946dc8ac54762272de1f8763f0",
+   "trace_sha256": "309208eee3b34afdcd500cdc1455613aa2173b8dc437e184891462c923ea811e",
+   "duration": 55.2,
+   "frames": 828,
+   "trace_version": 5
+  },
+  "balak-balaam_scene2": {
+   "scene_sha256": "3d72ba58fcb041be215cd71b0e9dfff219e3be195c83dc40f8e5a9c5dbf938fd",
+   "trace_sha256": "07548427e9501c81ada96c79901b112f642ba342fa826e68298b8a661bdf73f6",
+   "duration": 120.2,
+   "frames": 1803,
+   "trace_version": 5
+  },
+  "balak-balaam_scene5": {
+   "scene_sha256": "6ecfbef2903c58891227803bed7d9bc8f0cab51f83a4e3a87f08172d204800bb",
+   "trace_sha256": "846518a3f55c798ea3221f8bf1ded2c958c137ae174871ab0e95096a7ac4ffc9",
+   "duration": 148.0,
+   "frames": 2220,
    "trace_version": 5
   }
  },

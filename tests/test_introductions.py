@@ -570,3 +570,24 @@ def test_the_stored_measurements_are_of_the_stored_traces():
     assert got["abe-isaac_scene2_names.trace.json.gz"] == ["isaac"]
     assert got["abe-isaac_scene3_names.trace.json.gz"] == []
     assert got["abe-isaac_scene6_names.trace.json.gz"] == []
+
+
+def test_napkin_is_read_again_in_the_insert():
+    """*Balak*, the insert on the napkin over the split seam (the
+    script: "The word 'NAPKIN' is still visible").  Kemuel was
+    introduced four scenes earlier, so the word is blank in this scene
+    until the cue's ``introduce`` step: it is at full strength for the
+    whole insert and fades after it, 53 frames in all."""
+    K = _tool("check_names")
+    T = K.load(NAMES / "traces" / "balak-balaam_scene5_names.trace.json.gz")
+    r = Replay(T)
+    res = K.check(T)
+    assert res["names"] == [] and res["heads"] == []
+    nap = next(p for p in T["prop_objects"] if p["name"] == "kemuel_napkin")
+    beat = next(e["frame"] for e in T["events"]
+                if (e.get("params") or {}).get("beat") == "napkin_seam")
+    insert = [f for f in range(beat, beat + 24)]
+    assert all(r.camera(f)["width"] < 2.0 for f in insert[1:])
+    assert all(r.prop_print(nap, f) == 1.0 for f in insert)
+    assert r.prop_print(nap, beat - 2) == 0.0
+    assert res["prints"]["kemuel_napkin"]["shown_frames"] == 53
