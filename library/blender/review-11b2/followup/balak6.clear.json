@@ -1,0 +1,481 @@
+{
+ "blend": "balak6.blend",
+ "step": 12,
+ "frames": [
+  1,
+  1878
+ ],
+ "parties": {
+  "donkey": {
+   "lane": -1.0,
+   "members": [
+    "angel",
+    "donkey",
+    "prop.angel_robe.47",
+    "prop.angel_sash.50",
+    "prop.angel_sleeves.l.48",
+    "prop.angel_sleeves.r.49",
+    "prop.meter.78",
+    "prop.sword.blade.80",
+    "prop.sword.handle.79"
+   ],
+   "shown": [
+    [
+     61,
+     853
+    ]
+   ],
+   "intersecting": [
+    "shape.s1",
+    "shape.s2",
+    "shape.s3",
+    "shape.s4",
+    "shape.s5",
+    "shape.s6"
+   ],
+   "others": {
+    "angel": {
+     "least_gap": 0.5645,
+     "at": [
+      661,
+      "prop.meter.78.base.fill",
+      "angel.chest"
+     ]
+    },
+    "prop.angel_robe.47": {
+     "least_gap": 0.5312,
+     "at": [
+      661,
+      "prop.meter.78.base.stroke.002",
+      "prop.angel_robe.47.hull"
+     ]
+    },
+    "prop.angel_sash.50": {
+     "least_gap": 0.5458,
+     "at": [
+      649,
+      "donkey.quad.proxy",
+      "prop.angel_sash.50.fill.002"
+     ]
+    },
+    "prop.angel_sleeves.l.48": {
+     "least_gap": 0.4207,
+     "at": [
+      661,
+      "prop.meter.78.base.stroke.002",
+      "prop.angel_sleeves.l.48.rope"
+     ]
+    },
+    "prop.angel_sleeves.r.49": {
+     "least_gap": 0.4245,
+     "at": [
+      673,
+      "prop.meter.78.base.fill.001",
+      "prop.angel_sleeves.r.49.rope"
+     ]
+    },
+    "prop.far_wall_1.72": {
+     "least_gap": 1.0378,
+     "at": [
+      721,
+      "donkey.quad.proxy",
+      "prop.far_wall_1.72.fill.001"
+     ]
+    },
+    "prop.far_wall_2.73": {
+     "least_gap": 0.3091,
+     "at": [
+      697,
+      "prop.angel_robe.47.hull",
+      "prop.far_wall_2.73.fill.001"
+     ]
+    },
+    "prop.far_wall_3.74": {
+     "least_gap": 1.0373,
+     "at": [
+      121,
+      "donkey.quad.proxy",
+      "prop.far_wall_3.74.fill.001"
+     ]
+    },
+    "prop.ground.71": {
+     "least_gap": 3.8409,
+     "at": [
+      697,
+      "angel.head.ball",
+      "prop.ground.71.fill"
+     ]
+    },
+    "prop.near_wall_1.75": {
+     "least_gap": 1.0378,
+     "at": [
+      805,
+      "donkey.quad.proxy",
+      "prop.near_wall_1.75.fill.001"
+     ]
+    },
+    "prop.near_wall_2.76": {
+     "least_gap": 0.3388,
+     "at": [
+      697,
+      "angel.lshoe",
+      "prop.near_wall_2.76.fill.001"
+     ]
+    },
+    "prop.near_wall_3.77": {
+     "least_gap": 1.0388,
+     "at": [
+      121,
+      "donkey.quad.proxy",
+      "prop.near_wall_3.77.fill.001"
+     ]
+    },
+    "prop.plain.69": {
+     "least_gap": 3.8409,
+     "at": [
+      697,
+      "angel.head.ball",
+      "prop.plain.69.fill"
+     ]
+    },
+    "prop.sword.blade.80": {
+     "least_gap": 0.482,
+     "at": [
+      661,
+      "prop.meter.78.base.fill",
+      "prop.sword.blade.80.steel"
+     ]
+    },
+    "prop.sword.handle.79": {
+     "least_gap": 0.5603,
+     "at": [
+      661,
+      "donkey.quad.proxy",
+      "prop.sword.handle.79.grip"
+     ]
+    },
+    "prop.vines.70": {
+     "least_gap": 3.9348,
+     "at": [
+      697,
+      "prop.angel_robe.47.hull",
+      "prop.vines.70.fill"
+     ]
+    },
+    "shape.s1": {
+     "least_gap": -0.2971,
+     "at": [
+      697,
+      "angel.head.ball",
+      "shape.s1"
+     ],
+     "world": {
+      "frames": 1,
+      "ranges": [
+       [
+        697,
+        697
+       ]
+      ],
+      "pairs": [
+       "angel.chest x shape.s1",
+       "angel.chest x shape.s1.001",
+       "angel.head.ball x shape.s1",
+       "angel.head.ball x shape.s1.001",
+       "angel.lelbow-lwrist x shape.s1",
+       "angel.lelbow-lwrist x shape.s1.001",
+       "angel.lelbow.ball x shape.s1",
+       "angel.lelbow.ball x shape.s1.001",
+       "angel.lshoulder-lelbow x shape.s1",
+       "angel.lshoulder-lelbow x shape.s1.001",
+       "angel.lshoulder.ball x shape.s1",
+       "angel.lshoulder.ball x shape.s1.001",
+       "angel.lwrist.ball x shape.s1",
+       "angel.lwrist.ball x shape.s1.001",
+       "angel.neck-lshoulder x shape.s1",
+       "angel.neck-lshoulder x shape.s1.001",
+       "angel.neck-rshoulder x shape.s1",
+       "angel.neck-rshoulder x shape.s1.001",
+       "angel.neck.ball x shape.s1",
+       "angel.neck.ball x shape.s1.001",
+       "angel.relbow-rwrist x shape.s1",
+       "angel.relbow-rwrist x shape.s1.001",
+       "angel.relbow.ball x shape.s1",
+       "angel.relbow.ball x shape.s1.001",
+       "angel.rshoulder-relbow x shape.s1",
+       "angel.rshoulder-relbow x shape.s1.001",
+       "angel.rshoulder.ball x shape.s1",
+       "angel.rshoulder.ball x shape.s1.001",
+       "prop.angel_robe.47.hull x shape.s1",
+       "prop.angel_robe.47.hull x shape.s1.001"
+      ]
+     }
+    },
+    "shape.s2": {
+     "least_gap": -0.1651,
+     "at": [
+      697,
+      "angel.head.ball",
+      "shape.s2"
+     ],
+     "world": {
+      "frames": 1,
+      "ranges": [
+       [
+        697,
+        697
+       ]
+      ],
+      "pairs": [
+       "angel.chest x shape.s2",
+       "angel.chest x shape.s2.001",
+       "angel.head.ball x shape.s2",
+       "angel.head.ball x shape.s2.001",
+       "angel.lshoulder-lelbow x shape.s2",
+       "angel.lshoulder-lelbow x shape.s2.001",
+       "angel.lshoulder.ball x shape.s2",
+       "angel.lshoulder.ball x shape.s2.001",
+       "angel.neck-lshoulder x shape.s2",
+       "angel.neck-lshoulder x shape.s2.001",
+       "angel.neck-rshoulder x shape.s2",
+       "angel.neck-rshoulder x shape.s2.001",
+       "angel.neck.ball x shape.s2",
+       "angel.neck.ball x shape.s2.001",
+       "angel.rshoulder-relbow x shape.s2",
+       "angel.rshoulder-relbow x shape.s2.001",
+       "angel.rshoulder.ball x shape.s2",
+       "angel.rshoulder.ball x shape.s2.001",
+       "prop.angel_robe.47.hull x shape.s2",
+       "prop.angel_robe.47.hull x shape.s2.001"
+      ]
+     }
+    },
+    "shape.s3": {
+     "least_gap": -0.1211,
+     "at": [
+      697,
+      "angel.head.ball",
+      "shape.s3"
+     ],
+     "world": {
+      "frames": 1,
+      "ranges": [
+       [
+        697,
+        697
+       ]
+      ],
+      "pairs": [
+       "angel.lshoulder.ball x shape.s3",
+       "angel.lshoulder.ball x shape.s3.001",
+       "angel.neck-lshoulder x shape.s3",
+       "angel.neck-lshoulder x shape.s3.001",
+       "angel.neck-rshoulder x shape.s3",
+       "angel.neck-rshoulder x shape.s3.001",
+       "angel.neck.ball x shape.s3",
+       "angel.neck.ball x shape.s3.001",
+       "angel.rshoulder.ball x shape.s3",
+       "angel.rshoulder.ball x shape.s3.001",
+       "prop.angel_robe.47.hull x shape.s3",
+       "prop.angel_robe.47.hull x shape.s3.001"
+      ]
+     }
+    },
+    "shape.s4": {
+     "least_gap": -0.2891,
+     "at": [
+      697,
+      "angel.head.ball",
+      "shape.s4"
+     ],
+     "world": {
+      "frames": 1,
+      "ranges": [
+       [
+        697,
+        697
+       ]
+      ],
+      "pairs": [
+       "angel.chest x shape.s4",
+       "angel.chest x shape.s4.001",
+       "angel.head.ball x shape.s4",
+       "angel.head.ball x shape.s4.001",
+       "angel.lelbow.ball x shape.s4",
+       "angel.lelbow.ball x shape.s4.001",
+       "angel.lshoulder-lelbow x shape.s4",
+       "angel.lshoulder-lelbow x shape.s4.001",
+       "angel.neck-lshoulder x shape.s4",
+       "angel.neck-lshoulder x shape.s4.001",
+       "angel.neck-rshoulder x shape.s4",
+       "angel.neck-rshoulder x shape.s4.001",
+       "angel.neck.ball x shape.s4",
+       "angel.neck.ball x shape.s4.001",
+       "angel.relbow-rwrist x shape.s4",
+       "angel.relbow-rwrist x shape.s4.001",
+       "angel.relbow.ball x shape.s4",
+       "angel.relbow.ball x shape.s4.001",
+       "angel.rshoulder-relbow x shape.s4",
+       "angel.rshoulder-relbow x shape.s4.001",
+       "prop.angel_robe.47.hull x shape.s4",
+       "prop.angel_robe.47.hull x shape.s4.001"
+      ]
+     }
+    },
+    "shape.s5": {
+     "least_gap": -0.2611,
+     "at": [
+      697,
+      "angel.head.ball",
+      "shape.s5"
+     ],
+     "world": {
+      "frames": 1,
+      "ranges": [
+       [
+        697,
+        697
+       ]
+      ],
+      "pairs": [
+       "angel.chest x shape.s5",
+       "angel.chest x shape.s5.001",
+       "angel.head.ball x shape.s5",
+       "angel.head.ball x shape.s5.001",
+       "angel.lelbow.ball x shape.s5",
+       "angel.lelbow.ball x shape.s5.001",
+       "angel.lshoulder-lelbow x shape.s5",
+       "angel.lshoulder-lelbow x shape.s5.001",
+       "angel.neck-lshoulder x shape.s5",
+       "angel.neck-lshoulder x shape.s5.001",
+       "angel.neck-rshoulder x shape.s5",
+       "angel.neck-rshoulder x shape.s5.001",
+       "angel.neck.ball x shape.s5",
+       "angel.neck.ball x shape.s5.001",
+       "angel.relbow.ball x shape.s5",
+       "angel.relbow.ball x shape.s5.001",
+       "angel.rshoulder-relbow x shape.s5",
+       "angel.rshoulder-relbow x shape.s5.001",
+       "prop.angel_robe.47.hull x shape.s5",
+       "prop.angel_robe.47.hull x shape.s5.001"
+      ]
+     }
+    },
+    "shape.s6": {
+     "least_gap": -0.0491,
+     "at": [
+      697,
+      "angel.head.ball",
+      "shape.s6"
+     ],
+     "world": {
+      "frames": 1,
+      "ranges": [
+       [
+        697,
+        697
+       ]
+      ],
+      "pairs": [
+       "angel.head.ball x shape.s6",
+       "angel.head.ball x shape.s6.001"
+      ]
+     }
+    }
+   },
+   "flat": {
+    "bubble.2": {
+     "least_gap": 0.2504,
+     "at": [
+      541,
+      "donkey.quad.proxy",
+      "bubble.2.border"
+     ]
+    }
+   },
+   "inside": {
+    "angel.chest": {
+     "frames": 12,
+     "ranges": [
+      [
+       721,
+       853
+      ]
+     ]
+    },
+    "angel.lhip-lknee": {
+     "frames": 13,
+     "ranges": [
+      [
+       709,
+       853
+      ]
+     ]
+    },
+    "angel.lknee-lankle": {
+     "frames": 13,
+     "ranges": [
+      [
+       709,
+       853
+      ]
+     ]
+    },
+    "angel.lknee.ball": {
+     "frames": 13,
+     "ranges": [
+      [
+       709,
+       853
+      ]
+     ]
+    },
+    "angel.rhip-rknee": {
+     "frames": 13,
+     "ranges": [
+      [
+       709,
+       853
+      ]
+     ]
+    },
+    "angel.rknee-rankle": {
+     "frames": 13,
+     "ranges": [
+      [
+       709,
+       853
+      ]
+     ]
+    },
+    "angel.rknee.ball": {
+     "frames": 13,
+     "ranges": [
+      [
+       709,
+       853
+      ]
+     ]
+    },
+    "prop.angel_robe.47.hull": {
+     "frames": 13,
+     "ranges": [
+      [
+       709,
+       853
+      ]
+     ]
+    },
+    "prop.sword.handle.79.grip": {
+     "frames": 1,
+     "ranges": [
+      [
+       709,
+       709
+      ]
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "worst": {
+  "donkey": {
+   "joint": 0.0,
+   "trace": 0.00022296676635757962,
+   "control": 8.487701416015625e-05,
+   "between": 0.0,
+   "solve": 3.994956573429998e-06,
+   "socket": 0.0,
+   "trace_socket": 0.00014155786444369767,
+   "sole": 1.922192036699903e-06,
+   "level": 7.152557373046875e-07,
+   "lane": 1.7881393432617188e-07,
+   "scale": 4.550931915758838e-07,
+   "shown": 0,
+   "seek": 0.0,
+   "hidden": 37,
+   "sought": 59,
+   "backward": [],
+   "under": 1.6689300537109375e-06,
+   "under_frames": 0,
+   "floor": 1.306533813583144e-06,
+   "floor_frames": 1766,
+   "fade": 2.4795532183041757e-08,
+   "faded": true,
+   "tail": 1.0767649299969762e-08,
+   "tails": 2,
+   "frames": 1766,
+   "native": 1766,
+   "facing": [
+    "left",
+    "right"
+   ],
+   "k": [
+    1.0336
+   ],
+   "parity": false,
+   "under_at": 293
+  },
+  "balaam": {
+   "rider": 0.00021028518676757812,
+   "rider_lane": 0.0,
+   "locked": 144,
+   "tail": 2.7561186133695512e-08,
+   "tails": 18
+  }
+ },
+ "failed": []
+}

@@ -1,0 +1,35 @@
+{
+ "blend": "abe4.blend",
+ "step": 6,
+ "frames": [
+  1,
+  1706
+ ],
+ "parties": {
+  "shepard": {
+   "lane": -0.85,
+   "members": [
+    "shepard"
+   ],
+   "shown": [
+    [
+     37,
+     1705
+    ]
+   ],
+   "intersecting": [],
+   "others": {
+    "isaac": {
+     "least_gap": 0.4905,
+     "at": [
+      151,
+      "shepard.quad.proxy",
+      "isaac.rhip-rknee"
+     ]
+    }
+   },
+   "flat": {},
+   "inside": {}
+  }
+ }
+}

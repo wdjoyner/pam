@@ -1,0 +1,26 @@
+{
+ "blend": "abe5.blend",
+ "step": 6,
+ "frames": [
+  1,
+  1138
+ ],
+ "parties": {
+  "shepard": {
+   "lane": -0.85,
+   "members": [
+    "shepard"
+   ],
+   "shown": [
+    [
+     37,
+     1135
+    ]
+   ],
+   "intersecting": [],
+   "others": {},
+   "flat": {},
+   "inside": {}
+  }
+ }
+}

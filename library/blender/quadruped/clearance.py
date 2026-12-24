@@ -22,7 +22,9 @@ are pictures in front of the cast, and only their depth order matters.
 Inside a party the same test says what a rigid rider's body passes
 through ("inside"): expected until the rider is posed (Milestone 12).
 
-Nothing in the scene is changed.
+Nothing in the scene is changed.  A mesh is built only when its
+bounding box reaches a party's, so a scene costs about a second a
+frame.
 """
 import gzip
 import json
@@ -31,6 +33,7 @@ from pathlib import Path
 
 import bpy
 import numpy as np
+from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 from . import importer
@@ -76,7 +79,20 @@ def main(argv):
         dg = bpy.context.evaluated_depsgraph_get()
         f = (b - 1) * fps_t / fps
         ci = cam.evaluated_get(dg).matrix_world.inverted()
-        cache = {}
+        cache, boxes = {}, {}
+
+        def box(o):
+            """World bounds of a shown object from its bounding box, or
+            None: cheap, so that only meshes near a party are built."""
+            if o.name not in boxes:
+                b_ = None
+                if shown(o):
+                    e = o.evaluated_get(dg)
+                    P = np.array([e.matrix_world @ Vector(c_)
+                                  for c_ in e.bound_box])
+                    b_ = (P.min(0), P.max(0))
+                boxes[o.name] = b_
+            return boxes[o.name]
 
         def get(o):
             if o.name not in cache:
@@ -111,6 +127,10 @@ def main(argv):
             for o in meshes:
                 own = owner_of(o.name)
                 if own in party:
+                    continue
+                bb = box(o)
+                if bb is None or bb[1][0] < amin[0] or bb[0][0] > amax[0] \
+                        or bb[1][2] < amin[2] or bb[0][2] > amax[2]:
                     continue
                 m = get(o)
                 if not m or m["hi"][0] < amin[0] or m["lo"][0] > amax[0] \
