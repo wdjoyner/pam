@@ -1,0 +1,33 @@
+[
+ {"_comment": "Milestone 11b.2: the exit fixture of the quadruped importer (tests/test_quadruped_importer.py). Both species (sheepdog, donkey), both facings, two scales each; a sitting dog, an authored turn and a trot back (rex), a lying dog (pup), speech and an ear cue, a fade out and in, a meter between a donkey's ears and a rider who mounts, rides and gets off (jenny, ann), a small donkey facing left (jack)."},
+ {"action": "set_background", "color": "#d8e8d0"},
+ {"action": "cast", "characters": {
+   "rex":   {"figure_type": "quadruped", "build": "sheepdog", "scale": 0.42, "facing": "right", "offset": [-6.2, -1.95, 0]},
+   "pup":   {"figure_type": "quadruped", "build": "sheepdog", "scale": 0.27, "facing": "left", "offset": [6.4, -1.95, 0]},
+   "jenny": {"figure_type": "quadruped", "build": "donkey", "scale": 0.285, "facing": "right", "offset": [-2.6, -1.95, 0]},
+   "jack":  {"figure_type": "quadruped", "build": "donkey", "scale": 0.2, "facing": "left", "offset": [3.4, -1.95, 0]},
+   "ann":   {"figure_type": "human", "build": "narrow", "gender": "female", "pose": "standing_side", "scale": {"sx": 0.38, "sy": 0.38, "anchor": "lankle"}, "offset": [-4.1, 0.0, 0], "style": {"head_label": "A"}}}},
+ {"action": "props", "rt": 0.2, "items": {
+   "meter": {"type": "taxi_meter", "state": "stopped", "attached": {"to": "jenny", "socket": "head_top"}}}},
+ {"action": "fade_in", "who": "rex", "rt": 0.2},
+ {"action": "fade_in", "who": "pup", "rt": 0.2},
+ {"action": "fade_in", "who": "jenny", "rt": 0.2},
+ {"action": "fade_in", "who": "jack", "rt": 0.2},
+ {"action": "fade_in", "who": "ann", "rt": 0.2},
+ {"action": "trot_to", "who": "rex", "x": -4.9, "frames": 14},
+ {"action": "face", "who": "rex", "ears": "up", "look": [0.6, -0.4], "frames": 3},
+ {"action": "say", "who": "rex", "text": "I am not a lamb.", "side": "right", "hold": 0.5, "bubble_scale": 0.5},
+ {"action": "morph", "who": "rex", "pose": "dog_sitting", "frames": 6},
+ {"action": "morph", "who": "rex", "pose": "dog_standing", "frames": 6},
+ {"action": "turn", "who": "rex", "pose": "dog_standing_left"},
+ {"action": "trot_to", "who": "rex", "x": -6.4, "frames": 12},
+ {"action": "morph", "who": "pup", "pose": "dog_lying_left", "frames": 6},
+ {"action": "mount", "who": "ann", "on": "jenny", "frames_vault": 6},
+ {"action": "say", "who": "jenny", "text": "Buckle up.", "side": "right", "hold": 0.4, "bubble_offset": [0.0, 0.55], "bubble_scale": 0.5},
+ {"action": "ride_to", "who": "ann", "x": 0.4, "frames_ride": 24},
+ {"action": "fade_out", "who": "jack", "rt": 0.3},
+ {"action": "dismount", "who": "ann", "frames_vault": 6},
+ {"action": "fade_in", "who": "jack", "rt": 0.3},
+ {"action": "turn", "who": "jack", "pose": "dog_standing"},
+ {"action": "wait", "t": 0.3}
+]
