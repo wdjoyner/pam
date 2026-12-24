@@ -41,6 +41,11 @@ def key(rig, m, points, k, frame):
     if rig["asset"] != m["asset"] or not math.isfinite(k) or k <= 0:
         raise ValueError("asset or scale mismatch")
     sign = 1 if points["fl_toe"][0] > points["fl_paw"][0] else -1
+    if "support_drop" in rig:
+        for leg in ("fl", "fr", "rl", "rr"):
+            drop = points[leg+"_paw"][2] - points[leg+"_sole"][2]
+            if abs(drop-rig["support_drop"]) > 1e-6:
+                raise ValueError("solve and proxy must use the same support_drop")
     world = {}
     for b in m["bones"]:
         a, end = points[b["start"]], points[b["end"]]
@@ -99,32 +104,49 @@ def material(name, color):
     return mat
 
 
-def proxy(rig, m):
+def proxy(rig, m, support_drop=0):
     """One skinned mesh. First four vertices of each sole form its footprint."""
+    if not math.isfinite(support_drop) or support_drop < 0:
+        raise ValueError("invalid support_drop")
+    rig["support_drop"] = float(support_drop)
+    seat_start = None
     verts, faces, rows, slots = [], [], [], []
     palette = dict(m["materials"], axial="#257e88", joint="#e69647",
-                   support="#24374b", marker="#ba5346")
+                   support="#24374b", marker="#ba5346", saddle="#a66a36")
     ids = list(palette)
     soles = {}
     for b in m["bones"]:
         if not b["deform"]:
             continue
         name = b["id"]
+        if name in m["contacts"] or (name == "seat" and not m["seat"]):
+            continue
         matrix = rig.data.bones[name].matrix_local
         length = b["length"]
         start = len(verts)
         first = len(faces)
-        if name in m["contacts"]:
-            c = m["contacts"][name]
-            soles[name] = start
-            w, l = c["half_width"], c["half_length"]
-            for z in (0, .083 if c["surface"]=="hoof" else .048):
-                for x,y in ((-w,-l),(w,-l),(w,l),(-w,l)):
-                    verts.append(matrix @ Vector((x, y, z)))
+        if name == "seat" or name.endswith("_sole"):
+            if name == "seat":
+                seat_start = start + 4
+                seat = m["seat"]
+                w, l = seat["width"]/2, seat["length"]/2
+                center = Vector(m["rest"]["socket.saddle"])
+                for z in (-seat["thickness"], 0):
+                    for x,y in ((-l,-w),(l,-w),(l,w),(-l,w)):
+                        verts.append(center + Vector((x,y,z)))
+                color = "saddle"
+            else:
+                paw = name[:2] + "_paw"
+                c = m["contacts"][paw]
+                soles[paw] = start
+                w, l = c["half_width"], c["half_length"]
+                for z in (0, .083 if c["surface"]=="hoof" else .048):
+                    for x,y in ((-w,-l),(w,-l),(w,l),(-w,l)):
+                        verts.append(matrix @ Vector((x, y, z)))
+                color = "support"
             for face in ((3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),
                          (2,3,7,6),(3,0,4,7)):
                 faces.append(tuple(start+i for i in face))
-            color = "support"
         else:
             trunk = name in ("pelvis","spine","chest")
             radius = .135 if trunk else .045
@@ -141,7 +163,7 @@ def proxy(rig, m):
             # Closed tapered rings, local Y along the bone.
             for i, (t, r) in enumerate(((0,.65),(.22,1),(.77,.92),(1,.53))):
                 if name.endswith("heel"):
-                    t *= .80  # terminate inside the pad, clear of its sole
+                    t *= .88  # terminate inside the pad, clear of its sole
                 for j in range(12):
                     angle = j * math.pi/6
                     v = Vector((math.cos(angle)*r*radius, t*length,
@@ -187,5 +209,7 @@ def proxy(rig, m):
     obj = bpy.data.objects.new(mesh.name, mesh)
     rig.users_collection[0].objects.link(obj)
     obj["sole_indices"] = soles
+    if seat_start is not None:
+        obj["seat_top"] = seat_start
     bind(rig, obj, rows)
     return obj

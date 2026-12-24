@@ -38,15 +38,16 @@ per character. Existing imports, traces, timings and rigid builds are unchanged.
 from library.blender.quadruped import contract as c, rig
 m = c.load(asset)  # shepard or donkey
 arm = rig.create(m, character, collection)
-skin = rig.proxy(arm, m)
+drop = 0.12  # film floor. Use zero on the study plane.
+skin = rig.proxy(arm, m, support_drop=drop)
 # For each output frame, using the importer’s own sample clock
-points = c.solve(m["build"], joints, facing, k, face, radius, depth)
+points = c.solve(m["build"], joints, facing, k, face, radius, depth, support_drop=drop)
 rig.key(arm, m, points, k, blender_frame)
 # Once after all keys
 rig.finish(arm)
 ```
 
-* The shared topology has 45 bones. Bone parent indices refer to the
+* The shared topology has 50 bones (version 2). Bone parent indices refer to the
   ordered bones array, with -1 at the root. Each axes array contains
   local X, Y and Z expressed in world coordinates. Local Y follows the
   segment. Local X points toward the camera for a right-facing planar
@@ -71,7 +72,7 @@ rig.finish(arm)
 * The heel lies 32% (dog) or 44% (donkey) up the lower limb, displaced
   toward the rear in the shin frame. Rear offset is 0.085 or 0.055
   times k and front offset is 0.03 times k. Pads and hooves stay level.
-  Their origin is the center of the bottom face. Leg bend preferences
+  Each *_sole bone starts at the bottom center. Leg bend preferences
   come from dog.json. Flexion limits in degrees are proposed bounds
   for solved locomotion, measured from straight. Authored poses can
   stretch. The solver deliberately does not clamp them.
@@ -128,3 +129,48 @@ Retain the plan's tolerances. A measured sole-to-target error does
 not establish a stationary foot during today's sliding trot. Full
 imported scene parity, occlusion, moving contact intervals, and
 rider collisions remain to be checked after the adapter lands.
+
+## Revision after independent review
+
+The donkey now has a flat saddle proxy. Its top is 0.40 k along X and
+0.28 k across Y, centered at the unchanged saddle socket. The rigid test
+block is still the rider. The seat has its own deform bone on both rigs
+to keep the topology identical. Only the donkey gets a seat mesh.
+The four other new bones control individual soles. The original paw
+bones and paw sockets remain on the recorded targets.
+
+Pass the same nonnegative **world-unit** support_drop to proxy and
+solve. The default is zero. For the film floor pass LIMB_R * 0.6,
+currently 0.12, once regardless of k. The bottom of each pad or hoof
+is that distance below its own target, including in flight. The heel
+segment reaches the sole. No other target moves. To repeat the film
+floor test run the following in the Blender Python environment.
+
+```sh
+python -m library.blender.quadruped.study /tmp/film.blend 0.12
+```
+
+The reopened study checks every seat corner and every bottom corner
+of each foot in both configurations. At 0.12 drop all maximum errors
+were below 0.000002 and shuffled seek error was zero. The table above
+uses zero drop. If a build edit invalidates a manifest (including
+a palette change), inspect library/builds/quadrupeds.json and run
+`python library/blender/quadruped/contract.py` with Manim, then review
+both regenerated files and run the tests.
+
+### Importer decisions and remaining checks
+
+David approved a starting lane of -0.85 for Shepard and -1.0 for the
+donkey. Keep Balaam rigid on the saddle until Milestone 12. The 11a
+depth studies used Shepard in both cases (-0.85 in Abraham 3 and
+-1.0 in Abraham 6). Recheck Abraham 6 and measure donkey clearance
+with the rider and his props before treating those lanes as final.
+
+* Claude's zero-drop samples found floor intrusion in seated or lying
+  limb volumes up to 0.058 for Shepard and 0.041 for the donkey.
+  Check those poses at the actual film drop and fit the final skins.
+* The symmetric estimate above would require about 8–11 strides per
+  second for Shepard's dashes. In 11d test longer bounds and preserve
+  the authored leap. No cadence or sliding exception is approved here.
+* Facing left uses a half-turn in 3D rather than a planar mirror.
+  Check any one-sided markings and the near/far leg convention at turns.

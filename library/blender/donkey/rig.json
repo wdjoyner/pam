@@ -1,5 +1,10 @@
 {
-  "version": 1,
+  "version": 2,
+  "seat": {
+    "width": 0.28,
+    "length": 0.4,
+    "thickness": 0.075
+  },
   "stride_at_20_deg": 1.027518679681,
   "asset": "donkey",
   "build": "donkey",
@@ -101,7 +106,17 @@
       -0.115,
       0.166597729287
     ],
+    "fl_sole": [
+      0.4,
+      -0.115,
+      0.0
+    ],
     "fl_toe": [
+      0.5,
+      -0.115,
+      0.0
+    ],
+    "fl_paw_end": [
       0.5,
       -0.115,
       0.0
@@ -111,7 +126,17 @@
       0.115,
       0.166597729287
     ],
+    "fr_sole": [
+      0.4,
+      0.115,
+      0.0
+    ],
     "fr_toe": [
+      0.5,
+      0.115,
+      0.0
+    ],
+    "fr_paw_end": [
       0.5,
       0.115,
       0.0
@@ -121,7 +146,17 @@
       -0.115,
       0.16207082964
     ],
+    "rl_sole": [
+      -0.45,
+      -0.115,
+      0.0
+    ],
     "rl_toe": [
+      -0.35,
+      -0.115,
+      0.0
+    ],
+    "rl_paw_end": [
       -0.35,
       -0.115,
       0.0
@@ -131,7 +166,17 @@
       0.115,
       0.16207082964
     ],
+    "rr_sole": [
+      -0.45,
+      0.115,
+      0.0
+    ],
     "rr_toe": [
+      -0.35,
+      0.115,
+      0.0
+    ],
+    "rr_paw_end": [
       -0.35,
       0.115,
       0.0
@@ -717,7 +762,7 @@
       "id": "fl_heel",
       "parent": 13,
       "start": "fl_heel",
-      "end": "fl_paw",
+      "end": "fl_sole",
       "axes": [
         [
           0.0,
@@ -742,6 +787,31 @@
       "id": "fl_paw",
       "parent": 14,
       "start": "fl_paw",
+      "end": "fl_paw_end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "length": 0.1,
+      "deform": true
+    },
+    {
+      "id": "fl_sole",
+      "parent": 14,
+      "start": "fl_sole",
       "end": "fl_toe",
       "axes": [
         [
@@ -790,7 +860,7 @@
     },
     {
       "id": "fr_knee",
-      "parent": 16,
+      "parent": 17,
       "start": "fr_knee",
       "end": "fr_heel",
       "axes": [
@@ -815,9 +885,9 @@
     },
     {
       "id": "fr_heel",
-      "parent": 17,
+      "parent": 18,
       "start": "fr_heel",
-      "end": "fr_paw",
+      "end": "fr_sole",
       "axes": [
         [
           0.0,
@@ -840,8 +910,33 @@
     },
     {
       "id": "fr_paw",
-      "parent": 18,
+      "parent": 19,
       "start": "fr_paw",
+      "end": "fr_paw_end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "length": 0.1,
+      "deform": true
+    },
+    {
+      "id": "fr_sole",
+      "parent": 19,
+      "start": "fr_sole",
       "end": "fr_toe",
       "axes": [
         [
@@ -890,7 +985,7 @@
     },
     {
       "id": "rl_knee",
-      "parent": 20,
+      "parent": 22,
       "start": "rl_knee",
       "end": "rl_heel",
       "axes": [
@@ -915,9 +1010,9 @@
     },
     {
       "id": "rl_heel",
-      "parent": 21,
+      "parent": 23,
       "start": "rl_heel",
-      "end": "rl_paw",
+      "end": "rl_sole",
       "axes": [
         [
           0.0,
@@ -940,8 +1035,33 @@
     },
     {
       "id": "rl_paw",
-      "parent": 22,
+      "parent": 24,
       "start": "rl_paw",
+      "end": "rl_paw_end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "length": 0.1,
+      "deform": true
+    },
+    {
+      "id": "rl_sole",
+      "parent": 24,
+      "start": "rl_sole",
       "end": "rl_toe",
       "axes": [
         [
@@ -990,7 +1110,7 @@
     },
     {
       "id": "rr_knee",
-      "parent": 24,
+      "parent": 27,
       "start": "rr_knee",
       "end": "rr_heel",
       "axes": [
@@ -1015,9 +1135,9 @@
     },
     {
       "id": "rr_heel",
-      "parent": 25,
+      "parent": 28,
       "start": "rr_heel",
-      "end": "rr_paw",
+      "end": "rr_sole",
       "axes": [
         [
           0.0,
@@ -1040,8 +1160,33 @@
     },
     {
       "id": "rr_paw",
-      "parent": 26,
+      "parent": 29,
       "start": "rr_paw",
+      "end": "rr_paw_end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "length": 0.1,
+      "deform": true
+    },
+    {
+      "id": "rr_sole",
+      "parent": 29,
+      "start": "rr_sole",
       "end": "rr_toe",
       "axes": [
         [
@@ -1061,6 +1206,31 @@
         ]
       ],
       "length": 0.1,
+      "deform": true
+    },
+    {
+      "id": "seat",
+      "parent": 1,
+      "start": "socket.saddle",
+      "end": "socket.saddle.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
       "deform": true
     },
     {
@@ -1365,7 +1535,7 @@
     },
     {
       "id": "socket.paw_fr",
-      "parent": 19,
+      "parent": 20,
       "start": "socket.paw_fr",
       "end": "socket.paw_fr.end",
       "axes": [
@@ -1390,7 +1560,7 @@
     },
     {
       "id": "socket.paw_rl",
-      "parent": 23,
+      "parent": 25,
       "start": "socket.paw_rl",
       "end": "socket.paw_rl.end",
       "axes": [
@@ -1415,7 +1585,7 @@
     },
     {
       "id": "socket.paw_rr",
-      "parent": 27,
+      "parent": 30,
       "start": "socket.paw_rr",
       "end": "socket.paw_rr.end",
       "axes": [
@@ -1515,14 +1685,22 @@
     "ear_near_base",
     "ear_near_tip",
     "fl_heel",
+    "fl_paw_end",
+    "fl_sole",
     "fl_toe",
     "fr_heel",
+    "fr_paw_end",
+    "fr_sole",
     "fr_toe",
     "jaw",
     "nose",
     "rl_heel",
+    "rl_paw_end",
+    "rl_sole",
     "rl_toe",
     "rr_heel",
+    "rr_paw_end",
+    "rr_sole",
     "rr_toe",
     "socket.back",
     "socket.back.end",

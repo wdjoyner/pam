@@ -88,10 +88,11 @@ def test_bad_weights():
             validate_weights(w, 1, {"x","y"})
 
 
-def test_reopen(tmp_path):
+@pytest.mark.parametrize("drop", [0, .12])
+def test_reopen(tmp_path, drop):
     pytest.importorskip("bpy")
     subprocess.run([sys.executable, "-m", "library.blender.quadruped.study",
-                    str(tmp_path/"check.blend")], cwd=c.LIB.parent, check=True)
+                    str(tmp_path/"check.blend"), str(drop)], cwd=c.LIB.parent, check=True)
 
 
 @pytest.mark.parametrize("asset", c.BUILDS)
@@ -114,3 +115,28 @@ def test_reach_envelope(asset):
             if b["id"][:2] in c.LEGS:
                 length = np.linalg.norm(p[b["start"]]-p[b["end"]])
                 assert abs(length/b["length"]-1) < .005
+
+def test_build_change_explains_recovery(monkeypatch):
+    m = c.load("donkey")
+    original = c.sh.build
+
+    def recolored(name):
+        build = original(name)
+        return dict(build, colors={**build["colors"], "coat": "#8a8f99"})
+
+    monkeypatch.setattr(c.sh, "build", recolored)
+    with pytest.raises(ValueError, match=r"donkey/rig.json.*materials.*quadrupeds.json.*python .*contract.py"):
+        c.validate(m)
+
+
+def test_drop_preserves_all_traced_targets():
+    m = c.load("shepard")
+    j = {n: np.array(m["rest"][n])[[0,2]] for n in m["traced"]}
+    for drop in (-.01, float("nan"), float("inf")):
+        with pytest.raises(ValueError, match="support_drop"):
+            c.solve("sheepdog", j, "left", .65, support_drop=drop)
+    a = c.solve("sheepdog", j, "right", 1)
+    b = c.solve("sheepdog", j, "right", 1, support_drop=.12)
+    for n in a:
+        delta = -.12 if n.endswith(("_sole","_toe")) else 0
+        np.testing.assert_allclose(b[n]-a[n], [0,0,delta])

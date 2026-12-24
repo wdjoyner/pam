@@ -31,8 +31,10 @@ def axes(a, b, sign=1):
     return np.array([np.cross(y, z), y, z])
 
 
-def solve(build, joints, facing, k, face=None, radius=None, depth=0):
+def solve(build, joints, facing, k, face=None, radius=None, depth=0, support_drop=0):
     """PAM world XY in, Blender world XYZ out. k includes depth scaling."""
+    if not math.isfinite(support_drop) or support_drop < 0:
+        raise ValueError("support_drop must be finite and nonnegative")
     if facing not in ("left", "right") or not math.isfinite(k) or k <= 0:
         raise ValueError("bad facing or scale")
     if not set(DOG["joints"]) <= joints.keys():
@@ -58,14 +60,17 @@ def solve(build, joints, facing, k, face=None, radius=None, depth=0):
         hip, knee, paw = DOG["chains"][leg + "_paw"]["joints"]
         for n in (hip, knee, paw):
             put(n, j[n], lane)
-        # Keep the support plane at the trace paw. A longer pastern on
+        # Preserve the trace paw above the independent sole. A longer pastern on
         # the donkey, a more pronounced rear hock on the dog.
         bend = .03 if leg[0] == "f" else (.055 if hoof else .085)
         shin = j[knee] - j[paw]
         normal = unit(np.array([-shin[1], shin[0]]))
         put(leg + "_heel", j[paw] + (.44 if hoof else .32) * shin
             + sign * bend * k * normal, lane)
-        put(leg + "_toe", j[paw] + [sign * .10 * k, 0], lane)
+        sole = j[paw] - [0, support_drop]
+        put(leg + "_sole", sole, lane)
+        put(leg + "_toe", sole + [sign * .10 * k, 0], lane)
+        put(leg + "_paw_end", j[paw] + [sign * .10 * k, 0], lane)
     for i in range(4):
         put(f"tail_{i}", part[f"tail_{i}"])
     for side, lane in (("near", -.16), ("far", .16)):
@@ -109,10 +114,12 @@ def topology():
     yield "tail_target", "tail", "tail.end", "pelvis"
     for leg in LEGS:
         parent = "chest" if leg.startswith("f") else "pelvis"
-        for a, b in zip(("hip", "knee", "heel", "paw"), ("knee", "heel", "paw", "toe")):
+        for a, b in zip(("hip", "knee", "heel", "paw"), ("knee", "heel", "sole", "paw_end")):
             name = leg + "_" + a
             yield name, name, leg + "_" + b, parent
             parent = name
+        yield leg + "_sole", leg + "_sole", leg + "_toe", leg + "_heel"
+    yield "seat", "socket.saddle", "socket.saddle.end", "spine"
     for name, rule in SOCKETS.items():
         parent = {"neck": "neck", "spine_front": "chest", "spine_mid": "spine",
                   "spine_rear": "pelvis", "tail": "tail_target", "head": "head"}
@@ -144,7 +151,8 @@ def manifest(asset, standing):
                              flexion_deg=[0, 2 if leg[0]=="f" else 135],
                              reach=float(length))
     reach = min(c["reach"] for c in contacts.values())
-    return canonical(dict(version=1, stride_at_20_deg=4*reach*math.sin(math.radians(20)), asset=asset, build=build, facing="right", k=1,
+    seat = dict(width=.28, length=.40, thickness=.075) if B.get("hooves") else None
+    return canonical(dict(version=2, seat=seat, stride_at_20_deg=4*reach*math.sin(math.radians(20)), asset=asset, build=build, facing="right", k=1,
                 rest={n:v.tolist() for n,v in p.items()}, bones=bones,
                 traced={n:n for n in DOG["joints"]},
                 inferred=sorted(set(p)-set(DOG["joints"])),
@@ -172,7 +180,11 @@ def validate(m):
     base = json.loads((HERE/"standing.json").read_text(), object_pairs_hook=unique)
     expected = manifest(m["asset"], base)
     if m != expected:
-        raise ValueError("noncanonical manifest")
+        changed = sorted(k for k in expected.keys() | m.keys() if expected.get(k) != m.get(k))
+        raise ValueError(
+            f"library/blender/{m['asset']}/rig.json differs in {changed}. "
+            "Check library/builds/quadrupeds.json and the rig sources. "
+            "Regenerate with Manim Python: python library/blender/quadruped/contract.py")
     return m
 
 
