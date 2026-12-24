@@ -17,8 +17,14 @@
    "hidden": 37,
    "sought": 59,
    "backward": [],
-   "under": 1.6000016927719116,
-   "under_frames": 1766,
+   "under": 1.6689300537109375e-06,
+   "under_frames": 0,
+   "floor": 1.306533813583144e-06,
+   "floor_frames": 1766,
+   "fade": 2.4795532183041757e-08,
+   "faded": true,
+   "tail": 1.0767649299969762e-08,
+   "tails": 2,
    "frames": 1766,
    "native": 1766,
    "facing": [
@@ -34,7 +40,9 @@
   "balaam": {
    "rider": 0.00021028518676757812,
    "rider_lane": 0.0,
-   "locked": 144
+   "locked": 144,
+   "tail": 2.7561186133695512e-08,
+   "tails": 18
   }
  },
  "failed": []

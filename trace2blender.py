@@ -101,9 +101,13 @@ Options:
                        donkey -1.0), soles on the floor, with whatever
                        the animal carries; a rider (a root_lock onto
                        the animal) and what the rider wears and holds
-                       move into the lane for the ride.  The rigid
-                       animal is hidden.  Without the option nothing
-                       changes.
+                       move into the lane for the ride.  The rig fades
+                       as the animal does; the tails of its and its
+                       rider's speech bubbles are aimed at them in the
+                       lane (the boxes stay); the soles meet the floor
+                       where the animal is authored up to 0.06 off it.
+                       The rigid animal is hidden.  Without the option
+                       nothing changes.
     --quadruped-lanes name=dy,...
                        another lane for an animal (Blender y; negative
                        is nearer the camera).  With --parity the lanes
@@ -7395,10 +7399,23 @@ def build_quadrupeds(bpy, sc, T, rates, opt):
                  if o.type in ("MESH", "CURVE", "FONT")]
              for n, _ in names}
     vis = {n: animal_visibility(T, n, R) for n, _ in names}
+    sched = floor_schedule(T) or [(0.0, ground_level(T))]
+
+    def floor_at(t):
+        g = sched[0][1]
+        for ts, gs in sched[1:]:
+            if ts <= t + 1e-6:
+                g = gs
+        return None if g is None else g - LIMB_R * 0.6
+
+    def fade(objs, tag):
+        return fade_objects(bpy, objs, (T.get("opacity") or {})[tag[:-5]],
+                            opt.fps, tag, rates)
+
     return importer.add_quadrupeds(
         bpy, sc, T, opt, names,
         lambda name, frames: sample_character(name, T, rates, opt, frames),
-        key_visibility, roots, rigid, vis)
+        key_visibility, roots, rigid, vis, fade, floor_at)
 
 
 def note_tilt(stats, opt, T):

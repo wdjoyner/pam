@@ -19,8 +19,14 @@
    "backward": [],
    "under": 2.1457672119140625e-06,
    "under_frames": 0,
-   "frames": 472,
-   "native": 236,
+   "floor": 2.0217895508878314e-06,
+   "floor_frames": 504,
+   "fade": 2.4795532183041757e-08,
+   "faded": true,
+   "tail": 1.3828277412031298e-09,
+   "tails": 1,
+   "frames": 504,
+   "native": 252,
    "facing": [
     "left",
     "right"
@@ -54,8 +60,14 @@
    "backward": [],
    "under": 1.430511474609375e-06,
    "under_frames": 0,
-   "frames": 460,
-   "native": 230,
+   "floor": 5.912780762784564e-07,
+   "floor_frames": 492,
+   "fade": 2.4795532183041757e-08,
+   "faded": true,
+   "tail": 0.0,
+   "tails": 0,
+   "frames": 492,
+   "native": 246,
    "facing": [
     "left"
    ],
@@ -70,17 +82,17 @@
    "under_at": 273
   },
   "jenny": {
-   "joint": 0.00020156097412105112,
+   "joint": 0.00020157089233396874,
    "trace": 0.0,
-   "control": 9.5367431640625e-07,
+   "control": 4.1387975215911865e-05,
    "between": 9.5367431640625e-07,
-   "solve": 0.00020146427039505118,
-   "socket": 7.172439505287453e-05,
+   "solve": 0.0002014642748036662,
+   "socket": 7.210540771485086e-05,
    "trace_socket": 0.0,
-   "sole": 5.333283593706274e-07,
-   "level": 4.76837158203125e-07,
-   "lane": 3.049673225063998e-08,
-   "scale": 4.1724918564689517e-07,
+   "sole": 7.152945413593644e-07,
+   "level": 7.152557373046875e-07,
+   "lane": 3.049672159249894e-08,
+   "scale": 4.262596631221527e-07,
    "shown": 0,
    "seek": 0.0,
    "hidden": 26,
@@ -88,8 +100,14 @@
    "backward": [],
    "under": 9.5367431640625e-07,
    "under_frames": 0,
-   "frames": 448,
-   "native": 224,
+   "floor": 8.296966553800189e-07,
+   "floor_frames": 480,
+   "fade": 2.4795532183041757e-08,
+   "faded": true,
+   "tail": 9.584426863273876e-09,
+   "tails": 1,
+   "frames": 480,
+   "native": 240,
    "facing": [
     "right"
    ],
@@ -97,7 +115,7 @@
     1.0336
    ],
    "parity": true,
-   "under_at": 381,
+   "under_at": 425,
    "between_at": [
     28,
     "rl_paw"
@@ -118,12 +136,18 @@
    "shown": 0,
    "seek": 0.0,
    "hidden": 52,
-   "sought": 51,
+   "sought": 53,
    "backward": [],
    "under": 7.152557373046875e-07,
    "under_frames": 0,
-   "frames": 422,
-   "native": 211,
+   "floor": 5.912780762784564e-07,
+   "floor_frames": 454,
+   "fade": 2.4795532183041757e-08,
+   "faded": true,
+   "tail": 0.0,
+   "tails": 0,
+   "frames": 454,
+   "native": 227,
    "facing": [
     "left",
     "right"
@@ -139,9 +163,11 @@
    ]
   },
   "ann": {
-   "rider": 0.0001430511474609375,
+   "rider": 0.00014328956604003906,
    "rider_lane": 0.0,
-   "locked": 93
+   "locked": 125,
+   "tail": 1.2350082401191287e-08,
+   "tails": 1
   }
  },
  "failed": []

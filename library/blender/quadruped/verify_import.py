@@ -33,10 +33,20 @@ shown     visibility against the traced opacity (a count of frames
 rider     a rider's locked joint against the saddle socket plus the
           traced offset, while the lock holds, and its depth
 seek      frames visited again out of order against the first visit
-under     how far the lowest point of the proxy is under the film floor
-          (the object "Floor"), and on how many frames it is more than
-          0.005 under (reported, not a limit: a lying or sitting
-          animal's limb volumes, to be fitted with the final skins)
+floor     the lowest any sole comes, over the frames on which the
+          builder's floor (the object "Floor", read on each frame: it
+          is keyed) is within 0.3 of the soles, against that floor
+under     how far the lowest point of the proxy is under that floor on
+          those frames, and on how many it is more than 0.005 under
+          (reported, not a limit: a lying or sitting animal's limb
+          volumes, to be fitted with the final skins)
+fade      the proxy's fade factor against the traced opacity, on the
+          trace's frames on which it is shown (1 for an animal that
+          never fades)
+tail      for each speech bubble of an animal or its rider, on its
+          first frame: how far the tail's tip was moved in the panel
+          against the speaker's depth times the camera's tilt (what
+          the lane moves the speaker on the screen)
 backward  the frames on which the toes point one way and the chest is
           on the other side of the rump (reported, not a limit: inside
           an authored turn the trace's facing changes on one frame while
@@ -45,8 +55,10 @@ backward  the frames on which the toes point one way and the chest is
 A rig is measured only on frames where it is shown: Blender does not
 evaluate a hidden object.  "hidden" counts the frames skipped.
 
-Prints the worst of each as JSON and exits 1 when a limit of LIMITS is
-passed.
+Prints the worst of each as JSON and exits 1 when a limit is passed.
+There are two sets of limits, chosen by how the scene was built
+(LIMITS["parity"], LIMITS["default"]); see PARITY and DEFAULT below
+and "Tolerances" in library/blender/quadruped/README.md.
 """
 import gzip
 import json
@@ -61,9 +73,21 @@ from mathutils import Vector
 from trace_replay import Replay
 from . import contract as c, importer
 
-LIMITS = dict(joint=0.002, control=0.02, between=0.02, solve=0.002, socket=0.002,
-              sole=0.005, level=0.005, lane=1e-4, scale=1e-4, shown=0,
-              rider=0.005, rider_lane=1e-4, seek=0.0)
+# Limits both kinds of build are held to.
+COMMON = dict(solve=0.002, sole=0.005, level=0.005, floor=0.005, lane=1e-4,
+              scale=1e-4, shown=0, fade=0.002, tail=0.002, rider=0.005,
+              rider_lane=1e-4, seek=0.0)
+# A --parity build is the trace: joints, sockets and the rigid control
+# all within the 11g joint limit.
+PARITY = dict(COMMON, joint=0.002, socket=0.002, control=0.002,
+              between=0.002)
+# A default build is the film: Blender re-fits walking feet (spline
+# locomotion, foot locking) and keys the rigid animal to a fit
+# tolerance, so the rig is held to the rigid control it replaces, not
+# to the trace.  "trace" and "trace_socket" are reported, not limited.
+DEFAULT = dict(COMMON, control=0.02, between=0.02)
+LIMITS = dict(parity=PARITY, default=DEFAULT)
+FLOOR_NEAR = 0.3         # a floor farther than this is another level
 
 
 def load_trace(path):
@@ -98,8 +122,18 @@ def verify(blend, trace, step=1, seed=11):
     rides = importer.riders(T, names)
     frames = [b for b in range(1, sc.frame_end + 1)
               if (b - 1) % step == 0 or (b - 1) % per == 0]
-    floor = sc.objects.get("Floor")
-    floor = floor.matrix_world.translation.z if floor else None
+    floor0 = sc.objects.get("Floor")
+    cam0 = sc.camera
+    bubbles = {}
+    for bb in T.get("bubbles") or []:
+        t0 = next((t for t, on in bb.get("visibility") or [] if on), None)
+        if t0 is not None and len(bb.get("tail") or []) == 3 \
+                and bb.get("owner") in T["cast"]:
+            bubbles.setdefault(int(round(1 + t0 * fps)), []).append(bb)
+    for b in bubbles:
+        if b not in frames and 1 <= b <= sc.frame_end:
+            frames.append(b)
+    frames.sort()
     again = random.Random(seed).sample(frames, min(60, len(frames)))
     out = {}
     first = {}
@@ -108,14 +142,36 @@ def verify(blend, trace, step=1, seed=11):
                          socket=0., trace_socket=0., sole=0.,
                          level=0., lane=0., scale=0., shown=0, seek=0.,
                          hidden=0, sought=0, backward=[],
-                         under=0., under_frames=0,
+                         under=0., under_frames=0, floor=0.,
+                         floor_frames=0, fade=0., faded=False, tail=0.,
+                         tails=0,
                          frames=0, native=0, facing=set(), k=set())
     for who in {r["who"] for r in rides}:
-        out[who] = dict(rider=0., rider_lane=0., locked=0)
+        out[who] = dict(rider=0., rider_lane=0., locked=0, tail=0.,
+                        tails=0)
+    lowest = {}
     for visit, b in enumerate(frames + again):
         sc.frame_set(b)
         dg = bpy.context.evaluated_depsgraph_get()
         f, native = (b - 1) // per, (b - 1) % per == 0
+        floor = floor0.evaluated_get(dg).matrix_world.translation.z \
+            if floor0 else None
+        if visit < len(frames):
+            up = cam0.evaluated_get(dg).matrix_world.col[1].xyz
+            for bb in bubbles.get(b, ()):
+                who = bb["owner"]
+                tail = sc.objects.get(f"bubble.{bb['id']}.tail")
+                root = sc.objects.get(f"bubble.{bb['id']}")
+                if who not in out or tail is None or root is None:
+                    continue
+                i = importer.tail_tip(bb["tail"])
+                moved = (tail.data.vertices[i].co.z - bb["tail"][i][1]) \
+                    * root.evaluated_get(dg).matrix_world.to_scale().z
+                depth = sc.objects[who].evaluated_get(
+                    dg).matrix_world.translation.y
+                out[who]["tail"] = max(out[who]["tail"],
+                                       abs(moved - depth * up.y))
+                out[who]["tails"] += 1
         for name, arm0 in arms.items():
             w = out[name]
             m = c.load(arm0["asset"])
@@ -188,7 +244,19 @@ def verify(blend, trace, step=1, seed=11):
                 w["sole"] = max(w["sole"], (center - target).length)
                 w["level"] = max(w["level"],
                                  max(abs(v.z - target.z) for v in vs))
-            if floor is not None:
+            if native:
+                want = R.figure_opacity(name, f)
+                node = None
+                for slot in skin.material_slots:
+                    nt = slot.material.node_tree if slot.material else None
+                    node = nt.nodes.get("fade") if nt else None
+                    have = node.inputs[0].default_value if node else 1.0
+                    w["fade"] = max(w["fade"], abs(have - want))
+                    w["faded"] = w["faded"] or node is not None
+            soles = [got[paw].z - drop for paw in skin["sole_indices"]]
+            if floor is not None and abs(min(soles) - floor) < FLOOR_NEAR:
+                w["floor_frames"] += 1
+                lowest[name] = min(lowest.get(name, 9.0), min(soles) - floor)
                 me = skin.to_mesh()
                 co = np.empty(len(me.vertices) * 3)
                 me.vertices.foreach_get("co", co)
@@ -230,7 +298,11 @@ def verify(blend, trace, step=1, seed=11):
         for key in ("facing", "k"):
             if key in w:
                 w[key] = sorted(w[key])
-        for key, lim in LIMITS.items():
+        if name in lowest:
+            w["floor"] = abs(lowest[name])
+        mode = "parity" if any(a.get("pam_parity") for a in arms.values()) \
+            else "default"
+        for key, lim in LIMITS[mode].items():
             if key in w and w[key] > lim:
                 bad.append(f"{name}.{key} = {w[key]:.6g} > {lim}")
     return out, bad

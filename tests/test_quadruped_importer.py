@@ -30,6 +30,7 @@ In Blender (bpy, a blender program on PATH, or BLENDER):
     hidden, or kept with --quadruped-control.
 """
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -133,11 +134,107 @@ def test_a_riders_lane():
     assert importer.lane_at(keys, 400) == -1.0
     assert importer.lane_at(keys, 679) == pytest.approx(-0.5)
     assert importer.lane_at(keys, 900) == -1.0
-    # a remount before the ramp out has ended starts from the release
-    keys = importer.lane_keys([_ride(10, 20), _ride(22, 40)], lanes,
-                              "balaam", 60)
-    assert [f for f, _ in keys] == sorted({f for f, _ in keys})
     assert importer.lane_keys(rides, lanes, "kemuel", 828) == [(0, 0.0)]
+
+
+def _in_lane(rides, lanes, who, last):
+    """The keyed lane on every trace frame, with what a lock demands:
+    exactly the animal's lane on every frame the lock holds."""
+    keys = importer.lane_keys(rides, lanes, who, last)
+    assert [f for f, _ in keys] == sorted({f for f, _ in keys})
+    got = [importer.lane_at(keys, f) for f in range(last + 1)]
+    for f in range(last + 1):
+        assert got[f] == pytest.approx(
+            importer.ride_lane(rides, lanes, who, f, last), abs=1e-12)
+    for r in rides:
+        for f in range(min(r["f0"] + r["blend"], r["f1"]), r["f1"] + 1):
+            assert got[f] == pytest.approx(lanes[r["on"]], abs=1e-12), f
+    return got
+
+
+def test_getting_back_on_before_the_ramp_out_has_ended():
+    """Astra's case: off at 20, on again at 22 with a blend of one
+    frame.  The rider was at -0.25 on frame 23; the lock holds there."""
+    lanes = {"donkey": -1.0}
+    got = _in_lane([_ride(5, 20), _ride(22, 40, blend=1)], lanes,
+                   "balaam", 60)
+    assert got[20] == -1.0 and got[21] == pytest.approx(-0.75)
+    assert got[22] == pytest.approx(-0.5) and got[23] == -1.0
+    assert got[40] == -1.0 and got[44] == 0.0 and got[60] == 0.0
+    # the same frame, and one frame apart, and overlapping locks
+    for gap in (0, 1, 2, 3, 4, 5):
+        for blend in (0, 1, 2, 4, 9):
+            got = _in_lane([_ride(5, 20), _ride(20 + gap, 50, blend=blend)],
+                           lanes, "balaam", 70)
+            assert min(got) == -1.0 and max(got) == 0.0
+            assert all(-1.0 <= y <= 0.0 for y in got)
+
+
+def test_a_mount_with_no_blend():
+    lanes = {"donkey": -1.0, "shepard": -0.85}
+    got = _in_lane([_ride(10, 30, blend=0)], lanes, "balaam", 50)
+    assert got[9] == 0.0 and got[10] == -1.0 and got[30] == -1.0
+    assert got[32] == pytest.approx(-0.5) and got[34] == 0.0
+    # a lock shorter than its blend, a ride from the first frame, a
+    # ride to the last, and a change of animal with no gap
+    _in_lane([_ride(10, 12, blend=6)], lanes, "balaam", 30)
+    got = _in_lane([_ride(0, 8, blend=0), _ride(40, 50, blend=0)], lanes,
+                   "balaam", 50)
+    assert got[0] == -1.0 and got[50] == -1.0 and got[20] == 0.0
+    got = _in_lane([_ride(5, 20), _ride(21, 40, blend=0, on="shepard")],
+                   lanes, "balaam", 60)
+    assert got[20] == -1.0 and got[21] == -0.85 and got[40] == -0.85
+
+
+def test_the_lane_keyed_in_blender():
+    """The rider's root, keyed and read back on every Blender frame."""
+    bpy = pytest.importorskip("bpy")
+    lanes = {"donkey": -1.0}
+    for rides, last in (([_ride(5, 20), _ride(22, 40, blend=1)], 60),
+                        ([_ride(10, 30, blend=0)], 50),
+                        ([_ride(5, 20), _ride(20, 50, blend=0)], 70)):
+        keys = importer.lane_keys(rides, lanes, "balaam", last)
+        root = bpy.data.objects.new("rider", None)
+        importer.set_lane(root, keys, 30, 15)
+        fc = next(fc for fc in root.animation_data.action.fcurves
+                  if fc.data_path == "location" and fc.array_index == 1)
+        for f in range(last + 1):
+            want = importer.ride_lane(rides, lanes, "balaam", f, last)
+            assert fc.evaluate(1 + 2 * f) == pytest.approx(want, abs=1e-6)
+            if f < last:            # and halfway on the frame between
+                nxt = importer.ride_lane(rides, lanes, "balaam", f + 1, last)
+                assert fc.evaluate(2 + 2 * f) == pytest.approx(
+                    (want + nxt) / 2, abs=1e-6)
+        bpy.data.objects.remove(root)
+    assert fc is not None
+
+
+def test_the_drop_that_reaches_the_floor():
+    base = 0.12
+    # the animal is the lowest foot on stage: the floor is base under it
+    assert importer.floor_drop(-2.6, -2.72, base) == pytest.approx(0.12)
+    # Abraham Scene 6: the floor was laid from people standing 0.016
+    # higher and is not laid again for so small a step
+    assert importer.floor_drop(-2.6, -2.704, base) == pytest.approx(0.104)
+    assert importer.floor_drop(-2.584, -2.72, base) == pytest.approx(0.136)
+    # another level of the set, a parked floor, no floor: the base
+    assert importer.floor_drop(-2.6, -1.12, base) == base
+    assert importer.floor_drop(-2.6, -7.52, base) == base
+    assert importer.floor_drop(-2.6, -2.79, base) == base
+    assert importer.floor_drop(-2.6, None, base) == base
+    assert importer.floor_drop(None, -2.72, base) == base
+    assert importer.first_shown([(0.0, False), (1.4, True), (3, False)]) == 1.4
+    assert importer.first_shown([(0.0, False)]) is None
+    T = {"cast": {"s": {"joints": ["fl_paw", "rr_paw", "head"]}},
+         "initial": {"s": {"fl_paw": [0, -2.5], "head": [0, -9.0]}},
+         "tracks": {"s": [{"to": {"rr_paw": [1, -2.6]}}, {"kind": "cut"}]}}
+    assert importer.lowest_paw(T, "s") == -2.6
+
+
+def test_the_tip_of_a_tail():
+    assert importer.tail_tip([[-1.42, -0.15], [-1.32, -0.15],
+                              [-1.37, -0.27]]) == 2
+    assert importer.tail_tip([[0.1, 0.3], [0.0, 0.15], [0.2, 0.15]]) == 0
 
 
 def test_the_rides_of_a_trace():
@@ -308,10 +405,20 @@ def test_what_the_build_reports(built):
     assert S["jack"]["facing"]["left"] and S["jack"]["facing"]["right"]
     assert S["_riders"]["ann"]["on"] == ["jenny"]
     assert [y for _, y in S["_riders"]["ann"]["lane"]] == [
-        0.0, 0.0, -1.0, -1.0, 0.0]
+        0.0, 0.0, -1.0, -1.0, 0.0, 0.0]
+    # every animal of the fixture fades in: the proxies fade with them
+    assert all(S[n]["faded"] > 0 for n in ("rex", "pup", "jenny", "jack"))
+    # the three lines are rex's, ann's (riding) and jenny's: each tail
+    # is moved by what the lane moves its speaker on the screen
+    assert len(S["_tails"]) == 3
+    assert sorted(S["_tails"].values())[0] == pytest.approx(
+        -math.sin(math.radians(8)), abs=2e-3)
+    assert max(S["_tails"].values()) == pytest.approx(
+        -0.85 * math.sin(math.radians(8)), abs=2e-3)
     assert list(S["_props"]) == ["prop.meter.1"]
     P = _stats(built["parity"][1])                 # in the picture plane
     assert {P[n]["lane"] for n in ("rex", "pup", "jenny", "jack")} == {0.0}
+    assert "_tails" not in P
     C = _stats(built["control"][1])
     assert sorted(n for n in C if not n.startswith("_")) == ["jenny", "rex"]
     assert C["rex"]["lane"] == -0.6 and C["rex"]["control"] == "shown"
@@ -335,16 +442,23 @@ def test_the_saved_scene_against_the_trace(built, traced, tmp_path, key):
         assert w["solve"] < 0.002 and w["scale"] < 1e-4
         assert w["sole"] < 0.005 and w["level"] < 0.005
         assert w["lane"] < 1e-4
+        assert w["floor"] < 0.005 and w["floor_frames"] > 400
+        assert w["faded"] and w["fade"] < 0.002
         assert w["control"] < 0.02 and w["between"] < 0.02
         if key == "parity":
             assert w["joint"] < 0.002 and w["socket"] < 0.002
-            assert w["control"] < 0.002
+            assert w["control"] < 0.002 and w["between"] < 0.002
+        else:                           # reported, not limited
+            assert w["joint"] == 0 and w["trace"] >= 0
     assert W["rex"]["facing"] == ["left", "right"]
     assert W["jack"]["facing"] == ["left", "right"]
     assert len({k for n in ("rex", "pup") for k in W[n]["k"]}) == 2
     assert len({k for n in ("jenny", "jack") for k in W[n]["k"]}) == 2
     assert W["ann"]["locked"] > 60 and W["ann"]["rider"] < 0.005
     assert W["ann"]["rider_lane"] < 1e-4
+    if key == "quad":
+        assert [W[n]["tails"] for n in ("rex", "jenny", "ann")] == [1, 1, 1]
+        assert max(W[n]["tail"] for n in ("rex", "jenny", "ann")) < 0.002
 
 
 def test_nothing_else_moves(built, tmp_path):

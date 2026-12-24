@@ -158,24 +158,49 @@ def riders(T, names):
     return out
 
 
+def ride_lane(rides, lanes, who, f, last):
+    """The depth of rider *who* on trace frame *f*.  Each ride pulls the
+    rider toward its animal's lane with a weight: 0 before the lock
+    starts, rising to 1 while the lock blends in (at once when the
+    blend is 0), 1 while it holds, and falling to 0 over RIDE_RAMP
+    frames after the release (a ride that lasts to the end of the scene
+    never lets go).  The strongest pull wins, so a rider who gets back
+    on before the ramp out has ended is in the lane as soon as the new
+    lock holds."""
+    best = 0.0
+    for r in rides:
+        if r["who"] != who:
+            continue
+        f0, f1, blend = r["f0"], r["f1"], max(int(r["blend"]), 0)
+        hold = min(f0 + blend, f1)
+        if f < f0:
+            w = 0.0
+        elif f < hold:
+            w = (f - f0) / float(hold - f0)
+        elif f <= f1 or f1 >= last:
+            w = 1.0
+        else:
+            w = max(0.0, 1.0 - (f - f1) / float(RIDE_RAMP))
+        y = w * lanes[r["on"]]
+        if abs(y) > abs(best):
+            best = y
+    return best
+
+
 def lane_keys(rides, lanes, who, last):
-    """[(trace frame, lane)] for rider *who*: in the animal's lane from
-    the frame the lock holds (f0 + blend), moving into it while the
-    lock blends in, and out of it over RIDE_RAMP frames after the
-    release.  Joined by straight lines."""
-    keys = [(0, 0.0)]
-    for r in sorted((r for r in rides if r["who"] == who),
-                    key=lambda r: r["f0"]):
-        lane = lanes[r["on"]]
-        a, b = r["f0"], min(r["f0"] + max(r["blend"], 1), r["f1"])
-        rows = [(a, 0.0), (b, lane), (r["f1"], lane)]
-        if r["f1"] < last:                  # (a ride to the end stays)
-            rows.append((min(r["f1"] + RIDE_RAMP, last), 0.0))
-        for f, y in rows:
-            if f > keys[-1][0]:
-                keys.append((f, y))
-            elif f == keys[-1][0]:
-                keys[-1] = (f, y)
+    """[(trace frame, lane)] for rider *who*: ride_lane on every trace
+    frame, with the rows a straight line through their neighbors would
+    give left out.  Joined by straight lines they give ride_lane back
+    on every trace frame."""
+    if not any(r["who"] == who for r in rides):
+        return [(0, 0.0)]
+    ys = [ride_lane(rides, lanes, who, f, last) for f in range(last + 1)]
+    keys = [(0, ys[0])]
+    for f in range(1, last):
+        if abs(ys[f + 1] - 2 * ys[f] + ys[f - 1]) > 1e-9:
+            keys.append((f, ys[f]))
+    if last > 0:
+        keys.append((last, ys[last]))
     return keys
 
 
@@ -274,6 +299,113 @@ def follow_props(bpy, T, lanes, fps, last):
     return out
 
 
+FLOOR_FIT = 0.06         # the most a drop is changed to reach the floor
+
+
+def floor_drop(paw, floor, base):
+    """The support drop that puts an animal's soles on the floor.
+
+    *paw* is the lowest height its paws reach in the trace and *floor*
+    the builder's floor when the animal first shows.  The builder lays
+    the floor *base* under the lowest foot on stage, so the answer is
+    *base* when the animal is the lowest.  Where the people stand a
+    little higher than the animal is authored (Abraham Scene 6: 0.016)
+    the soles would sink by that much, so the drop is shortened by it;
+    the traced joints do not move.  A floor more than FLOOR_FIT from
+    where *base* expects it is another level of the set (a platform, a
+    floor parked out of sight): *base* is kept."""
+    if floor is None or paw is None:
+        return base
+    fit = paw - floor
+    return fit if abs(fit - base) <= FLOOR_FIT and fit >= 0 else base
+
+
+def first_shown(vis):
+    """The time an animal first shows, from its rows [(t, shown)]."""
+    return next((t for t, on in vis if on), None)
+
+
+def lowest_paw(T, name):
+    """The lowest height the animal's paws reach in the trace."""
+    info = T["cast"][name]
+    paws = [j for j in info["joints"] if j.endswith("_paw")]
+    poses = [T["initial"].get(name) or {}]
+    poses += [p.get("to") or {} for p in T["tracks"].get(name, [])]
+    ys = [pose[j][1] for pose in poses for j in paws if j in pose]
+    return min(ys) if ys else None
+
+
+def node_materials(bpy, obj):
+    """Give the proxy's plain materials a node surface of the same
+    color, so that they can be faded (trace2blender's fade mixes a
+    material's node surface with a transparent one)."""
+    for slot in obj.material_slots:
+        m = slot.material
+        if m is None or m.use_nodes:
+            continue
+        color = tuple(m.diffuse_color)
+        rough, metal = m.roughness, m.metallic
+        m.use_nodes = True
+        bsdf = next((n for n in m.node_tree.nodes
+                     if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf is None:
+            continue
+        bsdf.inputs["Base Color"].default_value = color
+        bsdf.inputs["Roughness"].default_value = rough
+        bsdf.inputs["Metallic"].default_value = metal
+
+
+def _curve_value(obj, path, index, frame, default):
+    ad = obj.animation_data
+    if ad and ad.action:
+        for fc in ad.action.fcurves:
+            if fc.data_path == path and fc.array_index == index:
+                return fc.evaluate(frame)
+    return default
+
+
+def tail_tip(tail):
+    """Index of the tip of a bubble's tail [[x, y] x3]: the corner that
+    is not on the box's edge (the other two share a height)."""
+    ys = sorted(p[1] for p in tail)
+    return max(range(3), key=lambda i: abs(tail[i][1] - ys[1]))
+
+
+def aim_tails(bpy, T, lanes, fps):
+    """Point each speech bubble's tail at its speaker in the lane.
+
+    A bubble is a panel in front of the cast, placed so that it shows
+    where Manim draws it for a speaker at the people's depth.  Under
+    the tilted camera a speaker *lane* nearer is drawn lane * sin(tilt)
+    lower on the screen, so the tail's tip is moved by that much in the
+    panel (over the panel's scale).  The box, border and text are not
+    touched.  The lane and tilt are those of the bubble's first frame
+    on screen.  Returns {bubble id: shift on screen}."""
+    fps_t = int(T.get("fps", 15))
+    out = {}
+    for b in T.get("bubbles") or []:
+        who, tail = b.get("owner"), b.get("tail") or []
+        ob = bpy.data.objects.get(f"bubble.{b['id']}.tail")
+        root = bpy.data.objects.get(f"bubble.{b['id']}")
+        if who not in lanes or len(tail) != 3 or ob is None or root is None:
+            continue
+        t0 = next((t for t, on in b.get("visibility") or [] if on), None)
+        if t0 is None:
+            continue
+        lane = lane_at(lanes[who], int(round(t0 * fps_t)))
+        frame = 1.0 + t0 * fps
+        tilt = -_curve_value(root, "rotation_euler", 0, frame,
+                             root.rotation_euler[0])
+        scale = _curve_value(root, "scale", 2, frame, root.scale[2])
+        shift = lane * math.sin(tilt)
+        if abs(shift) < 1e-9 or abs(scale) < 1e-9:
+            continue
+        ob.data.vertices[tail_tip(tail)].co.z += shift / scale
+        ob.data.update()
+        out[b["id"]] = round(shift, 6)
+    return out
+
+
 def set_lane(root, keys, fps, fps_t):
     """Put a figure's root in a lane: constant when *keys* has one row,
     else keyed, straight lines between rows of (trace frame, y)."""
@@ -304,13 +436,16 @@ def hide(objs):
 
 
 def add_quadrupeds(bpy, sc, T, opt, names, sample, key_visibility, roots,
-                   rigid, vis):
+                   rigid, vis, fade=None, floor_at=None):
     """Build and key the armatures of *names* ([(cast name, asset)]).
 
     sample(name, frames) gives the rigid figure's world joints, (n,
     joints, 2), on Blender frames; key_visibility is trace2blender's.
     *roots* maps a cast name to its rigid figure's root empty, *rigid*
     to its rigid meshes, *vis* to its visibility rows [(t, shown)].
+    fade(objs, name) is trace2blender's fade for a figure that has
+    "opacity" moves (it returns the number of materials keyed, 0 for a
+    figure that does not fade); floor_at(t) the builder's floor height.
     Returns {name: stats}."""
     import trace_replay
     R = trace_replay.Replay(T)
@@ -318,13 +453,16 @@ def add_quadrupeds(bpy, sc, T, opt, names, sample, key_visibility, roots,
     last = int(math.floor(float(T["duration"]) * fps_t + 0.5))
     frames = np.arange(1, sc.frame_end + 1)
     lanes = parse_lanes(getattr(opt, "quadruped_lanes", None), names)
-    drop = float(getattr(opt, "quadruped_drop", 0.0))
+    base = float(getattr(opt, "quadruped_drop", 0.0))
     control = bool(getattr(opt, "quadruped_control", False))
     stats = {}
     for name, asset in names:
         m = c.load(asset)
         info = T["cast"][name]
         lane = lanes[name]
+        t_on = first_shown(vis[name])
+        floor = floor_at(t_on) if floor_at and t_on is not None else None
+        drop = floor_drop(lowest_paw(T, name), floor, base)
         arm = rig.create(m, name + ".quad", sc.collection)
         skin = rig.proxy(arm, m, support_drop=drop)
         X = np.asarray(sample(name, frames), float)
@@ -338,6 +476,10 @@ def add_quadrupeds(bpy, sc, T, opt, names, sample, key_visibility, roots,
             seen[s["facing"]] += 1
         rig.finish(arm)
         key_visibility([arm, skin], vis[name], fps)
+        faded = 0
+        if fade is not None and (T.get("opacity") or {}).get(name):
+            node_materials(bpy, skin)
+            faded = fade([skin], name + ".quad")
         arm["pam_character"] = name
         arm["pam_lane"] = lane
         arm["pam_support_drop"] = drop
@@ -351,7 +493,8 @@ def add_quadrupeds(bpy, sc, T, opt, names, sample, key_visibility, roots,
             hide(rigid[name])
         stats[name] = dict(
             asset=asset, version=m["version"], bones=len(m["bones"]),
-            frames=len(rows), lane=lane, support_drop=drop,
+            frames=len(rows), lane=lane, support_drop=round(drop, 6),
+            faded=faded,
             facing=seen, k=sorted({round(s["k"], 4) for s in rows}),
             control="shown" if control else "hidden", followed=followed)
     rides = riders(T, names)
@@ -369,4 +512,7 @@ def add_quadrupeds(bpy, sc, T, opt, names, sample, key_visibility, roots,
     moved = follow_props(bpy, T, rows, fps, last)
     if moved:
         stats["_props"] = moved
+    tails = aim_tails(bpy, T, rows, fps)
+    if tails:
+        stats["_tails"] = tails
     return stats

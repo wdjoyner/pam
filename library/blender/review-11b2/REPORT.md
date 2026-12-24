@@ -66,7 +66,7 @@ by ann), jack (donkey, k 0.725, left then right, fades out and in).
 | frames whose visibility differs [0] | 0 | 0 | 0 | 0 |
 | out-of-order seek [0] | 0 | 0 | 0 | 0 |
 
-Rider (ann on jenny, 93 locked frames): hip against the saddle socket
+Rider (ann on jenny, 125 locked frames since she was given a line): hip against the saddle socket
 plus the traced offset 0.00014 [0.005]; depth against the lane 0.
 
 The default build gives the same figures except "joint against replay",
@@ -186,24 +186,75 @@ same size. So:
    and the rig takes the half-frame sample, as people and riders do.
    They part by up to 0.011 in a fast move. The rider agrees with the
    rig to 0.0002 on every frame.
-4. **Abraham 6: the soles are 0.016 under the floor on every frame.**
-   Shepard's paws are authored at y -2.600 and Isaac's ankles at -2.584,
-   and the builder lays the floor from the people. The rigid Shepard
-   has the same 0.016. `support_drop` is measured from the paw, so the
-   rig inherits it. No change made.
-5. **Balak 2: the builder's floor is at -1.12**, the level of the
-   platform. The donkey stands 1.48 lower on the ground. The rig is
-   correct relative to her paws and renders correctly
-   (`stills/balak2_quad_0241.png`), but "soles on the floor" cannot be
-   tested against the Floor object in that scene.
-6. **Lying and sitting at the film drop.** With the 0.12 drop, no part
-   of the proxy goes under the floor in the fixture (rex sitting, pup
-   lying), in Balak 1 or in Abraham 3. Abraham 6 shows only the constant
-   0.016 of item 4, lying or standing. The 0.058 intrusion I reported at
-   zero drop is covered by the drop.
+4. **Abraham 6: the soles were 0.016 under the floor.** Corrected in
+   the revisions below, where I also correct how I first measured it.
+5. **The builder's floor is keyed.** It is laid under the lowest foot
+   on stage and moves when the cast on stage changes (Balak 2: -1.12 for
+   the platform, then -2.72 from Blender frame 73; Abraham 6: -2.704,
+   then -7.52 from frame 55, under two parked figures). The checker now
+   reads it on every frame.
+6. **Lying and sitting at the film drop.** No part of the proxy goes
+   under the floor in the fixture (rex sitting, pup lying), in Balak 1,
+   in Abraham 3 or in Abraham 6. The 0.058 intrusion I reported at zero
+   drop is covered by the drop.
 7. **Turns.** No frame in any scene has the toes pointing against the
    body. Left-facing is the contract's half turn, so near and far legs
    swap sides at a turn; with the plain proxy this cannot be seen.
+
+## Revisions after Astra's review (December 24)
+
+David and Astra keep the lanes. The five items:
+
+1. **Getting back on quickly, and mounts with no blend.** Reproduced:
+   off at 20, on at 22, blend 1 gave -0.25 on frame 23. The old code
+   laid each ride's rows after the last and dropped any that fell inside
+   the ramp out. Now each ride pulls the rider toward the lane with a
+   weight and the strongest pull wins (`ride_lane`), so the rider is
+   exactly in the lane on every frame a lock holds. Tests check the
+   lane on every trace frame for Astra's case, for gaps of 0 to 5 frames
+   with blends of 0 to 9, for a blend of 0, a lock shorter than its
+   blend, a ride from the first frame, and a change of animal. One test
+   keys the lane on a Blender object and reads it back on every Blender
+   frame.
+2. **Fades.** The proxy now fades with the trace's opacity through the
+   builder's own `fade_objects`. Fade factor against traced opacity:
+   0.00000003 in the fixture, Balak 1 and Abraham 6. A render at full
+   opacity is unchanged (largest pixel difference 2 of 255). Seen
+   half-faded, the proxy's overlapping inner volumes show through; that
+   belongs to the proxy, not the skin.
+3. **Bubble tails.** The tail's tip is moved in the panel by
+   `lane * sin(tilt)`: 0.139 for the donkey, 0.118 for Shepard. Box,
+   border and text are untouched (the digest test covers them). It is
+   applied to a rider's bubbles too, since Balaam speaks from the lane.
+   Checked against the camera's own tilt: error below 0.0000001 on 7
+   bubbles in Balak 1, 1 in Abraham 6, 3 in the fixture.
+   `stills/tail_before_after.png`.
+4. **Shepard's 0.016.** My first measurement was partly wrong. I read
+   the floor once, at frame 1, and reported "0.016 under on every
+   frame". The floor is keyed: in Abraham 6 it is under Shepard only on
+   Blender frames 45 to 54 and is then parked at -7.52. What is true on
+   every frame is that Shepard is authored at -2.600 while the people
+   on stage when he enters stand at -2.584 (Isaac is still there on the
+   five later frames I sampled), so his soles were 0.016 lower than
+   theirs. The
+   cause is that the builder does not lay the floor again for a step
+   under 0.05. `floor_drop` now sets his drop to 0.104, so his soles
+   meet the floor he enters on (error 0.0000001) and are level with the
+   soles of people standing at -2.584. His joints are not moved. The fit is limited
+   to 0.06; elsewhere the drop stays 0.12 (all other scenes built).
+5. **Tolerances.** `verify_import` has two sets, `PARITY` and `DEFAULT`,
+   and the table is in `library/blender/quadruped/README.md` under
+   "Tolerances".
+
+Rechecked after the revisions: the fixture, Balak 1 and Abraham 6
+(default and parity), Balak 2 and Abraham 3 pass. Tests: importer 19,
+contract 18, and the 223 existing Blender and animal tests.
+
+Not rechecked: the clearance probes were not rerun. The revisions do
+not move the animal or a rider while a lock holds, so those results
+stand, but that is an argument, not a measurement. A tilt that changes
+while a bubble is on screen is not followed; the tail is aimed for the
+bubble's first frame.
 
 ## Not checked
 
@@ -216,8 +267,6 @@ same size. So:
 * `--quadrupeds` together with `--armatures` or `--lift` was not run.
 * A hidden rig is not evaluated by Blender, so nothing is measured on
   hidden frames (between 2 and 56 per scene).
-* A fade is a cut for the proxy. I did not make the proxy's material
-  fade.
 * A prop in an animal's mouth or paw follows its traced box, not the
   lane. Neither film animal carries one in the scenes built, so this
   path is untested.
