@@ -2,7 +2,8 @@
 
 Astra · Milestone 11c · Built on #115 (`985ca9a`). First review at `35e591f`.
 **David approved nose A and the fuller resting pose** at `a107527`.
-The higher foreleg study and Fable’s independent review remain open.
+David also approved the higher foreleg study at `43ed0ae`.
+Fable’s independent review remains open.
 
 ## Director’s revisions
 
@@ -30,17 +31,17 @@ use the film camera at four times the pixel density.
 | --- | --- |
 | [![First pass](stills/rest-original.png)](stills/6-601-before.png) | [![Fuller coat](stills/rest-fuller.png)](stills/6-601-A.png) |
 
-**Isaac · Milestone 12, #108.** Preserve the original wide shoulder
-spacing. At PAM 449 David wants slimmer cylinders from the neck to
-each arm. Only their diameter should change. The shoulder joint span
-is 0.328 and the chest top is 0.442 wide in both reviewed poses.
+**Isaac · Milestone 12, #108.** David approved the thinner neck-to-arm
+cylinders (80% of the original diameter) and the PAM 300 waist (68% of
+the chest width). The earlier shoulder joints were 0.328 apart. The new
+fitting study places them at the outer corners of the unchanged chest,
+0.442 apart. It lowers the head and neck junction together to close
+the gap above the chest. Shoulder fitting remains under review.
 
 At PAM 300 the hip joints coincide. The lower chest corners then run in
-the opposite order to the shoulders, so the torso sides cross. Keep
-their order consistent and taper to a finite width over the hips.
-The separate fitting preview tries 80% cylinder diameter and a hem
-68% as wide as the chest top at PAM 300. These are proposals for
-Milestone 12. The 11c branch retains the original human geometry.
+the opposite order to the shoulders, so the torso sides cross. The
+preview keeps their order consistent and tapers to a finite width over
+the hips. The 11c branch retains the original human geometry.
 
 ## Nose choice
 
