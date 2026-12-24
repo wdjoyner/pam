@@ -1,0 +1,439 @@
+{
+ "blend": "balak2_quad.blend",
+ "step": 6,
+ "frames": [
+  150,
+  372
+ ],
+ "parties": {
+  "donkey": {
+   "lane": -1.0,
+   "members": [
+    "balaam",
+    "donkey",
+    "prop.balaam_sandals.l.13",
+    "prop.balaam_sandals.r.14",
+    "prop.balaam_sash.12",
+    "prop.balaam_sleeves.l.10",
+    "prop.balaam_sleeves.r.11",
+    "prop.balaam_tunic.9",
+    "prop.card.73",
+    "prop.meter.71",
+    "prop.receipt.72",
+    "prop.stylus.75",
+    "prop.tablet.74"
+   ],
+   "shown": [
+    [
+     150,
+     372
+    ]
+   ],
+   "intersecting": [
+    "balaam",
+    "prop.balaam_sash.12",
+    "prop.balaam_tunic.9",
+    "prop.stylus.75",
+    "prop.tablet.74"
+   ],
+   "others": {
+    "balaam": {
+     "least_gap": -0.2015,
+     "at": [
+      360,
+      "donkey.quad.proxy",
+      "balaam.chest"
+     ],
+     "world": {
+      "frames": 1,
+      "ranges": [
+       [
+        360,
+        360
+       ]
+      ],
+      "pairs": [
+       "donkey.quad.proxy x balaam.chest",
+       "donkey.quad.proxy x balaam.lhip-lknee",
+       "donkey.quad.proxy x balaam.lknee-lankle",
+       "donkey.quad.proxy x balaam.lknee.ball",
+       "donkey.quad.proxy x balaam.rhip-rknee",
+       "donkey.quad.proxy x balaam.rknee-rankle",
+       "donkey.quad.proxy x balaam.rknee.ball",
+       "donkey.quad.proxy x balaam.rshoe"
+      ]
+     }
+    },
+    "kemuel": {
+     "least_gap": 0.5443,
+     "at": [
+      216,
+      "balaam.head.ball",
+      "kemuel.head.ball"
+     ]
+    },
+    "prop.balaam_sandals.l.13": {
+     "least_gap": -0.3177,
+     "at": [
+      360,
+      "donkey.quad.proxy",
+      "prop.balaam_sandals.l.13.strap"
+     ]
+    },
+    "prop.balaam_sandals.r.14": {
+     "least_gap": -0.3177,
+     "at": [
+      360,
+      "donkey.quad.proxy",
+      "prop.balaam_sandals.r.14.strap"
+     ]
+    },
+    "prop.balaam_sash.12": {
+     "least_gap": -0.3292,
+     "at": [
+      360,
+      "donkey.quad.proxy",
+      "prop.balaam_sash.12.fill.002"
+     ],
+     "world": {
+      "frames": 1,
+      "ranges": [
+       [
+        360,
+        360
+       ]
+      ],
+      "pairs": [
+       "donkey.quad.proxy x prop.balaam_sash.12.fill.001",
+       "donkey.quad.proxy x prop.balaam_sash.12.stroke.001"
+      ]
+     }
+    },
+    "prop.balaam_sleeves.l.10": {
+     "least_gap": -0.3834,
+     "at": [
+      360,
+      "donkey.quad.proxy",
+      "prop.balaam_sleeves.l.10.rope"
+     ]
+    },
+    "prop.balaam_sleeves.r.11": {
+     "least_gap": -0.3834,
+     "at": [
+      360,
+      "donkey.quad.proxy",
+      "prop.balaam_sleeves.r.11.rope"
+     ]
+    },
+    "prop.balaam_tunic.9": {
+     "least_gap": -0.2668,
+     "at": [
+      360,
+      "donkey.quad.proxy",
+      "prop.balaam_tunic.9.hull"
+     ],
+     "world": {
+      "frames": 1,
+      "ranges": [
+       [
+        360,
+        360
+       ]
+      ],
+      "pairs": [
+       "donkey.quad.proxy x prop.balaam_tunic.9.hull"
+      ]
+     }
+    },
+    "prop.ground.80": {
+     "least_gap": 4.5723,
+     "at": [
+      216,
+      "prop.meter.71.base.stroke.002",
+      "prop.ground.80.fill"
+     ]
+    },
+    "prop.hills.81": {
+     "least_gap": 1.0774,
+     "at": [
+      240,
+      "balaam.head.ball",
+      "prop.hills.81.item0.stroke"
+     ]
+    },
+    "prop.kemuel_napkin.27": {
+     "least_gap": 0.5395,
+     "at": [
+      228,
+      "donkey.quad.proxy",
+      "prop.kemuel_napkin.27.print.fill.005"
+     ]
+    },
+    "prop.kemuel_sandals.l.25": {
+     "least_gap": 0.5535,
+     "at": [
+      228,
+      "donkey.quad.proxy",
+      "prop.kemuel_sandals.l.25.strap"
+     ]
+    },
+    "prop.kemuel_sandals.r.26": {
+     "least_gap": 0.5535,
+     "at": [
+      228,
+      "donkey.quad.proxy",
+      "prop.kemuel_sandals.r.26.strap"
+     ]
+    },
+    "prop.kemuel_sash.24": {
+     "least_gap": 0.5458,
+     "at": [
+      228,
+      "donkey.quad.proxy",
+      "prop.kemuel_sash.24.fill.002"
+     ]
+    },
+    "prop.kemuel_sleeves.l.22": {
+     "least_gap": 0.5141,
+     "at": [
+      150,
+      "donkey.quad.proxy",
+      "prop.kemuel_sleeves.l.22.rope"
+     ]
+    },
+    "prop.kemuel_sleeves.r.23": {
+     "least_gap": 0.5141,
+     "at": [
+      150,
+      "donkey.quad.proxy",
+      "prop.kemuel_sleeves.r.23.rope"
+     ]
+    },
+    "prop.kemuel_tunic.21": {
+     "least_gap": 0.6246,
+     "at": [
+      228,
+      "donkey.quad.proxy",
+      "prop.kemuel_tunic.21.hull"
+     ]
+    },
+    "prop.notice.70": {
+     "least_gap": 1.0058,
+     "at": [
+      264,
+      "donkey.quad.proxy",
+      "prop.notice.70.roller_far.knob"
+     ]
+    },
+    "prop.plain.79": {
+     "least_gap": 4.6658,
+     "at": [
+      294,
+      "donkey.quad.proxy",
+      "prop.plain.79.fill"
+     ]
+    },
+    "prop.sign.85": {
+     "least_gap": 0.9553,
+     "at": [
+      240,
+      "prop.meter.71.base.stroke.002",
+      "prop.sign.85.stroke"
+     ]
+    },
+    "prop.stand_wall.69": {
+     "least_gap": 1.0368,
+     "at": [
+      264,
+      "donkey.quad.proxy",
+      "prop.stand_wall.69.fill.001"
+     ]
+    },
+    "prop.stylus.75": {
+     "least_gap": -0.3292,
+     "at": [
+      360,
+      "donkey.quad.proxy",
+      "prop.stylus.75.fill.001"
+     ],
+     "world": {
+      "frames": 1,
+      "ranges": [
+       [
+        360,
+        360
+       ]
+      ],
+      "pairs": [
+       "donkey.quad.proxy x prop.stylus.75.fill.001",
+       "donkey.quad.proxy x prop.stylus.75.stroke",
+       "donkey.quad.proxy x prop.stylus.75.stroke.002"
+      ]
+     }
+    },
+    "prop.tablet.74": {
+     "least_gap": -0.3312,
+     "at": [
+      360,
+      "donkey.quad.proxy",
+      "prop.tablet.74.stroke.005"
+     ],
+     "world": {
+      "frames": 1,
+      "ranges": [
+       [
+        360,
+        360
+       ]
+      ],
+      "pairs": [
+       "donkey.quad.proxy x prop.tablet.74.fill",
+       "donkey.quad.proxy x prop.tablet.74.fill.001",
+       "donkey.quad.proxy x prop.tablet.74.stroke",
+       "donkey.quad.proxy x prop.tablet.74.stroke.001"
+      ]
+     }
+    },
+    "prop.zophar_sandals.l.19": {
+     "least_gap": 0.5535,
+     "at": [
+      150,
+      "donkey.quad.proxy",
+      "prop.zophar_sandals.l.19.strap"
+     ]
+    },
+    "prop.zophar_sandals.r.20": {
+     "least_gap": 0.5535,
+     "at": [
+      150,
+      "donkey.quad.proxy",
+      "prop.zophar_sandals.r.20.strap"
+     ]
+    },
+    "prop.zophar_sash.18": {
+     "least_gap": 0.5458,
+     "at": [
+      150,
+      "donkey.quad.proxy",
+      "prop.zophar_sash.18.fill.002"
+     ]
+    },
+    "prop.zophar_sleeves.l.16": {
+     "least_gap": 0.6112,
+     "at": [
+      168,
+      "balaam.lshoulder.ball",
+      "prop.zophar_sleeves.l.16.rope"
+     ]
+    },
+    "prop.zophar_sleeves.r.17": {
+     "least_gap": 0.2186,
+     "at": [
+      162,
+      "prop.balaam_tunic.9.hull",
+      "prop.zophar_sleeves.r.17.rope"
+     ]
+    },
+    "prop.zophar_tunic.15": {
+     "least_gap": 0.3291,
+     "at": [
+      162,
+      "prop.balaam_tunic.9.hull",
+      "prop.zophar_tunic.15.hull"
+     ]
+    },
+    "ram": {
+     "least_gap": 0.7144,
+     "at": [
+      306,
+      "balaam.head.ball",
+      "ram.animal_part.body"
+     ]
+    },
+    "zophar": {
+     "least_gap": 0.1693,
+     "at": [
+      162,
+      "balaam.head.ball",
+      "zophar.head.ball"
+     ]
+    }
+   },
+   "flat": {},
+   "inside": {
+    "balaam.chest": {
+     "frames": 32,
+     "ranges": [
+      [
+       168,
+       354
+      ]
+     ]
+    },
+    "balaam.lhip-lknee": {
+     "frames": 32,
+     "ranges": [
+      [
+       168,
+       354
+      ]
+     ]
+    },
+    "balaam.lknee-lankle": {
+     "frames": 32,
+     "ranges": [
+      [
+       168,
+       354
+      ]
+     ]
+    },
+    "balaam.lknee.ball": {
+     "frames": 32,
+     "ranges": [
+      [
+       168,
+       354
+      ]
+     ]
+    },
+    "balaam.rhip-rknee": {
+     "frames": 32,
+     "ranges": [
+      [
+       168,
+       354
+      ]
+     ]
+    },
+    "balaam.rknee-rankle": {
+     "frames": 32,
+     "ranges": [
+      [
+       168,
+       354
+      ]
+     ]
+    },
+    "balaam.rknee.ball": {
+     "frames": 32,
+     "ranges": [
+      [
+       168,
+       354
+      ]
+     ]
+    },
+    "prop.balaam_tunic.9.hull": {
+     "frames": 32,
+     "ranges": [
+      [
+       168,
+       354
+      ]
+     ]
+    }
+   }
+  }
+ }
+}

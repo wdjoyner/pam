@@ -1,0 +1,174 @@
+{
+ "worst": {
+  "rex": {
+   "joint": 0.0,
+   "trace": 0.05446155674438469,
+   "control": 0.004555702209472656,
+   "between": 0.0057888031005859375,
+   "solve": 1.7367365699211913e-06,
+   "socket": 0.0,
+   "trace_socket": 0.03653822565934206,
+   "sole": 1.4317526995497124e-06,
+   "level": 9.5367431640625e-07,
+   "lane": 8.344650270775134e-08,
+   "scale": 2.547160449228869e-07,
+   "shown": 0,
+   "seek": 0.0,
+   "hidden": 2,
+   "sought": 60,
+   "backward": [],
+   "under": 2.1457672119140625e-06,
+   "under_frames": 0,
+   "floor": 1.783370971786269e-06,
+   "floor_frames": 504,
+   "fade": 2.4795532183041757e-08,
+   "faded": true,
+   "tail": 2.1437786240641188e-08,
+   "tails": 1,
+   "frames": 504,
+   "native": 252,
+   "facing": [
+    "left",
+    "right"
+   ],
+   "k": [
+    0.6844
+   ],
+   "parity": false,
+   "under_at": 84,
+   "between_at": [
+    186,
+    "rl_paw"
+   ]
+  },
+  "pup": {
+   "joint": 0.0,
+   "trace": 6.10953491211319e-05,
+   "control": 0.002262592315673828,
+   "between": 0.002569437026977539,
+   "solve": 2.040534349515878e-06,
+   "socket": 0.0,
+   "trace_socket": 4.4303395115186106e-05,
+   "sole": 1.066240299940009e-06,
+   "level": 9.5367431640625e-07,
+   "lane": 8.344650270775134e-08,
+   "scale": 1.930097879854209e-07,
+   "shown": 0,
+   "seek": 0.0,
+   "hidden": 14,
+   "sought": 59,
+   "backward": [],
+   "under": 1.430511474609375e-06,
+   "under_frames": 0,
+   "floor": 5.912780762784564e-07,
+   "floor_frames": 492,
+   "fade": 2.4795532183041757e-08,
+   "faded": true,
+   "tail": 0.0,
+   "tails": 0,
+   "frames": 492,
+   "native": 246,
+   "facing": [
+    "left"
+   ],
+   "k": [
+    0.44
+   ],
+   "parity": false,
+   "between_at": [
+    270,
+    "tail"
+   ],
+   "under_at": 273
+  },
+  "jenny": {
+   "joint": 0.0,
+   "trace": 0.00020133247375486718,
+   "control": 4.1253864765167236e-05,
+   "between": 1.1920928955078125e-06,
+   "solve": 1.02200676199688e-06,
+   "socket": 0.0,
+   "trace_socket": 7.198619842530007e-05,
+   "sole": 7.177349673981843e-07,
+   "level": 7.152557373046875e-07,
+   "lane": 5.960464477539063e-08,
+   "scale": 4.262596631221527e-07,
+   "shown": 0,
+   "seek": 0.0,
+   "hidden": 26,
+   "sought": 56,
+   "backward": [],
+   "under": 9.5367431640625e-07,
+   "under_frames": 0,
+   "floor": 8.296966553800189e-07,
+   "floor_frames": 480,
+   "fade": 2.4795532183041757e-08,
+   "faded": true,
+   "tail": 3.278095009329185e-08,
+   "tails": 1,
+   "frames": 480,
+   "native": 240,
+   "facing": [
+    "right"
+   ],
+   "k": [
+    1.0336
+   ],
+   "parity": false,
+   "under_at": 425,
+   "between_at": [
+    28,
+    "rr_paw"
+   ]
+  },
+  "jack": {
+   "joint": 0.0,
+   "trace": 1.012420654422641e-06,
+   "control": 9.5367431640625e-07,
+   "between": 9.5367431640625e-07,
+   "solve": 1.1980385328675377e-06,
+   "socket": 0.0,
+   "trace_socket": 1.0967254637783697e-06,
+   "sole": 4.915124923727108e-07,
+   "level": 4.76837158203125e-07,
+   "lane": 5.960464477539063e-08,
+   "scale": 1.7795654994046117e-07,
+   "shown": 0,
+   "seek": 0.0,
+   "hidden": 52,
+   "sought": 53,
+   "backward": [],
+   "under": 7.152557373046875e-07,
+   "under_frames": 0,
+   "floor": 5.912780762784564e-07,
+   "floor_frames": 454,
+   "fade": 2.4795532183041757e-08,
+   "faded": true,
+   "tail": 0.0,
+   "tails": 0,
+   "frames": 454,
+   "native": 227,
+   "facing": [
+    "left",
+    "right"
+   ],
+   "k": [
+    0.7253
+   ],
+   "parity": false,
+   "under_at": 39,
+   "between_at": [
+    40,
+    "spine_mid"
+   ]
+  },
+  "ann": {
+   "rider": 0.00014328956604003906,
+   "rider_lane": 0.0,
+   "locked": 125,
+   "tail": 1.0846442161094316e-08,
+   "tails": 1
+  }
+ },
+ "failed": []
+}

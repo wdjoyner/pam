@@ -174,3 +174,93 @@ with the rider and his props before treating those lanes as final.
   the authored leap. No cadence or sliding exception is approved here.
 * Facing left uses a half-turn in 3D rather than a planar mirror.
   Check any one-sided markings and the near/far leg convention at turns.
+
+## The importer (11b.2)
+
+`trace2blender.py SCENE.trace.json OUT.blend --quadrupeds auto` shows
+every sheepdog and donkey of the cast as its rig (`importer.py`). It is
+off by default, and a build without the option never imports it.
+
+* On every Blender frame the rig's 18 joints are the rigid animal's own
+  (`sample_character`), and facing, size, ears and mouth come from the
+  face row of the trace frame shown. Nothing is re-timed and no gait is
+  solved. At a turn, the frame between two trace frames takes the
+  facing its body has.
+* Lanes: Shepard -0.85, the donkey -1.0 (`--quadruped-lanes name=dy`
+  for another; 0 with `--parity` unless given). The rigid animal is
+  moved into the same lane and hidden (`--quadruped-control` keeps it
+  showing). Its joint empties still carry what the trace hangs on it.
+* `support_drop` is `LIMB_R * 0.6` (0.12), passed to both `proxy` and
+  `solve`. The builder lays its floor that far under the lowest foot on
+  stage, but does not lay it again for a step under 0.05, so an animal
+  authored a little lower than the people already there would sink by
+  the difference (Abraham Scene 6: 0.016). `floor_drop` shortens or
+  lengthens the drop by up to 0.06 so that the soles meet the floor in
+  force when the animal first shows. The traced joints do not move. A
+  floor farther off (a platform, a floor parked out of sight) is left
+  alone and the drop stays 0.12.
+* A rider (a `root_lock` onto the animal) stays the rigid figure it is.
+  Each ride pulls the rider toward the lane: rising while the lock
+  blends in (at once for a blend of 0), full while it holds, falling
+  over four trace frames after the release. An active lock takes priority over a release ramp, so
+  a rider who gets back on before the ramp out has ended is in the lane
+  on every frame a lock holds (`ride_lane`). Props the trace puts on
+  the animal or the rider move with them.
+* The rig and proxy show exactly when the rigid animal would, and fade
+  in and out with the trace's opacity as the rigid animal does
+  (`fade_objects`; the proxy's plain materials get a node surface of
+  the same color first, only for an animal that fades).
+* A speech bubble stays where it is. Its tail's tip is moved in the
+  panel by `lane * sin(tilt)`, which is what the lane moves the speaker
+  on the screen, for bubbles of the animal and of a rider in the lane
+  (`aim_tails`; lane and tilt as on the bubble's first frame).
+
+Three tools reopen a saved scene (run from the repo root, with bpy):
+
+```sh
+python -m library.blender.quadruped.verify_import OUT.blend SCENE.trace.json
+python -m library.blender.quadruped.clearance OUT.blend SCENE.trace.json out.json
+python library/blender/quadruped/scene_digest.py OUT.blend --skip NAME,...
+```
+
+`verify_import` measures joints, inferred controls, sockets, soles, the
+floor, lanes, scale, visibility, fades, bubble tails, the rider's seat
+and out-of-order seeking against the trace and exits 1 past a limit. `clearance` reports what an
+animal, its rider and what they carry intersect or pass in depth.
+`scene_digest` shows that everything else is where a plain build has
+it. Results for the film scenes are in
+`library/blender/review-11b2/REPORT.md`.
+
+### Tolerances
+
+There are two sets, because the two kinds of build promise different
+things (`verify_import.PARITY` and `DEFAULT`).
+
+A `--parity` build is the trace. A default build is the film: Blender
+re-fits a walking figure's feet (spline locomotion, foot locking; a
+trotting paw can be 0.05 from the trace) and keys the rigid animal's
+joints to a fit tolerance (up to 0.009 from the trace in Balak 1). The
+rig takes the same joints as the rigid animal it replaces, so in a
+default build it is held to that control, not to the trace.
+
+| Measure | `--parity` | default |
+|---|---|---|
+| joint against the trace replay (`joint`) | 0.002 | reported as `trace` |
+| mouth, nose, withers, back against the replay (`socket`) | 0.002 | reported as `trace_socket` |
+| joint against the rigid control, on trace frames (`control`) | 0.002 | 0.02 |
+| the same on the frames between (`between`) | 0.002 | 0.02 |
+| inferred controls and sockets against `solve` | 0.002 | 0.002 |
+| sole against paw less the drop; sole level | 0.005 | 0.005 |
+| lowest sole against the floor (`floor`) | 0.005 | 0.005 |
+| rider's joint against the saddle socket (`rider`) | 0.005 | 0.005 |
+| fade factor against traced opacity (`fade`) | 0.002 | 0.002 |
+| bubble tail against the speaker's screen shift (`tail`) | 0.002 | 0.002 |
+| lane, rider's lane, cross scale | 0.0001 | 0.0001 |
+| frames whose visibility differs; out-of-order seek | 0 | 0 |
+
+The default 0.02 for `control` and `between` is a calibration, not a
+target: the worst seen is 0.0092 on trace frames and 0.011 between
+them (Balak 1), where the control joins its keys by straight lines and
+the rig takes the half-frame sample. `solve` in a default build is
+run on the joints the rig has, so it checks the inferred controls and
+sockets, not the joints.

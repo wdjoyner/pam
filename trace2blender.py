@@ -88,6 +88,33 @@ Options:
                        stays in the plane, at B or less it is lifted to
                        its full length, smoothly between (default
                        0.85,0.70; 1,1 lifts every bone drawn short)
+    --quadrupeds SPEC  (Milestone 11b.2) show these four-legged animals
+                       as the 11b.1 articulated rigs
+                       (library/blender/quadruped/, with the mechanical
+                       proxy until a skin is bound): "auto" (every
+                       sheepdog and donkey of the cast) or
+                       "name[=asset],..." (e.g. shepard,donkey).  The
+                       rig takes the rigid animal's own joints on every
+                       Blender frame and the trace's facing, size, ears
+                       and mouth; nothing is re-timed.  It stands in a
+                       depth lane nearer the camera (Shepard -0.85, the
+                       donkey -1.0), soles on the floor, with whatever
+                       the animal carries; a rider (a root_lock onto
+                       the animal) and what the rider wears and holds
+                       move into the lane for the ride.  The rig fades
+                       as the animal does; the tails of its and its
+                       rider's speech bubbles are aimed at them in the
+                       lane (the boxes stay); the soles meet the floor
+                       where the animal is authored up to 0.06 off it.
+                       The rigid animal is hidden.  Without the option
+                       nothing changes.
+    --quadruped-lanes name=dy,...
+                       another lane for an animal (Blender y; negative
+                       is nearer the camera).  With --parity the lanes
+                       are 0 unless given here.
+    --quadruped-control
+                       keep the rigid animals showing, in the same
+                       lanes, to compare
     --no-grid          leave out the meeting grid (Phase C6a): one scene,
                        the stage seen by the main camera, as a trace
                        without a grid is built
@@ -271,6 +298,9 @@ class Options:
     armatures = None        # (Milestone 10b) --armatures SPEC
     lift = False            # (Milestone 10d) --lift
     lift_band = None        # --lift-band A,B (None: pose.LIFT_BAND)
+    quadrupeds = None       # (Milestone 11b.2) --quadrupeds SPEC
+    quadruped_lanes = None  # --quadruped-lanes name=dy,...
+    quadruped_control = False   # --quadruped-control: show the rigid animal
 
 
 def set_parity(opt):
@@ -333,6 +363,12 @@ def parse_args(argv):
             opt.armatures = a[i + 1]; i += 1
         elif k == "--lift":
             opt.lift = True
+        elif k == "--quadrupeds":
+            opt.quadrupeds = a[i + 1]; i += 1
+        elif k == "--quadruped-lanes":
+            opt.quadruped_lanes = a[i + 1]; i += 1
+        elif k == "--quadruped-control":
+            opt.quadruped_control = True
         elif k == "--lift-band":
             opt.lift_band = tuple(float(v) for v in a[i + 1].split(","))
             i += 1
@@ -7257,6 +7293,10 @@ def build(trace_path, out_path, opt=None):
     # (Milestone 10b) the human armatures, only when asked for
     astats = build_armatures(bpy, sc, T, rates, opt) if opt.armatures \
         else None
+    # (Milestone 11b.2) the quadruped armatures, only when asked for
+    if opt.quadrupeds:
+        stats["_quadrupeds"] = build_quadrupeds(bpy, sc, T, rates, opt)
+        print("quadrupeds:", stats["_quadrupeds"])
 
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out_path))
     print(f"wrote {out_path}: {len(T['cast'])} characters, {len(pstats)} props, "
@@ -7308,6 +7348,74 @@ def build_armatures(bpy, sc, T, rates, opt):
                                    rates, lift_obstacles(T, opt))
     note_tilt(stats, opt, T)
     return stats
+
+
+def animal_visibility(T, name, replay):
+    """[(t, shown)] for animal *name*, as the rigid animal is keyed: from
+    the first frame its traced opacity shows it (it fades in, so it is
+    on stage a frame or two before it can be seen), else from its
+    visibility rows."""
+    rows = T["visibility"].get(name, [])
+    changes, cur = [], False
+    for t, on, _op in rows:
+        if bool(on) != cur:
+            changes.append((t, bool(on)))
+            cur = bool(on)
+    first_on = changes[0][0] if changes and changes[0][1] else None
+    seq = [(0.0, False)] if first_on is None or first_on > 0 else []
+    seq += changes
+    if (T.get("opacity") or {}).get(name):
+        fps_t = int(T.get("fps", 15))
+        n_t = int(math.floor(float(T["duration"]) * fps_t + 0.5))
+        seq, cur = [(0.0, False)], False
+        for f in range(n_t + 1):
+            on = replay.figure_opacity(name, f) > 0.01
+            if on != cur:
+                seq.append((f / fps_t, on))
+                cur = on
+    return seq
+
+
+def build_quadrupeds(bpy, sc, T, rates, opt):
+    """(Milestone 11b.2) Build and key the 11b.1 armatures of the animals
+    --quadrupeds names (library/blender/quadruped/importer.py), from the
+    same joints as their rigid builds: sample_character on every Blender
+    frame.  The soles reach the floor this builder lays (LIMB_R * 0.6
+    under the joints' ground).  With --parity the animals stay in the
+    picture plane unless --quadruped-lanes says otherwise."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import trace_replay
+    from library.blender.quadruped import importer
+    names = importer.asset_names(T, opt.quadrupeds)
+    R = trace_replay.Replay(T)
+    opt.quadruped_drop = LIMB_R * 0.6
+    if opt.parity and not opt.quadruped_lanes:
+        opt.quadruped_lanes = ",".join(f"{n}=0" for n, _ in names)
+    roots = {n: bpy.data.objects[n] for n in T["cast"]
+             if n in bpy.data.objects}
+    rigid = {n: [o for o in bpy.data.collections[n].objects
+                 if o.type in ("MESH", "CURVE", "FONT")]
+             for n, _ in names}
+    vis = {n: animal_visibility(T, n, R) for n, _ in names}
+    sched = floor_schedule(T) or [(0.0, ground_level(T))]
+
+    def floor_at(t):
+        g = sched[0][1]
+        for ts, gs in sched[1:]:
+            if ts <= t + 1e-6:
+                g = gs
+        return None if g is None else g - LIMB_R * 0.6
+
+    def fade(objs, tag):
+        return fade_objects(bpy, objs, (T.get("opacity") or {})[tag[:-5]],
+                            opt.fps, tag, rates)
+
+    return importer.add_quadrupeds(
+        bpy, sc, T, opt, names,
+        lambda name, frames: sample_character(name, T, rates, opt, frames),
+        key_visibility, roots, rigid, vis, fade, floor_at)
 
 
 def note_tilt(stats, opt, T):
