@@ -1,21 +1,24 @@
 # Shepard · Review A
 
 Astra · Milestone 11c · Built on #115 (`985ca9a`). First review at `35e591f`.
-**David approved nose A** and found the altar placement acceptable.
-Fable’s independent review and the revised poses remain open.
+**David approved nose A and the fuller resting pose** at `a107527`.
+The higher foreleg study and Fable’s independent review remain open.
 
 ## Director’s revisions
 
 The original [leap still](stills/3-1017-A.png) is PAM 508, the apex.
 Shepard rises from 505 to 508 and lands at 511. At 507, the following
-study raises both forepaws 0.0807 scene units and reaches forward 0.088.
+study raises both forepaws 0.1247 scene units, up from 0.0807 in the
+first study. Forward reach stays at 0.088.
 The elbows bend to preserve each upper and lower segment length.
 The comparison changes one pose in memory. The saved film retains
 the original jump, including the level paws at the apex.
 
-| PAM 507 · original ascent | PAM 507 · proposed ascent |
+| PAM 507 · first lift | PAM 507 · higher lift |
 | --- | --- |
-| [![Level paws](stills/ascent-original.png)](stills/3-1015-original.png) | [![Raised forepaws](stills/ascent-raised.png)](stills/3-1015-raised.png) |
+| ![First lift](stills/ascent-first.png) | [![Raised forepaws](stills/ascent-raised.png)](stills/3-1015-raised.png) |
+
+[Original level paws](stills/ascent-original.png) · [Original film frame](stills/3-1015-original.png) · [First lift source](https://github.com/wdjoyner/pam/blob/a107527/library/blender/shepard/stills/ascent-raised.png)
 
 At PAM 300 the coat now fills out over the folded hips. A shape key
 responds to chest height above the front paws in units of the rig scale.
@@ -27,10 +30,17 @@ use the film camera at four times the pixel density.
 | --- | --- |
 | [![First pass](stills/rest-original.png)](stills/6-601-before.png) | [![Fuller coat](stills/rest-fuller.png)](stills/6-601-A.png) |
 
-**Milestone 12 note for #108.** At the altar (Scene 6, PAM 449), David
-suggests trying slightly thinner shoulders on Isaac. Compare against the
-current silhouette when revisiting the shoulder and chest connections.
-No human geometry changed here.
+**Isaac · Milestone 12, #108.** Preserve the original wide shoulder
+spacing. At PAM 449 David wants slimmer cylinders from the neck to
+each arm. Only their diameter should change. The shoulder joint span
+is 0.328 and the chest top is 0.442 wide in both reviewed poses.
+
+At PAM 300 the hip joints coincide. The lower chest corners then run in
+the opposite order to the shoulders, so the torso sides cross. Keep
+their order consistent and taper to a finite width over the hips.
+The separate fitting preview tries 80% cylinder diameter and a hem
+68% as wide as the chest top at PAM 300. These are proposals for
+Milestone 12. The 11c branch retains the original human geometry.
 
 ## Nose choice
 

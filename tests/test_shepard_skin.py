@@ -182,7 +182,7 @@ def test_ascent_study_keeps_segment_lengths_and_rear_pose():
         if name not in ("fl_knee", "fl_paw", "fr_knee", "fr_paw"):
             np.testing.assert_array_equal(pose[name], point[:2])
     for leg in ("fl", "fr"):
-        assert pose[leg + "_paw"][1] - pose["r" + leg[1] + "_paw"][1] == pytest.approx(0.11 * k)
+        assert pose[leg + "_paw"][1] - pose["r" + leg[1] + "_paw"][1] == pytest.approx(0.17 * k)
         for a, b in (("_hip", "_knee"), ("_knee", "_paw")):
             before = np.array(original[leg + a][:2]) - original[leg + b][:2]
             after = pose[leg + a] - pose[leg + b]

@@ -12,6 +12,7 @@ from trace_replay import Replay
 from ..quadruped import contract, rig
 
 FRAME = 507
+LIFT = 0.17  # forepaw rise at unit drawing scale
 
 
 def reach(joints, k):
@@ -22,7 +23,7 @@ def reach(joints, k):
         hip, elbow, paw = [leg + "_" + part for part in ("hip", "knee", "paw")]
         upper = np.linalg.norm(pose[elbow] - pose[hip])
         lower = np.linalg.norm(pose[paw] - pose[elbow])
-        pose[paw] += k * np.array([forward * 0.12, 0.11])
+        pose[paw] += k * np.array([forward * 0.12, LIFT])
         axis = pose[paw] - pose[hip]
         distance = np.linalg.norm(axis)
         if not abs(upper - lower) < distance < upper + lower:
@@ -99,7 +100,7 @@ def main():
             for side in ("l", "r")
         ]
         print(label, dz, flush=True)
-        if not np.allclose(dz, 0 if label == "original" else 0.11 * k, atol=0.0001):
+        if not np.allclose(dz, 0 if label == "original" else LIFT * k, atol=0.0001):
             raise ValueError("Expected the Scene 3 ascent at Blender frame 1015")
         sc.render.filepath = str(args.out.resolve() / f"{prefix}-{label}.png")
         bpy.ops.render.render(write_still=True)
