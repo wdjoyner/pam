@@ -127,9 +127,19 @@ Every third Blender frame, 552 frames.
   thighs, shins, knees and his tunic pass through the trunk on every
   riding frame, and his right shoe on Blender 811 to 1081. Milestone 12.
 
-Balak 2 was built and passes the reopen check. Its clearance probe and
-the build of Balak 5 had not finished when this was written; see "Not
-checked".
+### The donkey in Balak 2, the two rides only
+
+A whole-scene probe of Balak 2 costs about an hour here (7.5 seconds a
+frame), so I probed the rides: Blender 150 to 372 and 3490 to 3607,
+every sixth frame, 58 frames.
+
+* Nothing outside the party is intersected while Balaam rides. The
+  party there also holds the card and the receipt.
+* Nearest: Zophar 0.17 at Blender 162, while Balaam is still moving
+  into the lane as he mounts; otherwise Zophar 0.46, Kemuel 0.54, the
+  ram 0.71, the stand wall 1.04.
+* Blender 360, the dismount: Balaam, his tunic, sash, stylus and tablet
+  cross the trunk as he leaves the lane, as in Balak 1.
 
 ### Shepard at -0.85
 
@@ -197,9 +207,10 @@ same size. So:
 
 ## Not checked
 
-* Balak 2 clearance and all of Balak 5 (build, reopen check, clearance)
-  were still running. Balak 4 and 6 and Abraham 1, 2, 4 and 5 were not
-  built.
+* Balak 2 outside the two rides (about 3,400 Blender frames of the
+  donkey without her rider) was not probed for clearance.
+* Balak 5 was not built: I stopped the queue before it. Balak 3, 4 and
+  6 and Abraham 1, 2, 4 and 5 were not built either.
 * No moving preview was rendered, only ten stills at 960 by 540. I did
   not watch a turn or a mount in motion.
 * `--quadrupeds` together with `--armatures` or `--lift` was not run.
