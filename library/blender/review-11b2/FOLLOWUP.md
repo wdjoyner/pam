@@ -112,7 +112,7 @@ is all at a mount or a dismount, or was there before:
    | `s6` | until 695, as without the lane | head, neck and shoulders, arms, legs, robe | 697 (head) |
 
    So what the lane adds is his chest through `s1`, `s4` and `s5` and
-   his arms through `s1` to `s5`, for at most six frames. What it
+   his arms through `s1`, `s2`, `s4` and `s5`, for at most six frames. What it
    removes is about a hundred frames of the Angel standing in all six.
    At frame 697, the one the whole-scene probe sampled, the chest
    crosses `s1`, `s2`, `s4` and `s5`; `s3` is crossed by his neck,
