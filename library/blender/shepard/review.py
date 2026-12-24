@@ -9,6 +9,7 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
+from trace2blender import _id_fcurves
 from trace_replay import Replay
 
 from ..quadruped import contract, importer, rig
@@ -79,7 +80,9 @@ def eyes(sc, obj, trace):
                 key.value = value
                 key.keyframe_insert("value", frame=b)
             previous = values
-    for curve in keys.animation_data.action.fcurves:
+    # Blender 4.5 can share the visibility action with the shape keys.
+    # The action's first slot may only contain hide_render/hide_viewport.
+    for curve in _id_fcurves(keys):
         for pt in curve.keyframe_points:
             pt.interpolation = "CONSTANT"
 
@@ -144,7 +147,16 @@ def main():
             label = view
         sc.render.filepath = str(a.out.resolve() / (label + "-" + a.nose + ".png"))
         if i == 0 and a.save:
+            for area in bpy.context.screen.areas:
+                if area.type == "VIEW_3D":
+                    view = area.spaces.active
+                    view.region_3d.view_perspective = "CAMERA"
+                    view.overlay.show_overlays = False
+                    view.shading.color_type = "MATERIAL"
+            output = sc.render.filepath
+            sc.render.filepath = "//renders/" + a.save.stem + "-"
             bpy.ops.wm.save_as_mainfile(filepath=str(a.save.resolve()), compress=True)
+            sc.render.filepath = output
         bpy.ops.render.render(write_still=True)
 
 

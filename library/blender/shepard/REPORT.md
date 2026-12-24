@@ -131,9 +131,9 @@ convert "$R/review-11a/frames/study/abe3_blender_1225_shepard_0.85_nearer.png" \
 
 ## Evidence for Fable
 
-The three skin tests pass in the bpy environment. They cover the two
+The four skin tests pass in the bpy environment. They cover the two
 noses, reopened mixed-scale samples, mirrored poses, material fades,
-hidden frames, support surfaces and the low poses from Scene 6.
+hidden frames, held gaze across shared Blender action slots, support surfaces and the low poses from Scene 6.
 
 The first lying pass put a folded heel 0.0104 below the support plane.
 A first correction cleared that pose but sank the seated heel by 0.011.
