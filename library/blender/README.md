@@ -388,3 +388,7 @@ The ordinary importer and Manim retain their original profile switch.
 
 [View the saved Blender turn](review-10g/eve-turn.webp) at 30 fps with
 frames 992–1025, including both handoffs and short endpoint holds. This crop precedes the speech composite.
+
+## Milestone 11b.1
+
+[Shared quadruped rig, build instructions and importer contract](quadruped/README.md)

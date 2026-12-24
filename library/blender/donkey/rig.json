@@ -1,0 +1,1840 @@
+{
+  "version": 2,
+  "seat": {
+    "width": 0.28,
+    "length": 0.4,
+    "thickness": 0.075
+  },
+  "stride_at_20_deg": 1.027518679681,
+  "asset": "donkey",
+  "build": "donkey",
+  "facing": "right",
+  "k": 1,
+  "rest": {
+    "head": [
+      1.024508497187,
+      0.0,
+      1.261803398875
+    ],
+    "neck": [
+      0.774508497187,
+      0.0,
+      1.049303398875
+    ],
+    "spine_front": [
+      0.495,
+      0.0,
+      0.9375
+    ],
+    "spine_mid": [
+      0.0,
+      0.0,
+      0.9375
+    ],
+    "spine_rear": [
+      -0.495,
+      0.0,
+      0.9375
+    ],
+    "tail": [
+      -0.695,
+      0.0,
+      1.0875
+    ],
+    "fl_hip": [
+      0.44,
+      -0.115,
+      0.75
+    ],
+    "fl_knee": [
+      0.42,
+      -0.115,
+      0.375
+    ],
+    "fl_paw": [
+      0.4,
+      -0.115,
+      0.0
+    ],
+    "fr_hip": [
+      0.44,
+      0.115,
+      0.75
+    ],
+    "fr_knee": [
+      0.42,
+      0.115,
+      0.375
+    ],
+    "fr_paw": [
+      0.4,
+      0.115,
+      0.0
+    ],
+    "rl_hip": [
+      -0.44,
+      -0.115,
+      0.75
+    ],
+    "rl_knee": [
+      -0.47,
+      -0.115,
+      0.375
+    ],
+    "rl_paw": [
+      -0.45,
+      -0.115,
+      0.0
+    ],
+    "rr_hip": [
+      -0.44,
+      0.115,
+      0.75
+    ],
+    "rr_knee": [
+      -0.47,
+      0.115,
+      0.375
+    ],
+    "rr_paw": [
+      -0.45,
+      0.115,
+      0.0
+    ],
+    "fl_heel": [
+      0.37884257586,
+      -0.115,
+      0.166597729287
+    ],
+    "fl_sole": [
+      0.4,
+      -0.115,
+      0.0
+    ],
+    "fl_toe": [
+      0.5,
+      -0.115,
+      0.0
+    ],
+    "fl_paw_end": [
+      0.5,
+      -0.115,
+      0.0
+    ],
+    "fr_heel": [
+      0.37884257586,
+      0.115,
+      0.166597729287
+    ],
+    "fr_sole": [
+      0.4,
+      0.115,
+      0.0
+    ],
+    "fr_toe": [
+      0.5,
+      0.115,
+      0.0
+    ],
+    "fr_paw_end": [
+      0.5,
+      0.115,
+      0.0
+    ],
+    "rl_heel": [
+      -0.513721944257,
+      -0.115,
+      0.16207082964
+    ],
+    "rl_sole": [
+      -0.45,
+      -0.115,
+      0.0
+    ],
+    "rl_toe": [
+      -0.35,
+      -0.115,
+      0.0
+    ],
+    "rl_paw_end": [
+      -0.35,
+      -0.115,
+      0.0
+    ],
+    "rr_heel": [
+      -0.513721944257,
+      0.115,
+      0.16207082964
+    ],
+    "rr_sole": [
+      -0.45,
+      0.115,
+      0.0
+    ],
+    "rr_toe": [
+      -0.35,
+      0.115,
+      0.0
+    ],
+    "rr_paw_end": [
+      -0.35,
+      0.115,
+      0.0
+    ],
+    "tail_0": [
+      -0.563,
+      0.0,
+      0.9775
+    ],
+    "tail_1": [
+      -0.6811390625,
+      0.0,
+      0.7486328125
+    ],
+    "tail_2": [
+      -0.7338875,
+      0.0,
+      0.5066875
+    ],
+    "tail_3": [
+      -0.7366,
+      0.0,
+      0.3575
+    ],
+    "ear_near_base": [
+      0.999508497187,
+      -0.16,
+      1.466803398875
+    ],
+    "ear_near_tip": [
+      0.841017017593,
+      -0.16,
+      2.01952887404
+    ],
+    "ear_far_base": [
+      0.934508497187,
+      0.16,
+      1.456803398875
+    ],
+    "ear_far_tip": [
+      0.682445087784,
+      0.16,
+      1.973609975497
+    ],
+    "nose": [
+      1.444683944179,
+      0.0,
+      1.029318621158
+    ],
+    "jaw": [
+      1.329362266883,
+      0.0,
+      0.951388116866
+    ],
+    "socket.head": [
+      1.024508497187,
+      0.0,
+      1.261803398875
+    ],
+    "socket.head_top": [
+      0.94990549247,
+      0.0,
+      1.521292110936
+    ],
+    "socket.mouth": [
+      1.329362266883,
+      0.0,
+      0.976388116866
+    ],
+    "socket.ear": [
+      0.93611190535,
+      0.0,
+      1.687893588941
+    ],
+    "socket.neck": [
+      0.774508497187,
+      0.0,
+      1.049303398875
+    ],
+    "socket.collar": [
+      0.774508497187,
+      0.0,
+      1.049303398875
+    ],
+    "socket.chest": [
+      0.647,
+      0.0,
+      0.8275
+    ],
+    "socket.back": [
+      0.0,
+      0.0,
+      1.2075
+    ],
+    "socket.saddle": [
+      0.0,
+      0.0,
+      1.2075
+    ],
+    "socket.rump": [
+      -0.495,
+      0.0,
+      0.9375
+    ],
+    "socket.tail_tip": [
+      -0.695,
+      0.0,
+      1.0875
+    ],
+    "socket.paw_fl": [
+      0.4,
+      -0.115,
+      0.0
+    ],
+    "socket.paw_fr": [
+      0.4,
+      0.115,
+      0.0
+    ],
+    "socket.paw_rl": [
+      -0.45,
+      -0.115,
+      0.0
+    ],
+    "socket.paw_rr": [
+      -0.45,
+      0.115,
+      0.0
+    ],
+    "socket.nose": [
+      1.444683944179,
+      0.0,
+      1.029318621158
+    ],
+    "socket.withers": [
+      0.495,
+      0.0,
+      1.2075
+    ],
+    "tail.end": [
+      -0.695,
+      0.0,
+      1.1375
+    ],
+    "socket.head.end": [
+      1.024508497187,
+      0.0,
+      1.311803398875
+    ],
+    "socket.head_top.end": [
+      0.94990549247,
+      0.0,
+      1.571292110936
+    ],
+    "socket.mouth.end": [
+      1.329362266883,
+      0.0,
+      1.026388116866
+    ],
+    "socket.ear.end": [
+      0.93611190535,
+      0.0,
+      1.737893588941
+    ],
+    "socket.neck.end": [
+      0.774508497187,
+      0.0,
+      1.099303398875
+    ],
+    "socket.collar.end": [
+      0.774508497187,
+      0.0,
+      1.099303398875
+    ],
+    "socket.chest.end": [
+      0.647,
+      0.0,
+      0.8775
+    ],
+    "socket.back.end": [
+      0.0,
+      0.0,
+      1.2575
+    ],
+    "socket.saddle.end": [
+      0.0,
+      0.0,
+      1.2575
+    ],
+    "socket.rump.end": [
+      -0.495,
+      0.0,
+      0.9875
+    ],
+    "socket.tail_tip.end": [
+      -0.695,
+      0.0,
+      1.1375
+    ],
+    "socket.paw_fl.end": [
+      0.4,
+      -0.115,
+      0.05
+    ],
+    "socket.paw_fr.end": [
+      0.4,
+      0.115,
+      0.05
+    ],
+    "socket.paw_rl.end": [
+      -0.45,
+      -0.115,
+      0.05
+    ],
+    "socket.paw_rr.end": [
+      -0.45,
+      0.115,
+      0.05
+    ],
+    "socket.nose.end": [
+      1.444683944179,
+      0.0,
+      1.079318621158
+    ],
+    "socket.withers.end": [
+      0.495,
+      0.0,
+      1.2575
+    ]
+  },
+  "bones": [
+    {
+      "id": "pelvis",
+      "parent": -1,
+      "start": "spine_rear",
+      "end": "spine_mid",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "length": 0.495,
+      "deform": true
+    },
+    {
+      "id": "spine",
+      "parent": 0,
+      "start": "spine_mid",
+      "end": "spine_front",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "length": 0.495,
+      "deform": true
+    },
+    {
+      "id": "chest",
+      "parent": 1,
+      "start": "spine_front",
+      "end": "neck",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.928476690885,
+          0.0,
+          0.371390676354
+        ],
+        [
+          -0.371390676354,
+          0.0,
+          0.928476690885
+        ]
+      ],
+      "length": 0.30103986447,
+      "deform": true
+    },
+    {
+      "id": "neck",
+      "parent": 2,
+      "start": "neck",
+      "end": "head",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.761939317759,
+          0.0,
+          0.647648420096
+        ],
+        [
+          -0.647648420096,
+          0.0,
+          0.761939317759
+        ]
+      ],
+      "length": 0.32811011871,
+      "deform": true
+    },
+    {
+      "id": "head",
+      "parent": 3,
+      "start": "head",
+      "end": "nose",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.874992320824,
+          0.0,
+          -0.4841367973
+        ],
+        [
+          0.4841367973,
+          0.0,
+          0.874992320824
+        ]
+      ],
+      "length": 0.480204725221,
+      "deform": true
+    },
+    {
+      "id": "jaw",
+      "parent": 4,
+      "start": "head",
+      "end": "jaw",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.700686508729,
+          0.0,
+          -0.713469282089
+        ],
+        [
+          0.713469282089,
+          0.0,
+          0.700686508729
+        ]
+      ],
+      "length": 0.435078691965,
+      "deform": true
+    },
+    {
+      "id": "ear_near",
+      "parent": 4,
+      "start": "ear_near_base",
+      "end": "ear_near_tip",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          -0.275637355817,
+          0.0,
+          0.961261695938
+        ],
+        [
+          -0.961261695938,
+          -0.0,
+          -0.275637355817
+        ]
+      ],
+      "length": 0.575,
+      "deform": true
+    },
+    {
+      "id": "ear_far",
+      "parent": 4,
+      "start": "ear_far_base",
+      "end": "ear_far_tip",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          -0.438371146789,
+          0.0,
+          0.898794046299
+        ],
+        [
+          -0.898794046299,
+          -0.0,
+          -0.438371146789
+        ]
+      ],
+      "length": 0.575,
+      "deform": true
+    },
+    {
+      "id": "tail0",
+      "parent": 0,
+      "start": "tail_0",
+      "end": "tail_1",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          -0.0
+        ],
+        [
+          -0.458686033133,
+          0.0,
+          -0.888598403672
+        ],
+        [
+          0.888598403672,
+          0.0,
+          -0.458686033133
+        ]
+      ],
+      "length": 0.257559755402,
+      "deform": true
+    },
+    {
+      "id": "tail1",
+      "parent": 8,
+      "start": "tail_1",
+      "end": "tail_2",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          -0.0
+        ],
+        [
+          -0.213014304098,
+          0.0,
+          -0.977049080778
+        ],
+        [
+          0.977049080778,
+          0.0,
+          -0.213014304098
+        ]
+      ],
+      "length": 0.247628616883,
+      "deform": true
+    },
+    {
+      "id": "tail2",
+      "parent": 9,
+      "start": "tail_2",
+      "end": "tail_3",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          -0.0
+        ],
+        [
+          -0.018178813668,
+          0.0,
+          -0.999834751713
+        ],
+        [
+          0.999834751713,
+          0.0,
+          -0.018178813668
+        ]
+      ],
+      "length": 0.149212157053,
+      "deform": true
+    },
+    {
+      "id": "tail_target",
+      "parent": 0,
+      "start": "tail",
+      "end": "tail.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": false
+    },
+    {
+      "id": "fl_hip",
+      "parent": 2,
+      "start": "fl_hip",
+      "end": "fl_knee",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          -0.0
+        ],
+        [
+          -0.053257642916,
+          0.0,
+          -0.998580804678
+        ],
+        [
+          0.998580804678,
+          0.0,
+          -0.053257642916
+        ]
+      ],
+      "length": 0.375532954613,
+      "deform": true
+    },
+    {
+      "id": "fl_knee",
+      "parent": 12,
+      "start": "fl_knee",
+      "end": "fl_heel",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          -0.0
+        ],
+        [
+          -0.193748104164,
+          0.0,
+          -0.981051309633
+        ],
+        [
+          0.981051309633,
+          0.0,
+          -0.193748104164
+        ]
+      ],
+      "length": 0.212427493512,
+      "deform": true
+    },
+    {
+      "id": "fl_heel",
+      "parent": 13,
+      "start": "fl_heel",
+      "end": "fl_sole",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.125985176986,
+          0.0,
+          -0.992032124066
+        ],
+        [
+          0.992032124066,
+          0.0,
+          0.125985176986
+        ]
+      ],
+      "length": 0.167935821075,
+      "deform": true
+    },
+    {
+      "id": "fl_paw",
+      "parent": 14,
+      "start": "fl_paw",
+      "end": "fl_paw_end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "length": 0.1,
+      "deform": true
+    },
+    {
+      "id": "fl_sole",
+      "parent": 14,
+      "start": "fl_sole",
+      "end": "fl_toe",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "length": 0.1,
+      "deform": true
+    },
+    {
+      "id": "fr_hip",
+      "parent": 2,
+      "start": "fr_hip",
+      "end": "fr_knee",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          -0.0
+        ],
+        [
+          -0.053257642916,
+          0.0,
+          -0.998580804678
+        ],
+        [
+          0.998580804678,
+          0.0,
+          -0.053257642916
+        ]
+      ],
+      "length": 0.375532954613,
+      "deform": true
+    },
+    {
+      "id": "fr_knee",
+      "parent": 17,
+      "start": "fr_knee",
+      "end": "fr_heel",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          -0.0
+        ],
+        [
+          -0.193748104164,
+          0.0,
+          -0.981051309633
+        ],
+        [
+          0.981051309633,
+          0.0,
+          -0.193748104164
+        ]
+      ],
+      "length": 0.212427493512,
+      "deform": true
+    },
+    {
+      "id": "fr_heel",
+      "parent": 18,
+      "start": "fr_heel",
+      "end": "fr_sole",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.125985176986,
+          0.0,
+          -0.992032124066
+        ],
+        [
+          0.992032124066,
+          0.0,
+          0.125985176986
+        ]
+      ],
+      "length": 0.167935821075,
+      "deform": true
+    },
+    {
+      "id": "fr_paw",
+      "parent": 19,
+      "start": "fr_paw",
+      "end": "fr_paw_end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "length": 0.1,
+      "deform": true
+    },
+    {
+      "id": "fr_sole",
+      "parent": 19,
+      "start": "fr_sole",
+      "end": "fr_toe",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "length": 0.1,
+      "deform": true
+    },
+    {
+      "id": "rl_hip",
+      "parent": 0,
+      "start": "rl_hip",
+      "end": "rl_knee",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          -0.0
+        ],
+        [
+          -0.079745222283,
+          0.0,
+          -0.996815278536
+        ],
+        [
+          0.996815278536,
+          0.0,
+          -0.079745222283
+        ]
+      ],
+      "length": 0.37619808612,
+      "deform": true
+    },
+    {
+      "id": "rl_knee",
+      "parent": 22,
+      "start": "rl_knee",
+      "end": "rl_heel",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          -0.0
+        ],
+        [
+          -0.201139116278,
+          0.0,
+          -0.979562686051
+        ],
+        [
+          0.979562686051,
+          0.0,
+          -0.201139116278
+        ]
+      ],
+      "length": 0.217371663287,
+      "deform": true
+    },
+    {
+      "id": "rl_heel",
+      "parent": 23,
+      "start": "rl_heel",
+      "end": "rl_sole",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.365907357564,
+          0.0,
+          -0.930651280384
+        ],
+        [
+          0.930651280384,
+          0.0,
+          0.365907357564
+        ]
+      ],
+      "length": 0.174147753359,
+      "deform": true
+    },
+    {
+      "id": "rl_paw",
+      "parent": 24,
+      "start": "rl_paw",
+      "end": "rl_paw_end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "length": 0.1,
+      "deform": true
+    },
+    {
+      "id": "rl_sole",
+      "parent": 24,
+      "start": "rl_sole",
+      "end": "rl_toe",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "length": 0.1,
+      "deform": true
+    },
+    {
+      "id": "rr_hip",
+      "parent": 0,
+      "start": "rr_hip",
+      "end": "rr_knee",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          -0.0
+        ],
+        [
+          -0.079745222283,
+          0.0,
+          -0.996815278536
+        ],
+        [
+          0.996815278536,
+          0.0,
+          -0.079745222283
+        ]
+      ],
+      "length": 0.37619808612,
+      "deform": true
+    },
+    {
+      "id": "rr_knee",
+      "parent": 27,
+      "start": "rr_knee",
+      "end": "rr_heel",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          -0.0
+        ],
+        [
+          -0.201139116278,
+          0.0,
+          -0.979562686051
+        ],
+        [
+          0.979562686051,
+          0.0,
+          -0.201139116278
+        ]
+      ],
+      "length": 0.217371663287,
+      "deform": true
+    },
+    {
+      "id": "rr_heel",
+      "parent": 28,
+      "start": "rr_heel",
+      "end": "rr_sole",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.365907357564,
+          0.0,
+          -0.930651280384
+        ],
+        [
+          0.930651280384,
+          0.0,
+          0.365907357564
+        ]
+      ],
+      "length": 0.174147753359,
+      "deform": true
+    },
+    {
+      "id": "rr_paw",
+      "parent": 29,
+      "start": "rr_paw",
+      "end": "rr_paw_end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "length": 0.1,
+      "deform": true
+    },
+    {
+      "id": "rr_sole",
+      "parent": 29,
+      "start": "rr_sole",
+      "end": "rr_toe",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "length": 0.1,
+      "deform": true
+    },
+    {
+      "id": "seat",
+      "parent": 1,
+      "start": "socket.saddle",
+      "end": "socket.saddle.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": true
+    },
+    {
+      "id": "socket.head",
+      "parent": 4,
+      "start": "socket.head",
+      "end": "socket.head.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": false
+    },
+    {
+      "id": "socket.head_top",
+      "parent": 4,
+      "start": "socket.head_top",
+      "end": "socket.head_top.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": false
+    },
+    {
+      "id": "socket.mouth",
+      "parent": 4,
+      "start": "socket.mouth",
+      "end": "socket.mouth.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": false
+    },
+    {
+      "id": "socket.ear",
+      "parent": 4,
+      "start": "socket.ear",
+      "end": "socket.ear.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": false
+    },
+    {
+      "id": "socket.neck",
+      "parent": 3,
+      "start": "socket.neck",
+      "end": "socket.neck.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": false
+    },
+    {
+      "id": "socket.collar",
+      "parent": 3,
+      "start": "socket.collar",
+      "end": "socket.collar.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": false
+    },
+    {
+      "id": "socket.chest",
+      "parent": 2,
+      "start": "socket.chest",
+      "end": "socket.chest.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": false
+    },
+    {
+      "id": "socket.back",
+      "parent": 1,
+      "start": "socket.back",
+      "end": "socket.back.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": false
+    },
+    {
+      "id": "socket.saddle",
+      "parent": 1,
+      "start": "socket.saddle",
+      "end": "socket.saddle.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": false
+    },
+    {
+      "id": "socket.rump",
+      "parent": 0,
+      "start": "socket.rump",
+      "end": "socket.rump.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": false
+    },
+    {
+      "id": "socket.tail_tip",
+      "parent": 11,
+      "start": "socket.tail_tip",
+      "end": "socket.tail_tip.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": false
+    },
+    {
+      "id": "socket.paw_fl",
+      "parent": 15,
+      "start": "socket.paw_fl",
+      "end": "socket.paw_fl.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": false
+    },
+    {
+      "id": "socket.paw_fr",
+      "parent": 20,
+      "start": "socket.paw_fr",
+      "end": "socket.paw_fr.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": false
+    },
+    {
+      "id": "socket.paw_rl",
+      "parent": 25,
+      "start": "socket.paw_rl",
+      "end": "socket.paw_rl.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": false
+    },
+    {
+      "id": "socket.paw_rr",
+      "parent": 30,
+      "start": "socket.paw_rr",
+      "end": "socket.paw_rr.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": false
+    },
+    {
+      "id": "socket.nose",
+      "parent": 4,
+      "start": "socket.nose",
+      "end": "socket.nose.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": false
+    },
+    {
+      "id": "socket.withers",
+      "parent": 2,
+      "start": "socket.withers",
+      "end": "socket.withers.end",
+      "axes": [
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "length": 0.05,
+      "deform": false
+    }
+  ],
+  "traced": {
+    "head": "head",
+    "neck": "neck",
+    "spine_front": "spine_front",
+    "spine_mid": "spine_mid",
+    "spine_rear": "spine_rear",
+    "tail": "tail",
+    "fl_hip": "fl_hip",
+    "fl_knee": "fl_knee",
+    "fl_paw": "fl_paw",
+    "fr_hip": "fr_hip",
+    "fr_knee": "fr_knee",
+    "fr_paw": "fr_paw",
+    "rl_hip": "rl_hip",
+    "rl_knee": "rl_knee",
+    "rl_paw": "rl_paw",
+    "rr_hip": "rr_hip",
+    "rr_knee": "rr_knee",
+    "rr_paw": "rr_paw"
+  },
+  "inferred": [
+    "ear_far_base",
+    "ear_far_tip",
+    "ear_near_base",
+    "ear_near_tip",
+    "fl_heel",
+    "fl_paw_end",
+    "fl_sole",
+    "fl_toe",
+    "fr_heel",
+    "fr_paw_end",
+    "fr_sole",
+    "fr_toe",
+    "jaw",
+    "nose",
+    "rl_heel",
+    "rl_paw_end",
+    "rl_sole",
+    "rl_toe",
+    "rr_heel",
+    "rr_paw_end",
+    "rr_sole",
+    "rr_toe",
+    "socket.back",
+    "socket.back.end",
+    "socket.chest",
+    "socket.chest.end",
+    "socket.collar",
+    "socket.collar.end",
+    "socket.ear",
+    "socket.ear.end",
+    "socket.head",
+    "socket.head.end",
+    "socket.head_top",
+    "socket.head_top.end",
+    "socket.mouth",
+    "socket.mouth.end",
+    "socket.neck",
+    "socket.neck.end",
+    "socket.nose",
+    "socket.nose.end",
+    "socket.paw_fl",
+    "socket.paw_fl.end",
+    "socket.paw_fr",
+    "socket.paw_fr.end",
+    "socket.paw_rl",
+    "socket.paw_rl.end",
+    "socket.paw_rr",
+    "socket.paw_rr.end",
+    "socket.rump",
+    "socket.rump.end",
+    "socket.saddle",
+    "socket.saddle.end",
+    "socket.tail_tip",
+    "socket.tail_tip.end",
+    "socket.withers",
+    "socket.withers.end",
+    "tail.end",
+    "tail_0",
+    "tail_1",
+    "tail_2",
+    "tail_3"
+  ],
+  "sockets": {
+    "head": "socket.head",
+    "head_top": "socket.head_top",
+    "mouth": "socket.mouth",
+    "ear": "socket.ear",
+    "neck": "socket.neck",
+    "collar": "socket.collar",
+    "chest": "socket.chest",
+    "back": "socket.back",
+    "saddle": "socket.saddle",
+    "rump": "socket.rump",
+    "tail_tip": "socket.tail_tip",
+    "paw_fl": "socket.paw_fl",
+    "paw_fr": "socket.paw_fr",
+    "paw_rl": "socket.paw_rl",
+    "paw_rr": "socket.paw_rr",
+    "nose": "socket.nose",
+    "withers": "socket.withers"
+  },
+  "contacts": {
+    "fl_paw": {
+      "surface": "hoof",
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "half_width": 0.045,
+      "half_length": 0.075,
+      "bend": "forward",
+      "flexion_deg": [
+        0,
+        2
+      ],
+      "reach": 0.751065909225
+    },
+    "fr_paw": {
+      "surface": "hoof",
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "half_width": 0.045,
+      "half_length": 0.075,
+      "bend": "forward",
+      "flexion_deg": [
+        0,
+        2
+      ],
+      "reach": 0.751065909225
+    },
+    "rl_paw": {
+      "surface": "hoof",
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "half_width": 0.045,
+      "half_length": 0.075,
+      "bend": "back",
+      "flexion_deg": [
+        0,
+        135
+      ],
+      "reach": 0.751731040732
+    },
+    "rr_paw": {
+      "surface": "hoof",
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "half_width": 0.045,
+      "half_length": 0.075,
+      "bend": "back",
+      "flexion_deg": [
+        0,
+        135
+      ],
+      "reach": 0.751731040732
+    }
+  },
+  "materials": {
+    "coat": "#8a8f98",
+    "muzzle": "#dcd8d0",
+    "nose": "#3a3432",
+    "ear": "#7a7f88",
+    "inner_ear": "#d9c7bf",
+    "mane": "#4a4d55",
+    "hoof": "#2f2a28",
+    "outline": "#3f434a"
+  }
+}
