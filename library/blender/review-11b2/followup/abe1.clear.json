@@ -1,0 +1,67 @@
+{
+ "blend": "abe1.blend",
+ "step": 6,
+ "frames": [
+  1,
+  858
+ ],
+ "parties": {
+  "shepard": {
+   "lane": -0.85,
+   "members": [
+    "shepard"
+   ],
+   "shown": [
+    [
+     25,
+     847
+    ]
+   ],
+   "intersecting": [],
+   "others": {
+    "abraham": {
+     "least_gap": 0.3524,
+     "at": [
+      829,
+      "shepard.quad.proxy",
+      "abraham.lshoe"
+     ]
+    },
+    "prop.abraham_robe.4": {
+     "least_gap": 0.529,
+     "at": [
+      829,
+      "shepard.quad.proxy",
+      "prop.abraham_robe.4.hull"
+     ]
+    },
+    "prop.abraham_sandals.l.9": {
+     "least_gap": 0.4664,
+     "at": [
+      829,
+      "shepard.quad.proxy",
+      "prop.abraham_sandals.l.9.strap"
+     ]
+    },
+    "prop.abraham_sandals.r.10": {
+     "least_gap": 0.4664,
+     "at": [
+      829,
+      "shepard.quad.proxy",
+      "prop.abraham_sandals.r.10.strap"
+     ]
+    },
+    "prop.rock.23": {
+     "least_gap": 0.9783,
+     "at": [
+      793,
+      "shepard.quad.proxy",
+      "prop.rock.23.stroke"
+     ]
+    }
+   },
+   "flat": {},
+   "inside": {}
+  }
+ }
+}

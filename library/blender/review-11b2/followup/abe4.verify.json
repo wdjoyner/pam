@@ -1,0 +1,41 @@
+{
+ "worst": {
+  "shepard": {
+   "joint": 0.0,
+   "trace": 0.00016935577392551693,
+   "control": 0.00016927719116210938,
+   "between": 0.0,
+   "solve": 1.5277869245977755e-06,
+   "socket": 0.0,
+   "trace_socket": 6.846854312758666e-05,
+   "sole": 8.616943535090066e-07,
+   "level": 7.152557373046875e-07,
+   "lane": 5.364418032005602e-08,
+   "scale": 2.748587965006877e-07,
+   "shown": 0,
+   "seek": 0.0,
+   "hidden": 16,
+   "sought": 58,
+   "backward": [],
+   "under": 1.430511474609375e-06,
+   "under_frames": 0,
+   "floor": 1.5449523926847064e-06,
+   "floor_frames": 837,
+   "fade": 2.4795532183041757e-08,
+   "faded": true,
+   "tail": 0.0,
+   "tails": 0,
+   "frames": 837,
+   "native": 837,
+   "facing": [
+    "left"
+   ],
+   "k": [
+    0.7333
+   ],
+   "parity": false,
+   "under_at": 401
+  }
+ },
+ "failed": []
+}

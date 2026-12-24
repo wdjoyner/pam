@@ -1,0 +1,164 @@
+{
+ "blend": "abe2.blend",
+ "step": 6,
+ "frames": [
+  1,
+  3420
+ ],
+ "parties": {
+  "shepard": {
+   "lane": -0.85,
+   "members": [
+    "shepard"
+   ],
+   "shown": [
+    [
+     211,
+     3415
+    ]
+   ],
+   "intersecting": [],
+   "others": {
+    "abraham": {
+     "least_gap": 0.5606,
+     "at": [
+      241,
+      "shepard.quad.proxy",
+      "abraham.lshoe"
+     ]
+    },
+    "isaac": {
+     "least_gap": 0.1258,
+     "at": [
+      259,
+      "shepard.quad.proxy",
+      "isaac.lshoe"
+     ]
+    },
+    "prop.abraham_robe.4": {
+     "least_gap": 0.529,
+     "at": [
+      241,
+      "shepard.quad.proxy",
+      "prop.abraham_robe.4.hull"
+     ]
+    },
+    "prop.abraham_sandals.l.9": {
+     "least_gap": 0.4664,
+     "at": [
+      241,
+      "shepard.quad.proxy",
+      "prop.abraham_sandals.l.9.strap"
+     ]
+    },
+    "prop.abraham_sandals.r.10": {
+     "least_gap": 0.4664,
+     "at": [
+      241,
+      "shepard.quad.proxy",
+      "prop.abraham_sandals.r.10.strap"
+     ]
+    },
+    "prop.barbell.left.21": {
+     "least_gap": 0.9783,
+     "at": [
+      265,
+      "shepard.quad.proxy",
+      "prop.barbell.left.21.stroke"
+     ]
+    },
+    "prop.barbell.log.20": {
+     "least_gap": 0.9673,
+     "at": [
+      265,
+      "shepard.quad.proxy",
+      "prop.barbell.log.20.stroke.001"
+     ]
+    },
+    "prop.barbell.right.22": {
+     "least_gap": 0.9783,
+     "at": [
+      271,
+      "shepard.quad.proxy",
+      "prop.barbell.right.22.stroke"
+     ]
+    },
+    "prop.bowl.23": {
+     "least_gap": 0.9458,
+     "at": [
+      253,
+      "shepard.quad.proxy",
+      "prop.bowl.23.stroke.003"
+     ]
+    },
+    "prop.isaac_sandals.l.2": {
+     "least_gap": 0.4491,
+     "at": [
+      259,
+      "shepard.quad.proxy",
+      "prop.isaac_sandals.l.2.strap"
+     ]
+    },
+    "prop.isaac_sandals.r.3": {
+     "least_gap": 0.4491,
+     "at": [
+      3301,
+      "shepard.quad.proxy",
+      "prop.isaac_sandals.r.3.strap"
+     ]
+    },
+    "prop.magazine.25": {
+     "least_gap": 0.9614,
+     "at": [
+      3271,
+      "shepard.quad.proxy",
+      "prop.magazine.25.fill.012"
+     ]
+    },
+    "prop.magazines.24": {
+     "least_gap": 0.9563,
+     "at": [
+      265,
+      "shepard.quad.proxy",
+      "prop.magazines.24.fill.004"
+     ]
+    },
+    "prop.rope.piece_a.18": {
+     "least_gap": 0.5255,
+     "at": [
+      247,
+      "shepard.quad.proxy",
+      "prop.rope.piece_a.18.rope"
+     ]
+    },
+    "prop.rope.piece_b.19": {
+     "least_gap": 0.5255,
+     "at": [
+      247,
+      "shepard.quad.proxy",
+      "prop.rope.piece_b.19.rope"
+     ]
+    }
+   },
+   "flat": {
+    "bubble.14": {
+     "least_gap": 0.4394,
+     "at": [
+      1321,
+      "shepard.quad.proxy",
+      "bubble.14.border"
+     ]
+    },
+    "bubble.9": {
+     "least_gap": 0.5171,
+     "at": [
+      925,
+      "shepard.quad.proxy",
+      "bubble.9.tail"
+     ]
+    }
+   },
+   "inside": {}
+  }
+ }
+}
