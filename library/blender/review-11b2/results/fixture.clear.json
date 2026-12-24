@@ -1,0 +1,179 @@
+{
+ "blend": "quad.blend",
+ "step": 4,
+ "frames": [
+  1,
+  474
+ ],
+ "parties": {
+  "rex": {
+   "lane": -0.85,
+   "members": [
+    "rex"
+   ],
+   "shown": [
+    [
+     5,
+     473
+    ]
+   ],
+   "intersecting": [],
+   "others": {
+    "ann": {
+     "least_gap": 0.6069,
+     "at": [
+      117,
+      "rex.quad.proxy",
+      "ann.rhip-rknee"
+     ]
+    }
+   },
+   "flat": {},
+   "inside": {}
+  },
+  "pup": {
+   "lane": -0.85,
+   "members": [
+    "pup"
+   ],
+   "shown": [
+    [
+     17,
+     473
+    ]
+   ],
+   "intersecting": [],
+   "others": {},
+   "flat": {},
+   "inside": {}
+  },
+  "jenny": {
+   "lane": -1.0,
+   "members": [
+    "ann",
+    "jenny",
+    "prop.meter.1"
+   ],
+   "shown": [
+    [
+     29,
+     473
+    ]
+   ],
+   "intersecting": [],
+   "others": {
+    "ann": {
+     "least_gap": 0.0086,
+     "at": [
+      441,
+      "jenny.quad.proxy",
+      "ann.lshoe"
+     ]
+    },
+    "shape.s1": {
+     "least_gap": 0.6862,
+     "at": [
+      37,
+      "prop.meter.1.base.fill.001",
+      "shape.s1"
+     ]
+    }
+   },
+   "flat": {
+    "bubble.1": {
+     "least_gap": 0.2422,
+     "at": [
+      129,
+      "jenny.quad.proxy",
+      "bubble.1.border"
+     ]
+    }
+   },
+   "inside": {
+    "ann.chest": {
+     "frames": 24,
+     "ranges": [
+      [
+       345,
+       437
+      ]
+     ]
+    },
+    "ann.lhip-lknee": {
+     "frames": 24,
+     "ranges": [
+      [
+       345,
+       437
+      ]
+     ]
+    },
+    "ann.lknee-lankle": {
+     "frames": 24,
+     "ranges": [
+      [
+       345,
+       437
+      ]
+     ]
+    },
+    "ann.lknee.ball": {
+     "frames": 24,
+     "ranges": [
+      [
+       345,
+       437
+      ]
+     ]
+    },
+    "ann.rhip-rknee": {
+     "frames": 24,
+     "ranges": [
+      [
+       345,
+       437
+      ]
+     ]
+    },
+    "ann.rknee-rankle": {
+     "frames": 24,
+     "ranges": [
+      [
+       345,
+       437
+      ]
+     ]
+    },
+    "ann.rknee.ball": {
+     "frames": 24,
+     "ranges": [
+      [
+       345,
+       437
+      ]
+     ]
+    }
+   }
+  },
+  "jack": {
+   "lane": -1.0,
+   "members": [
+    "jack"
+   ],
+   "shown": [
+    [
+     41,
+     433
+    ],
+    [
+     453,
+     473
+    ]
+   ],
+   "intersecting": [],
+   "others": {},
+   "flat": {},
+   "inside": {}
+  }
+ }
+}

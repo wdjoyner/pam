@@ -1,0 +1,148 @@
+{
+ "worst": {
+  "rex": {
+   "joint": 0.0,
+   "trace": 0.05446155674438469,
+   "control": 0.004555702209472656,
+   "between": 0.0057888031005859375,
+   "solve": 1.7367365699211913e-06,
+   "socket": 0.0,
+   "trace_socket": 0.03653822565934206,
+   "sole": 1.4317526995497124e-06,
+   "level": 9.5367431640625e-07,
+   "lane": 8.344650270775134e-08,
+   "scale": 2.547160449228869e-07,
+   "shown": 0,
+   "seek": 0.0,
+   "hidden": 2,
+   "sought": 60,
+   "backward": [],
+   "under": 2.1457672119140625e-06,
+   "under_frames": 0,
+   "frames": 472,
+   "native": 236,
+   "facing": [
+    "left",
+    "right"
+   ],
+   "k": [
+    0.6844
+   ],
+   "parity": false,
+   "under_at": 84,
+   "between_at": [
+    186,
+    "rl_paw"
+   ]
+  },
+  "pup": {
+   "joint": 0.0,
+   "trace": 6.10953491211319e-05,
+   "control": 0.002262592315673828,
+   "between": 0.002569437026977539,
+   "solve": 2.040534349515878e-06,
+   "socket": 0.0,
+   "trace_socket": 4.4303395115186106e-05,
+   "sole": 1.066240299940009e-06,
+   "level": 9.5367431640625e-07,
+   "lane": 8.344650270775134e-08,
+   "scale": 1.930097879854209e-07,
+   "shown": 0,
+   "seek": 0.0,
+   "hidden": 14,
+   "sought": 59,
+   "backward": [],
+   "under": 1.430511474609375e-06,
+   "under_frames": 0,
+   "frames": 460,
+   "native": 230,
+   "facing": [
+    "left"
+   ],
+   "k": [
+    0.44
+   ],
+   "parity": false,
+   "between_at": [
+    270,
+    "tail"
+   ],
+   "under_at": 273
+  },
+  "jenny": {
+   "joint": 0.0,
+   "trace": 0.00020156097412105112,
+   "control": 1.1920928955078125e-06,
+   "between": 1.1920928955078125e-06,
+   "solve": 9.902267292640298e-07,
+   "socket": 0.0,
+   "trace_socket": 7.174777984619851e-05,
+   "sole": 5.364418029785156e-07,
+   "level": 4.76837158203125e-07,
+   "lane": 5.960464477539063e-08,
+   "scale": 4.1724918564689517e-07,
+   "shown": 0,
+   "seek": 0.0,
+   "hidden": 26,
+   "sought": 56,
+   "backward": [],
+   "under": 9.5367431640625e-07,
+   "under_frames": 0,
+   "frames": 448,
+   "native": 224,
+   "facing": [
+    "right"
+   ],
+   "k": [
+    1.0336
+   ],
+   "parity": false,
+   "under_at": 381,
+   "between_at": [
+    28,
+    "rr_paw"
+   ]
+  },
+  "jack": {
+   "joint": 0.0,
+   "trace": 1.012420654422641e-06,
+   "control": 9.5367431640625e-07,
+   "between": 9.5367431640625e-07,
+   "solve": 1.1980385328675377e-06,
+   "socket": 0.0,
+   "trace_socket": 1.0967254637783697e-06,
+   "sole": 4.915124923727108e-07,
+   "level": 4.76837158203125e-07,
+   "lane": 5.960464477539063e-08,
+   "scale": 1.7795654994046117e-07,
+   "shown": 0,
+   "seek": 0.0,
+   "hidden": 52,
+   "sought": 51,
+   "backward": [],
+   "under": 7.152557373046875e-07,
+   "under_frames": 0,
+   "frames": 422,
+   "native": 211,
+   "facing": [
+    "left",
+    "right"
+   ],
+   "k": [
+    0.7253
+   ],
+   "parity": false,
+   "under_at": 39,
+   "between_at": [
+    40,
+    "spine_mid"
+   ]
+  },
+  "ann": {
+   "rider": 0.0001430511474609375,
+   "rider_lane": 0.0,
+   "locked": 93
+  }
+ },
+ "failed": []
+}

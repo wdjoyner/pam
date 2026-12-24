@@ -1,0 +1,91 @@
+{
+ "blend": "abe3_quad.blend",
+ "step": 4,
+ "frames": [
+  1,
+  1826
+ ],
+ "parties": {
+  "shepard": {
+   "lane": -0.85,
+   "members": [
+    "shepard"
+   ],
+   "shown": [
+    [
+     33,
+     1825
+    ]
+   ],
+   "intersecting": [],
+   "others": {
+    "abraham": {
+     "least_gap": 0.3766,
+     "at": [
+      453,
+      "shepard.quad.proxy",
+      "abraham.lshoe"
+     ]
+    },
+    "isaac": {
+     "least_gap": 0.1258,
+     "at": [
+      1761,
+      "shepard.quad.proxy",
+      "isaac.rshoe"
+     ]
+    },
+    "prop.abraham_robe.4": {
+     "least_gap": 0.5406,
+     "at": [
+      33,
+      "shepard.quad.proxy",
+      "prop.abraham_robe.4.hull"
+     ]
+    },
+    "prop.abraham_sandals.l.9": {
+     "least_gap": 0.4664,
+     "at": [
+      453,
+      "shepard.quad.proxy",
+      "prop.abraham_sandals.l.9.strap"
+     ]
+    },
+    "prop.abraham_sandals.r.10": {
+     "least_gap": 0.4664,
+     "at": [
+      453,
+      "shepard.quad.proxy",
+      "prop.abraham_sandals.r.10.strap"
+     ]
+    },
+    "prop.isaac_sandals.l.2": {
+     "least_gap": 0.4491,
+     "at": [
+      1037,
+      "shepard.quad.proxy",
+      "prop.isaac_sandals.l.2.strap"
+     ]
+    },
+    "prop.isaac_sandals.r.3": {
+     "least_gap": 0.4491,
+     "at": [
+      1761,
+      "shepard.quad.proxy",
+      "prop.isaac_sandals.r.3.strap"
+     ]
+    },
+    "prop.rock.23": {
+     "least_gap": 0.9783,
+     "at": [
+      1021,
+      "shepard.quad.proxy",
+      "prop.rock.23.stroke"
+     ]
+    }
+   },
+   "flat": {},
+   "inside": {}
+  }
+ }
+}

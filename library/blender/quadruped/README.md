@@ -174,3 +174,44 @@ with the rider and his props before treating those lanes as final.
   the authored leap. No cadence or sliding exception is approved here.
 * Facing left uses a half-turn in 3D rather than a planar mirror.
   Check any one-sided markings and the near/far leg convention at turns.
+
+## The importer (11b.2)
+
+`trace2blender.py SCENE.trace.json OUT.blend --quadrupeds auto` shows
+every sheepdog and donkey of the cast as its rig (`importer.py`). It is
+off by default, and a build without the option never imports it.
+
+* On every Blender frame the rig's 18 joints are the rigid animal's own
+  (`sample_character`), and facing, size, ears and mouth come from the
+  face row of the trace frame shown. Nothing is re-timed and no gait is
+  solved. At a turn, the frame between two trace frames takes the
+  facing its body has.
+* Lanes: Shepard -0.85, the donkey -1.0 (`--quadruped-lanes name=dy`
+  for another; 0 with `--parity` unless given). The rigid animal is
+  moved into the same lane and hidden (`--quadruped-control` keeps it
+  showing). Its joint empties still carry what the trace hangs on it.
+* `support_drop` is `LIMB_R * 0.6` (0.12), passed to both `proxy` and
+  `solve`.
+* A rider (a `root_lock` onto the animal) stays the rigid figure it is
+  and moves into the lane while the lock blends in, out over four trace
+  frames after the release. Props the trace puts on the animal or the
+  rider move with them.
+* The rig and proxy show exactly when the rigid animal would. A fade is
+  a cut for the proxy.
+
+Three tools reopen a saved scene (run from the repo root, with bpy):
+
+```sh
+python -m library.blender.quadruped.verify_import OUT.blend SCENE.trace.json
+python -m library.blender.quadruped.clearance OUT.blend SCENE.trace.json out.json
+python library/blender/quadruped/scene_digest.py OUT.blend --skip NAME,...
+```
+
+`verify_import` measures joints, inferred controls, sockets, soles,
+lanes, scale, visibility, the rider's seat and out-of-order seeking
+against the trace and exits 1 past a limit. `clearance` reports what an
+animal, its rider and what they carry intersect or pass in depth.
+`scene_digest` shows that everything else is where a plain build has
+it. Results for the film scenes are in
+`library/blender/review-11b2/REPORT.md`.
+

@@ -33,6 +33,10 @@ shown     visibility against the traced opacity (a count of frames
 rider     a rider's locked joint against the saddle socket plus the
           traced offset, while the lock holds, and its depth
 seek      frames visited again out of order against the first visit
+under     how far the lowest point of the proxy is under the film floor
+          (the object "Floor"), and on how many frames it is more than
+          0.005 under (reported, not a limit: a lying or sitting
+          animal's limb volumes, to be fitted with the final skins)
 backward  the frames on which the toes point one way and the chest is
           on the other side of the rump (reported, not a limit: inside
           an authored turn the trace's facing changes on one frame while
@@ -51,6 +55,7 @@ import sys
 from pathlib import Path
 
 import bpy
+import numpy as np
 from mathutils import Vector
 
 from trace_replay import Replay
@@ -93,6 +98,8 @@ def verify(blend, trace, step=1, seed=11):
     rides = importer.riders(T, names)
     frames = [b for b in range(1, sc.frame_end + 1)
               if (b - 1) % step == 0 or (b - 1) % per == 0]
+    floor = sc.objects.get("Floor")
+    floor = floor.matrix_world.translation.z if floor else None
     again = random.Random(seed).sample(frames, min(60, len(frames)))
     out = {}
     first = {}
@@ -101,6 +108,7 @@ def verify(blend, trace, step=1, seed=11):
                          socket=0., trace_socket=0., sole=0.,
                          level=0., lane=0., scale=0., shown=0, seek=0.,
                          hidden=0, sought=0, backward=[],
+                         under=0., under_frames=0,
                          frames=0, native=0, facing=set(), k=set())
     for who in {r["who"] for r in rides}:
         out[who] = dict(rider=0., rider_lane=0., locked=0)
@@ -180,6 +188,18 @@ def verify(blend, trace, step=1, seed=11):
                 w["sole"] = max(w["sole"], (center - target).length)
                 w["level"] = max(w["level"],
                                  max(abs(v.z - target.z) for v in vs))
+            if floor is not None:
+                me = skin.to_mesh()
+                co = np.empty(len(me.vertices) * 3)
+                me.vertices.foreach_get("co", co)
+                skin.to_mesh_clear()
+                M = np.array(skin.matrix_world)
+                z = co.reshape(-1, 3) @ M[2, :3] + M[2, 3]
+                d = float(floor - z.min())
+                if d > w["under"]:
+                    w["under"], w["under_at"] = d, b
+                if d > 0.005:
+                    w["under_frames"] += 1
             toes = got["fl_toe"].x - got["fl_paw"].x
             body = got["spine_front"].x - got["spine_rear"].x
             if toes * body < 0:

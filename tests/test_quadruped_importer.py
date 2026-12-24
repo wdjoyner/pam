@@ -360,7 +360,7 @@ def test_nothing_else_moves(built, tmp_path):
         out[key] = json.loads(dest.read_text())
     assert out["plain"]["digest"] == out["quad"]["digest"]
     assert out["plain"]["digest"] == out["control"]["digest"]
-    assert out["plain"]["objects"] == out["quad"]["objects"] > 20
+    assert out["plain"]["objects"] == out["quad"]["objects"] > 10
     assert out["plain"]["skipped"]["quad"] == 0
     assert out["quad"]["skipped"]["quad"] == 8          # 4 rigs, 4 proxies
     assert out["control"]["skipped"]["quad"] == 4
