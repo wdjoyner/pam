@@ -1,6 +1,6 @@
 # Shepard · Review A
 
-Astra · Milestone 11c · Built on #115 (`985ca9a`). Implementation `d05215b`.
+Astra · Milestone 11c · Built on #115 (`985ca9a`). Implementation through `8c65da2`.
 Pending Fable’s independent review and David’s artistic decision.
 
 **I recommend A.** It gives Shepard a distinct dark button nose beyond the
@@ -108,7 +108,7 @@ for n in 3 6; do
 done
 S=library.blender.shepard
 python -m "$S.review" "$out" --samples 6 --views portrait profile sit lift front rear reverse wag return --save "$out/Shepard.blend"
-python -m "$S.review" "$out" --samples 6 --nose B --views profile portrait
+python -m "$S.review" "$out" --samples 6 --nose B --views portrait profile --save "$out/Shepard-B.blend"
 python -m "$S.review" "$out" --film "$out/3.blend" "$out/3.json" --views 1225 1017 --save "$out/Abraham3.blend"
 python -m "$S.review" "$out" --film "$out/3.blend" "$out/3.json" --nose B --views 1225
 python -m "$S.review" "$out" --film "$out/6.blend" "$out/6.json" --views 601 899 --save "$out/Abraham6.blend"
@@ -161,6 +161,6 @@ Studio images are 840 × 640, Cycles CPU, six samples with denoising.
 Film frames are 960 × 540, EEVEE 32 samples, original lights, camera
 and exposure. On this two-core Cloud machine under concurrent test load,
 adding the skin took 2–6 seconds, including gaze keys on film builds.
-Studio renders took 28–46 seconds each and film frames 60–132 seconds.
+Studio renders took 28–46 seconds each and film frames 45–81 seconds.
 The headless EEVEE process printed EGL context warnings and completed
 the PNGs. The low-pose fixes were rerendered for the sit and lying views.
