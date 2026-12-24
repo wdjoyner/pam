@@ -202,7 +202,7 @@ off by default, and a build without the option never imports it.
 * A rider (a `root_lock` onto the animal) stays the rigid figure it is.
   Each ride pulls the rider toward the lane: rising while the lock
   blends in (at once for a blend of 0), full while it holds, falling
-  over four trace frames after the release. The strongest pull wins, so
+  over four trace frames after the release. An active lock takes priority over a release ramp, so
   a rider who gets back on before the ramp out has ended is in the lane
   on every frame a lock holds (`ride_lane`). Props the trace puts on
   the animal or the rider move with them.

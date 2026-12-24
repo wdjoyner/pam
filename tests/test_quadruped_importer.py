@@ -186,12 +186,22 @@ def test_a_mount_with_no_blend():
     assert got[20] == -1.0 and got[21] == -0.85 and got[40] == -0.85
 
 
+@pytest.mark.parametrize("new_lane", [-0.5, 0.0, 0.25])
+def test_locked_lane_beats_releasing_mount(new_lane):
+    lanes = {"donkey": -1.0, "shepard": new_lane}
+    rides = [_ride(5, 20), _ride(21, 40, blend=0, on="shepard")]
+    for order in (rides, rides[::-1]):
+        got = _in_lane(order, lanes, "balaam", 60)
+        assert got[21] == new_lane
+
+
 def test_the_lane_keyed_in_blender():
     """The rider's root, keyed and read back on every Blender frame."""
     bpy = pytest.importorskip("bpy")
-    lanes = {"donkey": -1.0}
+    lanes = {"donkey": -1.0, "shepard": -0.5}
     for rides, last in (([_ride(5, 20), _ride(22, 40, blend=1)], 60),
                         ([_ride(10, 30, blend=0)], 50),
+                        ([_ride(5, 20), _ride(21, 40, blend=0, on="shepard")], 60),
                         ([_ride(5, 20), _ride(20, 50, blend=0)], 70)):
         keys = importer.lane_keys(rides, lanes, "balaam", last)
         root = bpy.data.objects.new("rider", None)

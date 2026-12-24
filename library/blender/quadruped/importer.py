@@ -164,10 +164,10 @@ def ride_lane(rides, lanes, who, f, last):
     starts, rising to 1 while the lock blends in (at once when the
     blend is 0), 1 while it holds, and falling to 0 over RIDE_RAMP
     frames after the release (a ride that lasts to the end of the scene
-    never lets go).  The strongest pull wins, so a rider who gets back
-    on before the ramp out has ended is in the lane as soon as the new
-    lock holds."""
+    never lets go). An active lock overrides any release ramp, even
+    when a rider switches to a shallower lane."""
     best = 0.0
+    locked = None
     for r in rides:
         if r["who"] != who:
             continue
@@ -178,13 +178,17 @@ def ride_lane(rides, lanes, who, f, last):
         elif f < hold:
             w = (f - f0) / float(hold - f0)
         elif f <= f1 or f1 >= last:
-            w = 1.0
+            # The previous mount can be farther from zero even while
+            # releasing. Respect the new lock even in lane zero.
+            if locked is None or f0 >= locked[0]:
+                locked = (f0, lanes[r["on"]])
+            continue
         else:
             w = max(0.0, 1.0 - (f - f1) / float(RIDE_RAMP))
         y = w * lanes[r["on"]]
         if abs(y) > abs(best):
             best = y
-    return best
+    return best if locked is None else locked[1]
 
 
 def lane_keys(rides, lanes, who, last):
