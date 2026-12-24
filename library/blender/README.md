@@ -392,3 +392,11 @@ frames 992–1025, including both handoffs and short endpoint holds. This crop p
 ## Milestone 11b.1
 
 [Shared quadruped rig, build instructions and importer contract](quadruped/README.md)
+
+## Milestone 11c
+
+[Shepard · Review A, two muzzle lengths, film stills and build instructions](shepard/REPORT.md)
+
+The separate `library.blender.shepard.review` command dresses a saved
+11b.2 scene or builds a neutral studio figure. Keep the original import
+for the mechanical control.
