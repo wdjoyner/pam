@@ -103,7 +103,15 @@ class Sculpt:
             t = np.clip(0.5 + p[0] * 2, 0.001, 0.999)
             return {"pelvis": 1 - t, "spine": t}
 
+        first = len(self.points)
         self.form((0, 0, 0.644), (0.575, 0.226, 0.26), back, wool=0.024)
+        # Spread the fleece over the folded hips when the chest is low.
+        # Give the rump a rounder outline without widening the chest.
+        self.resting = {}
+        for i in range(first, len(self.points)):
+            x, y, z = self.points[i]
+            gain = np.exp(-((x + 0.315) / 0.29) ** 2)
+            self.resting[i] = gain * np.array([0.06 * x, 0.30 * y, 0.36 * (z - 0.644)])
         self.form((0.42, 0, 0.643), (0.18, 0.19, 0.214), "chest", wool=0.021)
         self.form((0.59, 0, 0.757), (0.242, 0.154, 0.152), "neck", angle=0.69)
 
@@ -318,5 +326,13 @@ def dress(arm, nose="A"):
         "min(1,max(0,((front-rear)/k-0.20)*4))",
         rear="pelvis",
         front="chest",
+    )
+    corrective(
+        "resting_coat",
+        shape.resting,
+        "min(1,max(0,(0.52-(front-(left+right)/2)/k)/0.20))",
+        front="chest",
+        left="fl_paw",
+        right="fr_paw",
     )
     return obj

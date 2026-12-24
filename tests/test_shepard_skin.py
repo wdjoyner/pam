@@ -111,6 +111,21 @@ def test_low_poses_at_scene_six_drop():
         rig.key(arm, m, pose, face["k"], frame)
         sc.frame_set(frame)
         evaluated = skin.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        coat = skin.data.shape_keys.key_blocks["resting_coat"]
+        if frame in (22, 300):
+            assert coat.value > 0.95
+            # Compare the same rear section with and without the corrective.
+            basis = skin.data.shape_keys.key_blocks["Basis"]
+            pelvis = skin.vertex_groups["pelvis"].index
+            pairs = [
+                (a.co.z, b.co.z)
+                for a, b, vertex in zip(basis.data, coat.data, skin.data.vertices)
+                if -0.38 < a.co.x < -0.25 and any(g.group == pelvis for g in vertex.groups)
+            ]
+            before, after = np.array(pairs).T
+            assert np.ptp(after) > 1.25 * np.ptp(before)
+        elif frame in (449, 880):
+            assert coat.value == 0
         floor = min(joints[name][1] for name in m["contacts"]) - 0.104
         assert coords(evaluated.data)[:, 2].min() == pytest.approx(floor, abs=0.005)
 
@@ -148,3 +163,27 @@ def test_gaze_holds_until_the_trace_changes(tmp_path):
         assert keys["look_x"].value == pytest.approx(x * sign)
         assert keys["look_z"].value == pytest.approx(z)
         assert keys["blink"].value == pytest.approx(face["blink"])
+
+
+def test_ascent_study_keeps_segment_lengths_and_rear_pose():
+    import gzip
+    import json
+
+    from library.blender.shepard.ascent import FRAME, reach
+    from trace_replay import Replay
+
+    path = contract.HERE.parent / "review-11a-names/traces/abe-isaac_scene3_names.trace.json.gz"
+    replay = Replay(json.loads(gzip.decompress(path.read_bytes())))
+    original = replay.joints("shepard", FRAME)
+    assert original["fl_paw"][1] < replay.joints("shepard", FRAME + 1)["fl_paw"][1]
+    k = replay.face("shepard", FRAME)["k"]
+    pose = reach(original, k)
+    for name, point in original.items():
+        if name not in ("fl_knee", "fl_paw", "fr_knee", "fr_paw"):
+            np.testing.assert_array_equal(pose[name], point[:2])
+    for leg in ("fl", "fr"):
+        assert pose[leg + "_paw"][1] - pose["r" + leg[1] + "_paw"][1] == pytest.approx(0.11 * k)
+        for a, b in (("_hip", "_knee"), ("_knee", "_paw")):
+            before = np.array(original[leg + a][:2]) - original[leg + b][:2]
+            after = pose[leg + a] - pose[leg + b]
+            assert np.linalg.norm(after) == pytest.approx(np.linalg.norm(before))

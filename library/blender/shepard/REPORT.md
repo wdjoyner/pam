@@ -1,9 +1,40 @@
 # Shepard · Review A
 
-Astra · Milestone 11c · Built on #115 (`985ca9a`). Implementation through `8c65da2`.
-Pending Fable’s independent review and David’s artistic decision.
+Astra · Milestone 11c · Built on #115 (`985ca9a`). First review at `35e591f`.
+**David approved nose A** and found the altar placement acceptable.
+Fable’s independent review and the revised poses remain open.
 
-**I recommend A.** It gives Shepard a distinct dark button nose beyond the
+## Director’s revisions
+
+The original [leap still](stills/3-1017-A.png) is PAM 508, the apex.
+Shepard rises from 505 to 508 and lands at 511. At 507, the following
+study raises both forepaws 0.0807 scene units and reaches forward 0.088.
+The elbows bend to preserve each upper and lower segment length.
+The comparison changes one pose in memory. The saved film retains
+the original jump, including the level paws at the apex.
+
+| PAM 507 · original ascent | PAM 507 · proposed ascent |
+| --- | --- |
+| [![Level paws](stills/ascent-original.png)](stills/3-1015-original.png) | [![Raised forepaws](stills/ascent-raised.png)](stills/3-1015-raised.png) |
+
+At PAM 300 the coat now fills out over the folded hips. A shape key
+responds to chest height above the front paws in units of the rig scale.
+It eases out as Shepard stands, leaving the upright and seated silhouettes
+unchanged. Sole targets and drop are unchanged. The paired close-ups
+use the film camera at four times the pixel density.
+
+| PAM 300 · first pass | PAM 300 · fuller waist and hips |
+| --- | --- |
+| [![First pass](stills/rest-original.png)](stills/6-601-before.png) | [![Fuller coat](stills/rest-fuller.png)](stills/6-601-A.png) |
+
+**Milestone 12 note for #108.** At the altar (Scene 6, PAM 449), David
+suggests trying slightly thinner shoulders on Isaac. Compare against the
+current silhouette when revisiting the shoulder and chest connections.
+No human geometry changed here.
+
+## Nose choice
+
+A gives Shepard a distinct dark button nose beyond the
 cheek, while keeping his face compact. B has a longer bridge and a more
 visible mouth in profile. Both keep the same skull, ears, eyes and body.
 
@@ -112,6 +143,9 @@ python -m "$S.review" "$out" --samples 6 --nose B --views portrait profile --sav
 python -m "$S.review" "$out" --film "$out/3.blend" "$out/3.json" --views 1225 1017 --save "$out/Abraham3.blend"
 python -m "$S.review" "$out" --film "$out/3.blend" "$out/3.json" --nose B --views 1225
 python -m "$S.review" "$out" --film "$out/6.blend" "$out/6.json" --views 601 899 --save "$out/Abraham6.blend"
+python -m "$S.ascent" "$out/Abraham3.blend" "$out/3.json" "$out"
+python -m "$S.ascent" "$out/Abraham3.blend" "$out/3.json" "$out" --detail
+python -m "$S.ascent" "$out/Abraham6.blend" "$out/6.json" "$out" --rest
 python -m "$S.check" "$out/Abraham3.blend" 34 101 600 601 602 1001 1017 1224 1225 1226 1760 1761 1762
 python -m "$S.check" "$out/Abraham6.blend" 45 54 600 601 602 730 740 748 898 899 900 1062 1201 1761
 for f in 1225 1761; do
@@ -131,9 +165,14 @@ convert "$R/review-11a/frames/study/abe3_blender_1225_shepard_0.85_nearer.png" \
 
 ## Evidence for Fable
 
-The four skin tests pass in the bpy environment. They cover the two
+The five skin and pose tests pass in the bpy environment. They cover the two
 noses, reopened mixed-scale samples, mirrored poses, material fades,
 hidden frames, held gaze across shared Blender action slots, support surfaces and the low poses from Scene 6.
+
+After the director’s notes, all five tests passed, including the reach
+lengths and the coat driver. The 14 Scene 6 samples were rechecked with
+the fuller coat and reproduced the values below. The 296-test baseline
+on the first review was not rerun in full.
 
 The first lying pass put a folded heel 0.0104 below the support plane.
 A first correction cleared that pose but sank the seated heel by 0.011.
