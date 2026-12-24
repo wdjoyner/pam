@@ -5,6 +5,20 @@ by Claude instead of Astra at David's request, so the builder and the usual
 referee are the same. The probe shares no code with the planner, but both
 were written in one session. Someone else should check this before it merges.
 
+## Review B: David's decisions, December 24, 2026
+
+From the comparison clip (default trot above, planted walk below):
+
+* **Shepard: the planted walk.**
+* **The donkey: the default trot.** She keeps the motion she has, so no
+  donkey cue should ask for `"gait": "straight"`. Her hooves therefore still
+  slide, and the 11d plant limits do not apply to her. The key still works
+  on a donkey, and its tests stay. The plan's 11e page asks for "the
+  approved walk on the finished donkey"; that now means the default trot.
+* **The bend above the front paws is accepted.** The 11b.1 rig is unchanged.
+
+Not decided yet: which film cues get the walk. None has been changed.
+
 ## What was built
 
 * `pam/quadruped_gait.py`: `"gait": "straight"` on a timed `trot_to` of a
