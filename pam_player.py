@@ -2612,6 +2612,14 @@ class PAMPlayer(MovingCameraScene):
                   f"'{_continuity.source}' "
                   f"({len(_continuity.opening)} prop(s)).")
 
+        # (Milestone 11d) an animal's walk that cannot be walked stops the
+        # scene here, before anything plays
+        from pam import quadruped_gait as _qgait
+        _bad_gaits = _qgait.check(actions)
+        if _bad_gaits:
+            raise _qgait.GaitError("; ".join(
+                f"step {_i} ({_a}): {_m}" for _i, _a, _m in _bad_gaits))
+
         # ── timeline: expand sequences, convert "frames" to seconds ──────
         # Returns the same list, untouched, unless the screenplay uses
         # the new syntax (sequence / constrain / release / frames).
@@ -4407,7 +4415,18 @@ class PAMPlayer(MovingCameraScene):
                           f"live figure, skipping.")
                     return None
             is_dog = isinstance(mover, DogGraph)
-            if is_dog:
+            if is_dog and sa == "trot_to" and step.get("gait") is not None:
+                # (Milestone 11d) a planted walk, opt-in
+                from pam import quadruped_gait as _qgait
+                bad = _qgait.problems(step)
+                if bad:
+                    raise _qgait.GaitError(f"trot_to '{tname}': {bad[0]}")
+                try:
+                    plan = _qgait.plan(mover, x, info["frames"])
+                except _qgait.GaitError as e:
+                    raise _qgait.GaitError(
+                        f"trot_to '{tname}': {e}") from None
+            elif is_dog:
                 plan = mover._trot_plan(x, stride=step.get("stride", 0.14))
             elif sa == "walk_to" and step.get("gait") == "natural":
                 from pam.gait import plan as natural_walk

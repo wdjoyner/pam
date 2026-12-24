@@ -1,0 +1,130 @@
+[
+ {
+  "_comment": "Milestone 11d: ride_to passes 'gait': 'straight' on to the mount. Two riders and two donkeys of different sizes, both ways."
+ },
+ {
+  "action": "set_background",
+  "color": "#e8d9a8"
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "small": {
+    "figure_type": "human",
+    "build": "narrow",
+    "gender": "male",
+    "pose": "standing_side",
+    "scale": {
+     "sy": 0.3,
+     "sx": 0.3,
+     "anchor": "lankle"
+    },
+    "offset": [
+     -6.0,
+     0.2,
+     0
+    ],
+    "style": {
+     "head_label": "S"
+    }
+   },
+   "large": {
+    "figure_type": "human",
+    "build": "broad",
+    "gender": "male",
+    "pose": "standing_side_left",
+    "scale": {
+     "sy": 0.38,
+     "sx": 0.38,
+     "anchor": "lankle"
+    },
+    "offset": [
+     6.0,
+     0.2,
+     0
+    ],
+    "style": {
+     "head_label": "L"
+    }
+   },
+   "jenny": {
+    "figure_type": "quadruped",
+    "build": "donkey",
+    "scale": 0.3,
+    "facing": "right",
+    "offset": [
+     -3.0,
+     -1.75,
+     0
+    ]
+   },
+   "jack": {
+    "figure_type": "quadruped",
+    "build": "donkey",
+    "scale": 0.38,
+    "facing": "left",
+    "offset": [
+     3.0,
+     -1.75,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "large",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "jenny",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "jack",
+  "rt": 0.2
+ },
+ {
+  "action": "mount",
+  "who": "small",
+  "on": "jenny"
+ },
+ {
+  "action": "mount",
+  "who": "large",
+  "on": "jack"
+ },
+ {
+  "action": "ride_to",
+  "who": "small",
+  "x": 0.6,
+  "frames_ride": 60,
+  "gait": "straight"
+ },
+ {
+  "action": "ride_to",
+  "who": "large",
+  "x": -2.4,
+  "frames_ride": 60,
+  "gait": "straight"
+ },
+ {
+  "action": "dismount",
+  "who": "small"
+ },
+ {
+  "action": "dismount",
+  "who": "large"
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ }
+]

@@ -1264,6 +1264,31 @@ last step ease the character out of and back into standing. Allow at least
 one frame per step including the closing step, and several per step for
 visible knee bend and arm swing. Omit `gait` for the existing walk.
 
+A quadruped with a build (Shepard, the donkey) can walk too, in place of
+its trot (Milestone 11d). It is opt-in: `gait` on a timed `trot_to`, with
+`frames`. Its feet stay planted, the legs take turns in diagonal pairs and
+the forelegs stay straight.
+
+```json
+{ "action": "parallel", "do": [
+  { "action": "trot_to", "who": "shepard", "x": -2.6,
+    "frames": 94, "gait": "straight" }
+] }
+```
+
+Under a rider, put the key on `ride_to`, with `frames_ride`:
+
+```json
+{ "action": "ride_to", "who": "balaam", "x": 0.6,
+  "frames_ride": 60, "gait": "straight" }
+```
+
+The planner picks the number of steps from the distance and the duration
+together, between one and three a second. A walk that is too fast, too
+short or backward is an error in `pam-validate`, which says how many frames
+or what distance would do, and the player does not start on it. The animal
+must be standing and facing the way it goes. Omit `gait` for the trot.
+
 ```json
 { "action": "run_to", "who": "sidel", "to_x": -4.0 }
 ```

@@ -169,7 +169,7 @@ KEYS = {
     "fill":     ("from", "amount"),
     "empty":    ("into",),
     "mount":    ("on",),
-    "ride_to":  ("x",),
+    "ride_to":  ("x", "gait"),
     "dismount": ("x",),
     "press":    ("to",),
     "produce":  ("from", "to", "socket", "x", "y", "arc", "spin", "angle"),
@@ -1404,6 +1404,11 @@ def _riding_ride_to(step, st, P, problems, seated, fr):
     mv = {"action": "trot_to", "who": mount, "x": _r(to)}
     if fr["frames_ride"]:
         mv["frames"] = fr["frames_ride"]
+    if step.get("gait") is not None:
+        # (Milestone 11d) the mount's gait, pam/quadruped_gait.py
+        from pam import quadruped_gait as _qgait
+        problems.extend(_qgait.problems(step, "frames_ride"))
+        mv["gait"] = step["gait"]
     P.add(mv)
 
 

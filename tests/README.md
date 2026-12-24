@@ -41,6 +41,10 @@ python -m pytest -k blender_parity  # Milestone 8: the six scenes built in
                                     # Blender (with --parity and by
                                     # default) against the replay (about
                                     # five minutes)
+python -m pytest tests/test_quadruped_gait.py  # Milestone 11d: the
+                             # opt-in walk with straight forelegs, in the
+                             # trace and in Blender (needs Manim and bpy in
+                             # one interpreter for both; six minutes)
 python -m pytest -k rigs     # Phase C1: rig descriptions, sockets, the
                              # validator's new checks, and its completion
                              # tests (a few seconds)

@@ -1855,6 +1855,11 @@ class _Validator:
         for i, s in enumerate(actions):
             self.step(s, i)
 
+        # (Milestone 11d) the player refuses to start on any of these
+        from pam import quadruped_gait as _qgait
+        for i, act, msg in _qgait.check(actions):
+            self.add(ERROR, "bad-gait", msg, i, act)
+
         # the props at the end of the scene: nothing lost, nothing
         # attached to something that is not there
         for name in self.states.props:

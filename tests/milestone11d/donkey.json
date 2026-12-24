@@ -1,0 +1,142 @@
+[
+ {
+  "_comment": "Milestone 11d: the planted walk, opt-in. Two sizes, both ways, a turn, a short approach, an abrupt stop into a sit or a lie-down, and the default trot after it."
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "big": {
+    "figure_type": "quadruped",
+    "build": "donkey",
+    "scale": 0.3,
+    "offset": [
+     -5.0,
+     -1.95,
+     0
+    ],
+    "facing": "right"
+   },
+   "small": {
+    "figure_type": "quadruped",
+    "build": "donkey",
+    "scale": 0.2,
+    "offset": [
+     5.0,
+     -1.95,
+     0
+    ],
+    "facing": "left"
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "big",
+  "rt": 0.4
+ },
+ {
+  "action": "fade_in",
+  "who": "small",
+  "rt": 0.4
+ },
+ {
+  "action": "wait",
+  "frames": 3
+ },
+ {
+  "action": "parallel",
+  "id": "cross",
+  "do": [
+   {
+    "action": "trot_to",
+    "who": "big",
+    "x": -0.8,
+    "frames": 75,
+    "gait": "straight"
+   },
+   {
+    "action": "trot_to",
+    "who": "small",
+    "x": 2.2,
+    "frames": 75,
+    "gait": "straight"
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 6
+ },
+ {
+  "action": "parallel",
+  "id": "short",
+  "do": [
+   {
+    "action": "trot_to",
+    "who": "big",
+    "x": -0.3,
+    "frames": 20,
+    "gait": "straight"
+   }
+  ]
+ },
+ {
+  "action": "body",
+  "who": "big",
+  "facing": "left"
+ },
+ {
+  "action": "wait",
+  "frames": 2
+ },
+ {
+  "action": "parallel",
+  "id": "back",
+  "do": [
+   {
+    "action": "sequence",
+    "do": [
+     {
+      "action": "trot_to",
+      "who": "big",
+      "x": -3.53,
+      "frames": 62,
+      "gait": "straight"
+     },
+     {
+      "action": "morph",
+      "who": "big",
+      "pose": "dog_sitting",
+      "frames": 6
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ },
+ {
+  "action": "morph",
+  "who": "big",
+  "pose": "dog_standing",
+  "rt": 0.4
+ },
+ {
+  "action": "parallel",
+  "id": "default",
+  "do": [
+   {
+    "action": "trot_to",
+    "who": "small",
+    "x": 1.4,
+    "frames": 18
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ }
+]

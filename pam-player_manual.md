@@ -2180,12 +2180,25 @@ Phase C4b of `pam-characters-wardrobe-props_plan.tex` (its first part, C4b1) let
 ```
 
 - `mount`: the rider walks to stand beside the mount, its hips under the mount's `saddle` socket, and vaults on (`frames_vault`, 12 frames): it takes the pose `ride_astride` (facing the way the mount faces) while a root lock carries its hips up to the saddle along an arc. The lock (id `ride_<rider>`) stays on after the step: from then on the rider goes wherever the saddle goes, bouncing as the mount trots.
-- `ride_to`: the mount trots so that the rider ends up at `x` (`frames_ride` sets how long; without it the trot takes as long as `trot_to` always has). A placeholder donkey cannot turn round yet: riding the other way is reported.
+- `ride_to`: the mount trots so that the rider ends up at `x` (`frames_ride` sets how long; without it the trot takes as long as `trot_to` always has). A placeholder donkey cannot turn round yet: riding the other way is reported. With `"gait": "straight"` and `frames_ride` the mount walks on planted feet instead (see "The planted walk").
 - `dismount`: the lock is let go and the rider drops to the floor it mounted from, beside the saddle and a little behind it, or at `x`, taking `standing_side` (`frames_vault`).
 - While it rides, a rider counts as seated: the other macros move only its arm, and for a place ahead of it that is out of reach from the saddle it leans along the mount's neck (`ride_lean`) and sits up again afterward. A rider cannot `walk_to`, `run_to`, `walk_to_prop`, `trot_to`, `carry`, `sit_down` or `jump_up` (`riding`), and a `stand_up` asks for `dismount`.
 - The mount needs the rig capability `carry_rider` and a `saddle` socket (the dog has both, so a dog, or a cat, which extends the dog, can stand in for the donkey until Phase C5 brings quadruped builds). The rider needs hands.
 
 The placeholder donkey is the dog, which is small: in `galleries/actions/action_ride.json` the riders have scale 0.3 and 0.38. A human with `"anchor": "lankle"` stands on its offset's y minus 2.6 (whatever its scale), a dog on its offset's y minus 0.65.
+
+### The planted walk (`"gait": "straight"`)
+
+Milestone 11d, `pam/quadruped_gait.py`. Opt-in, on a `trot_to` in a timed `parallel` block with `frames` (or on `ride_to` with `frames_ride`), for a quadruped with a build:
+
+```json
+{"action": "trot_to", "who": "shepard", "x": -2.6, "frames": 94, "gait": "straight"}
+```
+
+- Diagonal pairs of legs take turns, two feet are always down, planted feet do not move, and the forelegs stay straight. The shoulders rise and fall separately to let a straight leg pass.
+- The number of steps comes from distance and duration together: one to three steps a second, a leg swung about 20 degrees to either side, 30 at most.
+- `pam-validate` reports as `bad-gait`, and the player refuses to start on: an unknown `gait`; no `frames`; `stride`, `rt_per_kf` or `depth` beside it; a step outside a timed block; a walk backward; and a distance that cannot be walked in the time, with what would do. After something the check does not follow (a sit, a `morph`) the distance is checked when the step plays.
+- The animal must be in its standing pose when the walk starts, and ends in it.
 
 #### A root lock on a socket, or on a point
 

@@ -1,0 +1,249 @@
+[
+ {
+  "scene": "abe-isaac_scene1",
+  "who": "shepard",
+  "frame": 17,
+  "frames": 34,
+  "distance": 5.6,
+  "k": 0.733,
+  "walks": false,
+  "why": "its steps are too long for its legs; 110 frames would do; so would 1.25 units"
+ },
+ {
+  "scene": "abe-isaac_scene1",
+  "who": "shepard",
+  "frame": 392,
+  "frames": 24,
+  "distance": 12.4,
+  "k": 0.733,
+  "walks": false,
+  "why": "its steps are too long for its legs; 230 frames would do; so would 0.92 units"
+ },
+ {
+  "scene": "abe-isaac_scene2",
+  "who": "shepard",
+  "frame": 112,
+  "frames": 25,
+  "distance": 14.5,
+  "k": 0.733,
+  "walks": false,
+  "why": "its steps are too long for its legs; 270 frames would do; so would 1.08 units"
+ },
+ {
+  "scene": "abe-isaac_scene2",
+  "who": "shepard",
+  "frame": 1631,
+  "frames": 22,
+  "distance": 14.9,
+  "k": 0.733,
+  "walks": false,
+  "why": "its steps are too long for its legs; 275 frames would do; so would 0.74 units"
+ },
+ {
+  "scene": "abe-isaac_scene3",
+  "who": "shepard",
+  "frame": 29,
+  "frames": 36,
+  "distance": 5.5,
+  "k": 0.733,
+  "walks": false,
+  "why": "its steps are too long for its legs; 105 frames would do; so would 1.65 units"
+ },
+ {
+  "scene": "abe-isaac_scene3",
+  "who": "shepard",
+  "frame": 219,
+  "frames": 25,
+  "distance": 2.4,
+  "k": 0.733,
+  "walks": false,
+  "why": "its steps are too long for its legs; 50 frames would do; so would 1.08 units"
+ },
+ {
+  "scene": "abe-isaac_scene3",
+  "who": "shepard",
+  "frame": 499,
+  "frames": 6,
+  "distance": 1.4,
+  "k": 0.733,
+  "walks": false,
+  "why": "there is no time for two steps; 32 frames would do"
+ },
+ {
+  "scene": "abe-isaac_scene3",
+  "who": "shepard",
+  "frame": 511,
+  "frames": 9,
+  "distance": 3.5,
+  "k": 0.733,
+  "walks": false,
+  "why": "there is no time for two steps; 70 frames would do"
+ },
+ {
+  "scene": "abe-isaac_scene3",
+  "who": "shepard",
+  "frame": 871,
+  "frames": 24,
+  "distance": 4.7,
+  "k": 0.733,
+  "walks": false,
+  "why": "its steps are too long for its legs; 90 frames would do; so would 0.93 units"
+ },
+ {
+  "scene": "abe-isaac_scene6",
+  "who": "shepard",
+  "frame": 365,
+  "frames": 10,
+  "distance": 3.6,
+  "k": 0.733,
+  "walks": false,
+  "why": "its steps are too long for its legs; 70 frames would do; so would 0.26 units"
+ },
+ {
+  "scene": "abe-isaac_scene6",
+  "who": "shepard",
+  "frame": 530,
+  "frames": 94,
+  "distance": 2.5,
+  "k": 0.733,
+  "walks": true,
+  "steps": 10,
+  "cadence": 1.6
+ },
+ {
+  "scene": "abe-isaac_scene6",
+  "who": "shepard",
+  "frame": 1318,
+  "frames": 16,
+  "distance": 0.6,
+  "k": 0.733,
+  "walks": true,
+  "steps": 3,
+  "cadence": 2.81
+ },
+ {
+  "scene": "abe-isaac_scene6",
+  "who": "shepard",
+  "frame": 1411,
+  "frames": 136,
+  "distance": 6.2,
+  "k": 0.733,
+  "walks": true,
+  "steps": 24,
+  "cadence": 2.65
+ },
+ {
+  "scene": "balak-balaam_scene1",
+  "who": "donkey",
+  "frame": 158,
+  "frames": 54,
+  "distance": 4.6,
+  "k": 1.034,
+  "walks": true,
+  "steps": 10,
+  "cadence": 2.78
+ },
+ {
+  "scene": "balak-balaam_scene1",
+  "who": "donkey",
+  "frame": 284,
+  "frames": 9,
+  "distance": 0.6,
+  "k": 1.034,
+  "walks": false,
+  "why": "it faces right and would walk backward; turn it round first"
+ },
+ {
+  "scene": "balak-balaam_scene1",
+  "who": "donkey",
+  "frame": 328,
+  "frames": 10,
+  "distance": 0.8,
+  "k": 1.034,
+  "walks": false,
+  "why": "its steps are too long for its legs; 15 frames would do; so would 0.69 units"
+ },
+ {
+  "scene": "balak-balaam_scene1",
+  "who": "donkey",
+  "frame": 341,
+  "frames": 40,
+  "distance": 4.4,
+  "k": 1.034,
+  "walks": false,
+  "why": "its legs would swing too fast; 48 frames would do; so would 3.74 units"
+ },
+ {
+  "scene": "balak-balaam_scene1",
+  "who": "donkey",
+  "frame": 484,
+  "frames": 36,
+  "distance": 3.0,
+  "k": 1.034,
+  "walks": true,
+  "steps": 7,
+  "cadence": 2.92
+ },
+ {
+  "scene": "balak-balaam_scene1",
+  "who": "donkey",
+  "frame": 766,
+  "frames": 50,
+  "distance": 6.4,
+  "k": 1.034,
+  "walks": false,
+  "why": "its steps are too long for its legs; 65 frames would do; so would 4.80 units"
+ },
+ {
+  "scene": "balak-balaam_scene2",
+  "who": "donkey",
+  "frame": 106,
+  "frames": 30,
+  "distance": 4.4,
+  "k": 1.034,
+  "walks": false,
+  "why": "its steps are too long for its legs; 48 frames would do; so would 2.64 units"
+ },
+ {
+  "scene": "balak-balaam_scene2",
+  "who": "donkey",
+  "frame": 139,
+  "frames": 16,
+  "distance": 1.0,
+  "k": 1.034,
+  "walks": true,
+  "steps": 3,
+  "cadence": 2.81
+ },
+ {
+  "scene": "balak-balaam_scene2",
+  "who": "donkey",
+  "frame": 159,
+  "frames": 12,
+  "distance": 0.7,
+  "k": 1.034,
+  "walks": true,
+  "steps": 2,
+  "cadence": 2.5
+ },
+ {
+  "scene": "balak-balaam_scene2",
+  "who": "donkey",
+  "frame": 1757,
+  "frames": 40,
+  "distance": 6.9,
+  "k": 1.034,
+  "walks": false,
+  "why": "its steps are too long for its legs; 70 frames would do; so would 3.79 units"
+ },
+ {
+  "scene": "balak-balaam_scene5",
+  "who": "donkey",
+  "frame": 199,
+  "frames": 42,
+  "distance": 6.1,
+  "k": 1.034,
+  "walks": false,
+  "why": "its steps are too long for its legs; 64 frames would do; so would 3.81 units"
+ }
+]
