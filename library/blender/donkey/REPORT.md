@@ -42,12 +42,16 @@ full and half speed, 15 fps](review-c.mp4)
 * The saddle's flat top is 0.40 by 0.28, on the unmoved saddle socket. The
   blanket, flaps and girth are additions that hide how it sits on her back.
 * The warm gray, light belly, muzzle and eye rings are in the Blender skin
-  only. `rig.json`, `quadrupeds.json` and `trace2blender.py` are unchanged.
+  only. `rig.json` and `quadrupeds.json` are unchanged.
   Workbench renders show the coat in one plain color.
 
 * Facing left, the rig makes a half turn but each leg and ear keeps its depth.
   A driven shape key (`facing_left`) mirrors the coat, so that every point
   stays on its own side. Without it the coat was pulled through the body.
+
+* David approved a new option, `--quadruped-skins auto`, on December 25. With
+  `--quadrupeds auto` it puts the finished animals in an ordinary build.
+  `tests/test_quadruped_skins.py` checks it. Without it, builds are unchanged.
 
 ## Checked
 
@@ -80,19 +84,17 @@ frame of her lines. Worst values, in scene units:
 
 * **Balak 5, all five of her lines:** the bubble covers part of the meter
   and her laid-back ears, never her face ([still](stills/bubble-ears.jpg)).
-  The bubbles sit where the trace has them. Fixing it means a
-  `bubble_offset` on those lines, a change to the film for David to decide.
+  David: leave them, since the voiced film will have no bubbles. A voiced
+  build needs `--no-bubbles`; recorded audio does not remove them by itself.
 * **The meter in profile.** Ears and meter never touch, but upright ears hide
   part of the meter from the camera, since the near ear stands in front of it.
 * **Balaam** is still the rigid figure, so his legs pass through her
   (Milestone 12, as are the collars of issue #108).
-* **Film selection.** `trace2blender.py` does not put the skins on. Proposed:
-  an opt-in `--quadruped-skins auto`. Waiting for David.
 
 ## Not checked
 
 * The full test suite. It was started and stopped at 3% for time. No file
-  under `pam/`, no trace, and no builder file was changed.
+  under `pam/` and no trace was changed; `trace2blender.py` gained one option.
 * Frames between those above; Balak 3, 4 and 6; `--parity` builds.
 * A film-size blink: no stored trace has one. A test covers its symmetry.
 * The hooves still slide in the default trot, as accepted.

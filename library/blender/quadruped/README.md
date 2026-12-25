@@ -215,6 +215,11 @@ off by default, and a build without the option never imports it.
   on the screen, for bubbles of the animal and of a rider in the lane
   (`aim_tails`; lane and tilt as on the bubble's first frame).
 
+* `--quadruped-skins auto` (or `name,...`) replaces the proxies with the
+  finished skins (`../shepard/skin.py`, `../donkey/skin.py`) and keys their
+  eyes from the trace. The rig, lanes, floor and fades are the same. Without
+  the option the proxies show.
+
 Three tools reopen a saved scene (run from the repo root, with bpy):
 
 ```sh
