@@ -2,7 +2,8 @@
 
 Claude (Opus 5.6) · Milestone 11f · December 25, 2026. Balaam is the rigid
 figure he was. The meter has moved
-(below). Fable's review is open.
+(below). David passed Review D on December 25. Fable's
+review is open.
 
 ## Review D
 
@@ -29,13 +30,13 @@ film's screen. The far ear now passes behind it. What it prints moves with it
 (`importer.seat_on_head`). Builds without the skins, and `--parity` builds,
 are unchanged. The ears clear it by 0.074, 0.073 and 0.072 in Balak 1, 2 and 5.
 
-## Her gait, open
+## Her gait
 
 David, December 25: her hooves do not look planted, as Shepard's do. They are
-not. At Review B she kept the default trot, in which every hoof stays on the
-floor and slides the whole distance. Shepard has the planted walk, in Abraham
-Scene 6. A study of her first ride with both gaits is with David. No cue has
-been changed.
+not: in the default trot every hoof stays on the floor and slides the whole
+distance. After seeing her first ride both ways he chose the planted walk,
+which replaces his Review B decision for the donkey. It changes the films'
+cues, so it is a separate pull request.
 
 ## Seen in the clip: the tail
 
