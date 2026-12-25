@@ -90,7 +90,8 @@ def test_she_brings_him_each_morning_and_carries_him_home():
         assert mounts and dismounts, n          # she brings him in
         if n != 5:
             assert len(mounts) == 2, n          # and carries him off
-            assert min(r["x"] for r in rides) < -9.0, n
+            # past the edge of the wide shot (-7.1), tail and all
+            assert min(r["x"] for r in rides) <= -8.4, n
         else:
             assert len(mounts) == 1
     # the last day: the three run off on foot, then she trots off alone
