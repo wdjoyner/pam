@@ -52,6 +52,8 @@ On builds of all six scenes with `--quadrupeds auto --quadruped-skins auto`:
   meter or her ears in Scene 5 (167 frames) and Scene 6 (25 of the frames
   measured). David: the voiced film will have no bubbles.
 * `pam-validate` on all six scenes: no errors or warnings.
+* The film's own tests, 112, and the gait tests, 54: all pass. They replay
+  the six scenes and check spacing, gags, bubbles and Blender parity.
 
 ## Not checked
 
