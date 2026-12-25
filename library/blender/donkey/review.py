@@ -1,7 +1,7 @@
 """First look at the donkey: studio stills beside Shepard, or film stills.
 
     python -m library.blender.donkey.review OUT_DIR [--views NAME ...] [--save FILE]
-    python -m library.blender.donkey.review OUT_DIR --film SCENE.blend --views 483 ...
+    python -m library.blender.donkey.review OUT_DIR --film SCENE.blend TRACE.json --views 483 ...
 
 SCENE.blend is a trace2blender.py build made with --quadrupeds auto. The two
 animals are shown at the same drawing scale (k = 1), as in quadruped/study.png.
@@ -18,7 +18,7 @@ from mathutils import Vector
 
 from trace_replay import Replay
 
-from ..quadruped import contract, rig
+from ..quadruped import contract, rig, sculpt
 from ..shepard import review as shepard
 from ..shepard.skin import dress as dress_shepard
 from .skin import dress
@@ -87,7 +87,7 @@ def aim(sc, view):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
-    parser.add_argument("--film", type=Path)
+    parser.add_argument("--film", nargs=2, type=Path, metavar=("BLEND", "TRACE"))
     parser.add_argument("--views", nargs="+", default=list(VIEWS))
     parser.add_argument("--samples", type=int, default=12)
     parser.add_argument("--save", type=Path)
@@ -95,9 +95,10 @@ def main():
     a.out.mkdir(parents=True, exist_ok=True)
     then = time.monotonic()
     if a.film:
-        bpy.ops.wm.open_mainfile(filepath=str(a.film.resolve()))
+        bpy.ops.wm.open_mainfile(filepath=str(a.film[0].resolve()))
         sc = bpy.context.scene
-        dress(sc.objects["donkey.quad"])
+        obj = dress(sc.objects["donkey.quad"])
+        sculpt.follow_eyes(sc, obj, Replay(json.loads(a.film[1].read_text())), "donkey")
         sc.render.resolution_x, sc.render.resolution_y = 960, 540
     else:
         sc = studio()
@@ -113,7 +114,7 @@ def main():
     for view in a.views:
         if a.film:
             sc.frame_set(int(view))
-            label = a.film.stem + "-" + view
+            label = a.film[0].stem + "-" + view
         else:
             aim(sc, view)
             label = view

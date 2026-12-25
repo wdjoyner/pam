@@ -14,7 +14,9 @@ import bmesh  # isort: skip
 import numpy as np
 from mathutils import Vector
 
-from . import rig
+from trace2blender import _id_fcurves
+
+from . import importer, rig
 
 
 @lru_cache(None)
@@ -157,6 +159,31 @@ def gaze(obj, eyes, blink):
                     v.co += Vector((0.013, -0.014 * np.sign(center[1]), 0))
                 else:
                     v.co.z += 0.017
+
+
+def follow_eyes(sc, obj, replay, who):
+    """Key blink and look from the trace's face rows, one step a frame."""
+    keys = obj.data.shape_keys
+    previous = None
+    for b in range(sc.frame_start, sc.frame_end + 1):
+        f = importer.trace_frame(b, sc.render.fps, replay.T["fps"])
+        face = replay.face(who, f)
+        x, z = face.get("look", (0, 0))
+        sign = (
+            1 if face.get("facing", replay.T["cast"][who]["animal"]["facing"]) == "right" else -1
+        )
+        values = (face.get("blink", 0), sign * x, z)
+        if values != previous:
+            for name, value in zip(("blink", "look_x", "look_z"), values):
+                key = keys.key_blocks[name]
+                key.value = value
+                key.keyframe_insert("value", frame=b)
+            previous = values
+    # Blender 4.5 can share the visibility action with the shape keys.
+    # The action's first slot may only contain hide_render/hide_viewport.
+    for curve in _id_fcurves(keys):
+        for pt in curve.keyframe_points:
+            pt.interpolation = "CONSTANT"
 
 
 def corrective(arm, obj, name, offsets, formula, **bones):

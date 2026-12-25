@@ -1,7 +1,9 @@
-# The donkey · first look
+# The donkey · Review C
 
-Claude (Opus 5.6) · Milestone 11e · December 25, 2026. For David's decision
-on the look. Speech, ears, the meter, Balaam and the tests come after it.
+Claude (Opus 5.6) · Milestone 11e · December 25, 2026. David approved the
+look (color, girth, eyes) from the first stills. Fable's review is open.
+
+## Turnaround
 
 | Three-quarter | Profile |
 | --- | --- |
@@ -14,10 +16,18 @@ on the look. Speech, ears, the meter, Balaam and the tests come after it.
 Both animals are at the same drawing scale (k = 1), as in the 11b.1 study.
 Their film scales differ.
 
-At film size, Balak 1, Blender 483 and 1507:
+## In the films
 
-![Speaking](stills/film-483.jpg)
-![Head lowered](stills/film-1507.jpg)
+[Clip: the default trot, a spoken line and the listening reaction, each at
+full and half speed, 15 fps](review-c.mp4)
+
+| Spoken line, Balak 1, Blender 467 | The bubble, Blender 483 (PAM 241) |
+| --- | --- |
+| ![Speaking](stills/speaking.jpg) | ![Bubble](stills/bubble.jpg) |
+| Listening, Balak 5, Blender 2611 | Ears back, Blender 2639 |
+| ![Ears up](stills/listening-1.jpg) | ![Ears back](stills/listening-2.jpg) |
+| Mounted hold, Balak 1, Blender 1455 | Head lowered with a rider, Blender 1507 |
+| ![Mounted](stills/mounted.jpg) | ![Lowered](stills/film-1507.jpg) |
 
 ## Construction
 
@@ -35,28 +45,57 @@ At film size, Balak 1, Blender 483 and 1507:
   only. `rig.json`, `quadrupeds.json` and `trace2blender.py` are unchanged.
   Workbench renders show the coat in one plain color.
 
+* Facing left, the rig makes a half turn but each leg and ear keeps its depth.
+  A driven shape key (`facing_left`) mirrors the coat, so that every point
+  stays on its own side. Without it the coat was pulled through the body.
+
 ## Checked
 
-* Shepard's mesh is identical before and after the move, for both noses:
-  vertices, faces, weights, materials, fades, shape keys and drivers
-  (`quadruped/skin_digest.py`). Three deliberate tiny changes were caught.
-* `test_shepard_skin.py` (unchanged), `test_quadruped_contract.py` and
-  `test_quadruped_importer.py` pass.
-* `verify_import` passes on Balak 1 with the finished skin.
+`donkey/check.py` on the saved scenes: every sixth trace frame, plus every
+frame of her lines. Worst values, in scene units:
 
-## Known fault
+| Check | Balak 1 | Balak 2 | Balak 5 | Limit |
+|---|---:|---:|---:|---:|
+| Frames | 239 | 347 | 517 | |
+| Sole off its paw, or not level | 0.000002 | 0.000002 | 0.000002 | 0.005 |
+| Skin under the floor, lying pose included | 0.000002 | 0.000002 | 0.000002 | 0.005 |
+| Jaw open in silence | 0.00002 | 0 | 0.00002 | 0.0005 |
+| Jaw against the recorded opening | 0.0004 | 0.00004 | 0.00008 | 0.006 |
+| Frames open outside her bubbles | 0 | 0 | 0 | 0 |
+| Skin off its own side | 0.014 | 0 | 0.014 | 0.03 |
+| Balaam's seat joint against the saddle | 0.0001 | 0.0001 | 0.0002 | 0.005 |
+| Frames an ear passes through the meter | 0 | 0 | 0 | 0 |
+| Least gap, ear to meter | 0.055 | 0.031 | 0.031 | reported |
+| Frames a bubble covers her head or meter | 0 | 0 | **167** | 0 |
 
-In the lying pose (Balak 1, 147 of the 800 frames measured, worst at Blender
-1091) her folded legs go up to 0.011 below the floor. Shepard was held to
-0.005. `verify_import` reports this but does not fail on it. To be fixed
-after the look is approved.
+* Her jaw opens on the frame after a bubble appears and is shut on its last
+  frame, for all 11 lines. The recorded flapping has no full stop inside a
+  line, so there is no pause within a line to show.
+* `verify_import` passes on all three scenes with the finished skin.
+* Shepard's mesh is identical to before, both noses (`skin_digest.py`).
+* 114 tests pass: Shepard's (unchanged), the donkey's, the contract, the
+  importer and the gait. Eleven deliberate faults each trip their own check.
+
+## Open
+
+* **Balak 5, all five of her lines:** the bubble covers part of the meter
+  and her laid-back ears, never her face ([still](stills/bubble-ears.jpg)).
+  The bubbles sit where the trace has them. Fixing it means a
+  `bubble_offset` on those lines, a change to the film for David to decide.
+* **The meter in profile.** Ears and meter never touch, but upright ears hide
+  part of the meter from the camera, since the near ear stands in front of it.
+* **Balaam** is still the rigid figure, so his legs pass through her
+  (Milestone 12, as are the collars of issue #108).
+* **Film selection.** `trace2blender.py` does not put the skins on. Proposed:
+  an opt-in `--quadruped-skins auto`. Waiting for David.
 
 ## Not checked
 
-* No tests of her skin exist yet, and `verify_import` does not judge looks.
-* Jaw timing, blinks and gaze; ears against the meter through a scene.
-* Balak 2 and 5, and the trot.
-* The full test suite.
+* The full test suite. It was started and stopped at 3% for time. No file
+  under `pam/`, no trace, and no builder file was changed.
+* Frames between those above; Balak 3, 4 and 6; `--parity` builds.
+* A film-size blink: no stored trace has one. A test covers its symmetry.
+* The hooves still slide in the default trot, as accepted.
 
 ## Rebuild
 
@@ -66,6 +105,8 @@ T=library/blender/review-11a-names/traces/balak-balaam_scene1_names.trace.json.g
 gzip -dc "$T" > /tmp/b1.json
 python trace2blender.py /tmp/b1.json /tmp/b1.blend --quadrupeds auto
 python -m library.blender.donkey.review /tmp/donkey
-python -m library.blender.donkey.review /tmp/donkey --film /tmp/b1.blend --views 483 1507 --save /tmp/b1_dressed.blend
-python -m library.blender.quadruped.verify_import /tmp/b1_dressed.blend /tmp/b1.json --step 2
+python -m library.blender.donkey.review /tmp/donkey --film /tmp/b1.blend /tmp/b1.json --views 467 483 1455 1507 --save /tmp/b1_dressed.blend
+python -m library.blender.quadruped.verify_import /tmp/b1_dressed.blend /tmp/b1.json --step 4
+python -m library.blender.donkey.check /tmp/b1_dressed.blend /tmp/b1.json --step 6
+python -m pytest -q tests/test_donkey_skin.py tests/test_shepard_skin.py
 ```

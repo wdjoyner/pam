@@ -1,8 +1,11 @@
 """The donkey, v1. All dimensions in the v2 armature's unit rest space."""
 
+from functools import lru_cache
 from math import cos, pi, sin, tau
 
+import bpy  # noqa: F401  registers mathutils in the standalone Python wheel
 import numpy as np
+from mathutils import Vector
 
 from ..quadruped import contract, sculpt
 from ..quadruped.blend import Limb, Skin
@@ -39,7 +42,7 @@ class Sculpt(sculpt.Sculpt):
     def __init__(self, manifest):
         super().__init__(manifest)
         self.tones = []  # (first vertex, colors): the coat's painted light parts
-        self.lids = {}
+        self.lids, self.lid_ranges = {}, []
         head, nose = self.rest["head"], self.rest["nose"]
         self.along = (nose - head) / np.linalg.norm(nose - head)
         self.up = np.array([-self.along[2], 0, self.along[0]])
@@ -131,7 +134,8 @@ class Sculpt(sculpt.Sculpt):
                 Limb(knee, knee, joint, joint, {a: 0.5, b: 0.5}),
                 Limb(middle + [0, 0, 0.04], middle - [0, 0, 0.03], 0.044, 0.04, b),
                 Limb(heel, heel, 0.038, 0.038, {b: 0.5, c: 0.5}),
-                Limb(0.6 * heel + 0.4 * sole, 0.35 * heel + 0.65 * sole, 0.038, 0.05, c),
+                # Ends inside the hoof, clear of the floor when she lies down.
+                Limb(0.65 * heel + 0.35 * sole, 0.5 * heel + 0.5 * sole, 0.038, 0.046, c),
             ]
         return out
 
@@ -171,6 +175,7 @@ class Sculpt(sculpt.Sculpt):
             glint = center + np.array([0.018, side * 0.03, 0.016])
             self.form(glint, (0.011,) * 3, "head", "glint")
             self.eyes.append((start, len(self.points), center))
+            lids = len(self.points)
             # Lids are caps a little larger than the eye, cut level. The
             # upper one slides down over the eye when it blinks.
             for cut, closed in ((0.66, -0.6), (-0.7, None)):
@@ -191,6 +196,7 @@ class Sculpt(sculpt.Sculpt):
                     shut = np.stack([cap[:, 0] * grow, cap[:, 1] * grow, low], axis=1)
                     for i, delta in enumerate(((shut - cap) * radii * size) @ turn):
                         self.lids[first + i] = delta
+            self.lid_ranges.append((lids, len(self.points)))
             nostril = coat.reach(at(0.44, side * 0.02, 0.004), self.along + [0, side * 0.75, 0.2])
             out = coat.normal(nostril[None])[0]
             flare = np.cross(out, self.up + 0.7 * self.along)
@@ -417,11 +423,10 @@ class Sculpt(sculpt.Sculpt):
         self.piece(points, faces, "seat", "leather")
 
 
-def dress(arm):
-    """Replace only the mechanical geometry in an existing 11b.2 scene."""
+@lru_cache(None)
+def sculpted():
+    """The finished shape. It depends only on the manifest, so build it once."""
     m = contract.load("donkey")
-    if arm["asset"] != m["asset"] or arm["version"] != m["version"]:
-        raise ValueError("Expected the current donkey armature")
     shape = Sculpt(m)
     shape.face()
     shape.hide()
@@ -432,6 +437,15 @@ def dress(arm):
     for paw, contact in m["contacts"].items():
         shape.hoof(paw, contact)
     shape.saddle(m["seat"])
+    return shape
+
+
+def dress(arm):
+    """Replace only the mechanical geometry in an existing 11b.2 scene."""
+    m = contract.load("donkey")
+    if arm["asset"] != m["asset"] or arm["version"] != m["version"]:
+        raise ValueError("Expected the current donkey armature")
+    shape = sculpted()
     obj = sculpt.wear(
         arm,
         shape,
@@ -450,11 +464,58 @@ def dress(arm):
             v.co[i] = center[i] + 0.8 * (v.co[i] - center[i])
 
     sculpt.gaze(obj, shape.eyes, blink)
-    key = obj.data.shape_keys.key_blocks["blink"].data
+    # The lids close over the eye, and otherwise move with it.
+    keys = obj.data.shape_keys.key_blocks
     for i, delta in shape.lids.items():
-        for axis in range(3):
-            key[i].co[axis] += delta[axis]
+        keys["blink"].data[i].co += Vector(delta)
+    for (_, _, center), (first, end) in zip(shape.eyes, shape.lid_ranges):
+        side = float(np.sign(center[1]))
+        for i in range(first, end):
+            keys["look_x"].data[i].co += Vector((0.013, -0.014 * side, 0))
+            keys["look_z"].data[i].co.z += 0.017
+    turn_left(arm, obj, shape)
     return obj
+
+
+def turn_left(arm, obj, shape):
+    """Facing left is a half turn of the rig, but the legs and ears keep their
+    depth. One skin over body and legs would be pulled through the body, so
+    mirror it: every point then keeps its own side of the animal.
+
+    All bones turn about the picture's depth axis, so a point's depth is
+    lane - k (y - sum of w y_bone) facing left. It should be lane + k y."""
+    basis = obj.data.shape_keys.key_blocks["Basis"].data
+    lanes = {b.name: b.head_local.y for b in arm.data.bones}
+
+    def driven(name, formula, value_of=None):
+        key = obj.shape_key_add(name=name)
+        driver = key.driver_add("value").driver
+        seat = driver.variables.new()
+        seat.name, seat.type = "turn", "TRANSFORMS"
+        target = seat.targets[0]
+        target.id, target.bone_target = arm, "seat"
+        target.transform_space, target.transform_type = "WORLD_SPACE", "ROT_Z"
+        if value_of:
+            other = driver.variables.new()
+            other.name = "value"
+            other.targets[0].id_type = "KEY"
+            other.targets[0].id = obj.data.shape_keys
+            other.targets[0].data_path = f'key_blocks["{value_of}"].value'
+        driver.expression = formula
+        return key
+
+    left = driven("facing_left", "1 if sin(turn) > 0 else 0").data
+    for i, weights in enumerate(shape.weights):
+        left[i].co.y = 2 * sum(w * lanes[b] for b, w in weights.items()) - basis[i].co.y
+    # The eyes' own movement across the head has to turn with it.
+    for name in ("blink", "look_x"):
+        source = obj.data.shape_keys.key_blocks[name].data
+        key = driven(name + "_left", "value if sin(turn) > 0 else 0", name)
+        key.slider_min = -1
+        for i in range(len(basis)):
+            across = source[i].co.y - basis[i].co.y
+            if across:
+                key.data[i].co.y -= 2 * across
 
 
 def paint(obj, tones):
