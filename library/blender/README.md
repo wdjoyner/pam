@@ -399,6 +399,8 @@ frames 992–1025, including both handoffs and short endpoint holds. This crop p
 
 [The donkey · Review C, stills, checks and build instructions](donkey/REPORT.md)
 
+[Balaam on the donkey · Review D, the rider, saddle and props](donkey/RIDE.md)
+
 The separate `library.blender.shepard.review` command dresses a saved
 11b.2 scene or builds a neutral studio figure. Keep the original import
 for the mechanical control.
