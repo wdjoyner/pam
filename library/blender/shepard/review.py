@@ -9,10 +9,9 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
-from trace2blender import _id_fcurves
 from trace_replay import Replay
 
-from ..quadruped import contract, importer, rig
+from ..quadruped import contract, rig, sculpt
 from .skin import NOSES, dress
 
 
@@ -61,30 +60,7 @@ def studio():
 
 
 def eyes(sc, obj, trace):
-    replay = Replay(json.loads(trace.read_text()))
-    keys = obj.data.shape_keys
-    previous = None
-    for b in range(sc.frame_start, sc.frame_end + 1):
-        f = importer.trace_frame(b, sc.render.fps, replay.T["fps"])
-        face = replay.face("shepard", f)
-        x, z = face.get("look", (0, 0))
-        sign = (
-            1
-            if face.get("facing", replay.T["cast"]["shepard"]["animal"]["facing"]) == "right"
-            else -1
-        )
-        values = (face.get("blink", 0), sign * x, z)
-        if values != previous:
-            for name, value in zip(("blink", "look_x", "look_z"), values):
-                key = keys.key_blocks[name]
-                key.value = value
-                key.keyframe_insert("value", frame=b)
-            previous = values
-    # Blender 4.5 can share the visibility action with the shape keys.
-    # The action's first slot may only contain hide_render/hide_viewport.
-    for curve in _id_fcurves(keys):
-        for pt in curve.keyframe_points:
-            pt.interpolation = "CONSTANT"
+    sculpt.follow_eyes(sc, obj, Replay(json.loads(trace.read_text())), "shepard")
 
 
 VIEWS = {

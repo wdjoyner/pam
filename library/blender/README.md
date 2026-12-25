@@ -397,6 +397,8 @@ frames 992–1025, including both handoffs and short endpoint holds. This crop p
 
 [Shepard · Review A, two muzzle lengths, film stills and build instructions](shepard/REPORT.md)
 
+[The donkey · Review C, stills, checks and build instructions](donkey/REPORT.md)
+
 The separate `library.blender.shepard.review` command dresses a saved
 11b.2 scene or builds a neutral studio figure. Keep the original import
 for the mechanical control.

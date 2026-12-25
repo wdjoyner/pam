@@ -108,6 +108,12 @@ Options:
                        where the animal is authored up to 0.06 off it.
                        The rigid animal is hidden.  Without the option
                        nothing changes.
+    --quadruped-skins SPEC
+                       (Milestone 11e) put the finished skins on the
+                       animals of --quadrupeds in place of the
+                       mechanical proxy, and key their eyes from the
+                       trace: "auto" (all of them) or "name,...".
+                       Without it the proxy shows, as before.
     --quadruped-lanes name=dy,...
                        another lane for an animal (Blender y; negative
                        is nearer the camera).  With --parity the lanes
@@ -299,6 +305,7 @@ class Options:
     lift = False            # (Milestone 10d) --lift
     lift_band = None        # --lift-band A,B (None: pose.LIFT_BAND)
     quadrupeds = None       # (Milestone 11b.2) --quadrupeds SPEC
+    quadruped_skins = None  # (Milestone 11e) --quadruped-skins SPEC
     quadruped_lanes = None  # --quadruped-lanes name=dy,...
     quadruped_control = False   # --quadruped-control: show the rigid animal
 
@@ -365,6 +372,8 @@ def parse_args(argv):
             opt.lift = True
         elif k == "--quadrupeds":
             opt.quadrupeds = a[i + 1]; i += 1
+        elif k == "--quadruped-skins":
+            opt.quadruped_skins = a[i + 1]; i += 1
         elif k == "--quadruped-lanes":
             opt.quadruped_lanes = a[i + 1]; i += 1
         elif k == "--quadruped-control":
@@ -414,6 +423,9 @@ def parse_args(argv):
     if not pos:
         sys.exit("usage: trace2blender.py trace.json [out.blend] [options]")
     check_lift(opt)
+    if opt.quadruped_skins and not opt.quadrupeds:
+        sys.exit("--quadruped-skins needs --quadrupeds: it dresses those "
+                 "animals")
     return pos[0], (pos[1] if len(pos) > 1 else "pam_scene.blend"), opt
 
 
@@ -7412,10 +7424,14 @@ def build_quadrupeds(bpy, sc, T, rates, opt):
         return fade_objects(bpy, objs, (T.get("opacity") or {})[tag[:-5]],
                             opt.fps, tag, rates)
 
-    return importer.add_quadrupeds(
+    skins = importer.skin_names(names, opt.quadruped_skins)
+    stats = importer.add_quadrupeds(
         bpy, sc, T, opt, names,
         lambda name, frames: sample_character(name, T, rates, opt, frames),
         key_visibility, roots, rigid, vis, fade, floor_at)
+    for name, asset in skins:
+        stats[name]["skin"] = importer.dress(sc, R, name, asset)
+    return stats
 
 
 def note_tilt(stats, opt, T):

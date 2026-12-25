@@ -74,6 +74,32 @@ def asset_names(T, spec):
     return out
 
 
+def skin_names(names, spec):
+    """The animals of *names* ([(cast name, asset)]) that --quadruped-skins
+    SPEC dresses: "auto" (all), "name,...", or None (none)."""
+    if not spec:
+        return []
+    if spec == "auto":
+        return list(names)
+    wanted = [item.strip() for item in spec.split(",") if item.strip()]
+    for name in wanted:
+        if name not in dict(names):
+            raise ValueError(f"--quadruped-skins: {name} is not one of the "
+                             f"animals of --quadrupeds")
+    return [(name, asset) for name, asset in names if name in wanted]
+
+
+def dress(sc, replay, name, asset):
+    """Put the finished skin of *asset* (its skin.py) on an animal already
+    built and keyed, and key its eyes.  Returns its number of vertices."""
+    import importlib
+    from library.blender.quadruped import sculpt
+    skin = importlib.import_module(f"library.blender.{asset}.skin")
+    obj = skin.dress(sc.objects[name + ".quad"])
+    sculpt.follow_eyes(sc, obj, replay, name)
+    return len(obj.data.vertices)
+
+
 def parse_lanes(spec, names):
     """{cast name: lane} from LANES and "--quadruped-lanes name=dy,..."."""
     lanes = {name: LANES[asset] for name, asset in names}
