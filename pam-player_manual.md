@@ -2198,7 +2198,8 @@ Milestone 11d, `pam/quadruped_gait.py`. Opt-in, on a `trot_to` in a timed `paral
 - Diagonal pairs of legs take turns, two feet are always down, planted feet do not move, and the forelegs stay straight. The shoulders rise and fall separately to let a straight leg pass.
 - The number of steps comes from distance and duration together: one to three steps a second, a leg swung about 20 degrees to either side, 30 at most.
 - `pam-validate` reports as `bad-gait`, and the player refuses to start on: an unknown `gait`; no `frames`; `stride`, `rt_per_kf` or `depth` beside it; a step outside a timed block; a walk backward; and a distance that cannot be walked in the time, with what would do. After something the check does not follow (a sit, a `morph`) the distance is checked when the step plays.
-- The animal must be in its standing pose when the walk starts, and ends in it.
+- The animal must be on its feet in its standing pose when the walk starts, and ends in it. A lowered head comes up over the first steps.
+- A very small animal (a leg bone under 0.04 units) is refused.
 
 #### A root lock on a socket, or on a point
 

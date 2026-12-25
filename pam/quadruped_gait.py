@@ -56,6 +56,9 @@ SHORTEST = 5.0              # ... at the least
 LIFT = 0.07                 # height of a step, of the leg's length
 CLEAR = 0.004               # a swinging paw is at least this high (same)
 STRETCH = 0.0047            # bone length lost halfway between two frames
+ROUNDING = 1e-4             # ... of which the trace's four decimals may
+LIMIT = 0.005               #     add this much of a unit; both together
+SMALLEST = 0.04             # units: with a shorter bone rounding wins
 CROUCH = 0.02               # how much lower the rump rides (same)
 STANDING = 0.01             # how far from standing it may start
 FORE, HIND = ("fl", "fr"), ("rl", "rr")
@@ -100,6 +103,10 @@ class _Body:
                       for leg in FORE + HIND}
         self.lower = {leg: _gap(r[leg + "_knee"], r[leg + "_paw"])
                       for leg in FORE + HIND}
+        # a small animal's bones have less to spare for rounding
+        shortest = min(*self.upper.values(), *self.lower.values())
+        self.small = shortest < SMALLEST
+        self.stretch = min(STRETCH, LIMIT - ROUNDING / shortest)
         self.leg = min(self.upper[f] + self.lower[f] for f in FORE)
         # the standing length of a hind leg: it keeps its slight bend
         self.hind = min(_gap(r[h + "_hip"], r[h + "_paw"]) for h in HIND)
@@ -216,7 +223,7 @@ def _faults(body, pose, travel, beats):
                         ("_knee", "_paw", body.lower[leg])):
             d = pose[leg + j] - pose[leg + k]
             m = (d[1:] + d[:-1]) / 2
-            if np.max(np.abs(np.hypot(m[:, 0], m[:, 1]) / n - 1)) > STRETCH:
+            if np.max(np.abs(np.hypot(m[:, 0], m[:, 1]) / n - 1)) > body.stretch:
                 return "its legs would swing too fast"
     return None
 
@@ -227,6 +234,9 @@ def walk(rest, distance, frames):
     the steps taken.  *rest* is the standing animal, drawn size."""
     body = _Body(rest)
     frames = int(frames)
+    if body.small:
+        raise GaitError("it is too small to walk with straight forelegs; "
+                        "leave the gait out")
     if abs(distance) < 0.01:
         return [], {"steps": 0}
     if distance * body.dir < 0:
@@ -256,9 +266,26 @@ def _best(body, distance, frames):
     counts.sort(key=lambda n: (abs(2 * D / (n - 1) - body.stride), n))
     shortest = 4 * body.leg * math.sin(math.radians(SHORTEST))
     why = None
+    # the widest a rigid leg can turn between two frames
+    turn = 2 * math.acos(1 - body.stretch)
     for n in counts:
         if 2 * D / (n - 1) < shortest:
             why = why or "its steps would be too small to see"
+            continue
+        # a planted foreleg turns through a whole step in one beat: no
+        # need to lay out a walk in which that alone is too fast
+        half = D / (n - 1) / 2 / body.leg
+        if half >= 1:
+            why = why or "its steps are too long for its legs"
+            continue
+        # nor one whose steps last so long that a paw creeps off the floor
+        beat = max(round((i + 1) * frames / n) - round(i * frames / n)
+                   for i in range(n))
+        if beat > 1 and LIFT * math.sin(math.pi / beat) ** 2 < CLEAR * 0.99:
+            why = why or "a swinging paw would drag on the floor"
+            continue
+        if n > 3 and 2 * math.asin(half) > turn * math.ceil(frames / n):
+            why = why or "its legs would swing too fast"
             continue
         for ease in (0.6, 0.3, 0.0):
             for fold in (0.06, 0.045, 0.03, 0.02):
@@ -282,12 +309,20 @@ def _explain(body, distance, frames, why):
     D = abs(distance)
     out = (f"it cannot walk {D:.2f} units in {frames} frames with straight "
            f"forelegs: {why}")
-    near = [n for n in range(1, 60 * FPS)
-            if n != frames]
-    near.sort(key=lambda n: abs(n - frames))
-    # the nearest duration for this distance, looked for within a minute
-    fits = next((n for n in near[:900]
-                 if not isinstance(_best(body, distance, n), str)), None)
+
+    def walks(n):
+        return not isinstance(_best(body, distance, n), str)
+
+    # the duration nearest to the one asked for: away from it in strides
+    # of a tenth, then back frame by frame, looked for within two minutes
+    fits = None
+    for way in (1, -1):
+        n, last = frames, frames
+        while fits is None and 1 < n + way <= 120 * FPS:
+            last, n = n, n + way * max(1, abs(n) // 10)
+            if n > 1 and walks(n):
+                fits = next(m for m in range(last + way, n + way, way)
+                            if walks(m))
     if fits:
         out += f"; {fits} frames would do"
     far = None
@@ -328,6 +363,34 @@ def unbuild(pose, build, k):
     return {j: np.array([v[0], v[1], 0.0]) for j, v in out.items()}
 
 
+CHAIN = (("neck", "spine_front"), ("head", "neck"), ("tail", "spine_rear"))
+NOD = 9.0                   # degrees a carried head may turn in a frame
+
+
+def _carry(path, now, rest):
+    """Take a lowered head, or a tail held up, along into the walk and
+    bring it to its standing place by turning it, not in one frame."""
+    if not path or all(_gap(now[j], rest[j]) < 1e-3 for j, _ in CHAIN):
+        return
+    turns = {}
+    for j, root in CHAIN:
+        a, b = _xy(now[j]) - _xy(now[root]), _xy(rest[j]) - _xy(rest[root])
+        turn = math.atan2(a[1], a[0]) - math.atan2(b[1], b[0])
+        turn = (turn + math.pi) % (2 * math.pi) - math.pi
+        turns[j] = turn, math.hypot(*a) / max(1e-9, math.hypot(*b)) - 1
+    worst = math.degrees(max(abs(t) for t, _ in turns.values()))
+    over = min(len(path), max(4, math.ceil(1.5 * worst / NOD)))
+    for f, (pose, _) in enumerate(path[:over], start=1):
+        u = f / over
+        left = 1 - u * u * (3 - 2 * u)
+        was = {j: pose[j].copy() for j in pose}
+        for j, root in CHAIN:
+            v, (turn, longer) = was[j] - was[root], turns[j]
+            c, s = math.cos(turn * left), math.sin(turn * left)
+            pose[j] = pose[root] + (1 + longer * left) * np.array(
+                [c * v[0] - s * v[1], s * v[0] + c * v[1]])
+
+
 def plan(mover, x, frames):
     """``[(pose, dx)]``, one for each frame, that walk the animal *mover*
     to *x*: what ``_trot_plan`` returns, for the timed block."""
@@ -337,13 +400,14 @@ def plan(mover, x, frames):
     if abs(getattr(mover, "_pam_rotation", 0.0)) > 1e-6:
         raise GaitError("it is rotated; it walks on level ground")
     rest = mover._apply_scale(mover._standing_pose)
+    now = {j: mover.dots[j].get_center() - mover.offset for j in rest}
     for j, v in rest.items():
-        d = mover.dots[j].get_center() - mover.offset - v
-        if math.hypot(d[0], d[1]) > STANDING and j not in (
+        if _gap(now[j], v) > STANDING and j not in (
                 "head", "neck", "tail"):
             raise GaitError("it is not standing; morph it to its standing "
                             "pose first")
     path, _ = walk(rest, float(x) - float(mover.offset[0]), frames)
+    _carry(path, now, rest)
     k = mover.size * getattr(mover, "depth_scale", 1.0)
     out, before = [], 0.0
     for pose, travel in path:
@@ -407,11 +471,17 @@ class _Books:
 
     def __init__(self):
         self.at, self.rides = {}, {}
+        self.cannot = set()         # cast as something that never could
 
     def cast(self, step):
         for name, spec in (step.get("characters") or {}).items():
             if not isinstance(spec, dict):
                 continue
+            if spec.get("figure_type") is not None or name not in self.cannot:
+                self.cannot.discard(name)
+                if not _walker(spec) and not (
+                        name in self.at and "figure_type" not in spec):
+                    self.cannot.add(name)
             if name in self.at or spec.get("figure_type") != "quadruped":
                 self.at.pop(name, None)     # (defined again: not followed)
                 continue
@@ -433,6 +503,9 @@ class _Books:
 
     def move(self, step, who, x):
         """*who* goes to *x* (None: to a place not known)."""
+        if step.get("gait") in MODES and who in self.cannot:
+            return (f"'{who}': only a quadruped with a build (Shepard, the "
+                    f"donkey) can walk so")
         me = self.at.get(who)
         said = None
         if me and step.get("gait") in MODES and me["x"] is not None \
@@ -487,6 +560,15 @@ class _Books:
                 if isinstance(name, str):
                     self.at.pop(name, None)
         return None
+
+
+def _walker(spec):
+    """Whether a cast entry is a quadruped with a build."""
+    try:
+        return spec.get("figure_type") == "quadruped" and \
+            _shapes.build(spec["build"])["family"] == "quadruped"
+    except (KeyError, TypeError, ValueError):
+        return False
 
 
 def _number(x):

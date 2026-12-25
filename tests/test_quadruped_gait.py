@@ -52,6 +52,7 @@ def test_the_walks_in_the_trace(traced, name):
         frames = probe.in_trace(R, who, f0, f1)
         m = probe.measure(frames, frames[0], (f1 - f0) / 15)
         assert probe.failures(m) == [], (who, f0)
+        assert m["landing"] < 0.1
         # diagonal pairs, taking turns
         order = m["order"]
         pairs = [frozenset(order[i:i + 2]) for i in range(0, len(order), 2)]
@@ -180,6 +181,9 @@ def test_a_good_walk_validates():
     (_in_block(_walk(x=-2.0)), "backward"),
     (_in_block({"action": "walk_to", "who": "ann", "x": 3, "frames": 30,
                 "gait": "straight"}), "is an animal's"),
+    # what the cast shows (a cat, a person) is known before it plays
+    (_in_block(_walk(who="tom", x=4.0)), "only a quadruped with a build"),
+    (_in_block(_walk(who="ann", x=4.0)), "only a quadruped with a build"),
     # the second of two moves: the check follows the animal
     (_in_block({"action": "sequence", "do": [
         _walk(), _walk(x=9.0, frames=30)]}), "from x=2 to x=9"),
@@ -210,9 +214,7 @@ def test_the_player_refuses_before_anything_plays(tmp_path):
 
 @pytest.mark.parametrize("before,step,says", [
     ({"action": "morph", "who": "rex", "pose": "dog_sitting", "rt": 0.4},
-     _walk(), "not standing"),
-    ({"action": "fade_in", "who": "tom", "rt": 0.2},
-     _walk(who="tom", x=4.0), "only a quadruped with a build")])
+     _walk(), "not standing")])
 def test_what_only_the_stage_shows(tmp_path, before, step, says):
     acts = CAST + [before, _in_block(step)[-1]]
     with pytest.raises(RuntimeError) as e:
@@ -284,3 +286,75 @@ def test_unbuild_inverts_the_build():
     back = qg.unbuild(fig._apply_scale(pose), fig.build_spec, fig.size)
     for j, v in pose.items():
         assert back[j] == pytest.approx(v, abs=1e-9)
+
+
+# ── from the review of #118 ──────────────────────────────────────────────
+
+def _turned(a, b, joint, root):
+    """Degrees *joint* turns about *root* between two frames."""
+    ang = [np.arctan2(p[joint][1] - p[root][1], p[joint][0] - p[root][0])
+           for p in (a, b)]
+    return abs(np.degrees((ang[1] - ang[0] + np.pi) % (2 * np.pi) - np.pi))
+
+
+@pytest.mark.parametrize("frames,x", [(60, 2.0), (12, 0.4)])
+def test_a_lowered_head_comes_up_gently(tmp_path, frames, x):
+    """It used to jump by 0.34 units in the first frame."""
+    acts = CAST + [{"action": "morph", "who": "rex", "pose": "dog_look_down",
+                    "rt": 0.4}, _in_block(_walk(x=x, frames=frames))[-1]]
+    T, _ = tt.trace_actions(acts, tmp_path)
+    R = Replay(T)
+    (who, f0, f1, _), = probe.walks(T)
+    P = [R.joints(who, f) for f in range(f0, f1 + 1)]
+    low = P[0]["neck"][1] - P[0]["head"][1]
+    assert low > 0.1                                    # it does start low
+    for a, b in zip(P, P[1:]):
+        for joint, root in (("neck", "spine_front"), ("head", "neck")):
+            assert _turned(a, b, joint, root) < 16
+        assert abs((b["head"][1] - b["spine_front"][1])
+                   - (a["head"][1] - a["spine_front"][1])) < 0.09
+    assert P[-1]["head"][1] > P[-1]["neck"][1] - low
+    # and the walk under it is as good as any
+    F = probe.in_trace(R, who, f0, f1)
+    m = probe.measure(F, F[-1], frames / 15, body=False)
+    assert probe.failures(m) == []
+
+
+@pytest.mark.parametrize("build", ["sheepdog", "donkey", "poodle"])
+def test_small_animals_keep_their_bones_or_are_refused(build):
+    """With the trace's rounding, wherever they stand."""
+    rng = np.random.default_rng(118)
+    for k in (0.08, 0.12, 0.15, 0.2, 0.3, 0.733):
+        rest = qg.standing(build, k, "right")
+        for frames in (12, 20, 31, 47):
+            for speed in (0.2, 0.4, 0.6, 0.8, 1.0):
+                try:
+                    path, _ = qg.walk(rest, speed * k * frames / 15, frames)
+                except qg.GaitError:
+                    continue
+                at = np.array([rng.uniform(-6, 6), rng.uniform(-3, 0)])
+                got = [{j: np.round(v + at + [t, 0], 4).tolist()
+                        for j, v in p.items()}
+                       for p, t in [(rest, 0.0)] + path]
+                m = probe.measure(
+                    probe.halfway(got),
+                    {j: (v + at).tolist() for j, v in rest.items()},
+                    frames / 15)
+                assert m["stretch"] <= 0.005, (build, k, frames, speed)
+
+
+def test_a_tiny_animal_is_told_so():
+    with pytest.raises(qg.GaitError, match="too small to walk"):
+        qg.walk(qg.standing("sheepdog", 0.1, "right"), 0.1, 30)
+
+
+@pytest.mark.parametrize("distance,frames", [(14.0, 10), (3.0, 900)])
+def test_a_refusal_does_not_try_everything(monkeypatch, distance, frames):
+    """These took 18 to 42 seconds.  Counted, not timed: how many walks
+    are laid out before the answer."""
+    seen, real = [], qg._lay_out
+    monkeypatch.setattr(qg, "_lay_out",
+                        lambda *a: seen.append(1) or real(*a))
+    with pytest.raises(qg.GaitError, match="frames would do"):
+        qg.walk(qg.standing("sheepdog", 0.733, "right"), distance, frames)
+    assert len(seen) < 3000

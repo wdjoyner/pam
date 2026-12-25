@@ -17,7 +17,7 @@
   "distance": 12.4,
   "k": 0.733,
   "walks": false,
-  "why": "its steps are too long for its legs; 230 frames would do; so would 0.92 units"
+  "why": "its steps are too long for its legs; 235 frames would do; so would 0.92 units"
  },
  {
   "scene": "abe-isaac_scene2",
@@ -27,7 +27,7 @@
   "distance": 14.5,
   "k": 0.733,
   "walks": false,
-  "why": "its steps are too long for its legs; 270 frames would do; so would 1.08 units"
+  "why": "its steps are too long for its legs; 275 frames would do; so would 0.72 units"
  },
  {
   "scene": "abe-isaac_scene2",
@@ -37,7 +37,7 @@
   "distance": 14.9,
   "k": 0.733,
   "walks": false,
-  "why": "its steps are too long for its legs; 275 frames would do; so would 0.74 units"
+  "why": "its steps are too long for its legs; 285 frames would do; so would 0.74 units"
  },
  {
   "scene": "abe-isaac_scene3",
@@ -47,7 +47,7 @@
   "distance": 5.5,
   "k": 0.733,
   "walks": false,
-  "why": "its steps are too long for its legs; 105 frames would do; so would 1.65 units"
+  "why": "its steps are too long for its legs; 108 frames would do; so would 1.51 units"
  },
  {
   "scene": "abe-isaac_scene3",
@@ -57,7 +57,7 @@
   "distance": 2.4,
   "k": 0.733,
   "walks": false,
-  "why": "its steps are too long for its legs; 50 frames would do; so would 1.08 units"
+  "why": "its steps are too long for its legs; 50 frames would do; so would 1.02 units"
  },
  {
   "scene": "abe-isaac_scene3",
@@ -67,7 +67,7 @@
   "distance": 1.4,
   "k": 0.733,
   "walks": false,
-  "why": "there is no time for two steps; 32 frames would do"
+  "why": "there is no time for two steps; 35 frames would do"
  },
  {
   "scene": "abe-isaac_scene3",
@@ -87,7 +87,7 @@
   "distance": 4.7,
   "k": 0.733,
   "walks": false,
-  "why": "its steps are too long for its legs; 90 frames would do; so would 0.93 units"
+  "why": "its steps are too long for its legs; 95 frames would do; so would 0.93 units"
  },
  {
   "scene": "abe-isaac_scene6",
@@ -97,7 +97,7 @@
   "distance": 3.6,
   "k": 0.733,
   "walks": false,
-  "why": "its steps are too long for its legs; 70 frames would do; so would 0.26 units"
+  "why": "its steps are too long for its legs; 74 frames would do; so would 0.26 units"
  },
  {
   "scene": "abe-isaac_scene6",

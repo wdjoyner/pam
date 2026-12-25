@@ -37,14 +37,23 @@ def bend(p):
     return math.degrees(math.acos(max(-1.0, min(1.0, cos))))
 
 
-def measure(frames, rest, seconds, up=1, sole=None):
+def measure(frames, rest, seconds, up=1, sole=None, body=True):
     """*frames*: joint -> point, for every output frame of one walk, the
     first and the last standing.  *rest*: the standing animal, for the
     lengths and the floor.  *up*: which coordinate is height.  *sole*:
-    names of the points that touch the floor (default the paws)."""
+    names of the points that touch the floor (default the paws).
+    *body*: measure the spine, neck and head too (not where a head is on
+    its way up from a pose that draws it at another length).
+
+    "Planted" means at rest: a foot stands while it does not move.  So
+    ``drift`` is small for any foot that stands at all, and a foot that
+    slides is caught as one that is never planted: by the support count
+    and the clearance.  ``landing`` says how far from its plant a foot is
+    while already, or still, within 0.005 of the floor: it is reported,
+    not limited, because a step ends by coming down."""
     sole = sole or {leg: leg + "_paw" for leg in LEGS}
     out = {"foreleg_bend": 0.0, "stretch": 0.0, "drift": 0.0, "gap": 0.0,
-           "least_support": 4, "clearance": math.inf}
+           "least_support": 4, "clearance": math.inf, "landing": 0.0}
     for p in frames:
         for leg in LEGS:
             q = [p[leg + j] for j in ("_hip", "_knee", "_paw")]
@@ -55,7 +64,7 @@ def measure(frames, rest, seconds, up=1, sole=None):
                 out["stretch"] = max(out["stretch"], abs(
                     dist(q[i], q[i + 1]) / dist(r[i], r[i + 1]) - 1))
         for a, b in (("spine_front", "spine_mid"), ("spine_mid", "spine_rear"),
-                     ("spine_front", "neck"), ("neck", "head")):
+                     ("spine_front", "neck"), ("neck", "head")) * body:
             out["stretch"] = max(out["stretch"], abs(
                 dist(p[a], p[b]) / dist(rest[a], rest[b]) - 1))
     # where each foot stands: the longest runs in which it does not move.
@@ -82,6 +91,9 @@ def measure(frames, rest, seconds, up=1, sole=None):
         for (_, a), (b, _) in zip(runs, runs[1:]):
             out["clearance"] = min([out["clearance"]] + [
                 x[up] - floor for x in xs[a + 2:b - 1]])
+            out["landing"] = max([out["landing"]] + [
+                min(dist(x, xs[a]), dist(x, xs[b]))
+                for x in xs[a + 1:b] if x[up] - floor < 0.005])
     for f in range(len(frames)):
         out["least_support"] = min(out["least_support"], sum(
             any(i <= f <= j for i, j in plants[leg]) for leg in LEGS))
@@ -106,22 +118,32 @@ def failures(m):
         bad.append(f"only {m['least_support']} feet down")
     if not m["clearance"] > 0.0005:
         bad.append(f"swinging paw clears the floor by {m['clearance']:.5f}")
+    pairs = m["swings"]
+    if pairs["fl"] != pairs["rr"] or pairs["fr"] != pairs["rl"] \
+            or abs(pairs["fl"] - pairs["fr"]) > 1:
+        bad.append(f"the feet do not take turns: {pairs}")
     if not 1.0 - 1e-6 <= m["cadence"] <= 3.0 + 1e-6:
         bad.append(f"cadence {m['cadence']:.2f}")
     return bad
 
 
-def in_trace(replay, who, f0, f1):
-    """The walk as the trace has it, with the frames halfway between.  An
-    animal turned round on the very frame it arrives is turned back."""
-    frames = [{j: list(p[:2]) for j, p in replay.joints(who, f).items()}
-              for f in range(f0, f1 + 1)]
+def turned_back(frames):
+    """*frames*, the last one turned back if the animal is turned round on
+    the very frame it arrives.  Every joint keeps its own depth lane at a
+    turn, in Blender too, so only x changes."""
     ahead = [p["spine_front"][0] > p["spine_rear"][0] for p in frames[-2:]]
-    if ahead[0] != ahead[1]:
-        mid = frames[-1]["spine_mid"][0]
-        frames[-1] = {j: [2 * mid - x, y]
-                      for j, (x, y) in frames[-1].items()}
-    return halfway(frames)
+    if ahead[0] == ahead[1]:
+        return frames
+    mid = frames[-1]["spine_mid"][0]
+    return frames[:-1] + [{j: [2 * mid - v[0], *v[1:]]
+                           for j, v in frames[-1].items()}]
+
+
+def in_trace(replay, who, f0, f1):
+    """The walk as the trace has it, with the frames halfway between."""
+    return halfway(turned_back(
+        [{j: list(p[:2]) for j, p in replay.joints(who, f).items()}
+         for f in range(f0, f1 + 1)]))
 
 
 def walks(trace):
@@ -157,6 +179,7 @@ def in_blender(blend, trace_path):
                 for j in ("hip", "knee", "paw", "sole"):
                     p[f"{leg}_{j}"] = at(f"{leg}_{j}")
             frames.append(p)
+        frames = turned_back(frames)
         m = measure(frames, frames[0], (f1 - f0) / 15, up=2,
                     sole={leg: leg + "_sole" for leg in LEGS})
         m.update(who=who, f0=f0, f1=f1, frames=len(frames),

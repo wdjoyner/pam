@@ -1,9 +1,9 @@
 # Milestone 11d: the planted walk
 
-Claude (Opus 5.6), December 24, 2026. **Not independently reviewed.** Built
-by Claude instead of Astra at David's request, so the builder and the usual
-referee are the same. The probe shares no code with the planner, but both
-were written in one session. Someone else should check this before it merges.
+Claude (Opus 5.6), December 24, 2026. Built by Claude instead of Astra at
+David's request. Claude Fable refereed it in a separate session with its own
+measurements (comment on #118, verdict: revise). This is the revision; see
+"The review, and what changed". The revision itself has not been reviewed.
 
 ## Review B: David's decisions, December 24, 2026
 
@@ -37,17 +37,36 @@ Blender (default and `--parity` builds agree):
 | Check | Worst | Limit |
 |---|---:|---:|
 | Foreleg bend, shoulder to knee to paw | 0.05 degrees | 2 |
-| Bone length | 0.49% | 0.5% |
+| Traced bones: upper and lower legs, spine, neck, head | 0.46% | 0.5% |
 | Drift of a planted sole | 0.0001 | 0.005 |
 | Gap or penetration | 0.00001 | 0.005 |
 | Fewest feet down | 2 | 2 |
 | Cadence, steps a second | 1.69 to 2.25 | 1 to 3 |
-| Lowest swinging paw, away from the plants | 0.0017 | above 0 |
+| Lowest swinging paw, away from the plants | 0.0013 | above 0 |
 | Rider's hip against the saddle | 0.0002 | 0.005 |
 
-Bone length is close to its limit by design: the planner accepts up to
-0.47% and rounding in the trace adds the rest. The loss is only on
-in-between frames, where Blender shows the mean of two poses.
+Bone length is close to its limit by design: the planner uses what the
+trace's rounding leaves of it. The loss is only on in-between frames, where
+Blender shows the mean of two poses.
+
+**What "planted" means here.** A foot is planted while it does not move, so
+the drift of a planted foot is small almost by definition. A foot that
+slides is caught as one that never stands, by the count of feet down, the
+turns the legs take, and the clearance. The probe also reports `landing`: a
+paw already, or still, within 0.005 of the floor is up to 0.066 units from
+where it stands, on the frames beside lift-off and touchdown. That is a foot
+coming down, not a slide, and it has no limit.
+
+## Exceptions to the "fixed-length bones" row of 11g
+
+Two lengths change and are not in the table. Both need David's agreement as
+exceptions.
+
+* **Shoulder link** (PAM's line from spine to shoulder): up to 14%. This is
+  how the shoulders move separately, as David approved.
+* **Heel to sole in the Blender rig:** up to 5% in front and 14% behind on
+  Shepard, 3% and 8% on the donkey. The 11b.1 rig keeps the sole flat under
+  the paw. It is the rig's doing, not the walk's, and was not changed.
 
 `verify_import` passes on every build. Six deliberate faults (bent foreleg,
 shrunk bone, sliding, floating and dragging foot, hop) each trip their own
@@ -64,9 +83,12 @@ check.
    cadence bounds are the plan's. Whole strides alone would refuse some
    short approaches that can be walked.
 3. **Reach.** Preferred 20 degrees to either side, at most 30, at least 5.
-4. **"Straight" is shoulder, knee and paw.** The Blender rig has a built-in
-   bend at the front heel (28 degrees for Shepard, 18 for the donkey), and
-   it shows. Straightening it would be a change to the 11b.1 rig.
+4. **"Straight" is shoulder, knee and paw.** The Blender rig bends at the
+   front heel, and it shows. Standing in a scene the bend is 20 degrees for
+   Shepard and 16 for the donkey; as the leg swings it varies from 5 to 31
+   and from 7 to 23. (An earlier version of this report said a fixed 28 and
+   18. Those are the angles of the bind pose in `rig.json`, not of the
+   animal as drawn.) Straightening it would be a change to the 11b.1 rig.
 
 ## The films' cues
 
@@ -94,7 +116,35 @@ python -m pytest tests/test_quadruped_gait.py
 
 The clip's screenplay is `comparison.json`.
 
+## The review, and what changed
+
+| Finding | Outcome |
+|---|---|
+| The head snaps up when a walk starts from `dog_look_down` | Fixed. Head, neck and a raised tail are turned to their standing place, at most about 9 degrees a frame |
+| Bone limit exceeded on very small animals | Fixed. The margin grows as bones shrink; with a bone under 0.04 units the walk is refused |
+| Two changing lengths not stated | Stated above |
+| The front bend is not constant | Corrected above |
+| "Planted" not defined | Defined above; `landing` added to the probe |
+| A cat or a dog without a build is refused only when it plays | Fixed. `pam-validate` reports it from the cast |
+| Slow refusals | Fixed: 14 units in 10 frames went from 7 to 1.4 seconds here, 3 units in 900 frames from 13.5 to 1.8 |
+| Distances under about a sixth of a leg are refused | Kept. A slower or shorter shuffle does not read as a walk |
+| The walk is slow; feet stop within a frame; the back dips sharply | Not changed. David approved the look from the clip, and that clip's walks are identical after the revision |
+
+An animal that is rotated or not standing is still refused only when it
+plays.
+
+Two walks of the sheepdog fixture moved by up to 0.011 units because of the
+new margin, so its golden, new in this pull request, was recorded again. The
+probe also had two faults, both found in this round and fixed: in Blender it
+did not undo a turn made on the frame of arrival, and it did not check in
+Blender that the legs take turns.
+
 ## Tests run
+
+The full suite below was run before the revision. After it: the gait tests
+(52), and the golden traces (112) before the last changes, which touched
+only the probe and its test.
+
 
 Manim 0.22.1, bpy 4.5.18, NumPy 1.26.4, Python 3.11, all in one interpreter.
 
