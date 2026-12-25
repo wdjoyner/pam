@@ -103,6 +103,12 @@ def dropped(prop):
     return place
 
 
+def floating_meter(name, f, p):
+    if name.startswith("prop.meter"):
+        p[1] += 0.3
+    return p
+
+
 @pytest.mark.parametrize(
     "fault, caught",
     [
@@ -112,8 +118,9 @@ def dropped(prop):
         (wrong_lane, {"depth"}),
         (dropped("tablet"), {"props"}),
         (dropped("meter"), {"props"}),
+        (floating_meter, {"aside"}),
     ],
-    ids=["mount added twice", "rider lifted", "gesture lost", "lane", "tablet", "meter"],
+    ids=["mount added twice", "rider lifted", "gesture lost", "lane", "tablet", "meter", "floating"],
 )
 def test_a_fault_is_caught(trace, fault, caught):
     place = fault(trace) if fault is mount_twice else fault

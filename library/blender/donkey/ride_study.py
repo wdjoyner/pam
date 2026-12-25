@@ -1,10 +1,9 @@
 """Study views of the rider: the donkey, Balaam and what they carry, alone.
 
     python -m library.blender.donkey.ride_study SCENE.blend OUT_DIR
-        [--frames A-B] [--step N] [--views side tq front head] [--meter now]
+        [--frames A-B] [--step N] [--views side tq front head]
 
-The camera follows her. The scene file is not changed. The meter is shown in
-the place proposed in RIDE.md unless --meter now is given.
+The camera follows her. The scene file is not changed.
 """
 
 import argparse
@@ -13,8 +12,6 @@ from pathlib import Path
 
 import bpy
 from mathutils import Vector
-
-from trace2blender import _id_fcurves
 
 KEEP = re.compile(
     r"^(balaam(\.|$)|donkey|prop\.balaam_(tunic|sash|sleeves|sandals)"
@@ -27,7 +24,6 @@ VIEWS = {
     "front": ((12, -3, 2.2), 0.62, 4.6),
     "head": ((5, -10, 2.4), 0.25, 2.1),
 }
-CENTER, RAISE = -0.3, 0.042
 
 
 def plain(kind, name, color):
@@ -38,17 +34,6 @@ def plain(kind, name, color):
     return data
 
 
-def center_meter(sc):
-    for obj in sc.objects:
-        if obj.name.startswith("prop.meter.") and obj.type == "EMPTY" and obj.parent is None:
-            obj.delta_location.z = RAISE
-            for curve in _id_fcurves(obj):
-                if curve.data_path == "delta_location" and curve.array_index == 1:
-                    for key in curve.keyframe_points:
-                        key.co.y += CENTER if key.co.y < -0.5 else 0
-                    curve.update()
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("blend", type=Path)
@@ -56,7 +41,6 @@ def main():
     parser.add_argument("--frames", default="593-783")
     parser.add_argument("--step", type=int, default=2)
     parser.add_argument("--views", nargs="+", choices=VIEWS, default=["side", "tq"])
-    parser.add_argument("--meter", choices=("now", "proposed"), default="proposed")
     parser.add_argument("--samples", type=int, default=6)
     a = parser.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -72,8 +56,6 @@ def main():
     cam = sc.camera = bpy.data.objects.new("study", bpy.data.cameras.new("study"))
     sc.collection.objects.link(cam)
     cam.data.type, cam.data.clip_end = "ORTHO", 200
-    if a.meter == "proposed":
-        center_meter(sc)
     sc.render.image_settings.file_format = "PNG"
     sc.render.resolution_x, sc.render.resolution_y = 720, 600
     sc.render.resolution_percentage = 100

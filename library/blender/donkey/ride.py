@@ -10,11 +10,12 @@ twice    the same, less the seat joint's own error: a mount's movement added
          twice, or a gesture lost, shows here
 depth    every joint's depth against the lane the ride gives the rider
 seat     while the lock holds, the seat joint against the saddle's own top
+aside    the meter's depth against the middle of her head
 props    each thing carried or worn: how far it has moved against the joint
          or prop that carries it, compared with the trace
 jump     at a mount or a release, the largest step of the seat joint between
          two trace frames beyond the step the trace itself takes
-aside    how far each carried prop stands from its carrier in depth
+apart    how far each carried prop stands from its carrier in depth
          (reported: the film camera cannot show it)
 """
 
@@ -31,7 +32,7 @@ from trace_replay import Replay
 from ..quadruped import importer
 from ..quadruped.verify_import import load_trace
 
-LIMITS = dict(pose=0.02, twice=0.02, depth=1e-4, seat=0.005, props=0.02, jump=0.02)
+LIMITS = dict(pose=0.02, twice=0.02, depth=1e-4, seat=0.005, props=0.02, jump=0.02, aside=0.02)
 AROUND = 12
 
 
@@ -43,7 +44,7 @@ def measure(sc, T, name="donkey", step=1, frames=None):
     last = int(np.floor(T["duration"] * T["fps"] + 0.5))
     shown = (sc.frame_end - 1) // per  # the last trace frame that is rendered
     rides = importer.riders(T, [(name, "donkey")])
-    worst, where, aside, seen = {k: 0.0 for k in LIMITS}, {}, {}, 0
+    worst, where, apart, seen = {k: 0.0 for k in LIMITS}, {}, {}, 0
 
     def note(key, value, *at):
         if value > worst[key]:
@@ -122,12 +123,14 @@ def measure(sc, T, name="donkey", step=1, frames=None):
                     # Held things keep their place on the joint that holds them.
                     note("props", np.linalg.norm(offset_now - first[key]), f, rec["name"])
                 else:
+                    carrier[2] += root.get("pam_head_raise", 0)
                     note("props", np.linalg.norm(here[[0, 2]] - carrier[[0, 2]]), f, rec["name"])
+                    note("aside", abs(here[1] - carrier[1]), f, rec["name"])
                 side = here[1] - carrier[1]
-                if abs(side) > abs(aside.get(rec["name"], 0)):
-                    aside[rec["name"]] = round(float(side), 4)
+                if abs(side) > abs(apart.get(rec["name"], 0)):
+                    apart[rec["name"]] = round(float(side), 4)
     failed = [k for k, limit in LIMITS.items() if worst[k] > limit]
-    return dict(worst=worst, where=where, aside=aside, frames=seen, failed=failed)
+    return dict(worst=worst, where=where, apart=apart, frames=seen, failed=failed)
 
 
 def main():

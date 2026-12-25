@@ -385,6 +385,77 @@ def node_materials(bpy, obj):
         bsdf.inputs["Metallic"].default_value = metal
 
 
+HEAD_RAISE = 0.042       # what an 8 degree tilt takes off 0.3 of depth
+
+
+def on_head(by_name, rec, t, animals, depth=0):
+    """The animal on whose head-top socket prop *rec* stands at time *t*,
+    by itself or on a prop that does (what the meter prints), or None."""
+    cur = None
+    for row in rec.get("attachments") or ():
+        if row[0] > t + 1e-6:
+            break
+        cur = row[1]
+    if not cur:
+        return None
+    if cur.get("kind") == "character":
+        return cur.get("to") if cur.get("socket") == "head_top" \
+            and cur.get("to") in animals else None
+    other = by_name.get(cur.get("to"))
+    if other is None or other is rec or depth > 4:
+        return None
+    return on_head(by_name, other, t, animals, depth + 1)
+
+
+def seat_on_head(bpy, T, lanes, fps, last):
+    """Stand what an animal carries on its head (the taxi meter) on the
+    middle of a finished head.  The builder gives a prop drawn behind its
+    owner a depth of its own, 0.3 behind, which leaves the meter in the
+    air beyond the far ear.  It comes forward by that much, between the
+    ears, and up by HEAD_RAISE, so that under the film's tilt it keeps
+    its place on the screen (David, December 25, 2026).  *lanes* maps an
+    animal to its depth.  Returns {prop tag: shift in depth}."""
+    from trace2blender import _id_fcurves
+    fps_t = int(T.get("fps", 15))
+    recs = T.get("prop_objects") or []
+    by_name = {r["name"]: r for r in recs}
+    out = {}
+    base = {}
+    for rec in recs:                    # each animal's own prop comes first
+        tag = f"prop.{rec['name']}.{rec['id']}"
+        root = bpy.data.objects.get(tag)
+        who = [on_head(by_name, rec, f / fps_t, lanes)
+               for f in range(last + 1)]
+        if root is None or not any(who):
+            continue
+        for w, f in zip(who, range(last + 1)):
+            if w and w not in base:
+                base[w] = -_curve_value(root, "location", 1,
+                                        1.0 + f * fps / fps_t,
+                                        root.location.y)
+        was = [_curve_value(root, "delta_location", 1, 1.0 + f * fps / fps_t,
+                            root.delta_location.y) for f in range(last + 1)]
+        rows = [(f, was[f] + (base[w] if w else 0.0),
+                 HEAD_RAISE if w else 0.0) for f, w in enumerate(who)]
+        for fc in [fc for fc in _id_fcurves(root)
+                   if fc.data_path == "delta_location"]:
+            root.animation_data.action.fcurves.remove(fc)
+        for i, (f, y, z) in enumerate(rows):
+            if 0 < i < last and rows[i - 1][1:] == (y, z) == rows[i + 1][1:]:
+                continue
+            root.delta_location.y, root.delta_location.z = y, z
+            for axis in (1, 2):
+                root.keyframe_insert("delta_location", index=axis,
+                                     frame=1.0 + f * fps / fps_t)
+        for fc in _id_fcurves(root):
+            if fc.data_path == "delta_location":
+                for kp in fc.keyframe_points:
+                    kp.interpolation = "LINEAR"
+        root["pam_head_raise"] = HEAD_RAISE
+        out[tag] = round(base[next(w for w in who if w)], 4)
+    return out
+
+
 def _curve_value(obj, path, index, frame, default):
     ad = obj.animation_data
     if ad and ad.action:

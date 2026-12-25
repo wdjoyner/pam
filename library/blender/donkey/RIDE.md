@@ -1,8 +1,8 @@
 # Balaam on the donkey · Review D
 
 Claude (Opus 5.6) · Milestone 11f · December 25, 2026. Balaam is the rigid
-figure he was. Nothing in the films, the importer or the builder is changed.
-Fable's review and David's Review D are open.
+figure he was. The meter has moved
+(below). Fable's review is open.
 
 ## Review D
 
@@ -10,29 +10,38 @@ Fable's review and David's Review D are open.
 *Balak and Balaam* Scene 1, PAM 296 to 392, in one take: a speaking gesture
 ("The road is that way!"), the mounted hold, the departure at PAM 341, the
 trot, and the stop at PAM 379. The camera and gray floor are for study only.
-The clip shows the meter in its proposed place (below).
+The clip shows the meter in its new place.
 
-## Decision for David: the meter
+## The meter
 
-| Now | Proposed |
+| Before | Now |
 | --- | --- |
-| ![Now](ride_stills/meter-now.jpg) | ![Proposed](ride_stills/meter-proposed.jpg) |
+| ![Before](ride_stills/meter-now.jpg) | ![Now](ride_stills/meter-proposed.jpg) |
 
-The meter stands 0.3 behind the middle of her head, in the air beyond the far
-ear. It keeps the depth layer PAM gives a prop drawn behind its owner. The
-film's side camera cannot show this; any other view does.
+The meter stood 0.3 behind the middle of her head, in the air beyond the far
+ear: the depth PAM gives a prop drawn behind its owner. The film's side
+camera could not show this; any other view did.
 
-Proposed: move it to the middle of her head and raise it 0.04, which is what
-the camera's 8 degree tilt takes away. It then stays at the same place on the
-film's screen, with slightly more of its dial in view. The far ear passes
-behind it instead of in front. In Balak 1 no ear touches it (least gap 0.074,
-0.055 now). This changes the film a little, so it waits for David.
+David approved the move on December 25. On a finished donkey
+(`--quadruped-skins`) it stands on the middle of her head, 0.042 higher, which
+is what the camera's 8 degree tilt takes away, so it keeps its place on the
+film's screen. The far ear now passes behind it. What it prints moves with it
+(`importer.seat_on_head`). Builds without the skins, and `--parity` builds,
+are unchanged. The ears clear it by 0.074, 0.073 and 0.072 in Balak 1, 2 and 5.
+
+## Her gait, open
+
+David, December 25: her hooves do not look planted, as Shepard's do. They are
+not. At Review B she kept the default trot, in which every hoof stays on the
+floor and slides the whole distance. Shepard has the planted walk, in Abraham
+Scene 6. A study of her first ride with both gaits is with David. No cue has
+been changed.
 
 ## Seen in the clip: the tail
 
 At the stop (about PAM 382) her tail swings forward under her, between the
 hind legs. It is the follow-through recorded in the trace (Phase C7), drawn
-as recorded. Changing it would change the film in Manim too. For David.
+as recorded. David accepts it.
 
 ## Measured
 
@@ -48,14 +57,16 @@ it (each time he gets on or off is included), on builds made with
 | Depth against his lane | 0 | 0 | 0 | 0.0001 |
 | Seat joint against the saddle | 0.0001 | 0.0002 | 0.0002 | 0.005 |
 | Carried props against what carries them | 0.0003 | 0.0002 | 0.0002 | 0.02 |
+| Meter off the middle of her head | 0 | 0 | 0 | 0.02 |
 | Jump of the seat on getting on or off | 0.0001 | 0.0001 | 0.0002 | 0.02 |
 
 The seat is one lock to the saddle socket. The donkey's movement reaches
 him once.
 
-`tests/test_donkey_ride.py`: a clean ride passes and six deliberate faults
+`tests/test_donkey_ride.py`: a clean ride passes and seven deliberate faults
 are caught (the mount's movement added twice, a lifted rider, a lost gesture,
-a wrong lane, a dropped tablet, a dropped meter).
+a wrong lane, a dropped tablet, a dropped meter, a
+meter floating beside her head).
 
 ## Contacts
 
@@ -87,7 +98,6 @@ while he rides.
 
 * The full test suite. Balak 3, 4 and 6. `--parity` builds with the skins.
 * Contacts on the frames between the samples.
-* The proposed meter in Balak 2 and 5.
 
 ## Rebuild
 
