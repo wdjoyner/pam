@@ -59,8 +59,8 @@ coming down, not a slide, and it has no limit.
 
 ## Exceptions to the "fixed-length bones" row of 11g
 
-Two lengths change and are not in the table. Both need David's agreement as
-exceptions.
+Two lengths change and are not in the table. David accepted both as
+exceptions on December 24, 2026.
 
 * **Shoulder link** (PAM's line from spine to shoulder): up to 14%. This is
   how the shoulders move separately, as David approved.
