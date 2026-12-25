@@ -139,6 +139,12 @@ FIXTURES = (
     # Phase C7b: loose garments (a cape, a scarf, coattails) whose hems
     # lag behind their wearer.
     "galleries/follow/follow_garments.json",
+    # Milestone 11d: the planted walk with straight forelegs, opt-in
+    # ("gait": "straight"), on two sizes of each species and under a
+    # rider.
+    "tests/milestone11d/sheepdog.json",
+    "tests/milestone11d/donkey.json",
+    "tests/milestone11d/mounted.json",
 )
 
 # Fixtures written before the timeline existed.  They must keep tracing

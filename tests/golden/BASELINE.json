@@ -960,6 +960,65 @@
         "pam_version": "1.0.1",
         "recorded": "2026-12-19"
       }
+    },
+    "tests/milestone11d/sheepdog.json": {
+      "golden": "sheepdog.trace.json",
+      "fixture_sha256": "8a6c1593f2c6cd0c0f70149c3fdb4e2157dea98a602737d75f6751d4a1eea47b",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 15.2,
+      "cast": [
+        "big",
+        "small"
+      ],
+      "plays": 194,
+      "pieces": 258,
+      "recorded_at": {
+        "commit": "3a279206d882b942ae3550811c81284fea71fce2",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-24"
+      }
+    },
+    "tests/milestone11d/donkey.json": {
+      "golden": "donkey.trace.json",
+      "fixture_sha256": "1a4b80b4951058bc887f837eb1ffa6ffa307bcf20e516da4f7fcc5574d860f21",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 15.2,
+      "cast": [
+        "big",
+        "small"
+      ],
+      "plays": 194,
+      "pieces": 258,
+      "recorded_at": {
+        "commit": "10fb195391db9c4caad73f99f41f0b9bc6adcefd",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-24"
+      }
+    },
+    "tests/milestone11d/mounted.json": {
+      "golden": "mounted.trace.json",
+      "fixture_sha256": "94bfe9bee672c07e3a8da1213866ab08d3c56d335aa3411eacf4881dbf60299e",
+      "trace_version": 5,
+      "hooks_version": 2,
+      "duration": 21.5333,
+      "cast": [
+        "small",
+        "large",
+        "jenny",
+        "jack"
+      ],
+      "plays": 301,
+      "pieces": 417,
+      "recorded_at": {
+        "commit": "10fb195391db9c4caad73f99f41f0b9bc6adcefd",
+        "tracked_files_modified": true,
+        "pam_version": "1.0.1",
+        "recorded": "2026-12-24"
+      }
     }
   },
   "reference": {
