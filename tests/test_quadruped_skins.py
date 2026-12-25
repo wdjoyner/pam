@@ -10,6 +10,7 @@ from library.blender.quadruped import importer
 from test_quadruped_importer import QUAD, _blender, _stats, traced  # noqa: F401
 from test_quadruped_importer import tt
 
+SKIP = "rex,pup,jenny,jack,prop.meter,socket.meter"
 ANIMALS = [("rex", "shepard"), ("jenny", "donkey")]
 
 
@@ -67,11 +68,35 @@ def test_dressed_animals_pass_the_import_checks(built, traced, tmp_path):  # noq
     assert json.loads(report.read_text())["failed"] == []
 
 
+def test_the_meter_stands_on_a_finished_head(built, traced):  # noqa: F811
+    """It comes forward 0.3 and up 0.042, only on a dressed donkey."""
+    assert "_on_head" not in built["proxy"][1] and "_on_head" not in built["one"][1]
+    (tag,) = built["skins"][1]["_on_head"]
+    bpy = pytest.importorskip("bpy")
+    places = {}
+    for key in ("proxy", "skins"):
+        bpy.ops.wm.open_mainfile(filepath=str(built[key][0]))
+        sc = bpy.context.scene
+        rows = []
+        for frame in range(1, sc.frame_end + 1, 40):
+            sc.frame_set(frame)
+            graph = bpy.context.evaluated_depsgraph_get()
+            here = sc.objects[tag].evaluated_get(graph).matrix_world.translation
+            rows.append(tuple(here))
+        places[key] = rows
+    moved = {
+        tuple(round(b - a, 4) for a, b in zip(p, q))
+        for p, q in zip(places["proxy"], places["skins"])
+    }
+    assert (0, -0.3, 0.042) in moved
+    assert moved <= {(0, -0.3, 0.042), (0, 0, 0)}
+
+
 def test_everything_else_is_where_it_was(built, tmp_path):
     seen = []
     for key in ("proxy", "skins"):
         out = tmp_path / f"{key}.json"
-        _blender(QUAD / "scene_digest.py", built[key][0], "--skip", "rex,pup,jenny,jack", "--json", out)
+        _blender(QUAD / "scene_digest.py", built[key][0], "--skip", SKIP, "--json", out)
         seen.append(json.loads(out.read_text()))
     assert seen[0] == seen[1]
 

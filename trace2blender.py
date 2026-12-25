@@ -7431,6 +7431,12 @@ def build_quadrupeds(bpy, sc, T, rates, opt):
         key_visibility, roots, rigid, vis, fade, floor_at)
     for name, asset in skins:
         stats[name]["skin"] = importer.dress(sc, R, name, asset)
+    if skins and not opt.parity:
+        last = int(math.floor(float(T["duration"]) * T.get("fps", 15) + 0.5))
+        seated = importer.seat_on_head(
+            bpy, T, {n: stats[n]["lane"] for n, _ in skins}, opt.fps, last)
+        if seated:
+            stats["_on_head"] = seated
     return stats
 
 
