@@ -44,11 +44,18 @@ At film size, Balak 1, Blender 483 and 1507:
   `test_quadruped_importer.py` pass.
 * `verify_import` passes on Balak 1 with the finished skin.
 
+## Known fault
+
+In the lying pose (Balak 1, 147 of the 800 frames measured, worst at Blender
+1091) her folded legs go up to 0.011 below the floor. Shepard was held to
+0.005. `verify_import` reports this but does not fail on it. To be fixed
+after the look is approved.
+
 ## Not checked
 
 * No tests of her skin exist yet, and `verify_import` does not judge looks.
 * Jaw timing, blinks and gaze; ears against the meter through a scene.
-* The lying pose (Balak 1, near PAM 544), Balak 2 and 5, and the trot.
+* Balak 2 and 5, and the trot.
 * The full test suite.
 
 ## Rebuild
