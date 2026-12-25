@@ -7183,7 +7183,8 @@
        "who": "shepard",
        "x": -2.6,
        "at": 0,
-       "frames": 94
+       "frames": 94,
+       "gait": "straight"
       }
      ]
     },
@@ -7827,7 +7828,8 @@
        "who": "shepard",
        "x": -3.2,
        "at": 0,
-       "frames": 16
+       "frames": 16,
+       "gait": "straight"
       }
      ]
     },
@@ -7959,7 +7961,8 @@
        "who": "shepard",
        "x": -9.4,
        "at": 0,
-       "frames": 136
+       "frames": 136,
+       "gait": "straight"
       }
      ]
     }
