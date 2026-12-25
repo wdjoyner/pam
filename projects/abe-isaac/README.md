@@ -206,11 +206,11 @@ tail), cast at scale 0.45 with follow-through on his ears and tail.
 | `s04_heroic_pose` | he comes over beside the altar and stands up tall, ears up |
 | `s05_blade` | he flattens himself (`dog_lying`), ears back |
 | `s06_rope_snaps` | he trots to the altar and wags at the pile |
-| `s06_notices_shepard` ... `s06_ocean_city` | he trots round to Abraham's feet and sits; Abraham turns and starts; "What about sacrificing the lamb?" with a point down at him (he wags); "No, Shepard's a dog..."; "When God talks, Abraham listens."; "Cool. So... Ocean City Friday?" |
+| `s06_notices_shepard` ... `s06_ocean_city` | he walks up to Abraham (the planted walk, `"gait": "straight"`), stops short of him and sits the way he walked, looking up; Abraham starts; "What about sacrificing the lamb?" with a point down at him (he wags); "No, Shepard's a dog..."; "When God talks, Abraham listens."; "Cool. So... Ocean City Friday?" |
 | `s06_points_downhill`, `s06_homes_that_way` | Isaac points down the path (`point`): "Home's that way." |
 | `s06_cave_below` | a cut to the cave far below: Uncle Nahor and Aunt Milcah (two tiny figures, new in the cast) by a tall stack of luggage; Milcah waves |
 | `s06_i_know` | "I know." Then he bolts uphill and Isaac carries him off (`s06_bolts`, `s06_hoists`, `s06_banner`) |
-| `s06_shepard_stops` ... `s06_shepard_follows_uphill` | on a wide shot, Shepard starts after them and stops; turns and looks back down toward home; turns back up the path; "Guys? Dinner's the other way."; no answer, ears down; he trots off up the mountain, head first; then the fade (`s06_fade_out`) |
+| `s06_shepard_stops` ... `s06_shepard_follows_uphill` | on a wide shot, Shepard starts after them and stops; turns and looks back down toward home; turns back up the path; "Guys? Dinner's the other way."; no answer, ears down; he walks off up the mountain, head first; then the fade (`s06_fade_out`) |
 
 Shepard turns before every trot, so he always goes head first (the
 earlier Scene 6 sent him up the mountain still facing the altar, so he
