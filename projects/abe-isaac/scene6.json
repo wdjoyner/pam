@@ -847,7 +847,7 @@
   ]
  },
  {
-  "_comment": "# CUE s06_notices_shepard (3 steps): Abraham sits up and, for the first time, notices Shepard."
+  "_comment": "# CUE s06_notices_shepard (2 steps): Abraham sits up and, for the first time, notices Shepard."
  },
  {
   "action": "parallel",
@@ -857,17 +857,34 @@
    {
     "action": "trot_to",
     "who": "shepard",
-    "x": -2.6,
+    "x": -1.72,
     "at": 0,
-    "frames": 94,
+    "frames": 64,
     "gait": "straight"
+   },
+   {
+    "action": "sequence",
+    "at": 64,
+    "do": [
+     {
+      "action": "morph",
+      "who": "shepard",
+      "pose": "dog_sitting",
+      "frames": 8
+     },
+     {
+      "action": "face",
+      "who": "shepard",
+      "frames": 3,
+      "look": [
+       -0.5,
+       0.7
+      ],
+      "ears": "up"
+     }
+    ]
    }
   ]
- },
- {
-  "action": "turn",
-  "who": "shepard",
-  "pose": "dog_standing"
  },
  {
   "action": "perform",
@@ -889,7 +906,7 @@
     "who": "shepard",
     "frames": 3,
     "look": [
-     0.5,
+     -0.5,
      0.7
     ],
     "ears": "up",
@@ -899,7 +916,7 @@
     "phase": "action",
     "action": "turn",
     "who": "abraham",
-    "pose": "standing_side_left",
+    "pose": "standing_side",
     "frames": 3
    },
    {
@@ -935,7 +952,7 @@
     "phase": "anticipation",
     "action": "morph",
     "who": "abraham",
-    "pose": "point_dn30_left",
+    "pose": "point_dn30",
     "until": "anticipation"
    },
    {
@@ -960,7 +977,7 @@
     "phase": "recovery",
     "action": "morph",
     "who": "abraham",
-    "pose": "standing_side_left",
+    "pose": "standing_side",
     "until": "recovery"
    }
   ]
@@ -1058,7 +1075,7 @@
     "phase": "recovery",
     "action": "morph",
     "who": "abraham",
-    "pose": "standing_side_left",
+    "pose": "standing_side",
     "until": "recovery"
    }
   ]
@@ -1767,14 +1784,14 @@
  {
   "action": "parallel",
   "id": "s06_shepard_trots_closer",
-  "frames": 16,
+  "frames": 40,
   "do": [
    {
     "action": "trot_to",
     "who": "shepard",
     "x": -3.2,
     "at": 0,
-    "frames": 16,
+    "frames": 40,
     "gait": "straight"
    }
   ]
