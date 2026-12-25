@@ -165,9 +165,17 @@
   "_comment": "# CUE s04_road_alone (1 step): The Donkey trots alone along the road between the vineyard walls. Behind"
  },
  {
-  "action": "trot_to",
-  "who": "donkey",
-  "x": 1.6
+  "action": "parallel",
+  "id": "s06_alone",
+  "do": [
+   {
+    "action": "trot_to",
+    "who": "donkey",
+    "x": 1.6,
+    "frames": 159,
+    "gait": "straight"
+   }
+  ]
  },
  {
   "_comment": "# CUE s04_angel_again (5 steps): The Angel stands in the middle of the road, sword drawn. The Donkey stop"
@@ -428,8 +436,9 @@
    {
     "action": "ride_to",
     "who": "angel",
-    "x": -9.6,
-    "frames_ride": 60
+    "x": -8.4,
+    "frames_ride": 100,
+    "gait": "straight"
    }
   ]
  },

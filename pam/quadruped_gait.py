@@ -550,6 +550,13 @@ class _Books:
         elif act == "trot_to":
             x = step.get("x", step.get("to_x"))
             return self.move(step, who, float(x) if _number(x) else None)
+        elif act == "fade_in" and who in self.at:
+            # it may come in somewhere else, and facing the other way
+            if step.get("x") is not None:
+                self.at[who]["x"] = (float(step["x"]) if _number(step["x"])
+                                     else None)
+            if step.get("facing") in ("left", "right"):
+                self.at[who]["facing"] = step["facing"]
         elif act == "body" and set(step) <= {"action", "who", "facing",
                                              "at", "frames"}:
             if who in self.at and step.get("facing") in ("left", "right"):

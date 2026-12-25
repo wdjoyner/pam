@@ -234,19 +234,20 @@
     "action": "ride_to",
     "who": "balaam",
     "x": -4.6,
-    "frames_ride": 30
+    "frames_ride": 48,
+    "gait": "straight"
    },
    {
     "action": "walk_to",
     "who": "kemuel",
     "x": -6.3,
-    "frames": 30
+    "frames": 48
    },
    {
     "action": "walk_to",
     "who": "zophar",
     "x": -7.0,
-    "frames": 30,
+    "frames": 48,
     "at": 3
    },
    {
@@ -255,7 +256,7 @@
     "display": {
      "tick": 10
     },
-    "frames": 30
+    "frames": 48
    }
   ]
  },
@@ -297,7 +298,8 @@
     "action": "ride_to",
     "who": "balaam",
     "x": -3.6,
-    "frames_ride": 16
+    "frames_ride": 16,
+    "gait": "straight"
    }
   ]
  },
@@ -323,7 +325,8 @@
     "action": "ride_to",
     "who": "balaam",
     "x": -2.9,
-    "frames_ride": 12
+    "frames_ride": 12,
+    "gait": "straight"
    },
    {
     "action": "walk_to",
@@ -1680,20 +1683,21 @@
    {
     "action": "ride_to",
     "who": "balaam",
-    "x": -9.8,
-    "frames_ride": 40
+    "x": -8.4,
+    "frames_ride": 58,
+    "gait": "straight"
    },
    {
     "action": "walk_to",
     "who": "zophar",
     "x": -9.0,
-    "frames": 34
+    "frames": 48
    },
    {
     "action": "walk_to",
     "who": "kemuel",
     "x": -9.6,
-    "frames": 36,
+    "frames": 50,
     "at": 4
    }
   ]

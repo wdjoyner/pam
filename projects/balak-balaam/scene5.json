@@ -501,19 +501,20 @@
     "action": "ride_to",
     "who": "balaam",
     "x": -2.9,
-    "frames_ride": 42
+    "frames_ride": 64,
+    "gait": "straight"
    },
    {
     "action": "walk_to",
     "who": "kemuel",
     "x": -4.6,
-    "frames": 48
+    "frames": 70
    },
    {
     "action": "walk_to",
     "who": "zophar",
     "x": -5.3,
-    "frames": 48,
+    "frames": 70,
     "at": 4
    },
    {
@@ -522,7 +523,7 @@
     "display": {
      "tick": 84
     },
-    "frames": 42
+    "frames": 64
    }
   ]
  },
@@ -1674,9 +1675,17 @@
   "_comment": "# CUE s04_donkey_exits (1 step): The Donkey trots off down the road, alone. She exits."
  },
  {
-  "action": "trot_to",
-  "who": "donkey",
-  "x": -9.8
+  "action": "parallel",
+  "id": "s05_exit",
+  "do": [
+   {
+    "action": "trot_to",
+    "who": "donkey",
+    "x": -9.8,
+    "frames": 147,
+    "gait": "straight"
+   }
+  ]
  },
  {
   "_comment": "# CUE s04_retrieves_sandal (4 steps): Guard 1 retrieves Balak's sandal from the foot of the steps and climbs u"

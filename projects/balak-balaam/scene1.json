@@ -260,7 +260,8 @@
     "action": "ride_to",
     "who": "balaam",
     "x": -4.4,
-    "frames_ride": 54
+    "frames_ride": 54,
+    "gait": "straight"
    },
    {
     "action": "walk_to",
@@ -525,7 +526,8 @@
     "action": "trot_to",
     "who": "donkey",
     "x": -4.2,
-    "frames": 10
+    "frames": 15,
+    "gait": "straight"
    }
   ]
  },
@@ -545,19 +547,20 @@
     "action": "ride_to",
     "who": "balaam",
     "x": 0.2,
-    "frames_ride": 40
+    "frames_ride": 48,
+    "gait": "straight"
    },
    {
     "action": "walk_to",
     "who": "kemuel",
     "x": -1.5,
-    "frames": 40
+    "frames": 48
    },
    {
     "action": "walk_to",
     "who": "zophar",
     "x": -2.6,
-    "frames": 42
+    "frames": 50
    }
   ]
  },
@@ -755,7 +758,8 @@
     "action": "ride_to",
     "who": "balaam",
     "x": 3.2,
-    "frames_ride": 36
+    "frames_ride": 36,
+    "gait": "straight"
    },
    {
     "action": "walk_to",
@@ -1123,7 +1127,8 @@
     "action": "ride_to",
     "who": "balaam",
     "x": 9.6,
-    "frames_ride": 50
+    "frames_ride": 65,
+    "gait": "straight"
    },
    {
     "action": "prop_transition",
@@ -1131,19 +1136,19 @@
     "display": {
      "tick": 12
     },
-    "frames": 50
+    "frames": 65
    },
    {
     "action": "walk_to",
     "who": "kemuel",
     "x": 8.6,
-    "frames": 56
+    "frames": 73
    },
    {
     "action": "walk_to",
     "who": "zophar",
     "x": 7.6,
-    "frames": 58
+    "frames": 75
    }
   ]
  },

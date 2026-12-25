@@ -1555,19 +1555,20 @@
        "action": "ride_to",
        "who": "balaam",
        "x": -4.6,
-       "frames_ride": 30
+       "frames_ride": 48,
+       "gait": "straight"
       },
       {
        "action": "walk_to",
        "who": "kemuel",
        "x": -6.3,
-       "frames": 30
+       "frames": 48
       },
       {
        "action": "walk_to",
        "who": "zophar",
        "x": -7.0,
-       "frames": 30,
+       "frames": 48,
        "at": 3
       },
       {
@@ -1576,7 +1577,7 @@
        "display": {
         "tick": 10
        },
-       "frames": 30
+       "frames": 48
       }
      ]
     }
@@ -1608,7 +1609,8 @@
        "action": "ride_to",
        "who": "balaam",
        "x": -3.6,
-       "frames_ride": 16
+       "frames_ride": 16,
+       "gait": "straight"
       }
      ]
     }
@@ -1626,7 +1628,8 @@
        "action": "ride_to",
        "who": "balaam",
        "x": -2.9,
-       "frames_ride": 12
+       "frames_ride": 12,
+       "gait": "straight"
       },
       {
        "action": "walk_to",
@@ -2443,20 +2446,21 @@
       {
        "action": "ride_to",
        "who": "balaam",
-       "x": -9.8,
-       "frames_ride": 40
+       "x": -8.4,
+       "frames_ride": 58,
+       "gait": "straight"
       },
       {
        "action": "walk_to",
        "who": "zophar",
        "x": -9.0,
-       "frames": 34
+       "frames": 48
       },
       {
        "action": "walk_to",
        "who": "kemuel",
        "x": -9.6,
-       "frames": 36,
+       "frames": 50,
        "at": 4
       }
      ]
@@ -2501,19 +2505,20 @@
        "action": "ride_to",
        "who": "balaam",
        "x": -4.6,
-       "frames_ride": 30
+       "frames_ride": 48,
+       "gait": "straight"
       },
       {
        "action": "walk_to",
        "who": "kemuel",
        "x": -6.3,
-       "frames": 30
+       "frames": 48
       },
       {
        "action": "walk_to",
        "who": "zophar",
        "x": -7.0,
-       "frames": 30,
+       "frames": 48,
        "at": 4
       },
       {
@@ -2523,7 +2528,7 @@
         "tick": 44,
         "fare": 28
        },
-       "frames": 30
+       "frames": 48
       }
      ]
     }
@@ -2555,7 +2560,8 @@
        "action": "ride_to",
        "who": "balaam",
        "x": -3.6,
-       "frames_ride": 16
+       "frames_ride": 16,
+       "gait": "straight"
       }
      ]
     }
@@ -2573,7 +2579,8 @@
        "action": "ride_to",
        "who": "balaam",
        "x": -2.9,
-       "frames_ride": 12
+       "frames_ride": 12,
+       "gait": "straight"
       },
       {
        "action": "walk_to",
@@ -2891,20 +2898,21 @@
       {
        "action": "ride_to",
        "who": "balaam",
-       "x": -9.8,
-       "frames_ride": 40
+       "x": -8.4,
+       "frames_ride": 58,
+       "gait": "straight"
       },
       {
        "action": "walk_to",
        "who": "zophar",
        "x": -9.0,
-       "frames": 34
+       "frames": 48
       },
       {
        "action": "walk_to",
        "who": "kemuel",
        "x": -9.6,
-       "frames": 36,
+       "frames": 50,
        "at": 4
       },
       {
@@ -2994,19 +3002,20 @@
        "action": "ride_to",
        "who": "balaam",
        "x": -4.6,
-       "frames_ride": 30
+       "frames_ride": 48,
+       "gait": "straight"
       },
       {
        "action": "walk_to",
        "who": "kemuel",
        "x": -6.3,
-       "frames": 30
+       "frames": 48
       },
       {
        "action": "walk_to",
        "who": "zophar",
        "x": -7.0,
-       "frames": 30,
+       "frames": 48,
        "at": 4
       },
       {
@@ -3016,7 +3025,7 @@
         "tick": 80,
         "fare": 70
        },
-       "frames": 30
+       "frames": 48
       }
      ]
     }
@@ -3112,19 +3121,20 @@
        "action": "ride_to",
        "who": "balaam",
        "x": -2.9,
-       "frames_ride": 18
+       "frames_ride": 23,
+       "gait": "straight"
       },
       {
        "action": "walk_to",
        "who": "kemuel",
        "x": -4.6,
-       "frames": 14
+       "frames": 18
       },
       {
        "action": "walk_to",
        "who": "zophar",
        "x": -5.3,
-       "frames": 14
+       "frames": 18
       },
       {
        "action": "prop_transition",
@@ -3641,20 +3651,21 @@
       {
        "action": "ride_to",
        "who": "balaam",
-       "x": -9.8,
-       "frames_ride": 40
+       "x": -8.4,
+       "frames_ride": 58,
+       "gait": "straight"
       },
       {
        "action": "walk_to",
        "who": "kemuel",
        "x": -9.0,
-       "frames": 34
+       "frames": 48
       },
       {
        "action": "walk_to",
        "who": "zophar",
        "x": -9.6,
-       "frames": 36,
+       "frames": 50,
        "at": 4
       }
      ]
@@ -3843,19 +3854,20 @@
        "action": "ride_to",
        "who": "balaam",
        "x": -2.9,
-       "frames_ride": 42
+       "frames_ride": 64,
+       "gait": "straight"
       },
       {
        "action": "walk_to",
        "who": "kemuel",
        "x": -4.6,
-       "frames": 48
+       "frames": 70
       },
       {
        "action": "walk_to",
        "who": "zophar",
        "x": -5.3,
-       "frames": 48,
+       "frames": 70,
        "at": 4
       },
       {
@@ -3864,7 +3876,7 @@
        "display": {
         "tick": 84
        },
-       "frames": 42
+       "frames": 64
       }
      ]
     },
@@ -4591,9 +4603,17 @@
    "note": "She trots off down the road, alone.",
    "steps": [
     {
-     "action": "trot_to",
-     "who": "donkey",
-     "x": -9.8
+     "action": "parallel",
+     "id": "s05_exit",
+     "do": [
+      {
+       "action": "trot_to",
+       "who": "donkey",
+       "x": -9.8,
+       "frames": 147,
+       "gait": "straight"
+      }
+     ]
     }
    ]
   },
@@ -4792,7 +4812,8 @@
        "action": "ride_to",
        "who": "balaam",
        "x": -4.4,
-       "frames_ride": 54
+       "frames_ride": 54,
+       "gait": "straight"
       },
       {
        "action": "walk_to",
@@ -5011,7 +5032,8 @@
        "action": "trot_to",
        "who": "donkey",
        "x": -4.2,
-       "frames": 10
+       "frames": 15,
+       "gait": "straight"
       }
      ]
     }
@@ -5034,19 +5056,20 @@
        "action": "ride_to",
        "who": "balaam",
        "x": 0.2,
-       "frames_ride": 40
+       "frames_ride": 48,
+       "gait": "straight"
       },
       {
        "action": "walk_to",
        "who": "kemuel",
        "x": -1.5,
-       "frames": 40
+       "frames": 48
       },
       {
        "action": "walk_to",
        "who": "zophar",
        "x": -2.6,
-       "frames": 42
+       "frames": 50
       }
      ]
     },
@@ -5209,7 +5232,8 @@
        "action": "ride_to",
        "who": "balaam",
        "x": 3.2,
-       "frames_ride": 36
+       "frames_ride": 36,
+       "gait": "straight"
       },
       {
        "action": "walk_to",
@@ -5528,7 +5552,8 @@
        "action": "ride_to",
        "who": "balaam",
        "x": 9.6,
-       "frames_ride": 50
+       "frames_ride": 65,
+       "gait": "straight"
       },
       {
        "action": "prop_transition",
@@ -5536,19 +5561,19 @@
        "display": {
         "tick": 12
        },
-       "frames": 50
+       "frames": 65
       },
       {
        "action": "walk_to",
        "who": "kemuel",
        "x": 8.6,
-       "frames": 56
+       "frames": 73
       },
       {
        "action": "walk_to",
        "who": "zophar",
        "x": 7.6,
-       "frames": 58
+       "frames": 75
       }
      ]
     }
@@ -5559,9 +5584,17 @@
    "note": "(The wide shot.) The donkey trots in alone from the right, going home along the vineyard road.",
    "steps": [
     {
-     "action": "trot_to",
-     "who": "donkey",
-     "x": 1.6
+     "action": "parallel",
+     "id": "s06_alone",
+     "do": [
+      {
+       "action": "trot_to",
+       "who": "donkey",
+       "x": 1.6,
+       "frames": 159,
+       "gait": "straight"
+      }
+     ]
     }
    ]
   },
@@ -5776,8 +5809,9 @@
       {
        "action": "ride_to",
        "who": "angel",
-       "x": -9.6,
-       "frames_ride": 60
+       "x": -8.4,
+       "frames_ride": 100,
+       "gait": "straight"
       }
      ]
     }

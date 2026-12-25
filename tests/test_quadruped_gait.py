@@ -358,3 +358,22 @@ def test_a_refusal_does_not_try_everything(monkeypatch, distance, frames):
     with pytest.raises(qg.GaitError, match="frames would do"):
         qg.walk(qg.standing("sheepdog", 0.733, "right"), distance, frames)
     assert len(seen) < 3000
+
+
+def test_the_check_follows_where_an_animal_fades_in():
+    """Balak 6: she is cast at the left, facing right, and comes in at the
+    right, facing left. The walk left is forward, and one right is not."""
+    cast = {"action": "cast", "characters": {"jenny": {
+        "figure_type": "quadruped", "build": "donkey", "scale": 0.3,
+        "offset": [-5, 0, 0], "facing": "right"}}}
+    comes_in = {"action": "fade_in", "who": "jenny", "x": 5.0,
+                "facing": "left"}
+
+    def walk(x):
+        return {"action": "parallel", "id": "w", "do": [
+            {"action": "trot_to", "who": "jenny", "x": x, "frames": 60,
+             "gait": "straight"}]}
+
+    assert qg.check([cast, comes_in, walk(1.0)]) == []
+    (found,) = qg.check([cast, comes_in, walk(9.0)])
+    assert "backward" in found[2]
