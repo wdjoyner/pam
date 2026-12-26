@@ -31,14 +31,35 @@ Facing the camera, Isaac's chest block stops below his collarbones and the
 background showed through (#108, second part). David chose a red sleeveless
 shirt over filling in the chest or a white T-shirt. It is PAM's `shirt`, first
 in his outfit in `pam_sidecar.json`, worn in all six scenes, in Manim and in
-Blender. The script, whose master copy is in writing-guides, does not mention it
-yet. Against recordings without
-it, no joint moves and no scene changes length.
+Blender. The script says so (writing-guides #51; `project.json` records its
+commit).
 
 The barbell on his shoulders now crosses in front of his chest in Blender,
 because a held prop goes in front of clothing. How he carries it is #112,
 Milestone 12. The chest mesh itself is unchanged, so a bare-chested figure
 still shows the gap.
+
+## Lying on the altar
+
+David: "it appears his neck has snapped forward (looking like a broken neck)
+... make his neck point vertical up and make his shirt thinner."
+
+* **Neck.** `recline_elbows` and `recline_point` have the neck upright.
+  `recline_stare` (he stares at the blade) tips the head forward about 24
+  degrees, where it used to hang. No other film uses these poses.
+* **Size.** The Blender build judged a person's size by the height of their
+  first pose. Isaac opens Scenes 5 and 6 lying down and Abraham opens Scenes 4
+  and 5 bent over, so their heads, necks and limbs came out about half as
+  thick as elsewhere. A person who does not start upright is now as big as
+  they are standing. In *The Donkey and Balaam* nobody's size changes.
+* **Shirt.** A cast member's `shape` takes `"side"`: how thick the garments
+  are seen from the side. Isaac's is 0.82. The front view keeps its width.
+* **Rope.** Tied round his wrists, it is now in front of his shirt, so the knot
+  shows while his hands rest on his chest.
+* **Phone.** With his arms the right size, Abraham's cuff covered the phone in
+  the close-up where he goes live. A phone in a hand is now in front of its
+  holder's sleeve. While he sets it on the rock (nine frames) his cuff hides
+  it.
 
 ## The quick ones, slowed
 
@@ -67,8 +88,10 @@ after the catch: 4.2 a second, unchanged. The rest take 3.4 or fewer.
   and 110 of the Blender build, parity, mouths and the new
   `tests/test_chest_profile.py`. All pass.
 
-* With the shirt: the same film and Blender tests, and the wardrobe's, pass; 30
-  Blender stills of Scenes 2 to 6 and Scene 3 in Manim looked at.
+* With the shirt and the changes on the altar: the same film and Blender tests,
+  the wardrobe's and `tests/test_figure_size.py` pass. Stills of Scenes 2 to 6
+  in Blender, and Scene 3 in Manim (the shirt only), were looked at. Between
+  recordings before and after the altar changes only Isaac's head moves.
 
 ## Not checked
 

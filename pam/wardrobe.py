@@ -1902,15 +1902,18 @@ GIRTH_MIN, GIRTH_MAX = 0.6, 2.0     # gaunt ... spherical as a boulder
 # ── body shape (Dec 2026): how wide a figure's garments are at the
 #    shoulders and at the hips, as multiples of what the build gives.
 #    A cast key, like girth:  "shape": {"shoulders": 0.85, "hips": 1.2}.
+#    "side" is how thick they are seen from the side; a front view keeps
+#    its width.
 #    It reshapes the region hulls (shirt, dress, jacket, ...) only: the
 #    skeleton, and so every pose and contact, is unchanged.
 SHAPE_MIN, SHAPE_MAX = 0.6, 1.6
-SHAPE_KEYS = ("shoulders", "hips")
+SHAPE_KEYS = ("shoulders", "hips", "side")
 _UPPER_JOINTS = ("shoulder", "neck", "head", "elbow")
 
 
 def shape_of(fig):
-    """(shoulders, hips) of live figure *fig*: the cast key ``shape``,
+    """(shoulders, hips), and a third, the side, when it is not 1, of
+    live figure *fig*: the cast key ``shape``,
     or None when it has none (its garments are drawn exactly as before)."""
     sh = getattr(fig, "pam_shape", None)
     if not isinstance(sh, dict):
@@ -1918,11 +1921,12 @@ def shape_of(fig):
     try:
         a = float(sh.get("shoulders", 1.0))
         b = float(sh.get("hips", 1.0))
+        c = float(sh.get("side", 1.0))
     except (TypeError, ValueError):
         return None
-    if a == 1.0 and b == 1.0:
+    if a == 1.0 and b == 1.0 and c == 1.0:
         return None
-    return (a, b)
+    return (a, b) if c == 1.0 else (a, b, c)
 
 
 def _upper_weight(at_list):
@@ -2059,7 +2063,8 @@ def outline_points(gtype, J, frame, state=None, girth=1.0, cinch=0.0,
     *intact*: the seam as if it had not split.  *shape* (Dec 2026):
     ``(shoulders, hips)``, how wide the hull is at the shoulders and at
     the hips as multiples of what the body gives (None: as built); a
-    corner between them gets the blend of the two that its joints give."""
+    corner between them gets the blend of the two that its joints give.
+    A third number is how thick it is in a side view."""
     import numpy as np
     g = spec_of(gtype) or {}
     if frame is None:
@@ -2099,6 +2104,8 @@ def outline_points(gtype, J, frame, state=None, girth=1.0, cinch=0.0,
             if shape is not None:
                 wu = _upper_weight(c["at"])
                 out_d *= wu * shape[0] + (1.0 - wu) * shape[1]
+                if len(shape) > 2:      # thinner seen from the side
+                    out_d *= f + (1.0 - f) * shape[2]
             dd = sd * out_d
         elif c.get("fd") is not None:
             # (Phase C7b) a corner of a loose garment: across the body

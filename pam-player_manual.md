@@ -428,7 +428,7 @@ Declares cast members before they are faded in.
 - `color` — color hex
 - `torso_color` — second color for torso zone
 - `gender` — figure-dependent preset
-- `shape` — *(Dec 2026)* how wide the figure's garments are at the shoulders and at the hips, as multiples of what its build gives: `{"shoulders": 0.82, "hips": 1.25}` (each from 0.6 to 1.6; a key left out is 1). See "Figure proportions" under Garments and outfits. Without it the figure is drawn exactly as before
+- `shape` — *(Dec 2026)* how wide the figure's garments are at the shoulders and at the hips, as multiples of what its build gives: `{"shoulders": 0.82, "hips": 1.25}` (each from 0.6 to 1.6; a key left out is 1). `"side"` (same range) is how thick they are seen from the side; a front view keeps its width. See "Figure proportions" under Garments and outfits. Without it the figure is drawn exactly as before
 - `spawn` — spawn metadata for prop-characters
 
 ### Important note
@@ -1445,7 +1445,7 @@ Use them with `morph`, `turn` or `fade_in`'s `pose`.
 | `raise_high` *(6c)* | side | the same, the raised hand thrust higher |
 | `back_step` *(6c)* | side | a step backward, still facing the same way: one foot reaching back |
 | `look_down` *(6c)* | side | looking down at something on the ground in front |
-| `recline_stare` *(6c)* | side | lying back on the elbows, the head dropped forward, staring at something beside him |
+| `recline_stare` *(6c)* | side | lying back on the elbows, the head tipped forward, staring at something beside him |
 | `bite_knot` *(6c)* | side | bent over a knot at the height of his face, teeth on it |
 | `hold_write` *(6c)* | side | standing, a scroll held open in front in the left hand, the quill at it in the right |
 | `sit_ground` *(6c)* | side | sitting on the ground, legs out in front, leaning back on the hands |

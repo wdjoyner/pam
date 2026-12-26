@@ -18,6 +18,9 @@
           0
         ],
         "torso_color": "#b3261e",
+        "shape": {
+          "side": 0.82
+        },
         "style": {
           "head_label": "Isaac",
           "edge_color": "#b07d48",
