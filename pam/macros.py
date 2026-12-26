@@ -59,7 +59,7 @@ Two of these names were already actions: ``pick_up`` (both hands to the
 prop's surface, then ``carry_hold``) and ``stand_up`` (after
 ``sit_down``).  They keep their meaning.  A ``pick_up`` is this macro
 only when the step uses one of its own keys (``hand``, ``grip``,
-``from``, ``walk``, ``frames_walk``, ``frames_reach``, ``frames_move``,
+``from``, ``walk``, ``gait``, ``frames_walk``, ``frames_reach``, ``frames_move``,
 ``frames_back``); a ``stand_up`` is this macro only for a figure that
 sat down with ``sit_on``.
 
@@ -88,6 +88,9 @@ Keys
                  drunk (default 30) or poured in (default: to the top)
 ``walk``         false: never walk to the prop (default: walk when it
                  is out of reach)
+``gait``         (pick_up, place, give, sit_on, mount) "natural": that
+                 walk takes planted, alternating steps (pam/gait.py);
+                 default the ordinary walk
 ``frames_walk``, ``frames_reach``, ``frames_move``, ``frames_back``,
 ``frames_fly``, ``frames_read``, ``frames_drink``, ``frames_pour``
                  the lengths of the phases, in frames
@@ -144,7 +147,7 @@ MACROS = ("pick_up", "place", "give", "throw", "sit_on", "stand_up",
 RIDING = ("mount", "ride_to", "dismount")
 # keys only the pick_up macro uses: a pick_up with none of them is the
 # old two-handed action
-PICK_UP_KEYS = ("hand", "grip", "from", "walk", "frames_walk",
+PICK_UP_KEYS = ("hand", "grip", "from", "walk", "gait", "frames_walk",
                 "frames_reach", "frames_move", "frames_back")
 FRAME_KEYS = {"frames_reach": 8, "frames_move": 10, "frames_back": 8,
               "frames_fly": None, "frames_read": 30, "frames_drink": 12,
@@ -154,11 +157,11 @@ FRAME_KEYS = {"frames_reach": 8, "frames_move": 10, "frames_back": 8,
 COMMON_KEYS = ("action", "who", "prop", "hand", "walk", "id", "beat",
                "_comment")
 KEYS = {
-    "pick_up":  ("grip", "from"),
-    "place":    ("on", "socket", "x"),
-    "give":     ("to", "to_hand"),
+    "pick_up":  ("grip", "from", "gait"),
+    "place":    ("on", "socket", "x", "gait"),
+    "give":     ("to", "to_hand", "gait"),
     "throw":    ("to", "socket", "x", "y", "arc", "spin"),
-    "sit_on":   (),
+    "sit_on":   ("gait",),
     "stand_up": (),
     "open":     (),
     "close":    (),
@@ -168,13 +171,15 @@ KEYS = {
     "take_out": ("from",),
     "fill":     ("from", "amount"),
     "empty":    ("into",),
-    "mount":    ("on",),
+    "mount":    ("on", "gait"),
     "ride_to":  ("x", "gait"),
     "dismount": ("x",),
     "press":    ("to",),
     "produce":  ("from", "to", "socket", "x", "y", "arc", "spin", "angle"),
     "climb":    ("to", "angle", "x", "gait", "backward", "glide"),
 }
+# the macros whose walk to the place can take planted steps
+NATURAL_WALK = ("pick_up", "place", "give", "sit_on", "mount")
 # the affordance each macro asks of its prop (and of its target)
 AFFORDANCE = {"pick_up": "pick_up", "place": "place", "give": "give",
               "throw": "throw", "sit_on": "sit_on", "open": "open",
@@ -493,6 +498,15 @@ def expand(step, stage=None):
     if not isinstance(walk_ok, bool):
         problems.append(f"'walk' must be true or false, got {walk_ok!r}")
         walk_ok = True
+    # the walk to the place: the ordinary one, or planted steps
+    # (pam/gait.py) for a macro that takes "gait": "natural"
+    stride = {}
+    if act in NATURAL_WALK and step.get("gait") is not None:
+        if step["gait"] == "natural":
+            stride = {"gait": "natural"}
+        else:
+            problems.append(f"'gait' must be \"natural\" for '{act}', "
+                            f"got {step['gait']!r}")
     bid = step.get("id") or (f"{act}_{who}" if who else act) \
         + (f"_{prop}" if prop else "")
     bid = str(bid).replace(".", "_")
@@ -628,7 +642,7 @@ def expand(step, stage=None):
                 6, int(math.ceil(abs(dx) / (WALK_SPEED * me["scale"])
                                  * 15)))
             P.add({"action": "walk_to", "who": who, "x": _r(x_need),
-                   "frames": n})
+                   "frames": n, **stride})
             used = n
         else:
             # it reaches from where it stands
@@ -856,7 +870,7 @@ def expand(step, stage=None):
                 n = fr["frames_walk"] or max(6, int(math.ceil(
                     abs(step_x) / (WALK_SPEED * me["scale"]) * 15)))
                 P.add({"action": "walk_to", "who": who, "x": _r(x_g),
-                       "frames": n})
+                       "frames": n, **stride})
                 P.f = n
                 shg = (shg[0] + step_x, shg[1])
                 gap = want
@@ -996,7 +1010,7 @@ def expand(step, stage=None):
             n = fr["frames_walk"] or max(6, int(math.ceil(
                 abs(x_sit - me["x"]) / (WALK_SPEED * me["scale"]) * 15)))
             P.add({"action": "walk_to", "who": who, "x": _r(x_sit),
-                   "frames": n})
+                   "frames": n, **stride})
             used = n
         P.add({"action": "morph", "who": who, "pose": pose,
                "frames": m, "dy": _r(dy)}, at=used)
@@ -1278,7 +1292,7 @@ def expand(step, stage=None):
         _produce(step, st, P, problems, fr, prop, ptype)
     elif act == "mount":
         _riding_mount(step, st, P, problems, after, me, seated, fr,
-                      walk_ok)
+                      walk_ok, stride)
     elif act == "ride_to":
         _riding_ride_to(step, st, P, problems, seated, fr)
     elif act == "dismount":
@@ -1327,7 +1341,8 @@ def _mount_rig_ok(world, mount, problems):
                         f"socket")
 
 
-def _riding_mount(step, st, P, problems, after, me, seated, fr, walk_ok):
+def _riding_mount(step, st, P, problems, after, me, seated, fr, walk_ok,
+                  stride):
     who, mount = step.get("who"), step.get("on")
     if not isinstance(mount, str):
         problems.append("'mount' needs 'on': the character to ride")
@@ -1364,7 +1379,7 @@ def _riding_mount(step, st, P, problems, after, me, seated, fr, walk_ok):
             n = fr["frames_walk"] or max(6, int(math.ceil(
                 abs(x_walk - me["x"]) / (WALK_SPEED * me["scale"]) * 15)))
             P.add({"action": "walk_to", "who": who, "x": _r(x_walk),
-                   "frames": n})
+                   "frames": n, **stride})
             used = n
     leg = me["leg"] if me else 1.0
     scale = me["scale"] if me else 1.0

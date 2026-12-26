@@ -206,7 +206,8 @@
   "action": "mount",
   "who": "balaam",
   "on": "donkey",
-  "frames_vault": 4
+  "frames_vault": 4,
+  "gait": "natural"
  },
  {
   "action": "on_screen_text",
@@ -267,14 +268,16 @@
     "action": "walk_to",
     "who": "kemuel",
     "x": -6.0,
-    "frames": 54
+    "frames": 54,
+    "gait": "natural"
    },
    {
     "action": "walk_to",
     "who": "zophar",
     "x": -7.1,
     "frames": 56,
-    "at": 2
+    "at": 2,
+    "gait": "natural"
    }
   ]
  },
@@ -554,13 +557,15 @@
     "action": "walk_to",
     "who": "kemuel",
     "x": -1.5,
-    "frames": 48
+    "frames": 48,
+    "gait": "natural"
    },
    {
     "action": "walk_to",
     "who": "zophar",
     "x": -2.6,
-    "frames": 50
+    "frames": 50,
+    "gait": "natural"
    }
   ]
  },
@@ -765,13 +770,15 @@
     "action": "walk_to",
     "who": "kemuel",
     "x": 1.4,
-    "frames": 36
+    "frames": 36,
+    "gait": "natural"
    },
    {
     "action": "walk_to",
     "who": "zophar",
     "x": 0.3,
-    "frames": 38
+    "frames": 38,
+    "gait": "natural"
    }
   ]
  },
@@ -1003,7 +1010,8 @@
   "action": "mount",
   "who": "balaam",
   "on": "donkey",
-  "frames_vault": 10
+  "frames_vault": 10,
+  "gait": "natural"
  },
  {
   "_comment": "# CUE s00_dust_off (1 step): Zophar and Kemuel dust themselves off."
@@ -1142,13 +1150,15 @@
     "action": "walk_to",
     "who": "kemuel",
     "x": 8.6,
-    "frames": 73
+    "frames": 73,
+    "gait": "natural"
    },
    {
     "action": "walk_to",
     "who": "zophar",
     "x": 7.6,
-    "frames": 75
+    "frames": 75,
+    "gait": "natural"
    }
   ]
  },

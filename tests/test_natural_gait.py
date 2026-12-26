@@ -102,3 +102,38 @@ def test_walk(tmp_path, scale, anchor, direction):
             if abs(d[side + "ankle"][1] - floor) < 0.0002
         ]
         assert -23 < min(angles) < -16 and 16 < max(angles) < 23
+
+
+def test_a_macro_passes_its_walk_the_gait():
+    """mount, pick_up, place, give and sit_on ask for planted steps by
+    their own "gait"; without it their walk is the ordinary one."""
+    from pam import macros
+
+    class Near(macros.Stage):
+        """bob stands 2 units left of jenny's saddle."""
+
+        def fig(self, who):
+            return dict(x=0.0, ground=0.0, leg=1.0, scale=1.0, arm=0.7,
+                        facing=1, joints={})
+
+        def fig_socket(self, who, name):
+            return (2.0, 1.0)
+
+        def posed(self, who, pose, **kw):
+            return dict(lhip=(0.0, 1.0), rhip=(0.0, 1.0))
+
+    step = {"action": "mount", "who": "bob", "on": "jenny"}
+    for extra, gait in (({}, None), ({"gait": "natural"}, "natural")):
+        block, problems, _ = macros.expand({**step, **extra}, Near())
+        assert problems == []
+        walk = [s for s in block["do"] if s["action"] == "walk_to"]
+        assert len(walk) == 1 and walk[0].get("gait") == gait
+        assert not [s for s in block["do"]
+                    if s["action"] != "walk_to" and "gait" in s]
+    _, problems, _ = macros.expand({**step, "gait": "gallop"}, Near())
+    assert problems == ["'gait' must be \"natural\" for 'mount', "
+                        "got 'gallop'"]
+    # a macro that walks to nothing still refuses the key
+    _, problems, _ = macros.expand(
+        {"action": "read", "who": "bob", "prop": "book", "gait": "natural"})
+    assert "'read' does not use 'gait'" in problems
