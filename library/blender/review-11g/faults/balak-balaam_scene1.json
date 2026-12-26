@@ -1,0 +1,553 @@
+{
+ "collapse_leg": {
+  "applied": true,
+  "what": "upper left foreleg of donkey at 0.7 of its length",
+  "frames": [
+   661,
+   687
+  ],
+  "own": "proportion.bone",
+  "own_tripped": true,
+  "tripped": [
+   {
+    "check": "rig.control",
+    "who": "donkey",
+    "worst": 0.11646797176775796,
+    "limit": 0.02,
+    "at": 683,
+    "over": [
+     [
+      661,
+      687
+     ]
+    ],
+    "frames": 31
+   },
+   {
+    "check": "proportion.bone",
+    "who": "donkey 328-343",
+    "worst": 0.30230355192870095,
+    "limit": 0.005,
+    "at": 672,
+    "over": [
+     [
+      661,
+      687
+     ]
+    ],
+    "frames": 29
+   },
+   {
+    "check": "foot.drift",
+    "who": "donkey 328-343",
+    "worst": 0.0354313850402832,
+    "limit": 0.005,
+    "at": 667,
+    "over": [
+     [
+      661,
+      667
+     ],
+     [
+      678,
+      687
+     ]
+    ],
+    "frames": 29
+   },
+   {
+    "check": "foot.gap",
+    "who": "donkey 328-343",
+    "worst": 0.11646056175231934,
+    "limit": 0.005,
+    "at": 683,
+    "over": [
+     [
+      661,
+      667
+     ],
+     [
+      677,
+      687
+     ]
+    ],
+    "frames": 29
+   }
+  ],
+  "already_failing": [],
+  "image_frame": 674,
+  "image": "collapse_leg.png"
+ },
+ "slide_hoof": {
+  "applied": true,
+  "what": "donkey pushed 0.03 along the road over Blender 667 to 673",
+  "frames": [
+   661,
+   687
+  ],
+  "own": "foot.drift",
+  "own_tripped": true,
+  "tripped": [
+   {
+    "check": "rig.control",
+    "who": "donkey",
+    "worst": 0.030037403523968328,
+    "limit": 0.02,
+    "at": 683,
+    "over": [
+     [
+      671,
+      689
+     ]
+    ],
+    "frames": 31
+   },
+   {
+    "check": "foot.drift",
+    "who": "donkey 328-343",
+    "worst": 0.030054835602641106,
+    "limit": 0.005,
+    "at": 677,
+    "over": [
+     [
+      668,
+      677
+     ]
+    ],
+    "frames": 29
+   },
+   {
+    "check": "ride.seat",
+    "who": "balaam on donkey 63-690",
+    "worst": 0.030047422600151624,
+    "limit": 0.005,
+    "at": 677,
+    "over": [
+     [
+      669,
+      689
+     ]
+    ],
+    "frames": 31
+   },
+   {
+    "check": "prop.socket",
+    "who": "meter",
+    "worst": 0.03003826094672918,
+    "limit": 0.005,
+    "at": 677,
+    "over": [
+     [
+      669,
+      669
+     ],
+     [
+      671,
+      671
+     ],
+     [
+      673,
+      673
+     ],
+     [
+      675,
+      675
+     ],
+     [
+      677,
+      677
+     ],
+     [
+      679,
+      679
+     ],
+     [
+      681,
+      681
+     ],
+     [
+      683,
+      683
+     ],
+     [
+      685,
+      685
+     ],
+     [
+      687,
+      687
+     ],
+     [
+      689,
+      689
+     ]
+    ],
+    "frames": 16
+   }
+  ],
+  "already_failing": [],
+  "image_frame": 674,
+  "image": "slide_hoof.png"
+ },
+ "hide_face": {
+  "applied": true,
+  "what": "the finished skin of donkey is not rendered",
+  "frames": [
+   661,
+   687
+  ],
+  "own": "visible.face",
+  "own_tripped": true,
+  "tripped": [
+   {
+    "check": "rig.viewport",
+    "who": "donkey",
+    "worst": 1.0,
+    "limit": 0,
+    "at": 659,
+    "over": [
+     [
+      659,
+      689
+     ]
+    ],
+    "frames": 31
+   },
+   {
+    "check": "visible.face",
+    "who": "donkey",
+    "worst": 1.0,
+    "limit": 0,
+    "at": 659,
+    "over": [
+     [
+      659,
+      689
+     ]
+    ],
+    "frames": 31
+   }
+  ],
+  "already_failing": [],
+  "image_frame": 674,
+  "image": "hide_face.png"
+ },
+ "wrong_scale": {
+  "applied": true,
+  "what": "the rig of donkey at 1.15 times its size",
+  "frames": [
+   689,
+   700
+  ],
+  "own": "proportion.scale",
+  "own_tripped": true,
+  "tripped": [
+   {
+    "check": "rig.control",
+    "who": "donkey",
+    "worst": 0.27281631044833415,
+    "limit": 0.02,
+    "at": 702,
+    "over": [
+     [
+      687,
+      702
+     ]
+    ],
+    "frames": 16
+   },
+   {
+    "check": "rig.sole",
+    "who": "donkey",
+    "worst": 0.8494579114156585,
+    "limit": 0.005,
+    "at": 688,
+    "over": [
+     [
+      687,
+      702
+     ]
+    ],
+    "frames": 16
+   },
+   {
+    "check": "proportion.bone",
+    "who": "donkey 328-343",
+    "worst": 0.15005519628333386,
+    "limit": 0.005,
+    "at": 687,
+    "over": [
+     [
+      687,
+      687
+     ]
+    ],
+    "frames": 1
+   },
+   {
+    "check": "proportion.shoulder_link",
+    "who": "donkey 328-343",
+    "worst": 0.1499588176036708,
+    "limit": 0.14,
+    "at": 687,
+    "over": [
+     [
+      687,
+      687
+     ]
+    ],
+    "frames": 1
+   },
+   {
+    "check": "proportion.bone",
+    "who": "donkey 346-394",
+    "worst": 0.1506135269547706,
+    "limit": 0.005,
+    "at": 699,
+    "over": [
+     [
+      693,
+      702
+     ]
+    ],
+    "frames": 10
+   },
+   {
+    "check": "proportion.shoulder_link",
+    "who": "donkey 346-394",
+    "worst": 0.2520398022109205,
+    "limit": 0.14,
+    "at": 697,
+    "over": [
+     [
+      693,
+      702
+     ]
+    ],
+    "frames": 10
+   },
+   {
+    "check": "proportion.scale",
+    "who": "donkey",
+    "worst": 0.15504009738231805,
+    "limit": 0.0001,
+    "at": 687,
+    "over": [
+     [
+      687,
+      702
+     ]
+    ],
+    "frames": 16
+   },
+   {
+    "check": "ride.seat",
+    "who": "balaam on donkey 63-690",
+    "worst": 0.1885839064459839,
+    "limit": 0.005,
+    "at": 697,
+    "over": [
+     [
+      687,
+      702
+     ]
+    ],
+    "frames": 16
+   },
+   {
+    "check": "prop.socket",
+    "who": "meter",
+    "worst": 0.2696961125540051,
+    "limit": 0.005,
+    "at": 701,
+    "over": [
+     [
+      687,
+      687
+     ],
+     [
+      689,
+      689
+     ],
+     [
+      691,
+      691
+     ],
+     [
+      693,
+      693
+     ],
+     [
+      695,
+      695
+     ],
+     [
+      697,
+      697
+     ],
+     [
+      699,
+      699
+     ],
+     [
+      701,
+      701
+     ]
+    ],
+    "frames": 8
+   }
+  ],
+  "already_failing": [
+   "foot.cadence donkey 346-394"
+  ],
+  "image_frame": 694,
+  "image": "wrong_scale.png"
+ },
+ "lift_rider": {
+  "applied": true,
+  "what": "balaam raised 0.03 off the saddle",
+  "frames": [
+   409,
+   433
+  ],
+  "own": "ride.seat",
+  "own_tripped": true,
+  "tripped": [
+   {
+    "check": "ride.seat",
+    "who": "balaam on donkey 63-690",
+    "worst": 0.030089722520822038,
+    "limit": 0.005,
+    "at": 415,
+    "over": [
+     [
+      407,
+      435
+     ]
+    ],
+    "frames": 29
+   }
+  ],
+  "already_failing": [
+   "foot.cadence donkey 158-212"
+  ],
+  "image_frame": 421,
+  "image": "lift_rider.png"
+ },
+ "detach_meter": {
+  "applied": true,
+  "what": "prop.meter.78 raised 0.06 off donkey",
+  "frames": [
+   409,
+   433
+  ],
+  "own": "prop.socket",
+  "own_tripped": true,
+  "tripped": [
+   {
+    "check": "prop.socket",
+    "who": "meter",
+    "worst": 0.060014020436765084,
+    "limit": 0.005,
+    "at": 413,
+    "over": [
+     [
+      407,
+      407
+     ],
+     [
+      409,
+      409
+     ],
+     [
+      411,
+      411
+     ],
+     [
+      413,
+      413
+     ],
+     [
+      415,
+      415
+     ],
+     [
+      417,
+      417
+     ],
+     [
+      419,
+      419
+     ],
+     [
+      421,
+      421
+     ],
+     [
+      423,
+      423
+     ],
+     [
+      425,
+      425
+     ],
+     [
+      427,
+      427
+     ],
+     [
+      429,
+      429
+     ],
+     [
+      431,
+      431
+     ],
+     [
+      433,
+      433
+     ],
+     [
+      435,
+      435
+     ]
+    ],
+    "frames": 15
+   }
+  ],
+  "already_failing": [
+   "foot.cadence donkey 158-212"
+  ],
+  "image_frame": 421,
+  "image": "detach_meter.png"
+ },
+ "bubble_over_eye": {
+  "applied": true,
+  "what": "bubble 1 moved 1.31 onto the eye of donkey",
+  "frames": [
+   469,
+   481
+  ],
+  "own": "visible.bubble_over_face",
+  "own_tripped": true,
+  "tripped": [
+   {
+    "check": "visible.bubble_over_face",
+    "who": "donkey",
+    "worst": 3.0,
+    "limit": 0,
+    "at": 467,
+    "over": [
+     [
+      467,
+      483
+     ]
+    ],
+    "frames": 17
+   }
+  ],
+  "already_failing": [],
+  "image_frame": 475,
+  "image": "bubble_over_eye.png"
+ }
+}

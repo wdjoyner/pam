@@ -1,0 +1,2827 @@
+{
+ "film": [
+  {
+   "check": "rig.control",
+   "row": 2,
+   "who": "shepard",
+   "worst": 0.004700064659118652,
+   "limit": 0.02,
+   "at": 2636,
+   "over": [],
+   "frames": 3154,
+   "ok": true,
+   "note": "default build: limit calibrated in 11b.2"
+  },
+  {
+   "check": "rig.trace",
+   "row": 2,
+   "who": "shepard",
+   "worst": 0.00026552087589135954,
+   "limit": null,
+   "at": 731,
+   "over": [],
+   "frames": 1577,
+   "ok": null,
+   "note": "default build: reported"
+  },
+  {
+   "check": "rig.trace_socket",
+   "row": 2,
+   "who": "shepard",
+   "worst": 0.00020759393191663932,
+   "limit": null,
+   "at": 731,
+   "over": [],
+   "frames": 1577,
+   "ok": null,
+   "note": "default build: reported"
+  },
+  {
+   "check": "rig.sole",
+   "row": 2,
+   "who": "shepard",
+   "worst": 1.4814881593535726e-06,
+   "limit": 0.005,
+   "at": 3084,
+   "over": [],
+   "frames": 3154,
+   "ok": true,
+   "note": "sole center against the paw lowered by the support drop"
+  },
+  {
+   "check": "rig.sole_level",
+   "row": 2,
+   "who": "shepard",
+   "worst": 2.384185791015625e-07,
+   "limit": 0.005,
+   "at": 45,
+   "over": [],
+   "frames": 3154,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "rig.lane",
+   "row": 2,
+   "who": "shepard",
+   "worst": 1.1324882509544665e-07,
+   "limit": 0.0001,
+   "at": 1128,
+   "over": [],
+   "frames": 3154,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "rig.visibility",
+   "row": 2,
+   "who": "shepard",
+   "worst": 0.0,
+   "limit": 0,
+   "at": 1,
+   "over": [],
+   "frames": 1599,
+   "ok": true,
+   "note": "frames on which the rig shows and the trace does not, or the reverse"
+  },
+  {
+   "check": "rig.viewport",
+   "row": 2,
+   "who": "shepard",
+   "worst": 0.0,
+   "limit": 0,
+   "at": 1,
+   "over": [],
+   "frames": 3198,
+   "ok": true,
+   "note": "render and viewport, rig and skin, must agree"
+  },
+  {
+   "check": "rig.facing",
+   "row": 2,
+   "who": "shepard",
+   "worst": 0.0,
+   "limit": 0,
+   "at": 45,
+   "over": [],
+   "frames": 1577,
+   "ok": true,
+   "note": "frames on which the rig faces the other way than the trace"
+  },
+  {
+   "check": "rig.endpoint",
+   "row": 2,
+   "who": "shepard",
+   "worst": 0.00026552087589135954,
+   "limit": null,
+   "at": 731,
+   "over": [],
+   "frames": 31,
+   "ok": null,
+   "note": "31 first and last frames of its steps"
+  },
+  {
+   "check": "proportion.bone",
+   "row": 3,
+   "who": "shepard 530-594",
+   "worst": 0.0033706975186992283,
+   "limit": 0.005,
+   "at": 1086,
+   "over": [],
+   "frames": 129,
+   "ok": true,
+   "note": "upper and lower legs, spine, neck and head, in 3D"
+  },
+  {
+   "check": "proportion.foreleg",
+   "row": 3,
+   "who": "shepard 530-594",
+   "worst": 0.03686587590559434,
+   "limit": 2.0,
+   "at": 1077,
+   "over": [],
+   "frames": 129,
+   "ok": true,
+   "note": "degrees between shoulder to knee and knee to paw"
+  },
+  {
+   "check": "proportion.shoulder_link",
+   "row": 3,
+   "who": "shepard 530-594",
+   "worst": 0.08999578462297575,
+   "limit": 0.14,
+   "at": 1069,
+   "over": [],
+   "frames": 129,
+   "ok": true,
+   "note": "accepted exception, review-11d: up to 14 %"
+  },
+  {
+   "check": "proportion.heel_front",
+   "row": 3,
+   "who": "shepard 530-594",
+   "worst": 0.048563228742142917,
+   "limit": 0.05,
+   "at": 1079,
+   "over": [],
+   "frames": 129,
+   "ok": true,
+   "note": "accepted exception, review-11d: heel to sole, against its length on the walk's first frame (standing)"
+  },
+  {
+   "check": "proportion.heel_rear",
+   "row": 3,
+   "who": "shepard 530-594",
+   "worst": 0.15071062963420834,
+   "limit": 0.14,
+   "at": 1095,
+   "over": [
+    [
+     1071,
+     1074
+    ],
+    [
+     1092,
+     1097
+    ],
+    [
+     1110,
+     1115
+    ],
+    [
+     1129,
+     1135
+    ],
+    [
+     1148,
+     1153
+    ],
+    [
+     1167,
+     1170
+    ]
+   ],
+   "frames": 129,
+   "ok": false,
+   "note": "accepted exception, review-11d: heel to sole, against its length on the walk's first frame (standing)"
+  },
+  {
+   "check": "proportion.bone",
+   "row": 3,
+   "who": "shepard 1318-1358",
+   "worst": 0.004709793322399403,
+   "limit": 0.005,
+   "at": 2656,
+   "over": [],
+   "frames": 81,
+   "ok": true,
+   "note": "upper and lower legs, spine, neck and head, in 3D"
+  },
+  {
+   "check": "proportion.foreleg",
+   "row": 3,
+   "who": "shepard 1318-1358",
+   "worst": 0.036952221566862356,
+   "limit": 2.0,
+   "at": 2649,
+   "over": [],
+   "frames": 81,
+   "ok": true,
+   "note": "degrees between shoulder to knee and knee to paw"
+  },
+  {
+   "check": "proportion.shoulder_link",
+   "row": 3,
+   "who": "shepard 1318-1358",
+   "worst": 0.08743882977519624,
+   "limit": 0.14,
+   "at": 2643,
+   "over": [],
+   "frames": 81,
+   "ok": true,
+   "note": "accepted exception, review-11d: up to 14 %"
+  },
+  {
+   "check": "proportion.heel_front",
+   "row": 3,
+   "who": "shepard 1318-1358",
+   "worst": 0.05429749356906943,
+   "limit": 0.05,
+   "at": 2651,
+   "over": [
+    [
+     2651,
+     2651
+    ],
+    [
+     2663,
+     2663
+    ],
+    [
+     2677,
+     2677
+    ],
+    [
+     2691,
+     2691
+    ]
+   ],
+   "frames": 81,
+   "ok": false,
+   "note": "accepted exception, review-11d: heel to sole, against its length on the walk's first frame (standing)"
+  },
+  {
+   "check": "proportion.heel_rear",
+   "row": 3,
+   "who": "shepard 1318-1358",
+   "worst": 0.15862519609859105,
+   "limit": 0.14,
+   "at": 2663,
+   "over": [
+    [
+     2650,
+     2651
+    ],
+    [
+     2662,
+     2663
+    ],
+    [
+     2676,
+     2677
+    ],
+    [
+     2690,
+     2691
+    ],
+    [
+     2703,
+     2703
+    ]
+   ],
+   "frames": 81,
+   "ok": false,
+   "note": "accepted exception, review-11d: heel to sole, against its length on the walk's first frame (standing)"
+  },
+  {
+   "check": "proportion.bone",
+   "row": 3,
+   "who": "shepard 1435-1571",
+   "worst": 0.004553278207809264,
+   "limit": 0.005,
+   "at": 2886,
+   "over": [],
+   "frames": 273,
+   "ok": true,
+   "note": "upper and lower legs, spine, neck and head, in 3D"
+  },
+  {
+   "check": "proportion.foreleg",
+   "row": 3,
+   "who": "shepard 1435-1571",
+   "worst": 0.03714350815461541,
+   "limit": 2.0,
+   "at": 2995,
+   "over": [],
+   "frames": 273,
+   "ok": true,
+   "note": "degrees between shoulder to knee and knee to paw"
+  },
+  {
+   "check": "proportion.shoulder_link",
+   "row": 3,
+   "who": "shepard 1435-1571",
+   "worst": 0.09255636387856159,
+   "limit": 0.14,
+   "at": 2877,
+   "over": [],
+   "frames": 273,
+   "ok": true,
+   "note": "accepted exception, review-11d: up to 14 %"
+  },
+  {
+   "check": "proportion.heel_front",
+   "row": 3,
+   "who": "shepard 1435-1571",
+   "worst": 0.04837141363719366,
+   "limit": 0.05,
+   "at": 2883,
+   "over": [],
+   "frames": 273,
+   "ok": true,
+   "note": "accepted exception, review-11d: heel to sole, against its length on the walk's first frame (standing)"
+  },
+  {
+   "check": "proportion.heel_rear",
+   "row": 3,
+   "who": "shepard 1435-1571",
+   "worst": 0.14574199385391018,
+   "limit": 0.14,
+   "at": 2893,
+   "over": [
+    [
+     2893,
+     2893
+    ],
+    [
+     2905,
+     2905
+    ],
+    [
+     2917,
+     2917
+    ],
+    [
+     2927,
+     2927
+    ],
+    [
+     2939,
+     2939
+    ],
+    [
+     2951,
+     2951
+    ],
+    [
+     2961,
+     2961
+    ],
+    [
+     2973,
+     2973
+    ],
+    [
+     2985,
+     2985
+    ],
+    [
+     2995,
+     2995
+    ],
+    [
+     3007,
+     3007
+    ],
+    [
+     3019,
+     3019
+    ],
+    [
+     3029,
+     3029
+    ],
+    [
+     3041,
+     3041
+    ],
+    [
+     3053,
+     3053
+    ],
+    [
+     3063,
+     3063
+    ],
+    [
+     3075,
+     3075
+    ],
+    [
+     3087,
+     3087
+    ],
+    [
+     3097,
+     3097
+    ],
+    [
+     3109,
+     3109
+    ],
+    [
+     3121,
+     3121
+    ]
+   ],
+   "frames": 273,
+   "ok": false,
+   "note": "accepted exception, review-11d: heel to sole, against its length on the walk's first frame (standing)"
+  },
+  {
+   "check": "proportion.scale",
+   "row": 3,
+   "who": "shepard",
+   "worst": 3.3582083791561246e-07,
+   "limit": 0.0001,
+   "at": 1084,
+   "over": [],
+   "frames": 3154,
+   "ok": true,
+   "note": "bone cross scale against the traced size k"
+  },
+  {
+   "check": "proportion.body",
+   "row": 3,
+   "who": "shepard",
+   "worst": 0.039194582208001316,
+   "limit": null,
+   "at": 1197,
+   "over": [],
+   "frames": 3154,
+   "ok": null,
+   "note": "spine length against k times rest, every frame (reported: poses may bend it)"
+  },
+  {
+   "check": "foot.drift",
+   "row": 4,
+   "who": "shepard 365-375 (default trot)",
+   "worst": 0.0,
+   "limit": null,
+   "at": 751,
+   "over": [],
+   "frames": 1,
+   "ok": null,
+   "note": "no solved gait: reported only"
+  },
+  {
+   "check": "foot.gap",
+   "row": 4,
+   "who": "shepard 365-375 (default trot)",
+   "worst": 1.1920928955078125e-06,
+   "limit": null,
+   "at": 751,
+   "over": [],
+   "frames": 1,
+   "ok": null,
+   "note": "no solved gait: reported only"
+  },
+  {
+   "check": "foot.support",
+   "row": 4,
+   "who": "shepard 365-375 (default trot)",
+   "worst": 0.0,
+   "limit": null,
+   "at": 731,
+   "over": [],
+   "frames": 21,
+   "ok": null,
+   "note": "legs in stance"
+  },
+  {
+   "check": "foot.clearance",
+   "row": 4,
+   "who": "shepard 365-375 (default trot)",
+   "worst": 0.0,
+   "limit": null,
+   "at": 734,
+   "over": [],
+   "frames": 20,
+   "ok": null,
+   "note": "lowest contact point of a sole that is not in stance"
+  },
+  {
+   "check": "foot.landing",
+   "row": 4,
+   "who": "shepard 365-375 (default trot)",
+   "worst": 3.5998328179121035,
+   "limit": null,
+   "at": 731,
+   "over": [],
+   "frames": 20,
+   "ok": null,
+   "note": "visual warning: a sole within 0.005 of the floor and not in stance, from the stance beside it (review-11d saw 0.066, no limit)"
+  },
+  {
+   "check": "foot.cadence",
+   "row": 4,
+   "who": "shepard 365-375 (default trot)",
+   "worst": 1.5,
+   "limit": [
+    1.0,
+    3.0
+   ],
+   "at": null,
+   "over": [],
+   "frames": 21,
+   "ok": null,
+   "note": "1 steps in 0.67 s"
+  },
+  {
+   "check": "foot.drift",
+   "row": 4,
+   "who": "shepard 530-594",
+   "worst": 1.844850416412748e-05,
+   "limit": 0.005,
+   "at": 1079,
+   "over": [],
+   "frames": 129,
+   "ok": true,
+   "note": "a sole in stance, from where it stood"
+  },
+  {
+   "check": "foot.gap",
+   "row": 4,
+   "who": "shepard 530-594",
+   "worst": 7.152557373046875e-06,
+   "limit": 0.005,
+   "at": 1079,
+   "over": [],
+   "frames": 129,
+   "ok": true,
+   "note": "a sole in stance, from the floor"
+  },
+  {
+   "check": "foot.support",
+   "row": 4,
+   "who": "shepard 530-594",
+   "worst": 2.0,
+   "limit": 2,
+   "at": 1062,
+   "over": [],
+   "frames": 129,
+   "ok": true,
+   "note": "legs in stance"
+  },
+  {
+   "check": "foot.clearance",
+   "row": 4,
+   "who": "shepard 530-594",
+   "worst": 1.6689300537109375e-06,
+   "limit": -0.005,
+   "at": 1189,
+   "over": [],
+   "frames": 122,
+   "ok": true,
+   "note": "lowest contact point of a sole that is not in stance"
+  },
+  {
+   "check": "foot.landing",
+   "row": 4,
+   "who": "shepard 530-594",
+   "worst": 0.26270014047625384,
+   "limit": null,
+   "at": 1189,
+   "over": [],
+   "frames": 29,
+   "ok": null,
+   "note": "visual warning: a sole within 0.005 of the floor and not in stance, from the stance beside it (review-11d saw 0.066, no limit)"
+  },
+  {
+   "check": "foot.lift_front",
+   "row": 4,
+   "who": "shepard 530-594",
+   "worst": 0.027000904083251953,
+   "limit": null,
+   "at": 1136,
+   "over": [],
+   "frames": 7,
+   "ok": null,
+   "note": "the lowest any swing carries a sole (7 swings; highest 0.0278)"
+  },
+  {
+   "check": "foot.lift_rear",
+   "row": 4,
+   "who": "shepard 530-594",
+   "worst": 0.02260112762451172,
+   "limit": null,
+   "at": 1136,
+   "over": [],
+   "frames": 6,
+   "ok": null,
+   "note": "the lowest any swing carries a sole (6 swings; highest 0.0265)"
+  },
+  {
+   "check": "foot.cadence",
+   "row": 4,
+   "who": "shepard 530-594",
+   "worst": 1.640625,
+   "limit": [
+    1.0,
+    3.0
+   ],
+   "at": null,
+   "over": [],
+   "frames": 129,
+   "ok": true,
+   "note": "7 steps in 4.27 s"
+  },
+  {
+   "check": "foot.drift",
+   "row": 4,
+   "who": "shepard 1318-1358",
+   "worst": 4.363064068912212e-05,
+   "limit": 0.005,
+   "at": 2651,
+   "over": [],
+   "frames": 81,
+   "ok": true,
+   "note": "a sole in stance, from where it stood"
+  },
+  {
+   "check": "foot.gap",
+   "row": 4,
+   "who": "shepard 1318-1358",
+   "worst": 5.245208740234375e-06,
+   "limit": 0.005,
+   "at": 2663,
+   "over": [],
+   "frames": 81,
+   "ok": true,
+   "note": "a sole in stance, from the floor"
+  },
+  {
+   "check": "foot.support",
+   "row": 4,
+   "who": "shepard 1318-1358",
+   "worst": 2.0,
+   "limit": 2,
+   "at": 2637,
+   "over": [],
+   "frames": 81,
+   "ok": true,
+   "note": "legs in stance"
+  },
+  {
+   "check": "foot.clearance",
+   "row": 4,
+   "who": "shepard 1318-1358",
+   "worst": 1.1920928955078125e-06,
+   "limit": -0.005,
+   "at": 2637,
+   "over": [],
+   "frames": 75,
+   "ok": true,
+   "note": "lowest contact point of a sole that is not in stance"
+  },
+  {
+   "check": "foot.landing",
+   "row": 4,
+   "who": "shepard 1318-1358",
+   "worst": 0.32530087232591903,
+   "limit": null,
+   "at": 2637,
+   "over": [],
+   "frames": 16,
+   "ok": null,
+   "note": "visual warning: a sole within 0.005 of the floor and not in stance, from the stance beside it (review-11d saw 0.066, no limit)"
+  },
+  {
+   "check": "foot.lift_front",
+   "row": 4,
+   "who": "shepard 1318-1358",
+   "worst": 0.02640080451965332,
+   "limit": null,
+   "at": 2704,
+   "over": [],
+   "frames": 5,
+   "ok": null,
+   "note": "the lowest any swing carries a sole (5 swings; highest 0.0278)"
+  },
+  {
+   "check": "foot.lift_rear",
+   "row": 4,
+   "who": "shepard 1318-1358",
+   "worst": 0.007300853729248047,
+   "limit": null,
+   "at": 2678,
+   "over": [],
+   "frames": 5,
+   "ok": null,
+   "note": "the lowest any swing carries a sole (5 swings; highest 0.0139)"
+  },
+  {
+   "check": "foot.cadence",
+   "row": 4,
+   "who": "shepard 1318-1358",
+   "worst": 2.25,
+   "limit": [
+    1.0,
+    3.0
+   ],
+   "at": null,
+   "over": [],
+   "frames": 81,
+   "ok": true,
+   "note": "6 steps in 2.67 s"
+  },
+  {
+   "check": "foot.drift",
+   "row": 4,
+   "who": "shepard 1435-1571",
+   "worst": 5.436025297864437e-05,
+   "limit": 0.005,
+   "at": 2951,
+   "over": [],
+   "frames": 273,
+   "ok": true,
+   "note": "a sole in stance, from where it stood"
+  },
+  {
+   "check": "foot.gap",
+   "row": 4,
+   "who": "shepard 1435-1571",
+   "worst": 6.67572021484375e-06,
+   "limit": 0.005,
+   "at": 3131,
+   "over": [],
+   "frames": 273,
+   "ok": true,
+   "note": "a sole in stance, from the floor"
+  },
+  {
+   "check": "foot.support",
+   "row": 4,
+   "who": "shepard 1435-1571",
+   "worst": 2.0,
+   "limit": 2,
+   "at": 2872,
+   "over": [],
+   "frames": 273,
+   "ok": true,
+   "note": "legs in stance"
+  },
+  {
+   "check": "foot.clearance",
+   "row": 4,
+   "who": "shepard 1435-1571",
+   "worst": 0.0008499622344970703,
+   "limit": -0.005,
+   "at": 2974,
+   "over": [],
+   "frames": 248,
+   "ok": true,
+   "note": "lowest contact point of a sole that is not in stance"
+  },
+  {
+   "check": "foot.landing",
+   "row": 4,
+   "who": "shepard 1435-1571",
+   "worst": 0.16397738456730407,
+   "limit": null,
+   "at": 2886,
+   "over": [],
+   "frames": 138,
+   "ok": null,
+   "note": "visual warning: a sole within 0.005 of the floor and not in stance, from the stance beside it (review-11d saw 0.066, no limit)"
+  },
+  {
+   "check": "foot.lift_front",
+   "row": 4,
+   "who": "shepard 1435-1571",
+   "worst": 0.025101423263549805,
+   "limit": null,
+   "at": 3088,
+   "over": [],
+   "frames": 24,
+   "ok": null,
+   "note": "the lowest any swing carries a sole (24 swings; highest 0.0278)"
+  },
+  {
+   "check": "foot.lift_rear",
+   "row": 4,
+   "who": "shepard 1435-1571",
+   "worst": 0.006601572036743164,
+   "limit": null,
+   "at": 3054,
+   "over": [],
+   "frames": 24,
+   "ok": null,
+   "note": "the lowest any swing carries a sole (24 swings; highest 0.0128)"
+  },
+  {
+   "check": "foot.cadence",
+   "row": 4,
+   "who": "shepard 1435-1571",
+   "worst": 2.6470588235294117,
+   "limit": [
+    1.0,
+    3.0
+   ],
+   "at": null,
+   "over": [],
+   "frames": 273,
+   "ok": true,
+   "note": "24 steps in 9.07 s"
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "isaac_belt",
+   "worst": 0.0016000000000000458,
+   "limit": 0.005,
+   "at": 263,
+   "over": [],
+   "frames": 1581,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "isaac_sandals.l",
+   "worst": 0.0009000011215455562,
+   "limit": 0.005,
+   "at": 1417,
+   "over": [],
+   "frames": 1581,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "isaac_sandals.r",
+   "worst": 0.0007999988805331727,
+   "limit": 0.005,
+   "at": 1423,
+   "over": [],
+   "frames": 1581,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "abraham_collar",
+   "worst": 0.0019104973174542963,
+   "limit": 0.005,
+   "at": 339,
+   "over": [],
+   "frames": 1572,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "abraham_belt",
+   "worst": 0.0016000000000000458,
+   "limit": 0.005,
+   "at": 637,
+   "over": [],
+   "frames": 1572,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "abraham_sandals.l",
+   "worst": 0.0015999988438281868,
+   "limit": 0.005,
+   "at": 735,
+   "over": [],
+   "frames": 1572,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "abraham_sandals.r",
+   "worst": 0.002061530806788393,
+   "limit": 0.005,
+   "at": 733,
+   "over": [],
+   "frames": 1572,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "knife.handle",
+   "worst": 2.442469962567244e-07,
+   "limit": 0.005,
+   "at": 107,
+   "over": [],
+   "frames": 32,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "phone",
+   "worst": 6.198883051311554e-08,
+   "limit": 0.005,
+   "at": 979,
+   "over": [],
+   "frames": 1168,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "scroll",
+   "worst": 0.0,
+   "limit": 0.005,
+   "at": 1771,
+   "over": [],
+   "frames": 714,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "quill",
+   "worst": 2.093744125824817e-07,
+   "limit": 0.005,
+   "at": 2483,
+   "over": [],
+   "frames": 337,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "visible.face",
+   "row": 6,
+   "who": "isaac",
+   "worst": 0.0,
+   "limit": 0,
+   "at": 1,
+   "over": [],
+   "frames": 3198,
+   "ok": true,
+   "note": "frames without exactly one face on a shown head (render plus viewport)"
+  },
+  {
+   "check": "visible.face",
+   "row": 6,
+   "who": "abraham",
+   "worst": 0.0,
+   "limit": 0,
+   "at": 1,
+   "over": [],
+   "frames": 3198,
+   "ok": true,
+   "note": "frames without exactly one face on a shown head (render plus viewport)"
+  },
+  {
+   "check": "visible.face",
+   "row": 6,
+   "who": "shepard",
+   "worst": 0.0,
+   "limit": 0,
+   "at": 1,
+   "over": [],
+   "frames": 3198,
+   "ok": true,
+   "note": "frames without exactly one face on a shown head (render plus viewport)"
+  },
+  {
+   "check": "visible.face",
+   "row": 6,
+   "who": "nahor",
+   "worst": 0.0,
+   "limit": 0,
+   "at": 1,
+   "over": [],
+   "frames": 3198,
+   "ok": true,
+   "note": "frames without exactly one face on a shown head (render plus viewport)"
+  },
+  {
+   "check": "visible.face",
+   "row": 6,
+   "who": "milcah",
+   "worst": 0.0,
+   "limit": 0,
+   "at": 1,
+   "over": [],
+   "frames": 3198,
+   "ok": true,
+   "note": "frames without exactly one face on a shown head (render plus viewport)"
+  },
+  {
+   "check": "visible.bubble_over_face",
+   "row": 6,
+   "who": "shepard",
+   "worst": 0.0,
+   "limit": 0,
+   "at": 45,
+   "over": [],
+   "frames": 3154,
+   "ok": true,
+   "note": "eyes, nose or ear tips with a speech bubble in front"
+  },
+  {
+   "check": "visible.eye",
+   "row": 6,
+   "who": "shepard",
+   "worst": 0,
+   "limit": null,
+   "at": null,
+   "over": [],
+   "frames": 3154,
+   "ok": null,
+   "note": "visual warning: frames on which the animal's own body is in front of both eyes"
+  },
+  {
+   "check": "visible.nose",
+   "row": 6,
+   "who": "shepard",
+   "worst": 0,
+   "limit": null,
+   "at": null,
+   "over": [],
+   "frames": 3154,
+   "ok": null,
+   "note": "visual warning: frames on which the animal's own body is in front of its nose"
+  },
+  {
+   "check": "visible.in_frame",
+   "row": 6,
+   "who": "shepard",
+   "worst": 402,
+   "limit": null,
+   "at": 1877,
+   "over": [
+    [
+     1877,
+     1936
+    ],
+    [
+     2283,
+     2438
+    ],
+    [
+     3013,
+     3198
+    ]
+   ],
+   "frames": 3154,
+   "ok": null,
+   "note": "visual warning: frames with both eyes outside the picture"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 1",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 145,
+   "over": [],
+   "frames": 60,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 2",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 205,
+   "over": [],
+   "frames": 36,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 3",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 241,
+   "over": [],
+   "frames": 56,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 4",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 405,
+   "over": [],
+   "frames": 52,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 5",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 457,
+   "over": [],
+   "frames": 32,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 6",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 489,
+   "over": [],
+   "frames": 44,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 7",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 557,
+   "over": [],
+   "frames": 40,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 8",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 597,
+   "over": [],
+   "frames": 76,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 9",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 933,
+   "over": [],
+   "frames": 36,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 10",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 969,
+   "over": [],
+   "frames": 84,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 11",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 1289,
+   "over": [],
+   "frames": 60,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 12",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 1363,
+   "over": [],
+   "frames": 44,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 13",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 1407,
+   "over": [],
+   "frames": 80,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 14",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 1487,
+   "over": [],
+   "frames": 68,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 15",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 1563,
+   "over": [],
+   "frames": 68,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 16",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 1703,
+   "over": [],
+   "frames": 36,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 17",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 1977,
+   "over": [],
+   "frames": 72,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 18",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 2049,
+   "over": [],
+   "frames": 64,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 19",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 2121,
+   "over": [],
+   "frames": 40,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 20",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 2161,
+   "over": [],
+   "frames": 32,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 21",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 2247,
+   "over": [],
+   "frames": 36,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 22",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 2439,
+   "over": [],
+   "frames": 28,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "visible.bubble_cut",
+   "row": 6,
+   "who": "bubble 23",
+   "worst": 0.0,
+   "limit": 0.002,
+   "at": 2773,
+   "over": [],
+   "frames": 60,
+   "ok": true,
+   "note": "how far a corner of the box is outside the picture, in frame widths"
+  },
+  {
+   "check": "proportion.vs_11a",
+   "row": 3,
+   "who": "shepard",
+   "worst": 0.0005914873886698757,
+   "limit": 0.005,
+   "at": 45,
+   "over": [],
+   "frames": 1334,
+   "ok": true,
+   "note": "outside solved gaits, on the trace's frames: a length ratio beyond the range 11a measured (worst: spine_rear-tail)"
+  },
+  {
+   "check": "proportion.vs_11a_between",
+   "row": 3,
+   "who": "shepard",
+   "worst": 0.08891109393952645,
+   "limit": null,
+   "at": 728,
+   "over": [],
+   "frames": 1337,
+   "ok": null,
+   "note": "the same on in-between frames, which 11a did not measure: reported (worst: fl_knee-fl_paw)"
+  }
+ ],
+ "seek": [
+  {
+   "check": "seek.visibility",
+   "row": 7,
+   "who": "scene",
+   "worst": 0.0,
+   "limit": 0,
+   "at": 744,
+   "over": [],
+   "frames": 308,
+   "ok": true,
+   "note": "308 frames visited out of order"
+  },
+  {
+   "check": "seek.anchor",
+   "row": 7,
+   "who": "scene",
+   "worst": 0.0,
+   "limit": 0.0001,
+   "at": 744,
+   "over": [],
+   "frames": 308,
+   "ok": true,
+   "note": "bones, joints, props, bubbles, camera, floor"
+  }
+ ],
+ "parity": [
+  {
+   "check": "rig.joint",
+   "row": 2,
+   "who": "shepard",
+   "worst": 0.0002657592944550964,
+   "limit": 0.002,
+   "at": 731,
+   "over": [],
+   "frames": 1577,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "rig.socket",
+   "row": 2,
+   "who": "shepard",
+   "worst": 0.00020759393191663932,
+   "limit": 0.002,
+   "at": 731,
+   "over": [],
+   "frames": 1577,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "rig.sole",
+   "row": 2,
+   "who": "shepard",
+   "worst": 1.4814928430784417e-06,
+   "limit": 0.005,
+   "at": 3084,
+   "over": [],
+   "frames": 3154,
+   "ok": true,
+   "note": "sole center against the paw lowered by the support drop"
+  },
+  {
+   "check": "rig.sole_level",
+   "row": 2,
+   "who": "shepard",
+   "worst": 2.384185791015625e-07,
+   "limit": 0.005,
+   "at": 45,
+   "over": [],
+   "frames": 3154,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "rig.lane",
+   "row": 2,
+   "who": "shepard",
+   "worst": 0.0,
+   "limit": 0.0001,
+   "at": 45,
+   "over": [],
+   "frames": 3154,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "rig.visibility",
+   "row": 2,
+   "who": "shepard",
+   "worst": 0.0,
+   "limit": 0,
+   "at": 1,
+   "over": [],
+   "frames": 1599,
+   "ok": true,
+   "note": "frames on which the rig shows and the trace does not, or the reverse"
+  },
+  {
+   "check": "rig.viewport",
+   "row": 2,
+   "who": "shepard",
+   "worst": 0.0,
+   "limit": 0,
+   "at": 1,
+   "over": [],
+   "frames": 3198,
+   "ok": true,
+   "note": "render and viewport, rig and skin, must agree"
+  },
+  {
+   "check": "rig.facing",
+   "row": 2,
+   "who": "shepard",
+   "worst": 0.0,
+   "limit": 0,
+   "at": 45,
+   "over": [],
+   "frames": 1577,
+   "ok": true,
+   "note": "frames on which the rig faces the other way than the trace"
+  },
+  {
+   "check": "rig.endpoint",
+   "row": 2,
+   "who": "shepard",
+   "worst": 0.0002657592944550964,
+   "limit": 0.002,
+   "at": 731,
+   "over": [],
+   "frames": 31,
+   "ok": true,
+   "note": "31 first and last frames of its steps"
+  },
+  {
+   "check": "proportion.bone",
+   "row": 3,
+   "who": "shepard 530-594",
+   "worst": 0.0033706205213633877,
+   "limit": 0.005,
+   "at": 1086,
+   "over": [],
+   "frames": 129,
+   "ok": true,
+   "note": "upper and lower legs, spine, neck and head, in 3D"
+  },
+  {
+   "check": "proportion.foreleg",
+   "row": 3,
+   "who": "shepard 530-594",
+   "worst": 0.036825343051635595,
+   "limit": 2.0,
+   "at": 1077,
+   "over": [],
+   "frames": 129,
+   "ok": true,
+   "note": "degrees between shoulder to knee and knee to paw"
+  },
+  {
+   "check": "proportion.shoulder_link",
+   "row": 3,
+   "who": "shepard 530-594",
+   "worst": 0.08999579078348052,
+   "limit": 0.14,
+   "at": 1069,
+   "over": [],
+   "frames": 129,
+   "ok": true,
+   "note": "accepted exception, review-11d: up to 14 %"
+  },
+  {
+   "check": "proportion.heel_front",
+   "row": 3,
+   "who": "shepard 530-594",
+   "worst": 0.04856324571381643,
+   "limit": 0.05,
+   "at": 1079,
+   "over": [],
+   "frames": 129,
+   "ok": true,
+   "note": "accepted exception, review-11d: heel to sole, against its length on the walk's first frame (standing)"
+  },
+  {
+   "check": "proportion.heel_rear",
+   "row": 3,
+   "who": "shepard 530-594",
+   "worst": 0.15071062963427473,
+   "limit": 0.14,
+   "at": 1095,
+   "over": [
+    [
+     1071,
+     1074
+    ],
+    [
+     1092,
+     1097
+    ],
+    [
+     1110,
+     1115
+    ],
+    [
+     1129,
+     1135
+    ],
+    [
+     1148,
+     1153
+    ],
+    [
+     1167,
+     1170
+    ]
+   ],
+   "frames": 129,
+   "ok": false,
+   "note": "accepted exception, review-11d: heel to sole, against its length on the walk's first frame (standing)"
+  },
+  {
+   "check": "proportion.bone",
+   "row": 3,
+   "who": "shepard 1318-1358",
+   "worst": 0.004710856123130491,
+   "limit": 0.005,
+   "at": 2656,
+   "over": [],
+   "frames": 81,
+   "ok": true,
+   "note": "upper and lower legs, spine, neck and head, in 3D"
+  },
+  {
+   "check": "proportion.foreleg",
+   "row": 3,
+   "who": "shepard 1318-1358",
+   "worst": 0.03695221756242938,
+   "limit": 2.0,
+   "at": 2649,
+   "over": [],
+   "frames": 81,
+   "ok": true,
+   "note": "degrees between shoulder to knee and knee to paw"
+  },
+  {
+   "check": "proportion.shoulder_link",
+   "row": 3,
+   "who": "shepard 1318-1358",
+   "worst": 0.08743864445206206,
+   "limit": 0.14,
+   "at": 2643,
+   "over": [],
+   "frames": 81,
+   "ok": true,
+   "note": "accepted exception, review-11d: up to 14 %"
+  },
+  {
+   "check": "proportion.heel_front",
+   "row": 3,
+   "who": "shepard 1318-1358",
+   "worst": 0.05429614508403546,
+   "limit": 0.05,
+   "at": 2651,
+   "over": [
+    [
+     2651,
+     2651
+    ],
+    [
+     2663,
+     2663
+    ],
+    [
+     2677,
+     2677
+    ],
+    [
+     2691,
+     2691
+    ]
+   ],
+   "frames": 81,
+   "ok": false,
+   "note": "accepted exception, review-11d: heel to sole, against its length on the walk's first frame (standing)"
+  },
+  {
+   "check": "proportion.heel_rear",
+   "row": 3,
+   "who": "shepard 1318-1358",
+   "worst": 0.1586247947653372,
+   "limit": 0.14,
+   "at": 2663,
+   "over": [
+    [
+     2650,
+     2651
+    ],
+    [
+     2662,
+     2663
+    ],
+    [
+     2676,
+     2677
+    ],
+    [
+     2690,
+     2691
+    ],
+    [
+     2703,
+     2703
+    ]
+   ],
+   "frames": 81,
+   "ok": false,
+   "note": "accepted exception, review-11d: heel to sole, against its length on the walk's first frame (standing)"
+  },
+  {
+   "check": "proportion.bone",
+   "row": 3,
+   "who": "shepard 1435-1571",
+   "worst": 0.004553278207853784,
+   "limit": 0.005,
+   "at": 2886,
+   "over": [],
+   "frames": 273,
+   "ok": true,
+   "note": "upper and lower legs, spine, neck and head, in 3D"
+  },
+  {
+   "check": "proportion.foreleg",
+   "row": 3,
+   "who": "shepard 1435-1571",
+   "worst": 0.03714350441611354,
+   "limit": 2.0,
+   "at": 2995,
+   "over": [],
+   "frames": 273,
+   "ok": true,
+   "note": "degrees between shoulder to knee and knee to paw"
+  },
+  {
+   "check": "proportion.shoulder_link",
+   "row": 3,
+   "who": "shepard 1435-1571",
+   "worst": 0.09255617942348082,
+   "limit": 0.14,
+   "at": 2877,
+   "over": [],
+   "frames": 273,
+   "ok": true,
+   "note": "accepted exception, review-11d: up to 14 %"
+  },
+  {
+   "check": "proportion.heel_front",
+   "row": 3,
+   "who": "shepard 1435-1571",
+   "worst": 0.04837141363725739,
+   "limit": 0.05,
+   "at": 2883,
+   "over": [],
+   "frames": 273,
+   "ok": true,
+   "note": "accepted exception, review-11d: heel to sole, against its length on the walk's first frame (standing)"
+  },
+  {
+   "check": "proportion.heel_rear",
+   "row": 3,
+   "who": "shepard 1435-1571",
+   "worst": 0.14574199385390907,
+   "limit": 0.14,
+   "at": 2893,
+   "over": [
+    [
+     2893,
+     2893
+    ],
+    [
+     2905,
+     2905
+    ],
+    [
+     2917,
+     2917
+    ],
+    [
+     2927,
+     2927
+    ],
+    [
+     2939,
+     2939
+    ],
+    [
+     2951,
+     2951
+    ],
+    [
+     2961,
+     2961
+    ],
+    [
+     2973,
+     2973
+    ],
+    [
+     2985,
+     2985
+    ],
+    [
+     2995,
+     2995
+    ],
+    [
+     3007,
+     3007
+    ],
+    [
+     3019,
+     3019
+    ],
+    [
+     3029,
+     3029
+    ],
+    [
+     3041,
+     3041
+    ],
+    [
+     3053,
+     3053
+    ],
+    [
+     3063,
+     3063
+    ],
+    [
+     3075,
+     3075
+    ],
+    [
+     3087,
+     3087
+    ],
+    [
+     3097,
+     3097
+    ],
+    [
+     3109,
+     3109
+    ],
+    [
+     3121,
+     3121
+    ]
+   ],
+   "frames": 273,
+   "ok": false,
+   "note": "accepted exception, review-11d: heel to sole, against its length on the walk's first frame (standing)"
+  },
+  {
+   "check": "proportion.scale",
+   "row": 3,
+   "who": "shepard",
+   "worst": 3.3582083791561246e-07,
+   "limit": 0.0001,
+   "at": 1084,
+   "over": [],
+   "frames": 3154,
+   "ok": true,
+   "note": "bone cross scale against the traced size k"
+  },
+  {
+   "check": "proportion.body",
+   "row": 3,
+   "who": "shepard",
+   "worst": 0.039194582208001316,
+   "limit": null,
+   "at": 1197,
+   "over": [],
+   "frames": 3154,
+   "ok": null,
+   "note": "spine length against k times rest, every frame (reported: poses may bend it)"
+  },
+  {
+   "check": "foot.drift",
+   "row": 4,
+   "who": "shepard 365-375 (default trot)",
+   "worst": 0.0,
+   "limit": null,
+   "at": 751,
+   "over": [],
+   "frames": 1,
+   "ok": null,
+   "note": "no solved gait: reported only"
+  },
+  {
+   "check": "foot.gap",
+   "row": 4,
+   "who": "shepard 365-375 (default trot)",
+   "worst": 9.5367431640625e-07,
+   "limit": null,
+   "at": 751,
+   "over": [],
+   "frames": 1,
+   "ok": null,
+   "note": "no solved gait: reported only"
+  },
+  {
+   "check": "foot.support",
+   "row": 4,
+   "who": "shepard 365-375 (default trot)",
+   "worst": 0.0,
+   "limit": null,
+   "at": 731,
+   "over": [],
+   "frames": 21,
+   "ok": null,
+   "note": "legs in stance"
+  },
+  {
+   "check": "foot.clearance",
+   "row": 4,
+   "who": "shepard 365-375 (default trot)",
+   "worst": 0.0,
+   "limit": null,
+   "at": 734,
+   "over": [],
+   "frames": 20,
+   "ok": null,
+   "note": "lowest contact point of a sole that is not in stance"
+  },
+  {
+   "check": "foot.landing",
+   "row": 4,
+   "who": "shepard 365-375 (default trot)",
+   "worst": 3.599832758307457,
+   "limit": null,
+   "at": 731,
+   "over": [],
+   "frames": 20,
+   "ok": null,
+   "note": "visual warning: a sole within 0.005 of the floor and not in stance, from the stance beside it (review-11d saw 0.066, no limit)"
+  },
+  {
+   "check": "foot.cadence",
+   "row": 4,
+   "who": "shepard 365-375 (default trot)",
+   "worst": 1.5,
+   "limit": [
+    1.0,
+    3.0
+   ],
+   "at": null,
+   "over": [],
+   "frames": 21,
+   "ok": null,
+   "note": "1 steps in 0.67 s"
+  },
+  {
+   "check": "foot.drift",
+   "row": 4,
+   "who": "shepard 530-594",
+   "worst": 1.8537044899472275e-05,
+   "limit": 0.005,
+   "at": 1079,
+   "over": [],
+   "frames": 129,
+   "ok": true,
+   "note": "a sole in stance, from where it stood"
+  },
+  {
+   "check": "foot.gap",
+   "row": 4,
+   "who": "shepard 530-594",
+   "worst": 6.67572021484375e-06,
+   "limit": 0.005,
+   "at": 1079,
+   "over": [],
+   "frames": 129,
+   "ok": true,
+   "note": "a sole in stance, from the floor"
+  },
+  {
+   "check": "foot.support",
+   "row": 4,
+   "who": "shepard 530-594",
+   "worst": 2.0,
+   "limit": 2,
+   "at": 1062,
+   "over": [],
+   "frames": 129,
+   "ok": true,
+   "note": "legs in stance"
+  },
+  {
+   "check": "foot.clearance",
+   "row": 4,
+   "who": "shepard 530-594",
+   "worst": 1.430511474609375e-06,
+   "limit": -0.005,
+   "at": 1189,
+   "over": [],
+   "frames": 122,
+   "ok": true,
+   "note": "lowest contact point of a sole that is not in stance"
+  },
+  {
+   "check": "foot.landing",
+   "row": 4,
+   "who": "shepard 530-594",
+   "worst": 0.26269990205765154,
+   "limit": null,
+   "at": 1189,
+   "over": [],
+   "frames": 29,
+   "ok": null,
+   "note": "visual warning: a sole within 0.005 of the floor and not in stance, from the stance beside it (review-11d saw 0.066, no limit)"
+  },
+  {
+   "check": "foot.lift_front",
+   "row": 4,
+   "who": "shepard 530-594",
+   "worst": 0.02700066566467285,
+   "limit": null,
+   "at": 1136,
+   "over": [],
+   "frames": 7,
+   "ok": null,
+   "note": "the lowest any swing carries a sole (7 swings; highest 0.0278)"
+  },
+  {
+   "check": "foot.lift_rear",
+   "row": 4,
+   "who": "shepard 530-594",
+   "worst": 0.022600650787353516,
+   "limit": null,
+   "at": 1136,
+   "over": [],
+   "frames": 6,
+   "ok": null,
+   "note": "the lowest any swing carries a sole (6 swings; highest 0.0265)"
+  },
+  {
+   "check": "foot.cadence",
+   "row": 4,
+   "who": "shepard 530-594",
+   "worst": 1.640625,
+   "limit": [
+    1.0,
+    3.0
+   ],
+   "at": null,
+   "over": [],
+   "frames": 129,
+   "ok": true,
+   "note": "7 steps in 4.27 s"
+  },
+  {
+   "check": "foot.drift",
+   "row": 4,
+   "who": "shepard 1318-1358",
+   "worst": 4.363061921909801e-05,
+   "limit": 0.005,
+   "at": 2651,
+   "over": [],
+   "frames": 81,
+   "ok": true,
+   "note": "a sole in stance, from where it stood"
+  },
+  {
+   "check": "foot.gap",
+   "row": 4,
+   "who": "shepard 1318-1358",
+   "worst": 5.0067901611328125e-06,
+   "limit": 0.005,
+   "at": 2663,
+   "over": [],
+   "frames": 81,
+   "ok": true,
+   "note": "a sole in stance, from the floor"
+  },
+  {
+   "check": "foot.support",
+   "row": 4,
+   "who": "shepard 1318-1358",
+   "worst": 2.0,
+   "limit": 2,
+   "at": 2637,
+   "over": [],
+   "frames": 81,
+   "ok": true,
+   "note": "legs in stance"
+  },
+  {
+   "check": "foot.clearance",
+   "row": 4,
+   "who": "shepard 1318-1358",
+   "worst": 9.5367431640625e-07,
+   "limit": -0.005,
+   "at": 2637,
+   "over": [],
+   "frames": 75,
+   "ok": true,
+   "note": "lowest contact point of a sole that is not in stance"
+  },
+  {
+   "check": "foot.landing",
+   "row": 4,
+   "who": "shepard 1318-1358",
+   "worst": 0.32530087232589894,
+   "limit": null,
+   "at": 2637,
+   "over": [],
+   "frames": 16,
+   "ok": null,
+   "note": "visual warning: a sole within 0.005 of the floor and not in stance, from the stance beside it (review-11d saw 0.066, no limit)"
+  },
+  {
+   "check": "foot.lift_front",
+   "row": 4,
+   "who": "shepard 1318-1358",
+   "worst": 0.02640056610107422,
+   "limit": null,
+   "at": 2704,
+   "over": [],
+   "frames": 5,
+   "ok": null,
+   "note": "the lowest any swing carries a sole (5 swings; highest 0.0278)"
+  },
+  {
+   "check": "foot.lift_rear",
+   "row": 4,
+   "who": "shepard 1318-1358",
+   "worst": 0.007300853729248047,
+   "limit": null,
+   "at": 2678,
+   "over": [],
+   "frames": 5,
+   "ok": null,
+   "note": "the lowest any swing carries a sole (5 swings; highest 0.0139)"
+  },
+  {
+   "check": "foot.cadence",
+   "row": 4,
+   "who": "shepard 1318-1358",
+   "worst": 2.25,
+   "limit": [
+    1.0,
+    3.0
+   ],
+   "at": null,
+   "over": [],
+   "frames": 81,
+   "ok": true,
+   "note": "6 steps in 2.67 s"
+  },
+  {
+   "check": "foot.drift",
+   "row": 4,
+   "who": "shepard 1435-1571",
+   "worst": 5.435943718399165e-05,
+   "limit": 0.005,
+   "at": 2951,
+   "over": [],
+   "frames": 273,
+   "ok": true,
+   "note": "a sole in stance, from where it stood"
+  },
+  {
+   "check": "foot.gap",
+   "row": 4,
+   "who": "shepard 1435-1571",
+   "worst": 6.67572021484375e-06,
+   "limit": 0.005,
+   "at": 3131,
+   "over": [],
+   "frames": 273,
+   "ok": true,
+   "note": "a sole in stance, from the floor"
+  },
+  {
+   "check": "foot.support",
+   "row": 4,
+   "who": "shepard 1435-1571",
+   "worst": 2.0,
+   "limit": 2,
+   "at": 2872,
+   "over": [],
+   "frames": 273,
+   "ok": true,
+   "note": "legs in stance"
+  },
+  {
+   "check": "foot.clearance",
+   "row": 4,
+   "who": "shepard 1435-1571",
+   "worst": 0.0008499622344970703,
+   "limit": -0.005,
+   "at": 2974,
+   "over": [],
+   "frames": 248,
+   "ok": true,
+   "note": "lowest contact point of a sole that is not in stance"
+  },
+  {
+   "check": "foot.landing",
+   "row": 4,
+   "who": "shepard 1435-1571",
+   "worst": 0.16397690773010595,
+   "limit": null,
+   "at": 2886,
+   "over": [],
+   "frames": 138,
+   "ok": null,
+   "note": "visual warning: a sole within 0.005 of the floor and not in stance, from the stance beside it (review-11d saw 0.066, no limit)"
+  },
+  {
+   "check": "foot.lift_front",
+   "row": 4,
+   "who": "shepard 1435-1571",
+   "worst": 0.025101423263549805,
+   "limit": null,
+   "at": 3088,
+   "over": [],
+   "frames": 24,
+   "ok": null,
+   "note": "the lowest any swing carries a sole (24 swings; highest 0.0278)"
+  },
+  {
+   "check": "foot.lift_rear",
+   "row": 4,
+   "who": "shepard 1435-1571",
+   "worst": 0.006601572036743164,
+   "limit": null,
+   "at": 3054,
+   "over": [],
+   "frames": 24,
+   "ok": null,
+   "note": "the lowest any swing carries a sole (24 swings; highest 0.0128)"
+  },
+  {
+   "check": "foot.cadence",
+   "row": 4,
+   "who": "shepard 1435-1571",
+   "worst": 2.6470588235294117,
+   "limit": [
+    1.0,
+    3.0
+   ],
+   "at": null,
+   "over": [],
+   "frames": 273,
+   "ok": true,
+   "note": "24 steps in 9.07 s"
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "isaac_belt",
+   "worst": 0.0016000000000000458,
+   "limit": 0.005,
+   "at": 263,
+   "over": [],
+   "frames": 1581,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "isaac_sandals.l",
+   "worst": 0.0009000011215455562,
+   "limit": 0.005,
+   "at": 1417,
+   "over": [],
+   "frames": 1581,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "isaac_sandals.r",
+   "worst": 0.0007999988805331727,
+   "limit": 0.005,
+   "at": 1423,
+   "over": [],
+   "frames": 1581,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "abraham_collar",
+   "worst": 0.0019104973174542963,
+   "limit": 0.005,
+   "at": 339,
+   "over": [],
+   "frames": 1572,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "abraham_belt",
+   "worst": 0.0016000000000000458,
+   "limit": 0.005,
+   "at": 637,
+   "over": [],
+   "frames": 1572,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "abraham_sandals.l",
+   "worst": 0.0015999988438281868,
+   "limit": 0.005,
+   "at": 735,
+   "over": [],
+   "frames": 1572,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "abraham_sandals.r",
+   "worst": 0.002061530806788393,
+   "limit": 0.005,
+   "at": 733,
+   "over": [],
+   "frames": 1572,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "knife.handle",
+   "worst": 2.442469962567244e-07,
+   "limit": 0.005,
+   "at": 107,
+   "over": [],
+   "frames": 32,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "phone",
+   "worst": 6.198883051311554e-08,
+   "limit": 0.005,
+   "at": 979,
+   "over": [],
+   "frames": 1168,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "scroll",
+   "worst": 0.0,
+   "limit": 0.005,
+   "at": 1771,
+   "over": [],
+   "frames": 714,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "prop.socket",
+   "row": 5,
+   "who": "quill",
+   "worst": 2.093744125824817e-07,
+   "limit": 0.005,
+   "at": 2483,
+   "over": [],
+   "frames": 337,
+   "ok": true,
+   "note": ""
+  }
+ ],
+ "control": [
+  {
+   "check": "control.joint",
+   "row": 1,
+   "who": "isaac",
+   "worst": 0.0007581580399210837,
+   "limit": 0.002,
+   "at": 725,
+   "over": [],
+   "frames": 1590,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.joint",
+   "row": 1,
+   "who": "abraham",
+   "worst": 0.0005143079790886023,
+   "limit": 0.002,
+   "at": 749,
+   "over": [],
+   "frames": 1584,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.joint",
+   "row": 1,
+   "who": "shepard",
+   "worst": 0.000235676508553113,
+   "limit": 0.002,
+   "at": 2633,
+   "over": [],
+   "frames": 1577,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.joint",
+   "row": 1,
+   "who": "nahor",
+   "worst": 2.3106141252183682e-07,
+   "limit": 0.002,
+   "at": 55,
+   "over": [],
+   "frames": 1572,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.joint",
+   "row": 1,
+   "who": "milcah",
+   "worst": 0.00021538511227501338,
+   "limit": 0.002,
+   "at": 2305,
+   "over": [],
+   "frames": 1566,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "isaac_belt",
+   "worst": 0.0016000163088539694,
+   "limit": 0.005,
+   "at": 277,
+   "over": [],
+   "frames": 1581,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "isaac_sandals.l",
+   "worst": 0.0009000044119668091,
+   "limit": 0.005,
+   "at": 1417,
+   "over": [],
+   "frames": 1581,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "isaac_sandals.r",
+   "worst": 0.0008000004186084883,
+   "limit": 0.005,
+   "at": 1423,
+   "over": [],
+   "frames": 1581,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "abraham_robe",
+   "worst": null,
+   "limit": 0.005,
+   "at": null,
+   "over": [],
+   "frames": 0,
+   "ok": null,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "abraham_sleeves.l",
+   "worst": null,
+   "limit": 0.005,
+   "at": null,
+   "over": [],
+   "frames": 0,
+   "ok": null,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "abraham_sleeves.r",
+   "worst": null,
+   "limit": 0.005,
+   "at": null,
+   "over": [],
+   "frames": 0,
+   "ok": null,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "abraham_collar",
+   "worst": 0.0019125997830302085,
+   "limit": 0.005,
+   "at": 317,
+   "over": [],
+   "frames": 1572,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "abraham_belt",
+   "worst": 0.0015999745377245442,
+   "limit": 0.005,
+   "at": 637,
+   "over": [],
+   "frames": 1572,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "abraham_sandals.l",
+   "worst": 0.0016000022427936048,
+   "limit": 0.005,
+   "at": 739,
+   "over": [],
+   "frames": 1572,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "abraham_sandals.r",
+   "worst": 0.0020614739121347105,
+   "limit": 0.005,
+   "at": 733,
+   "over": [],
+   "frames": 1572,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "abraham_strap",
+   "worst": null,
+   "limit": 0.005,
+   "at": null,
+   "over": [],
+   "frames": 0,
+   "ok": null,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "satchel",
+   "worst": 2.8610229296788248e-08,
+   "limit": 0.005,
+   "at": 1,
+   "over": [],
+   "frames": 1599,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "knife.handle",
+   "worst": 1.5510626630523483e-07,
+   "limit": 0.005,
+   "at": 107,
+   "over": [],
+   "frames": 1572,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "knife.blade",
+   "worst": 4.776946944572174e-08,
+   "limit": 0.005,
+   "at": 7,
+   "over": [],
+   "frames": 1596,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "phone",
+   "worst": 0.00026732984109887925,
+   "limit": 0.005,
+   "at": 2547,
+   "over": [],
+   "frames": 1596,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "scroll",
+   "worst": 0.0015999745377245442,
+   "limit": 0.005,
+   "at": 637,
+   "over": [],
+   "frames": 1572,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "quill",
+   "worst": 1.2965762633907237e-07,
+   "limit": 0.005,
+   "at": 1799,
+   "over": [],
+   "frames": 343,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "rope.piece_a",
+   "worst": null,
+   "limit": 0.005,
+   "at": null,
+   "over": [],
+   "frames": 0,
+   "ok": null,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "rope.piece_b",
+   "worst": null,
+   "limit": 0.005,
+   "at": null,
+   "over": [],
+   "frames": 0,
+   "ok": null,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "barbell.log",
+   "worst": 2.4314019636843248e-08,
+   "limit": 0.005,
+   "at": 1,
+   "over": [],
+   "frames": 1599,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "barbell.left",
+   "worst": 8.531969331119346e-08,
+   "limit": 0.005,
+   "at": 1,
+   "over": [],
+   "frames": 1599,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "barbell.right",
+   "worst": 9.956652175849441e-08,
+   "limit": 0.005,
+   "at": 1,
+   "over": [],
+   "frames": 1599,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "rock",
+   "worst": 6.44153174477532e-08,
+   "limit": 0.005,
+   "at": 3,
+   "over": [],
+   "frames": 1598,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "cave",
+   "worst": 2.697398307209366e-07,
+   "limit": 0.005,
+   "at": 9,
+   "over": [],
+   "frames": 1595,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "cave_mouth",
+   "worst": 2.132480599880018e-07,
+   "limit": 0.005,
+   "at": 15,
+   "over": [],
+   "frames": 1592,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "luggage1",
+   "worst": 1.0986328113915533e-07,
+   "limit": 0.005,
+   "at": 19,
+   "over": [],
+   "frames": 1590,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "luggage2",
+   "worst": 1.785278316290828e-07,
+   "limit": 0.005,
+   "at": 19,
+   "over": [],
+   "frames": 1590,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "luggage3",
+   "worst": 3.9672851670502496e-08,
+   "limit": 0.005,
+   "at": 19,
+   "over": [],
+   "frames": 1590,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "luggage4",
+   "worst": 2.0904541031541157e-07,
+   "limit": 0.005,
+   "at": 19,
+   "over": [],
+   "frames": 1590,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "luggage5",
+   "worst": 1.1138916011788069e-07,
+   "limit": 0.005,
+   "at": 19,
+   "over": [],
+   "frames": 1590,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "control.prop",
+   "row": 1,
+   "who": "luggage6",
+   "worst": 5.340575981449547e-09,
+   "limit": 0.005,
+   "at": 19,
+   "over": [],
+   "frames": 1590,
+   "ok": true,
+   "note": ""
+  }
+ ]
+}
