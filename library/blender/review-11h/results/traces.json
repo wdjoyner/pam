@@ -1,0 +1,62 @@
+{
+ "abe-isaac_scene1": {
+  "trace_sha256": "c1fb6a98a2ff4fa89ce8b8589875a4efd8e713fc8b93bea3c2342f06a742cf1c",
+  "seconds": 29.7333,
+  "pam_frames": 446
+ },
+ "abe-isaac_scene2": {
+  "trace_sha256": "11fb56a28c0b2da674864535f118bff1b55533d5df22274df074a559b0c07696",
+  "seconds": 115.3333,
+  "pam_frames": 1730
+ },
+ "abe-isaac_scene3": {
+  "trace_sha256": "c1506d7067988b6b3fd439c76ae881fb4f91eb21994dabfa83f54ea83cce0b3d",
+  "seconds": 60.8667,
+  "pam_frames": 913
+ },
+ "abe-isaac_scene4": {
+  "trace_sha256": "55c3a0a0b9004e9e148e0d2e131eac060caed96427fda8bd84d62eedc8d397cc",
+  "seconds": 56.8667,
+  "pam_frames": 853
+ },
+ "abe-isaac_scene5": {
+  "trace_sha256": "408be9245ede2635c200a50b8e4622e8b332df8f77aa559e31e04cc2f77d6d04",
+  "seconds": 37.9333,
+  "pam_frames": 569
+ },
+ "abe-isaac_scene6": {
+  "trace_sha256": "502e6747b3d280519563ccb4c5766463086328cf938b6f4f9412aaf43cb8024c",
+  "seconds": 106.6,
+  "pam_frames": 1599
+ },
+ "balak-balaam_scene1": {
+  "trace_sha256": "2984d807579d2037d29a4c3582a7dbb3f7285c28dc7889d7ba47fb7af751b4ce",
+  "seconds": 57.2,
+  "pam_frames": 858
+ },
+ "balak-balaam_scene2": {
+  "trace_sha256": "b1a9cd4e10bc2d003df2598dbed17b769e065d169c9f4647d0b81765f09f5b17",
+  "seconds": 122.6,
+  "pam_frames": 1839
+ },
+ "balak-balaam_scene3": {
+  "trace_sha256": "059212aec16a2f5098879245fa5bb68ef8c0cef5dca360b715319037782ebd50",
+  "seconds": 83.0,
+  "pam_frames": 1245
+ },
+ "balak-balaam_scene4": {
+  "trace_sha256": "a82e5bdb065b214a0a25404e6d3fcd297ec1669b3ada31e8083b0cf477e01b72",
+  "seconds": 112.7333,
+  "pam_frames": 1691
+ },
+ "balak-balaam_scene5": {
+  "trace_sha256": "de141b551026040b5f9c6bc35865fd8f5a64182ba90d7610266411074e59795f",
+  "seconds": 149.2,
+  "pam_frames": 2238
+ },
+ "balak-balaam_scene6": {
+  "trace_sha256": "137666ee5b8c5e90ab5753a4c92d13a3540e0e3bdebe47a760c52dbbd7d69687",
+  "seconds": 65.0,
+  "pam_frames": 975
+ }
+}

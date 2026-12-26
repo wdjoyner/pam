@@ -1,0 +1,510 @@
+{
+ "abe3_blender_1224.png": {
+  "between_pam_frames": [
+   611,
+   612
+  ],
+  "blender": "4.5.18 LTS",
+  "blender_frame": 1224,
+  "border": null,
+  "camera": {
+   "lens": null,
+   "location": [
+    0.0,
+    -19.8054,
+    2.2835
+   ],
+   "ortho_scale": 14.2,
+   "rotation_deg": [
+    82.0,
+    -0.0,
+    0.0
+   ],
+   "type": "ORTHO"
+  },
+  "color": {
+   "display": "sRGB",
+   "exposure": 0.0,
+   "gamma": 1.0,
+   "look": "None",
+   "view_transform": "Standard"
+  },
+  "engine": "BLENDER_EEVEE_NEXT",
+  "file_sha256": "9287f6ebbd18b69019f81de7197f02c6b966937638b0aa5fa6c9c8f0b273004a",
+  "film_transparent": false,
+  "pam_frame": null,
+  "pixels_sha256": "32b6150a6f1ff7d2918e59ff295f247a66d161f3c9c55b0cd37d91732e592286",
+  "samples": 32,
+  "scene_file": "film.blend",
+  "scene_sha256": "b2a9d3c5ffa19cd5c16bd31f1f78e4bb1b77702c67a16b85b10afd246bf1f75e",
+  "seconds": 47.7,
+  "shift": null,
+  "size": [
+   960,
+   540
+  ],
+  "trace_sha256": null,
+  "world_color": [
+   0.3968,
+   0.5776,
+   0.7913,
+   1.0
+  ]
+ },
+ "abe3_blender_1225.png": {
+  "between_pam_frames": null,
+  "blender": "4.5.18 LTS",
+  "blender_frame": 1225,
+  "border": null,
+  "camera": {
+   "lens": null,
+   "location": [
+    0.0,
+    -19.8054,
+    2.2835
+   ],
+   "ortho_scale": 14.2,
+   "rotation_deg": [
+    82.0,
+    -0.0,
+    0.0
+   ],
+   "type": "ORTHO"
+  },
+  "color": {
+   "display": "sRGB",
+   "exposure": 0.0,
+   "gamma": 1.0,
+   "look": "None",
+   "view_transform": "Standard"
+  },
+  "engine": "BLENDER_EEVEE_NEXT",
+  "file_sha256": "4abab196f98429159887d37f9a619d0c3e542a7043bb429abc5a0968f27c8f8d",
+  "film_transparent": false,
+  "pam_frame": 612.0,
+  "pixels_sha256": "328e9e54092b925af870263764044342d0610e733f50f9722ba4783a2385a48e",
+  "samples": 32,
+  "scene_file": "film.blend",
+  "scene_sha256": "b2a9d3c5ffa19cd5c16bd31f1f78e4bb1b77702c67a16b85b10afd246bf1f75e",
+  "seconds": 112.8,
+  "shift": null,
+  "size": [
+   960,
+   540
+  ],
+  "trace_sha256": null,
+  "world_color": [
+   0.3968,
+   0.5776,
+   0.7913,
+   1.0
+  ]
+ },
+ "abe3_blender_1226.png": {
+  "between_pam_frames": [
+   612,
+   613
+  ],
+  "blender": "4.5.18 LTS",
+  "blender_frame": 1226,
+  "border": null,
+  "camera": {
+   "lens": null,
+   "location": [
+    0.0,
+    -19.8054,
+    2.2835
+   ],
+   "ortho_scale": 14.2,
+   "rotation_deg": [
+    82.0,
+    -0.0,
+    0.0
+   ],
+   "type": "ORTHO"
+  },
+  "color": {
+   "display": "sRGB",
+   "exposure": 0.0,
+   "gamma": 1.0,
+   "look": "None",
+   "view_transform": "Standard"
+  },
+  "engine": "BLENDER_EEVEE_NEXT",
+  "file_sha256": "e6ab66d3ca9af82fc95e3a13eacb361b76ad3079e28759df4b60b6256b9595df",
+  "film_transparent": false,
+  "pam_frame": null,
+  "pixels_sha256": "32b6150a6f1ff7d2918e59ff295f247a66d161f3c9c55b0cd37d91732e592286",
+  "samples": 32,
+  "scene_file": "film.blend",
+  "scene_sha256": "b2a9d3c5ffa19cd5c16bd31f1f78e4bb1b77702c67a16b85b10afd246bf1f75e",
+  "seconds": 111.8,
+  "shift": null,
+  "size": [
+   960,
+   540
+  ],
+  "trace_sha256": null,
+  "world_color": [
+   0.3968,
+   0.5776,
+   0.7913,
+   1.0
+  ]
+ },
+ "abe6_blender_0898.png": {
+  "between_pam_frames": [
+   448,
+   449
+  ],
+  "blender": "4.5.18 LTS",
+  "blender_frame": 898,
+  "border": null,
+  "camera": {
+   "lens": null,
+   "location": [
+    0.0,
+    -19.8054,
+    2.2835
+   ],
+   "ortho_scale": 14.2,
+   "rotation_deg": [
+    82.0,
+    -0.0,
+    0.0
+   ],
+   "type": "ORTHO"
+  },
+  "color": {
+   "display": "sRGB",
+   "exposure": 0.0,
+   "gamma": 1.0,
+   "look": "None",
+   "view_transform": "Standard"
+  },
+  "engine": "BLENDER_EEVEE_NEXT",
+  "file_sha256": "bd7e07d916e88a92b88dbe0b743ea33fc0f6b702d6e4b45b514d5cff73230f9b",
+  "film_transparent": false,
+  "pam_frame": null,
+  "pixels_sha256": "ce084147b7676b827bc60e0e82842e3be7b36def640d2b0ddb2b6e78ef45b5d2",
+  "samples": 32,
+  "scene_file": "film.blend",
+  "scene_sha256": "4100260c135883aa52146180027afa7eb517d2db496920ad16b0c516d9c72ab1",
+  "seconds": 29.0,
+  "shift": null,
+  "size": [
+   960,
+   540
+  ],
+  "trace_sha256": null,
+  "world_color": [
+   0.3968,
+   0.5776,
+   0.7913,
+   1.0
+  ]
+ },
+ "abe6_blender_0899.png": {
+  "between_pam_frames": null,
+  "blender": "4.5.18 LTS",
+  "blender_frame": 899,
+  "border": null,
+  "camera": {
+   "lens": null,
+   "location": [
+    0.0,
+    -19.8054,
+    2.2835
+   ],
+   "ortho_scale": 14.2,
+   "rotation_deg": [
+    82.0,
+    -0.0,
+    0.0
+   ],
+   "type": "ORTHO"
+  },
+  "color": {
+   "display": "sRGB",
+   "exposure": 0.0,
+   "gamma": 1.0,
+   "look": "None",
+   "view_transform": "Standard"
+  },
+  "engine": "BLENDER_EEVEE_NEXT",
+  "file_sha256": "7d2749c1845d6bc45e3944a0542491a0f0544343612bf888ca0191bf815a3f67",
+  "film_transparent": false,
+  "pam_frame": 449.0,
+  "pixels_sha256": "549119cd2943cbca226225542773a27d7a3ac387917eded686055b94dd22e494",
+  "samples": 32,
+  "scene_file": "film.blend",
+  "scene_sha256": "4100260c135883aa52146180027afa7eb517d2db496920ad16b0c516d9c72ab1",
+  "seconds": 71.5,
+  "shift": null,
+  "size": [
+   960,
+   540
+  ],
+  "trace_sha256": null,
+  "world_color": [
+   0.3968,
+   0.5776,
+   0.7913,
+   1.0
+  ]
+ },
+ "abe6_blender_0900.png": {
+  "between_pam_frames": [
+   449,
+   450
+  ],
+  "blender": "4.5.18 LTS",
+  "blender_frame": 900,
+  "border": null,
+  "camera": {
+   "lens": null,
+   "location": [
+    0.0,
+    -19.8054,
+    2.2835
+   ],
+   "ortho_scale": 14.2,
+   "rotation_deg": [
+    82.0,
+    -0.0,
+    0.0
+   ],
+   "type": "ORTHO"
+  },
+  "color": {
+   "display": "sRGB",
+   "exposure": 0.0,
+   "gamma": 1.0,
+   "look": "None",
+   "view_transform": "Standard"
+  },
+  "engine": "BLENDER_EEVEE_NEXT",
+  "file_sha256": "61c8f6caa7fdc3cfe541ea2ebca44d74257b1461e3bb0a3c7733553a1d026894",
+  "film_transparent": false,
+  "pam_frame": null,
+  "pixels_sha256": "871fd9cebfb12ec11e791df41b93c0d07eaf1e1b83c97c6b1e55a8ad959257d1",
+  "samples": 32,
+  "scene_file": "film.blend",
+  "scene_sha256": "4100260c135883aa52146180027afa7eb517d2db496920ad16b0c516d9c72ab1",
+  "seconds": 68.2,
+  "shift": null,
+  "size": [
+   960,
+   540
+  ],
+  "trace_sha256": null,
+  "world_color": [
+   0.3968,
+   0.5776,
+   0.7913,
+   1.0
+  ]
+ },
+ "balak1_blender_0482.png": {
+  "between_pam_frames": [
+   240,
+   241
+  ],
+  "blender": "4.5.18 LTS",
+  "blender_frame": 482,
+  "border": null,
+  "camera": {
+   "lens": null,
+   "location": [
+    -2.397,
+    -19.8054,
+    1.2144
+   ],
+   "ortho_scale": 9.4059,
+   "rotation_deg": [
+    82.0,
+    -0.0,
+    0.0
+   ],
+   "type": "ORTHO"
+  },
+  "color": {
+   "display": "sRGB",
+   "exposure": 0.0,
+   "gamma": 1.0,
+   "look": "None",
+   "view_transform": "Standard"
+  },
+  "engine": "BLENDER_EEVEE_NEXT",
+  "file_sha256": "126e9500ebfba26518b58fb4c2adce1fcd107de0fb16e1b97101d28dc2f9d0ad",
+  "film_transparent": false,
+  "pam_frame": null,
+  "pixels_sha256": "6c6c0ee7b1649b8f84aea59cb7c2ae7a80f89b6c23cc8e8218079ed134f58196",
+  "samples": 32,
+  "scene_file": "film.blend",
+  "scene_sha256": "b56b9636f173b065dd2072999a5de015ff50ec694986eb0745d8cfb8ffaad630",
+  "seconds": 46.1,
+  "shift": null,
+  "size": [
+   960,
+   540
+  ],
+  "trace_sha256": null,
+  "world_color": [
+   0.5029,
+   0.7157,
+   0.8714,
+   1.0
+  ]
+ },
+ "balak1_blender_0483.png": {
+  "between_pam_frames": null,
+  "blender": "4.5.18 LTS",
+  "blender_frame": 483,
+  "border": null,
+  "camera": {
+   "lens": null,
+   "location": [
+    -2.397,
+    -19.8054,
+    1.2144
+   ],
+   "ortho_scale": 9.4059,
+   "rotation_deg": [
+    82.0,
+    -0.0,
+    0.0
+   ],
+   "type": "ORTHO"
+  },
+  "color": {
+   "display": "sRGB",
+   "exposure": 0.0,
+   "gamma": 1.0,
+   "look": "None",
+   "view_transform": "Standard"
+  },
+  "engine": "BLENDER_EEVEE_NEXT",
+  "file_sha256": "212d91f6ce505acaa0dde09ceded94695887792175789f93ec8debfafe5f011e",
+  "film_transparent": false,
+  "pam_frame": 241.0,
+  "pixels_sha256": "f8abeb7c00a2971bb145cd3ca6682fd728cb88155228455047a0f353aaafecb8",
+  "samples": 32,
+  "scene_file": "film.blend",
+  "scene_sha256": "b56b9636f173b065dd2072999a5de015ff50ec694986eb0745d8cfb8ffaad630",
+  "seconds": 89.3,
+  "shift": null,
+  "size": [
+   960,
+   540
+  ],
+  "trace_sha256": null,
+  "world_color": [
+   0.5029,
+   0.7157,
+   0.8714,
+   1.0
+  ]
+ },
+ "balak1_blender_0484.png": {
+  "between_pam_frames": [
+   241,
+   242
+  ],
+  "blender": "4.5.18 LTS",
+  "blender_frame": 484,
+  "border": null,
+  "camera": {
+   "lens": null,
+   "location": [
+    -2.397,
+    -19.8054,
+    1.2144
+   ],
+   "ortho_scale": 9.4059,
+   "rotation_deg": [
+    82.0,
+    -0.0,
+    0.0
+   ],
+   "type": "ORTHO"
+  },
+  "color": {
+   "display": "sRGB",
+   "exposure": 0.0,
+   "gamma": 1.0,
+   "look": "None",
+   "view_transform": "Standard"
+  },
+  "engine": "BLENDER_EEVEE_NEXT",
+  "file_sha256": "1d1034eceba05035306dda97470b95ed24d5bef9677c98247807826473d9f4b0",
+  "film_transparent": false,
+  "pam_frame": null,
+  "pixels_sha256": "c0446231954a828d199c6f0b5d2fb95009eb3983cca4e5c5d6755c25f7640567",
+  "samples": 32,
+  "scene_file": "film.blend",
+  "scene_sha256": "b56b9636f173b065dd2072999a5de015ff50ec694986eb0745d8cfb8ffaad630",
+  "seconds": 57.4,
+  "shift": null,
+  "size": [
+   960,
+   540
+  ],
+  "trace_sha256": null,
+  "world_color": [
+   0.5029,
+   0.7157,
+   0.8714,
+   1.0
+  ]
+ },
+ "balak1_blender_1427.png": {
+  "between_pam_frames": null,
+  "blender": "4.5.18 LTS",
+  "blender_frame": 1427,
+  "border": null,
+  "camera": {
+   "lens": null,
+   "location": [
+    0.0,
+    -19.8054,
+    2.2835
+   ],
+   "ortho_scale": 14.2,
+   "rotation_deg": [
+    82.0,
+    -0.0,
+    0.0
+   ],
+   "type": "ORTHO"
+  },
+  "color": {
+   "display": "sRGB",
+   "exposure": 0.0,
+   "gamma": 1.0,
+   "look": "None",
+   "view_transform": "Standard"
+  },
+  "engine": "BLENDER_EEVEE_NEXT",
+  "file_sha256": "ee7f92a14844ef72180b8e271c69f7f5883a1162c7bdef70a8139ea56dea28a4",
+  "film_transparent": false,
+  "pam_frame": 713.0,
+  "pixels_sha256": "04663e4a544a437c45818831312b52ddd26eb544052665760cba17c63945510e",
+  "samples": 32,
+  "scene_file": "film.blend",
+  "scene_sha256": "b56b9636f173b065dd2072999a5de015ff50ec694986eb0745d8cfb8ffaad630",
+  "seconds": 53.1,
+  "shift": null,
+  "size": [
+   960,
+   540
+  ],
+  "trace_sha256": null,
+  "world_color": [
+   0.5029,
+   0.7157,
+   0.8714,
+   1.0
+  ]
+ }
+}

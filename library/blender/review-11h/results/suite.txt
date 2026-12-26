@@ -1,0 +1,24 @@
+Main at c29b0ef plus the screenplain line in requirements.txt (9b3c7d8).
+Python 3.11.18, requirements-both.txt, PYTHONHASHSEED=0, OPENBLAS_NUM_THREADS=1.
+
+python -m pytest -q -rsxXfE
+  1 failed, 2261 passed, 11 skipped, 4 xfailed in 12871.61s (3:34:31)
+
+Failed, then passed once the environment was activated (the test starts
+./pam-validate, which finds "python3" on the PATH):
+  tests/test_validate.py::test_wrapper_script_runs     file rerun: 114 passed
+
+Skipped in that run, then run by themselves:
+  tests/test_full_figures.py (7)            7 passed   with PAM_FIGURES_DIR
+  tests/test_human_importer.py (2)          2 passed   with alg-graph-thry c1d833a
+  tests/test_human_armature.py:48 (1)       1 passed   with jsonschema installed
+
+Not run:
+  tests/test_human_armature.py:66 (1)       needs the "blender" program; only bpy is here
+
+Expected failures (strict or documented):
+  test_11g_acceptance.py  heel_to_sole [film], [parity]     11g finding 1
+  test_11g_acceptance.py  rider_and_meter ... default_trot  11g finding 2, not in the films
+  test_adam_seat.py       test_golden_lift                  Milestone 10d, documented
+
+Total: 2272 passed, 4 expected failures, 1 not run, 0 unexplained failures.
