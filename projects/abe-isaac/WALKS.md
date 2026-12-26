@@ -45,3 +45,15 @@ The other walks take 3.4 a second or fewer.
 * Phone, barbell, rope, knife, satchel and scroll stay with whoever carries
   them, as close as before.
 * `pam-validate`: no errors or warnings.
+* Tests: 787 of the film, its props, the timeline, replay and the 11a review,
+  and 110 of the Blender build, parity, mouths and the new
+  `tests/test_chest_profile.py`. All pass.
+
+## Not checked
+
+* The full test suite.
+* Whether two people touch in passing. In Scene 4 Isaac crosses in front of
+  Abraham and overlaps him on screen; his path there was not changed.
+* The chest fix in the other films, beyond stills of one scene.
+* The traces stored in `review-11a-names` are older than this. 11h needs new
+  ones.
