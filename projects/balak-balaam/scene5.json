@@ -292,7 +292,8 @@
   "action": "mount",
   "who": "balaam",
   "on": "donkey",
-  "frames_vault": 4
+  "frames_vault": 4,
+  "gait": "natural"
  },
  {
   "_subscene_marker": "scene5_shot01",
@@ -446,14 +447,16 @@
     "action": "walk_to",
     "who": "balak",
     "x": 5.3,
-    "frames": 16
+    "frames": 16,
+    "gait": "natural"
    },
    {
     "action": "walk_to",
     "who": "balak",
     "x": 4.25,
     "frames": 16,
-    "at": 18
+    "at": 18,
+    "gait": "natural"
    },
    {
     "action": "morph",
@@ -508,14 +511,16 @@
     "action": "walk_to",
     "who": "kemuel",
     "x": -4.6,
-    "frames": 70
+    "frames": 70,
+    "gait": "natural"
    },
    {
     "action": "walk_to",
     "who": "zophar",
     "x": -5.3,
     "frames": 70,
-    "at": 4
+    "at": 4,
+    "gait": "natural"
    },
    {
     "action": "prop_transition",
@@ -540,7 +545,8 @@
     "action": "walk_to",
     "who": "balaam",
     "x": -2.6,
-    "frames": 8
+    "frames": 8,
+    "gait": "natural"
    }
   ]
  },
@@ -574,7 +580,8 @@
     "action": "walk_to",
     "who": "guard2",
     "x": 6.3,
-    "frames": 34
+    "frames": 34,
+    "gait": "natural"
    },
    {
     "action": "morph",
@@ -593,7 +600,8 @@
     "action": "walk_to",
     "who": "balaam",
     "x": 2.4,
-    "frames": 16
+    "frames": 16,
+    "gait": "natural"
    },
    {
     "action": "climb",
@@ -619,7 +627,8 @@
     "action": "walk_to",
     "who": "kemuel",
     "x": 1.7,
-    "frames": 12
+    "frames": 12,
+    "gait": "natural"
    }
   ]
  },
@@ -824,7 +833,8 @@
   "who": "balaam",
   "prop": "card",
   "to": "balak",
-  "to_hand": "lwrist"
+  "to_hand": "lwrist",
+  "gait": "natural"
  },
  {
   "action": "parallel",
@@ -1215,7 +1225,8 @@
     "action": "walk_to",
     "who": "guard1",
     "x": -1.75,
-    "frames": 10
+    "frames": 10,
+    "gait": "natural"
    }
   ]
  },
@@ -1267,7 +1278,8 @@
     "action": "walk_to",
     "who": "guard1",
     "x": -3.65,
-    "frames": 18
+    "frames": 18,
+    "gait": "natural"
    }
   ]
  },
@@ -1698,7 +1710,8 @@
     "action": "walk_to",
     "who": "guard1",
     "x": -1.75,
-    "frames": 22
+    "frames": 22,
+    "gait": "natural"
    }
   ]
  },
@@ -1706,7 +1719,8 @@
   "action": "pick_up",
   "who": "guard1",
   "prop": "balak_sandals.r",
-  "hand": "rwrist"
+  "hand": "rwrist",
+  "gait": "natural"
  },
  {
   "action": "climb",
@@ -1722,7 +1736,8 @@
     "action": "walk_to",
     "who": "guard1",
     "x": 3.55,
-    "frames": 14
+    "frames": 14,
+    "gait": "natural"
    }
   ]
  },

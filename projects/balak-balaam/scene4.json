@@ -220,7 +220,8 @@
   "action": "mount",
   "who": "balaam",
   "on": "donkey",
-  "frames_vault": 4
+  "frames_vault": 4,
+  "gait": "natural"
  },
  {
   "_subscene_marker": "scene4_shot01",
@@ -254,14 +255,16 @@
     "action": "walk_to",
     "who": "balak",
     "x": 5.3,
-    "frames": 10
+    "frames": 10,
+    "gait": "natural"
    },
    {
     "action": "walk_to",
     "who": "balak",
     "x": 4.6,
     "frames": 10,
-    "at": 12
+    "at": 12,
+    "gait": "natural"
    },
    {
     "action": "morph",
@@ -290,14 +293,16 @@
     "action": "walk_to",
     "who": "kemuel",
     "x": -6.3,
-    "frames": 48
+    "frames": 48,
+    "gait": "natural"
    },
    {
     "action": "walk_to",
     "who": "zophar",
     "x": -7.0,
     "frames": 48,
-    "at": 4
+    "at": 4,
+    "gait": "natural"
    },
    {
     "action": "prop_transition",
@@ -434,13 +439,15 @@
     "action": "walk_to",
     "who": "kemuel",
     "x": -4.6,
-    "frames": 18
+    "frames": 18,
+    "gait": "natural"
    },
    {
     "action": "walk_to",
     "who": "zophar",
     "x": -5.3,
-    "frames": 18
+    "frames": 18,
+    "gait": "natural"
    },
    {
     "action": "prop_transition",
@@ -466,7 +473,8 @@
     "action": "walk_to",
     "who": "balaam",
     "x": -2.6,
-    "frames": 8
+    "frames": 8,
+    "gait": "natural"
    }
   ]
  },
@@ -520,14 +528,16 @@
     "action": "walk_to",
     "who": "balaam",
     "x": 2.8,
-    "frames": 18
+    "frames": 18,
+    "gait": "natural"
    },
    {
     "action": "walk_to",
     "who": "kemuel",
     "x": 1.7,
     "frames": 12,
-    "at": 4
+    "at": 4,
+    "gait": "natural"
    }
   ]
  },
@@ -1039,7 +1049,8 @@
     "who": "zophar",
     "x": 1.85,
     "frames": 12,
-    "at": 6
+    "at": 6,
+    "gait": "natural"
    },
    {
     "action": "morph",
@@ -1238,14 +1249,16 @@
     "action": "walk_to",
     "who": "kemuel",
     "x": -5.5,
-    "frames": 26
+    "frames": 26,
+    "gait": "natural"
    },
    {
     "action": "walk_to",
     "who": "zophar",
     "x": -4.5,
     "frames": 20,
-    "at": 4
+    "at": 4,
+    "gait": "natural"
    }
   ]
  },
@@ -1253,7 +1266,8 @@
   "action": "mount",
   "who": "balaam",
   "on": "donkey",
-  "frames_vault": 8
+  "frames_vault": 8,
+  "gait": "natural"
  },
  {
   "action": "parallel",
@@ -1270,14 +1284,16 @@
     "action": "walk_to",
     "who": "kemuel",
     "x": -9.0,
-    "frames": 48
+    "frames": 48,
+    "gait": "natural"
    },
    {
     "action": "walk_to",
     "who": "zophar",
     "x": -9.6,
     "frames": 50,
-    "at": 4
+    "at": 4,
+    "gait": "natural"
    }
   ]
  },

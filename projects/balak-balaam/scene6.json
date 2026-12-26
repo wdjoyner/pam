@@ -427,7 +427,8 @@
   "action": "mount",
   "who": "angel",
   "on": "donkey",
-  "frames_vault": 10
+  "frames_vault": 10,
+  "gait": "natural"
  },
  {
   "action": "parallel",

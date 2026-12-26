@@ -1263,6 +1263,8 @@ count, targeting about 20° from vertical at contact. A shorter first and
 last step ease the character out of and back into standing. Allow at least
 one frame per step including the closing step, and several per step for
 visible knee bend and arm swing. Omit `gait` for the existing walk.
+The macros that walk up to something first (`mount`, `pick_up`, `place`,
+`give`, `sit_on`) take `"gait": "natural"` too, for that walk.
 
 A quadruped with a build (Shepard, the donkey) can walk too, in place of
 its trot (Milestone 11d). It is opt-in: `gait` on a timed `trot_to`, with
