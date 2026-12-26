@@ -10,5 +10,8 @@
 manim==0.22.1
 numpy
 
+# fountain2pam.py, the script compiler, and the tests that compile
+screenplain
+
 # tests only
 pytest
