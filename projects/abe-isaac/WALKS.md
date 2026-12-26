@@ -25,6 +25,21 @@ The hips now follow the shoulders. This is a change to the Blender build, so it
 reaches every full figure in profile. Clothing covers it on everyone else;
 stills of Scene 2 of *The Donkey and Balaam* look the same with and without it.
 
+## Isaac's shirt
+
+Facing the camera, Isaac's chest block stops below his collarbones and the
+background showed through (#108, second part). David chose a red sleeveless
+shirt over filling in the chest or a white T-shirt. It is PAM's `shirt`, first
+in his outfit in `pam_sidecar.json`, worn in all six scenes, in Manim and in
+Blender. The script, whose master copy is in writing-guides, does not mention it
+yet. Against recordings without
+it, no joint moves and no scene changes length.
+
+The barbell on his shoulders now crosses in front of his chest in Blender,
+because a held prop goes in front of clothing. How he carries it is #112,
+Milestone 12. The chest mesh itself is unchanged, so a bare-chested figure
+still shows the gap.
+
 ## The quick ones, slowed
 
 David found the walks of about six steps a second slightly too fast, and half
@@ -51,6 +66,9 @@ after the catch: 4.2 a second, unchanged. The rest take 3.4 or fewer.
 * Tests (the film's run again after the slowing): 787 of the film, its props, the timeline, replay and the 11a review,
   and 110 of the Blender build, parity, mouths and the new
   `tests/test_chest_profile.py`. All pass.
+
+* With the shirt: the same film and Blender tests, and the wardrobe's, pass; 30
+  Blender stills of Scenes 2 to 6 and Scene 3 in Manim looked at.
 
 ## Not checked
 

@@ -302,7 +302,7 @@ cast's `outfit` keys in `pam_sidecar.json`:
 | Character | Wears |
 |---|---|
 | Abraham | a robe with long sleeves (a region hull, Phase C3a: blue, as his torso was), a robe's collar (Isaac catches him by it in Scene 3), a belt (the scroll is tucked into it), sandals (one slips in Scene 3), and the strap of his satchel, from his right shoulder across his body |
-| Isaac | sandals and a championship belt |
+| Isaac | a red sleeveless shirt, sandals and a championship belt |
 
 The garments are props of the continuity ledger. When the satchel slips
 off Abraham's shoulder in Scene 5 (`s05_blade`), its strap goes with it

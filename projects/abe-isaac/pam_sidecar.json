@@ -30,6 +30,10 @@
         },
         "outfit": [
           {
+            "type": "shirt",
+            "color": "#b3261e"
+          },
+          {
             "type": "belt",
             "style": "championship",
             "color": "#7a1f1f"
@@ -257,6 +261,19 @@
       "scene1": {
         "opens_from": "initial",
         "props": {
+          "isaac_shirt": {
+            "type": "shirt",
+            "state": "worn",
+            "attached": {
+              "to": "isaac",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.8,
+            "layer": 0
+          },
           "isaac_belt": {
             "type": "belt",
             "state": "worn",
@@ -605,6 +622,19 @@
       "scene2": {
         "opens_from": "scene1",
         "props": {
+          "isaac_shirt": {
+            "type": "shirt",
+            "state": "worn",
+            "attached": {
+              "to": "isaac",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.8,
+            "layer": 0
+          },
           "isaac_belt": {
             "type": "belt",
             "state": "worn",
@@ -945,6 +975,19 @@
       "scene3": {
         "opens_from": "scene2",
         "props": {
+          "isaac_shirt": {
+            "type": "shirt",
+            "state": "worn",
+            "attached": {
+              "to": "isaac",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.8,
+            "layer": 0
+          },
           "isaac_belt": {
             "type": "belt",
             "state": "worn",
@@ -1288,6 +1331,19 @@
       "scene4": {
         "opens_from": "scene3",
         "props": {
+          "isaac_shirt": {
+            "type": "shirt",
+            "state": "worn",
+            "attached": {
+              "to": "isaac",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.8,
+            "layer": 0
+          },
           "isaac_belt": {
             "type": "belt",
             "state": "worn",
@@ -1635,6 +1691,19 @@
       "scene5": {
         "opens_from": "scene4",
         "props": {
+          "isaac_shirt": {
+            "type": "shirt",
+            "state": "worn",
+            "attached": {
+              "to": "isaac",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.8,
+            "layer": 0
+          },
           "isaac_belt": {
             "type": "belt",
             "state": "worn",
@@ -1986,6 +2055,19 @@
       "scene6": {
         "opens_from": "scene5",
         "props": {
+          "isaac_shirt": {
+            "type": "shirt",
+            "state": "worn",
+            "attached": {
+              "to": "isaac",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.8,
+            "layer": 0
+          },
           "isaac_belt": {
             "type": "belt",
             "state": "worn",
