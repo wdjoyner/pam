@@ -1718,9 +1718,39 @@ def unit_ball_mesh(bpy):
 def figure_scale(T, name):
     """Size factor of a character relative to a default PAM figure, so
     small characters (scaled figures, dogs) get proportionally thinner
-    limbs."""
+    limbs.  It is read from the height of the first pose; a person whose
+    first pose is well short of their standing height (lying, sitting,
+    bent over) is as big as they are standing."""
     ys = [p[1] for p in T["initial"][name].values()]
-    return float(np.clip((max(ys) - min(ys)) / REF_HEIGHT, 0.3, 1.5))
+    h = max(ys) - min(ys)
+    stand = standing_height(T, name)
+    if stand is not None and h < STANDING_MIN * stand:
+        h = stand
+    return float(np.clip(h / REF_HEIGHT, 0.3, 1.5))
+
+
+STANDING_MIN = 0.85
+
+
+def standing_height(T, name):
+    """How tall person *name* is standing up, from the bones of their
+    first pose (their lengths before the body's scale, laid end to end),
+    or None: not a person, or a trace without "body_scales"."""
+    rows = (T.get("body_scales") or {}).get(name) or []
+    J = T["initial"][name]
+    need = ("head", "neck", "lhip", "rhip", "lknee", "rknee",
+            "lankle", "rankle")
+    if not rows or any(j not in J for j in need):
+        return None
+    sx, sy = float(rows[0][1]), float(rows[0][2])
+    if sx <= 0 or sy <= 0:
+        return None
+    P = {j: np.array([J[j][0] / sx, J[j][1] / sy]) for j in need}
+    d = lambda a, b: float(np.linalg.norm(a - b))
+    hips = (P["lhip"] + P["rhip"]) / 2
+    legs = max(d(P[s + "hip"], P[s + "knee"]) + d(P[s + "knee"],
+               P[s + "ankle"]) for s in "lr")
+    return sy * (d(P["head"], P["neck"]) + d(P["neck"], hips) + legs)
 
 
 def edge_radius(a, b, sf, look):
@@ -3192,6 +3222,38 @@ def hull_front(T, char):
     return front
 
 
+def rope_front(T, rec, t):
+    """Where a rope lies in depth at time *t*: just in front of the
+    figures, or, tied round someone's wrists, in front of the clothes
+    on their chest too (hands rest there)."""
+    att = attachment_at(rec, t) or {}
+    if att.get("mode") == "around" and att.get("kind") == "character":
+        front = hull_front(T, att.get("to"))
+        if front is not None:
+            return min(ROPE_Y, -(front + HULL_CLEAR))
+    return ROPE_Y
+
+
+def phone_clear(T, rec, char, joints):
+    """How far in front of the figures' plane a phone in the hand of
+    *char* must be for its screen to clear the cuff of a sleeve, or
+    None: not a phone in a hand, or no sleeves."""
+    if rec.get("name") != "phone" and rec.get("type") != "phone":
+        return None
+    if not any("wrist" in j for j in joints) \
+            or char not in (T.get("cast") or {}):
+        return None
+    for o in T.get("prop_objects") or ():
+        m = o.get("model") or {}
+        if m.get("garment") == "sleeves" and any(
+                a.get("to") == char and a.get("mode") == "worn"
+                for _, a in o.get("attachments") or ()):
+            r = max(float(m.get("width") or 0.0) / 2.0,
+                    BAND_OVER_LIMB * LIMB_R * figure_scale(T, char))
+            return -ROPE_Y + r + HULL_CLEAR
+    return None
+
+
 def smooth_handles(P):
     """Bezier handles that make a smooth curve through the points *P*
     (n x 3): Catmull-Rom tangents, a third of the way to each
@@ -3813,6 +3875,9 @@ def prop_keys(plan, plans, T, rates, opt, native, joints_of):
             # in front of the wearer's region hulls (Phase C3a/C3b): a
             # belt, a sash, what is tucked in it or held in a hand
             hy = min(hy, -(front + HULL_CLEAR))
+        cuff = phone_clear(T, rec, h.get("char"), js)
+        if cuff is not None:
+            hy = min(hy, -cuff)
         t_rel = h["t1"]
         ramp = None
         # (no release ramp for a hold another one takes over from at
@@ -4627,7 +4692,7 @@ class PropBuilder:
             z = float(p[1])
             if fz is not None and self.opt.floor_lift:
                 z = max(z, fz + width / 2)
-            return (float(p[0]), ROPE_Y, z)
+            return (float(p[0]), rope_front(self.T, rec, f / fps_t), z)
 
         frames = np.array([frame_of(f / fps_t, self.opt.fps)
                            for f, _ in rows], float)
