@@ -83,8 +83,15 @@ Blender frame of the rides.
 | Balaam through Zophar as he gets on | Balak 2, 157; heads only in Balak 5, 198 | Not caused by the skin: the same lane change, passing a person in the people's plane |
 | His head and `shape.s1` | Balak 1, 1437 | Known since 11b.2; also in the rigid build |
 
-The meter, stylus and sleeves touch nothing on her. Nobody else is touched
-while he rides.
+The stylus and sleeves touch nothing on her. Nobody else is touched while he
+rides.
+
+Correction, December 26 (found by Fable in 11g, confirmed in 11h): this report
+said the meter touches nothing on her. The lower part of its base is inside
+her head on every frame she wears it, by about 0.11 of its height of 0.25
+(up to 0.15 by Fable's measure). It is a flat picture on the middle plane of
+her head, let in between the ears. That is the look David approved in Review
+D, so nothing was moved.
 
 ## For Milestone 12
 
