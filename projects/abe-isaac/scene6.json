@@ -250,7 +250,8 @@
     "x": -0.62,
     "at": 31,
     "frames": 15,
-    "beat": "goes_to_him"
+    "beat": "goes_to_him",
+    "gait": "natural"
    },
    {
     "phase": "action",
@@ -679,7 +680,8 @@
       "action": "walk_to",
       "who": "isaac",
       "x": -1.2,
-      "frames": 9
+      "frames": 9,
+      "gait": "natural"
      },
      {
       "action": "morph",
@@ -749,7 +751,8 @@
       "action": "walk_to",
       "who": "isaac",
       "x": 0.15,
-      "frames": 15
+      "frames": 15,
+      "gait": "natural"
      },
      {
       "action": "turn",

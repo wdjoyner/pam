@@ -1989,6 +1989,10 @@ def chest_corner_values(V, joints, female, sf, hem=1.0):
 
     ms, ds, ns = frame(ls, rs)
     mh, dh, nh = frame(lh, rh)
+    # the hips run the way the shoulders do: in profile both hips share a
+    # point, or cross it, and the slab must not twist to a point there
+    dh = np.where(nh[:, None] > 1e-4, dh, ds)
+    dh = np.where((dh * ds).sum(axis=1)[:, None] < 0, -dh, dh)
     if female:
         top = FEMALE_TOP * ns + pad
         bot = np.maximum(nh + pad, FEMALE_FLARE * top)
