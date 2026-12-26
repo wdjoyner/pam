@@ -1,0 +1,212 @@
+{
+ "blend": "film.blend",
+ "step": 4,
+ "frames": [
+  1,
+  3198
+ ],
+ "parties": {
+  "shepard": {
+   "lane": -0.85,
+   "members": [
+    "shepard"
+   ],
+   "shown": [
+    [
+     45,
+     3197
+    ]
+   ],
+   "intersecting": [],
+   "others": {
+    "abraham": {
+     "least_gap": 0.3305,
+     "at": [
+      2489,
+      "shepard.quad.proxy",
+      "abraham.rshoe"
+     ]
+    },
+    "isaac": {
+     "least_gap": 0.3639,
+     "at": [
+      1085,
+      "shepard.quad.proxy",
+      "isaac.lshoe"
+     ]
+    },
+    "prop.abraham_belt.8": {
+     "least_gap": 0.4435,
+     "at": [
+      1797,
+      "shepard.quad.proxy",
+      "prop.abraham_belt.8.fill.001"
+     ]
+    },
+    "prop.abraham_robe.4": {
+     "least_gap": 0.5071,
+     "at": [
+      1205,
+      "shepard.quad.proxy",
+      "prop.abraham_robe.4.hull"
+     ]
+    },
+    "prop.abraham_sandals.l.9": {
+     "least_gap": 0.4446,
+     "at": [
+      749,
+      "shepard.quad.proxy",
+      "prop.abraham_sandals.l.9.strap"
+     ]
+    },
+    "prop.abraham_sandals.r.10": {
+     "least_gap": 0.4446,
+     "at": [
+      749,
+      "shepard.quad.proxy",
+      "prop.abraham_sandals.r.10.strap"
+     ]
+    },
+    "prop.abraham_sleeves.l.5": {
+     "least_gap": 0.3993,
+     "at": [
+      1797,
+      "shepard.quad.proxy",
+      "prop.abraham_sleeves.l.5.rope"
+     ]
+    },
+    "prop.abraham_sleeves.r.6": {
+     "least_gap": 0.3993,
+     "at": [
+      1793,
+      "shepard.quad.proxy",
+      "prop.abraham_sleeves.r.6.rope"
+     ]
+    },
+    "prop.abraham_strap.11": {
+     "least_gap": 0.5085,
+     "at": [
+      1097,
+      "shepard.quad.proxy",
+      "prop.abraham_strap.11.rope"
+     ]
+    },
+    "prop.barbell.left.21": {
+     "least_gap": 0.9565,
+     "at": [
+      741,
+      "shepard.quad.proxy",
+      "prop.barbell.left.21.stroke"
+     ]
+    },
+    "prop.barbell.right.22": {
+     "least_gap": 0.9565,
+     "at": [
+      733,
+      "shepard.quad.proxy",
+      "prop.barbell.right.22.stroke"
+     ]
+    },
+    "prop.isaac_belt.1": {
+     "least_gap": 0.4435,
+     "at": [
+      753,
+      "shepard.quad.proxy",
+      "prop.isaac_belt.1.fill.001"
+     ]
+    },
+    "prop.isaac_sandals.l.2": {
+     "least_gap": 0.4273,
+     "at": [
+      1085,
+      "shepard.quad.proxy",
+      "prop.isaac_sandals.l.2.strap"
+     ]
+    },
+    "prop.isaac_sandals.r.3": {
+     "least_gap": 0.4273,
+     "at": [
+      749,
+      "shepard.quad.proxy",
+      "prop.isaac_sandals.r.3.strap"
+     ]
+    },
+    "prop.knife.handle.13": {
+     "least_gap": 0.953,
+     "at": [
+      1205,
+      "shepard.quad.proxy",
+      "prop.knife.handle.13.grip"
+     ]
+    },
+    "prop.quill.17": {
+     "least_gap": 0.449,
+     "at": [
+      1809,
+      "shepard.quad.proxy",
+      "prop.quill.17.stroke.001"
+     ]
+    },
+    "prop.rock.23": {
+     "least_gap": 0.9565,
+     "at": [
+      2705,
+      "shepard.quad.proxy",
+      "prop.rock.23.stroke"
+     ]
+    },
+    "prop.rope.piece_a.18": {
+     "least_gap": 0.5037,
+     "at": [
+      1085,
+      "shepard.quad.proxy",
+      "prop.rope.piece_a.18.rope"
+     ]
+    },
+    "prop.rope.piece_b.19": {
+     "least_gap": 0.5037,
+     "at": [
+      733,
+      "shepard.quad.proxy",
+      "prop.rope.piece_b.19.rope"
+     ]
+    },
+    "prop.satchel.12": {
+     "least_gap": 0.936,
+     "at": [
+      1877,
+      "shepard.quad.proxy",
+      "prop.satchel.12.fill.002"
+     ]
+    },
+    "prop.scroll.16": {
+     "least_gap": 0.4485,
+     "at": [
+      1793,
+      "shepard.quad.proxy",
+      "prop.scroll.16.roller_near.knob"
+     ]
+    },
+    "shape.s2": {
+     "least_gap": 0.6357,
+     "at": [
+      45,
+      "shepard.quad.proxy",
+      "shape.s2"
+     ]
+    }
+   },
+   "flat": {
+    "bubble.23": {
+     "least_gap": 0.4289,
+     "at": [
+      2773,
+      "shepard.quad.proxy",
+      "bubble.23.border"
+     ]
+    }
+   },
+   "inside": {}
+  }
+ }
+}

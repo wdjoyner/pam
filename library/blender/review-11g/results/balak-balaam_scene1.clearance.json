@@ -1,0 +1,917 @@
+{
+ "blend": "film.blend",
+ "step": 2,
+ "frames": [
+  1,
+  1716
+ ],
+ "parties": {
+  "donkey": {
+   "lane": -1.0,
+   "members": [
+    "balaam",
+    "donkey",
+    "prop.balaam_sandals.l.13",
+    "prop.balaam_sandals.r.14",
+    "prop.balaam_sash.12",
+    "prop.balaam_sleeves.l.10",
+    "prop.balaam_sleeves.r.11",
+    "prop.balaam_tunic.9",
+    "prop.meter.78",
+    "prop.stylus.79",
+    "prop.tablet.80"
+   ],
+   "shown": [
+    [
+     57,
+     1715
+    ]
+   ],
+   "intersecting": [
+    "balaam",
+    "prop.balaam_tunic.9",
+    "shape.s1"
+   ],
+   "others": {
+    "angel": {
+     "least_gap": 0.5823,
+     "at": [
+      831,
+      "donkey.quad.proxy",
+      "angel.chest"
+     ]
+    },
+    "balaam": {
+     "least_gap": -0.3133,
+     "at": [
+      1383,
+      "donkey.quad.proxy",
+      "balaam.lshoe"
+     ],
+     "world": {
+      "frames": 1,
+      "ranges": [
+       [
+        1383,
+        1383
+       ]
+      ],
+      "pairs": [
+       "donkey.quad.proxy x balaam.chest",
+       "donkey.quad.proxy x balaam.lhip-lknee",
+       "donkey.quad.proxy x balaam.lknee-lankle",
+       "donkey.quad.proxy x balaam.lknee.ball",
+       "donkey.quad.proxy x balaam.lshoe",
+       "donkey.quad.proxy x balaam.rhip-rknee",
+       "donkey.quad.proxy x balaam.rknee-rankle",
+       "donkey.quad.proxy x balaam.rknee.ball"
+      ]
+     }
+    },
+    "kemuel": {
+     "least_gap": 0.6218,
+     "at": [
+      587,
+      "donkey.quad.proxy",
+      "kemuel.rknee-rankle"
+     ]
+    },
+    "prop.angel_robe.47": {
+     "least_gap": 0.5526,
+     "at": [
+      829,
+      "donkey.quad.proxy",
+      "prop.angel_robe.47.hull"
+     ]
+    },
+    "prop.angel_sash.50": {
+     "least_gap": 0.9938,
+     "at": [
+      831,
+      "donkey.quad.proxy",
+      "prop.angel_sash.50.fill"
+     ]
+    },
+    "prop.angel_sleeves.l.48": {
+     "least_gap": 0.4422,
+     "at": [
+      833,
+      "donkey.quad.proxy",
+      "prop.angel_sleeves.l.48.rope"
+     ]
+    },
+    "prop.angel_sleeves.r.49": {
+     "least_gap": 0.4422,
+     "at": [
+      813,
+      "donkey.quad.proxy",
+      "prop.angel_sleeves.r.49.rope"
+     ]
+    },
+    "prop.balaam_sandals.l.13": {
+     "least_gap": -0.2647,
+     "at": [
+      1383,
+      "donkey.quad.proxy",
+      "prop.balaam_sandals.l.13.strap"
+     ]
+    },
+    "prop.balaam_sandals.r.14": {
+     "least_gap": -0.2647,
+     "at": [
+      1383,
+      "donkey.quad.proxy",
+      "prop.balaam_sandals.r.14.strap"
+     ]
+    },
+    "prop.balaam_sash.12": {
+     "least_gap": -0.2762,
+     "at": [
+      1383,
+      "donkey.quad.proxy",
+      "prop.balaam_sash.12.fill.002"
+     ]
+    },
+    "prop.balaam_sleeves.l.10": {
+     "least_gap": 0.4598,
+     "at": [
+      119,
+      "donkey.quad.proxy",
+      "prop.balaam_sleeves.l.10.rope"
+     ]
+    },
+    "prop.balaam_sleeves.r.11": {
+     "least_gap": -0.2902,
+     "at": [
+      1383,
+      "donkey.quad.proxy",
+      "prop.balaam_sleeves.r.11.rope"
+     ]
+    },
+    "prop.balaam_tunic.9": {
+     "least_gap": -0.1735,
+     "at": [
+      1383,
+      "donkey.quad.proxy",
+      "prop.balaam_tunic.9.hull"
+     ],
+     "world": {
+      "frames": 1,
+      "ranges": [
+       [
+        1383,
+        1383
+       ]
+      ],
+      "pairs": [
+       "donkey.quad.proxy x prop.balaam_tunic.9.hull"
+      ]
+     }
+    },
+    "prop.far_wall_1.72": {
+     "least_gap": 0.9658,
+     "at": [
+      57,
+      "donkey.quad.proxy",
+      "prop.far_wall_1.72.fill.001"
+     ]
+    },
+    "prop.far_wall_2.73": {
+     "least_gap": 0.9681,
+     "at": [
+      741,
+      "donkey.quad.proxy",
+      "prop.far_wall_2.73.fill.001"
+     ]
+    },
+    "prop.far_wall_3.74": {
+     "least_gap": 0.1302,
+     "at": [
+      1459,
+      "prop.balaam_tunic.9.hull",
+      "prop.far_wall_3.74.fill.001"
+     ]
+    },
+    "prop.ground.71": {
+     "least_gap": 3.6794,
+     "at": [
+      1459,
+      "balaam.head.ball",
+      "prop.ground.71.fill"
+     ]
+    },
+    "prop.near_wall_1.75": {
+     "least_gap": 0.9658,
+     "at": [
+      323,
+      "donkey.quad.proxy",
+      "prop.near_wall_1.75.fill.001"
+     ]
+    },
+    "prop.near_wall_2.76": {
+     "least_gap": 0.9681,
+     "at": [
+      747,
+      "donkey.quad.proxy",
+      "prop.near_wall_2.76.fill.001"
+     ]
+    },
+    "prop.near_wall_3.77": {
+     "least_gap": 0.1794,
+     "at": [
+      1459,
+      "balaam.lknee.ball",
+      "prop.near_wall_3.77.fill.001"
+     ]
+    },
+    "prop.plain.69": {
+     "least_gap": 3.6794,
+     "at": [
+      1459,
+      "balaam.head.ball",
+      "prop.plain.69.fill"
+     ]
+    },
+    "prop.stylus.79": {
+     "least_gap": -0.2762,
+     "at": [
+      1383,
+      "donkey.quad.proxy",
+      "prop.stylus.79.fill.001"
+     ]
+    },
+    "prop.sword.handle.81": {
+     "least_gap": 0.8003,
+     "at": [
+      569,
+      "prop.meter.78.flag2.fill",
+      "prop.sword.handle.81.grip"
+     ]
+    },
+    "prop.tablet.80": {
+     "least_gap": -0.2612,
+     "at": [
+      1383,
+      "donkey.quad.proxy",
+      "prop.tablet.80.fill.001"
+     ]
+    },
+    "prop.vines.70": {
+     "least_gap": 3.6794,
+     "at": [
+      1459,
+      "balaam.head.ball",
+      "prop.vines.70.fill"
+     ]
+    },
+    "shape.s1": {
+     "least_gap": -0.3466,
+     "at": [
+      1459,
+      "balaam.head.ball",
+      "shape.s1"
+     ],
+     "world": {
+      "frames": 3,
+      "ranges": [
+       [
+        1459,
+        1463
+       ]
+      ],
+      "pairs": [
+       "balaam.head-neck x shape.s1",
+       "balaam.head-neck x shape.s1.001",
+       "balaam.head.ball x shape.s1",
+       "balaam.head.ball x shape.s1.001",
+       "balaam.neck-lshoulder x shape.s1",
+       "balaam.neck-lshoulder x shape.s1.001",
+       "balaam.neck-rshoulder x shape.s1",
+       "balaam.neck-rshoulder x shape.s1.001",
+       "balaam.neck.ball x shape.s1",
+       "balaam.neck.ball x shape.s1.001"
+      ]
+     }
+    },
+    "shape.s2": {
+     "least_gap": 0.7694,
+     "at": [
+      771,
+      "balaam.head.ball",
+      "shape.s2"
+     ]
+    },
+    "shape.s3": {
+     "least_gap": 0.7694,
+     "at": [
+      769,
+      "balaam.head.ball",
+      "shape.s3"
+     ]
+    },
+    "shape.s4": {
+     "least_gap": 0.7734,
+     "at": [
+      773,
+      "balaam.head.ball",
+      "shape.s4"
+     ]
+    },
+    "shape.s5": {
+     "least_gap": 0.7694,
+     "at": [
+      771,
+      "balaam.head.ball",
+      "shape.s5"
+     ]
+    }
+   },
+   "flat": {
+    "bubble.2": {
+     "least_gap": 0.3361,
+     "at": [
+      597,
+      "balaam.head.ball",
+      "bubble.2.tail"
+     ]
+    }
+   },
+   "inside": {
+    "balaam.chest": {
+     "frames": 744,
+     "ranges": [
+      [
+       135,
+       1381
+      ],
+      [
+       1477,
+       1715
+      ]
+     ]
+    },
+    "balaam.lankle.ball": {
+     "frames": 79,
+     "ranges": [
+      [
+       569,
+       569
+      ],
+      [
+       833,
+       971
+      ],
+      [
+       1475,
+       1477
+      ],
+      [
+       1541,
+       1551
+      ]
+     ]
+    },
+    "balaam.lhip-lknee": {
+     "frames": 747,
+     "ranges": [
+      [
+       133,
+       1381
+      ],
+      [
+       1473,
+       1715
+      ]
+     ]
+    },
+    "balaam.lknee-lankle": {
+     "frames": 747,
+     "ranges": [
+      [
+       133,
+       1381
+      ],
+      [
+       1473,
+       1715
+      ]
+     ]
+    },
+    "balaam.lknee.ball": {
+     "frames": 3,
+     "ranges": [
+      [
+       133,
+       133
+      ],
+      [
+       1473,
+       1475
+      ]
+     ]
+    },
+    "balaam.lshoe": {
+     "frames": 4,
+     "ranges": [
+      [
+       133,
+       133
+      ],
+      [
+       1473,
+       1477
+      ]
+     ]
+    },
+    "balaam.rankle.ball": {
+     "frames": 2,
+     "ranges": [
+      [
+       1475,
+       1477
+      ]
+     ]
+    },
+    "balaam.rhip-rknee": {
+     "frames": 747,
+     "ranges": [
+      [
+       133,
+       1381
+      ],
+      [
+       1473,
+       1715
+      ]
+     ]
+    },
+    "balaam.rknee-rankle": {
+     "frames": 747,
+     "ranges": [
+      [
+       133,
+       1381
+      ],
+      [
+       1473,
+       1715
+      ]
+     ]
+    },
+    "balaam.rknee.ball": {
+     "frames": 3,
+     "ranges": [
+      [
+       133,
+       133
+      ],
+      [
+       1473,
+       1475
+      ]
+     ]
+    },
+    "balaam.rshoe": {
+     "frames": 141,
+     "ranges": [
+      [
+       133,
+       133
+      ],
+      [
+       837,
+       1109
+      ],
+      [
+       1473,
+       1477
+      ]
+     ]
+    },
+    "prop.balaam_sandals.l.13.sole": {
+     "frames": 1,
+     "ranges": [
+      [
+       1473,
+       1473
+      ]
+     ]
+    },
+    "prop.balaam_sandals.r.14.sole": {
+     "frames": 2,
+     "ranges": [
+      [
+       1107,
+       1107
+      ],
+      [
+       1473,
+       1473
+      ]
+     ]
+    },
+    "prop.balaam_sandals.r.14.strap": {
+     "frames": 69,
+     "ranges": [
+      [
+       839,
+       973
+      ],
+      [
+       1105,
+       1105
+      ]
+     ]
+    },
+    "prop.balaam_tunic.9.hull": {
+     "frames": 747,
+     "ranges": [
+      [
+       133,
+       1381
+      ],
+      [
+       1473,
+       1715
+      ]
+     ]
+    },
+    "prop.meter.78.base.fill": {
+     "frames": 824,
+     "ranges": [
+      [
+       69,
+       1715
+      ]
+     ]
+    },
+    "prop.meter.78.base.fill.001": {
+     "frames": 824,
+     "ranges": [
+      [
+       69,
+       1715
+      ]
+     ]
+    },
+    "prop.meter.78.base.fill.002": {
+     "frames": 824,
+     "ranges": [
+      [
+       69,
+       1715
+      ]
+     ]
+    },
+    "prop.meter.78.base.fill.004": {
+     "frames": 824,
+     "ranges": [
+      [
+       69,
+       1715
+      ]
+     ]
+    },
+    "prop.meter.78.base.stroke": {
+     "frames": 824,
+     "ranges": [
+      [
+       69,
+       1715
+      ]
+     ]
+    },
+    "prop.meter.78.base.stroke.001": {
+     "frames": 824,
+     "ranges": [
+      [
+       69,
+       1715
+      ]
+     ]
+    },
+    "prop.meter.78.base.stroke.002": {
+     "frames": 5,
+     "ranges": [
+      [
+       1529,
+       1537
+      ]
+     ]
+    },
+    "prop.meter.78.base.stroke.003": {
+     "frames": 824,
+     "ranges": [
+      [
+       69,
+       1715
+      ]
+     ]
+    },
+    "prop.meter.78.base.stroke.004": {
+     "frames": 824,
+     "ranges": [
+      [
+       69,
+       1715
+      ]
+     ]
+    },
+    "prop.meter.78.fare0_0.stroke": {
+     "frames": 819,
+     "ranges": [
+      [
+       69,
+       1527
+      ],
+      [
+       1539,
+       1715
+      ]
+     ]
+    },
+    "prop.meter.78.fare0_0.stroke.001": {
+     "frames": 5,
+     "ranges": [
+      [
+       1409,
+       1415
+      ],
+      [
+       1529,
+       1529
+      ]
+     ]
+    },
+    "prop.meter.78.fare0_0.stroke.002": {
+     "frames": 4,
+     "ranges": [
+      [
+       1531,
+       1537
+      ]
+     ]
+    },
+    "prop.meter.78.fare0_0.stroke.003": {
+     "frames": 4,
+     "ranges": [
+      [
+       1531,
+       1537
+      ]
+     ]
+    },
+    "prop.meter.78.fare0_0.stroke.004": {
+     "frames": 4,
+     "ranges": [
+      [
+       1531,
+       1537
+      ]
+     ]
+    },
+    "prop.meter.78.fare0_0.stroke.005": {
+     "frames": 743,
+     "ranges": [
+      [
+       69,
+       831
+      ],
+      [
+       973,
+       1397
+      ],
+      [
+       1403,
+       1403
+      ],
+      [
+       1407,
+       1529
+      ],
+      [
+       1537,
+       1539
+      ],
+      [
+       1551,
+       1715
+      ]
+     ]
+    },
+    "prop.meter.78.fare1_0.stroke": {
+     "frames": 749,
+     "ranges": [
+      [
+       69,
+       831
+      ],
+      [
+       973,
+       1527
+      ],
+      [
+       1539,
+       1715
+      ]
+     ]
+    },
+    "prop.meter.78.fare1_0.stroke.001": {
+     "frames": 2,
+     "ranges": [
+      [
+       1529,
+       1529
+      ],
+      [
+       1539,
+       1539
+      ]
+     ]
+    },
+    "prop.meter.78.fare1_0.stroke.002": {
+     "frames": 2,
+     "ranges": [
+      [
+       1529,
+       1529
+      ],
+      [
+       1537,
+       1537
+      ]
+     ]
+    },
+    "prop.meter.78.fare1_0.stroke.003": {
+     "frames": 5,
+     "ranges": [
+      [
+       1529,
+       1537
+      ]
+     ]
+    },
+    "prop.meter.78.fare1_0.stroke.004": {
+     "frames": 5,
+     "ranges": [
+      [
+       1529,
+       1537
+      ]
+     ]
+    },
+    "prop.meter.78.fare1_0.stroke.005": {
+     "frames": 4,
+     "ranges": [
+      [
+       1409,
+       1409
+      ],
+      [
+       1413,
+       1413
+      ],
+      [
+       1529,
+       1529
+      ],
+      [
+       1539,
+       1539
+      ]
+     ]
+    },
+    "prop.meter.78.fare2_0.stroke": {
+     "frames": 819,
+     "ranges": [
+      [
+       69,
+       1527
+      ],
+      [
+       1539,
+       1715
+      ]
+     ]
+    },
+    "prop.meter.78.fare2_0.stroke.001": {
+     "frames": 819,
+     "ranges": [
+      [
+       69,
+       1527
+      ],
+      [
+       1539,
+       1715
+      ]
+     ]
+    },
+    "prop.meter.78.fare2_0.stroke.002": {
+     "frames": 748,
+     "ranges": [
+      [
+       69,
+       829
+      ],
+      [
+       975,
+       1529
+      ],
+      [
+       1539,
+       1715
+      ]
+     ]
+    },
+    "prop.meter.78.fare2_0.stroke.003": {
+     "frames": 2,
+     "ranges": [
+      [
+       1529,
+       1529
+      ],
+      [
+       1539,
+       1539
+      ]
+     ]
+    },
+    "prop.meter.78.fare2_0.stroke.004": {
+     "frames": 1,
+     "ranges": [
+      [
+       1529,
+       1529
+      ]
+     ]
+    },
+    "prop.meter.78.fare2_0.stroke.005": {
+     "frames": 147,
+     "ranges": [
+      [
+       1111,
+       1397
+      ],
+      [
+       1409,
+       1409
+      ],
+      [
+       1529,
+       1529
+      ],
+      [
+       1539,
+       1539
+      ]
+     ]
+    },
+    "prop.meter.78.needle0.stroke": {
+     "frames": 5,
+     "ranges": [
+      [
+       1529,
+       1537
+      ]
+     ]
+    },
+    "prop.meter.78.needle3.stroke": {
+     "frames": 11,
+     "ranges": [
+      [
+       1587,
+       1595
+      ],
+      [
+       1673,
+       1683
+      ]
+     ]
+    },
+    "prop.meter.78.needle4.stroke": {
+     "frames": 22,
+     "ranges": [
+      [
+       1597,
+       1607
+      ],
+      [
+       1685,
+       1715
+      ]
+     ]
+    },
+    "prop.meter.78.needle5.stroke": {
+     "frames": 5,
+     "ranges": [
+      [
+       1609,
+       1617
+      ]
+     ]
+    }
+   }
+  }
+ }
+}

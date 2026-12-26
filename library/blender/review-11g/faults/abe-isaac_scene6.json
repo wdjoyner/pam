@@ -1,0 +1,298 @@
+{
+ "collapse_leg": {
+  "applied": true,
+  "what": "upper left foreleg of shepard at 0.7 of its length",
+  "frames": [
+   1061,
+   1125
+  ],
+  "own": "proportion.bone",
+  "own_tripped": true,
+  "tripped": [
+   {
+    "check": "rig.control",
+    "who": "shepard",
+    "worst": 0.059588788380632765,
+    "limit": 0.02,
+    "at": 1085,
+    "over": [
+     [
+      1061,
+      1125
+     ]
+    ],
+    "frames": 69
+   },
+   {
+    "check": "proportion.bone",
+    "who": "shepard 530-594",
+    "worst": 0.3015104120164438,
+    "limit": 0.005,
+    "at": 1088,
+    "over": [
+     [
+      1061,
+      1125
+     ]
+    ],
+    "frames": 67
+   },
+   {
+    "check": "foot.drift",
+    "who": "shepard 530-594",
+    "worst": 0.04051280021685019,
+    "limit": 0.005,
+    "at": 1115,
+    "over": [
+     [
+      1071,
+      1079
+     ],
+     [
+      1100,
+      1115
+     ]
+    ],
+    "frames": 67
+   },
+   {
+    "check": "foot.gap",
+    "who": "shepard 530-594",
+    "worst": 0.05952167510986328,
+    "limit": 0.005,
+    "at": 1106,
+    "over": [
+     [
+      1061,
+      1079
+     ],
+     [
+      1097,
+      1115
+     ]
+    ],
+    "frames": 67
+   }
+  ],
+  "already_failing": [
+   "foot.cadence shepard 530-594",
+   "proportion.heel_rear shepard 530-594"
+  ],
+  "image_frame": 1093,
+  "image": "collapse_leg.png"
+ },
+ "slide_hoof": {
+  "applied": true,
+  "what": "shepard pushed 0.03 along the road over Blender 1067 to 1073",
+  "frames": [
+   1061,
+   1125
+  ],
+  "own": "foot.drift",
+  "own_tripped": true,
+  "tripped": [
+   {
+    "check": "rig.control",
+    "who": "shepard",
+    "worst": 0.03002071380993929,
+    "limit": 0.02,
+    "at": 1088,
+    "over": [
+     [
+      1071,
+      1127
+     ]
+    ],
+    "frames": 69
+   },
+   {
+    "check": "foot.drift",
+    "who": "shepard 530-594",
+    "worst": 0.03000004403299054,
+    "limit": 0.005,
+    "at": 1076,
+    "over": [
+     [
+      1068,
+      1079
+     ]
+    ],
+    "frames": 67
+   }
+  ],
+  "already_failing": [
+   "foot.cadence shepard 530-594",
+   "proportion.heel_rear shepard 530-594"
+  ],
+  "image_frame": 1079,
+  "image": "slide_hoof.png"
+ },
+ "hide_face": {
+  "applied": true,
+  "what": "the finished skin of shepard is not rendered",
+  "frames": [
+   1061,
+   1125
+  ],
+  "own": "visible.face",
+  "own_tripped": true,
+  "tripped": [
+   {
+    "check": "rig.viewport",
+    "who": "shepard",
+    "worst": 1.0,
+    "limit": 0,
+    "at": 1059,
+    "over": [
+     [
+      1059,
+      1127
+     ]
+    ],
+    "frames": 69
+   },
+   {
+    "check": "visible.face",
+    "who": "shepard",
+    "worst": 1.0,
+    "limit": 0,
+    "at": 1059,
+    "over": [
+     [
+      1059,
+      1127
+     ]
+    ],
+    "frames": 69
+   }
+  ],
+  "already_failing": [
+   "foot.cadence shepard 530-594",
+   "proportion.heel_rear shepard 530-594"
+  ],
+  "image_frame": 1093,
+  "image": "hide_face.png"
+ },
+ "wrong_scale": {
+  "applied": true,
+  "what": "the rig of shepard at 1.15 times its size",
+  "frames": [
+   1191,
+   1202
+  ],
+  "own": "proportion.scale",
+  "own_tripped": true,
+  "tripped": [
+   {
+    "check": "rig.control",
+    "who": "shepard",
+    "worst": 0.13036606113796986,
+    "limit": 0.02,
+    "at": 1189,
+    "over": [
+     [
+      1189,
+      1204
+     ]
+    ],
+    "frames": 16
+   },
+   {
+    "check": "rig.sole",
+    "who": "shepard",
+    "worst": 0.38925171295432753,
+    "limit": 0.005,
+    "at": 1194,
+    "over": [
+     [
+      1189,
+      1204
+     ]
+    ],
+    "frames": 16
+   },
+   {
+    "check": "proportion.bone",
+    "who": "shepard 530-594",
+    "worst": 0.15006651104926538,
+    "limit": 0.005,
+    "at": 1189,
+    "over": [
+     [
+      1189,
+      1189
+     ]
+    ],
+    "frames": 1
+   },
+   {
+    "check": "proportion.shoulder_link",
+    "who": "shepard 530-594",
+    "worst": 0.15003792349245004,
+    "limit": 0.14,
+    "at": 1189,
+    "over": [
+     [
+      1189,
+      1189
+     ]
+    ],
+    "frames": 1
+   },
+   {
+    "check": "proportion.scale",
+    "who": "shepard",
+    "worst": 0.10999522203819656,
+    "limit": 0.0001,
+    "at": 1191,
+    "over": [
+     [
+      1189,
+      1204
+     ]
+    ],
+    "frames": 16
+   }
+  ],
+  "already_failing": [],
+  "image_frame": 1196,
+  "image": "wrong_scale.png"
+ },
+ "lift_rider": {
+  "applied": false,
+  "reason": "nobody rides a rigged animal"
+ },
+ "detach_meter": {
+  "applied": false,
+  "reason": "no prop is carried by a rigged animal"
+ },
+ "bubble_over_eye": {
+  "applied": true,
+  "what": "bubble 23 moved 1.91 onto the eye of shepard",
+  "frames": [
+   2781,
+   2793
+  ],
+  "own": "visible.bubble_over_face",
+  "own_tripped": true,
+  "tripped": [
+   {
+    "check": "visible.bubble_over_face",
+    "who": "shepard",
+    "worst": 5.0,
+    "limit": 0,
+    "at": 2779,
+    "over": [
+     [
+      2779,
+      2795
+     ]
+    ],
+    "frames": 17
+   }
+  ],
+  "already_failing": [],
+  "image_frame": 2787,
+  "image": "bubble_over_eye.png"
+ }
+}

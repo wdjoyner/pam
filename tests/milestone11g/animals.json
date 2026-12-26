@@ -1,0 +1,176 @@
+[
+ {
+  "_comment": "Milestone 11g: a small scene with everything the acceptance checks look at: a finished donkey with a rider, a meter and a speech bubble, a finished sheepdog, a planted walk of each, and the default trot three ways (a step of its own, a timed block, an untimed parallel block)."
+ },
+ {
+  "action": "cast",
+  "characters": {
+   "jenny": {
+    "figure_type": "quadruped",
+    "build": "donkey",
+    "scale": 0.3,
+    "offset": [
+     -5.0,
+     -1.95,
+     0
+    ],
+    "facing": "right"
+   },
+   "shepard": {
+    "figure_type": "quadruped",
+    "build": "sheepdog",
+    "scale": 0.55,
+    "offset": [
+     5.5,
+     -1.95,
+     0
+    ],
+    "facing": "left"
+   },
+   "rider": {
+    "offset": [
+     -6.2,
+     -1.95,
+     0
+    ],
+    "scale": 0.3,
+    "facing": "right"
+   }
+  }
+ },
+ {
+  "action": "props",
+  "rt": 0.2,
+  "items": {
+   "meter": {
+    "type": "taxi_meter",
+    "state": "stopped",
+    "display": {
+     "tick": 0,
+     "fare": 0
+    },
+    "attached": {
+     "to": "jenny",
+     "socket": "head_top"
+    }
+   }
+  }
+ },
+ {
+  "action": "fade_in",
+  "who": "jenny",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "shepard",
+  "rt": 0.2
+ },
+ {
+  "action": "fade_in",
+  "who": "rider",
+  "rt": 0.2
+ },
+ {
+  "action": "wait",
+  "frames": 3
+ },
+ {
+  "action": "mount",
+  "who": "rider",
+  "on": "jenny"
+ },
+ {
+  "action": "say",
+  "who": "jenny",
+  "text": "Hello.",
+  "side": "right",
+  "hold": 0.6,
+  "bubble_scale": 0.5
+ },
+ {
+  "action": "ride_to",
+  "who": "rider",
+  "x": -2.6,
+  "frames_ride": 40,
+  "gait": "straight"
+ },
+ {
+  "action": "parallel",
+  "frames": 40,
+  "do": [
+   {
+    "action": "trot_to",
+    "who": "shepard",
+    "x": 3.6,
+    "at": 0,
+    "frames": 40,
+    "gait": "straight"
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 3
+ },
+ {
+  "action": "trot_to",
+  "who": "shepard",
+  "x": 2.8
+ },
+ {
+  "action": "parallel",
+  "frames": 18,
+  "do": [
+   {
+    "action": "trot_to",
+    "who": "shepard",
+    "x": 2.0,
+    "at": 0,
+    "frames": 18
+   }
+  ]
+ },
+ {
+  "action": "parallel",
+  "do": [
+   {
+    "action": "trot_to",
+    "who": "shepard",
+    "x": 1.2
+   }
+  ]
+ },
+ {
+  "action": "trot_to",
+  "who": "jenny",
+  "x": -2.0
+ },
+ {
+  "action": "parallel",
+  "frames": 18,
+  "do": [
+   {
+    "action": "trot_to",
+    "who": "jenny",
+    "x": -1.4,
+    "at": 0,
+    "frames": 18
+   }
+  ]
+ },
+ {
+  "action": "parallel",
+  "do": [
+   {
+    "action": "trot_to",
+    "who": "jenny",
+    "x": -0.8
+   }
+  ]
+ },
+ {
+  "action": "wait",
+  "frames": 4
+ }
+]
