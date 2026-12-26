@@ -73,13 +73,13 @@ Nothing unexplained was found. The pictures were compared by eye.
 
 | Finding | Size | Owner |
 |---|---|---|
-| Heel to sole stretches past the figures accepted in 11d (11g finding 1) | reference scenes: rear 8.2% (limit 8%) and 15.9% (14%), front 3.4% (3%) and 5.4% (5%). Worst elsewhere: Balak 2 and 3, a 12-frame step, rear 10.2%, front 4.2% | David: accept, or Opus fixes |
+| Heel to sole stretches past the figures accepted in 11d (11g finding 1) | reference scenes: rear 8.2% (limit 8%) and 15.9% (14%), front 3.4% (3%) and 5.4% (5%). Worst elsewhere: Balak 2 and 3, a 12-frame step, rear 10.2%, front 4.2% | accepted by David, December 26 |
 | Rider and meter drift 0.050 and 0.039 on an untimed default trot (11g finding 2) | not in either film | Opus |
 | Shepard's bubble covers his ear tips, Abraham 2, Blender 1329 to 1400 | goes when audio replaces bubbles | none needed |
 | The donkey's bubble covers her ear tips, Balak 5, from Blender 3573, 152 frames | the same | none needed |
-| Shepard's seven bubbles have white words on cream, hard to read | as it was in 11a | David |
+| Shepard's seven bubbles have white words on cream, hard to read | as it was in 11a; David: leave it, the bubbles go when audio is added |
 | Isaac turns on the first frame of three walks in Abraham 2 | documented in `abe-isaac/WALKS.md` | none needed |
-| 11g visual warnings: feet barely leave the ground in the slow walk; meter base inside her head; one short in-between foreleg (Abraham 6, Blender 728); eyes out of shot at entrances | see [11g](../review-11g/REPORT.md) | David |
+| 11g visual warnings: feet barely leave the ground in the slow walk; meter base inside her head; one short in-between foreleg (Abraham 6, Blender 728); eyes out of shot at entrances | see [11g](../review-11g/REPORT.md) | accepted by David, December 26 |
 | Shoulders and collars; Balaam rigid and not astride | #108, Milestone 12 | Milestone 12 |
 | Isaac's barbell carry | #112, Milestone 12 | Milestone 12 |
 
