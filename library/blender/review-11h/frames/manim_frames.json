@@ -1,0 +1,69 @@
+{
+ "render": "manim -ql -r 640,360 --fps 15 --seed 1 --disable_caching --format=png-sequence, PAM_SCRIPT set to the scene file",
+ "frames": {
+  "abe3_manim_0611.png": {
+   "pam_frame": 611,
+   "frame_in_11a": 611
+  },
+  "abe3_manim_0612.png": {
+   "pam_frame": 612,
+   "frame_in_11a": 612
+  },
+  "abe3_manim_0613.png": {
+   "pam_frame": 613,
+   "frame_in_11a": 613
+  },
+  "abe6_manim_0300.png": {
+   "pam_frame": 300,
+   "frame_in_11a": 300
+  },
+  "abe6_manim_0448.png": {
+   "pam_frame": 448,
+   "frame_in_11a": 448
+  },
+  "abe6_manim_0449.png": {
+   "pam_frame": 449,
+   "frame_in_11a": 449
+  },
+  "abe6_manim_0450.png": {
+   "pam_frame": 450,
+   "frame_in_11a": 450
+  },
+  "abe6_manim_0552.png": {
+   "pam_frame": 552,
+   "frame_in_11a": 552
+  },
+  "balak1_manim_0171.png": {
+   "pam_frame": 171,
+   "frame_in_11a": 171
+  },
+  "balak1_manim_0240.png": {
+   "pam_frame": 240,
+   "frame_in_11a": 240
+  },
+  "balak1_manim_0241.png": {
+   "pam_frame": 241,
+   "frame_in_11a": 241
+  },
+  "balak1_manim_0242.png": {
+   "pam_frame": 242,
+   "frame_in_11a": 242
+  },
+  "balak1_manim_0413.png": {
+   "pam_frame": 413,
+   "frame_in_11a": 400
+  },
+  "balak1_manim_0441.png": {
+   "pam_frame": 441,
+   "frame_in_11a": 428
+  },
+  "balak1_manim_0573.png": {
+   "pam_frame": 573,
+   "frame_in_11a": 560
+  },
+  "balak1_manim_0661.png": {
+   "pam_frame": 661,
+   "frame_in_11a": 648
+  }
+ }
+}

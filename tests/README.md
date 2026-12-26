@@ -13,8 +13,18 @@ what Manim drew on every frame), and Milestone 8 (Blender parity: each
 scene built in Blender, read on its keyed frames, against the replay).
 None of them writes a video, and none writes into the repository.
 
+All of them (Milestone 11h: 2,277 tests, three and a half hours on two
+cores) need Manim and `bpy` in one environment, activated, so that
+`python3` is that environment's:
+`library/blender/review-11h/requirements-both.txt`, installed with numpy held
+at 1.26.4 as `library/blender/review-11h/rebuild.sh` does. Eleven skip unless
+they are given what they need: `PAM_FILM_REPO` (a checkout of
+alg-graph-thry; 2), `PAM_FIGURES_DIR` (the Milestone 10f build; 7),
+`jsonschema` (1) and the `blender` program itself (1). Four are expected to
+fail: three findings of Milestone 11g and the Milestone 10d chair.
+
 ```bash
-python -m pytest             # all tests (about five minutes)
+python -m pytest             # all tests (about three and a half hours)
 python -m pytest -k prop_states   # Milestone 4: the ledger and the knife's
                                   # completion test (no rendering, 3 seconds)
 python -m pytest -k scroll        # Stage 4b: the scroll, its text, and its

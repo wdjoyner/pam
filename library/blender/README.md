@@ -404,3 +404,7 @@ frames 992–1025, including both handoffs and short endpoint holds. This crop p
 The separate `library.blender.shepard.review` command dresses a saved
 11b.2 scene or builds a neutral studio figure. Keep the original import
 for the mechanical control.
+
+## Milestone 11h
+
+[Both films rebuilt from a clean copy: commands, results and known limitations](review-11h/REPORT.md)
