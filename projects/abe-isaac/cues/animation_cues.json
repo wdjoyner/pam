@@ -907,20 +907,20 @@
     {
      "action": "parallel",
      "id": "s02_enters",
-     "frames": 27,
+     "frames": 33,
      "do": [
       {
        "action": "walk_to",
        "who": "abraham",
        "x": -1.2,
-       "frames": 24,
+       "frames": 30,
        "gait": "natural"
       },
       {
        "action": "trot_to",
        "who": "shepard",
        "x": 5.3,
-       "at": 2,
+       "at": 8,
        "frames": 25
       }
      ]
@@ -1155,7 +1155,7 @@
     {
      "action": "parallel",
      "id": "s02_isaac_leaves",
-     "frames": 42,
+     "frames": 56,
      "do": [
       {
        "action": "sequence",
@@ -1192,7 +1192,7 @@
        "who": "isaac",
        "x": -9.6,
        "at": 18,
-       "frames": 24,
+       "frames": 38,
        "gait": "natural"
       },
       {
@@ -1264,7 +1264,7 @@
        "action": "trot_to",
        "who": "shepard",
        "x": -9.6,
-       "at": 20,
+       "at": 34,
        "frames": 22
       }
      ]
@@ -7663,7 +7663,7 @@
     {
      "action": "parallel",
      "id": "s01_into_cave",
-     "frames": 36,
+     "frames": 53,
      "do": [
       {
        "action": "morph",
@@ -7676,21 +7676,21 @@
        "who": "abraham",
        "x": 8.2,
        "at": 6,
-       "frames": 28,
+       "frames": 45,
        "gait": "natural"
       },
       {
        "action": "morph",
        "who": "shepard",
        "pose": "dog_standing",
-       "at": 8,
+       "at": 25,
        "frames": 3
       },
       {
        "action": "trot_to",
        "who": "shepard",
        "x": 8.4,
-       "at": 11,
+       "at": 28,
        "frames": 24
       }
      ]
