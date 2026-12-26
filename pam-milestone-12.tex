@@ -1,0 +1,360 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{courier}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathptmx,ragged2e,booktabs,xcolor,array,needspace,longtable,graphicx}
+\definecolor{ink}{HTML}{174F60}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={PAM Milestone 12 -- Finished people for the two films}}
+\graphicspath{{library/blender/plan-12/}}
+\newcommand{\pagehead}[1]{%
+  {\small\color{ink}\textsc{Pose and Motion}\hfill Milestone 12 \quad / \quad Draft 1}\par
+  {\LARGE\bfseries #1}\par\smallskip\hrule\medskip}
+\newcommand{\topic}[1]{\par\medskip{\large\bfseries\color{ink}#1}\par}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcommand{\opt}[1]{\texttt{-{}-#1}}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\gate}[1]{\par\medskip\textbf{\color{ink}#1}\enspace}
+\newcommand{\pick}{\textbf{\color{ink}My pick:} }
+\begin{document}
+\raggedright
+\pagehead{Finished people for the two films}
+\textit{Roadmap addendum by Claude (Opus 5.6) for David Joyner, director.
+December 26, 2026. This is a plan. Nothing in it is built, and nothing will be
+until David accepts Milestone 11 and answers the decisions on
+pages~\pageref{decisions}--\pageref{lastdecision}.}
+
+Can Isaac turn from the camera to walk off, with a face and a shirt that hold
+together all the way round? Can Balaam sit on the donkey with a leg on each side?
+
+\topic{Scope and starting point}
+Start from PAM \file{eba5c01} (after \href{https://github.com/wdjoyner/pam/pull/126}{\#126}).
+Finish the people of \textit{Abraham and Isaac} and \textit{The Donkey and
+Balaam}: bodies, heads, faces and clothes
+(\href{https://github.com/wdjoyner/pam/issues/108}{\#108}), Balaam astride, and
+Isaac's barbell (\href{https://github.com/wdjoyner/pam/issues/112}{\#112}).
+Speech bubbles are out of scope.
+
+\textbf{Kept as approved:} both animals, the natural walk, Isaac's red
+sleeveless shirt and gold belt, his altar pose, the saddle socket, the depth
+lanes (donkey $-1.0$, Shepard $-0.85$) and the $8^\circ$ camera tilt.
+
+\topic{What I found}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item \textbf{Isaac faces the camera more than half the time, and the Adam and
+Eve skeleton cannot.} It has a left and a right profile only. Isaac faces front on 3{,}005 of his 5{,}631 frames, and
+the two guards on 10{,}685 of 13{,}804. This is the
+largest piece of work, and the first mesh question to settle.
+\item \textbf{The bare shoulders are two thick bars} that the Blender build
+draws from neck to shoulder in skin color, wider than the clothes. Your idea
+works: the sketch on page~\pageref{shoulders} only recolors them.
+\item \textbf{Balaam's legs can clear the donkey in Blender alone.} Today they
+are up to 0.29 inside her. His hips need to be 0.16 to each side and his knees
+0.42. That lengthens his thigh by 15\%, right at the Milestone 10 limit.
+\item \textbf{The barbell is too short to hold.} Its stones sit on Isaac's
+shoulders, with no log beyond them to grip.
+\item \textbf{The Angel rides too,} in Balaam 6, in a robe to the ankles.
+\item \textbf{Two new faults, Blender only.} Balaam seen from behind on the
+steps has a bare head; PAM gives it dark hair, but the trace does not record a
+head color. Hats float: Balak's crown is 0.12 above his head, because Blender
+draws his head smaller than PAM does.
+\end{itemize}
+
+\newpage
+\pagehead{Today's frames}
+\begin{center}\includegraphics[width=0.74\textwidth]{today.jpg}\end{center}
+
+{\small Close-ups rendered from fresh builds of today's films, bubbles hidden.
+The camera is mine; the scenes are unchanged.}
+
+\topic{What the people ask of the Milestone 10 skeleton}
+Counted on fresh recordings of all twelve scenes (identical to 11h's), in PAM
+frames, 15 a second.
+\textit{Front}: facing the camera. \textit{Leaning}: more than $30^\circ$ from
+upright (lying, crawling, hugging). \textit{Outside}: some bone is drawn
+shorter than 85\% or longer than 115\% of the profile skeleton's.
+\begin{center}\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Who & Scenes & On stage & Front & Leaning & Outside\\
+\midrule
+Isaac & 2--6 & 5{,}631 & 3{,}005 & 1{,}013 & 3{,}122\\
+Abraham & 1--6 & 5{,}976 & 299 & 889 & 1{,}079\\
+Nahor and Milcah & 6 & 3{,}138 & 3{,}138 & 0 & 3{,}138\\
+Balaam & 1--5 & 7{,}649 & 521 & 93 & 651\\
+Zophar and Kemuel & 1--5 & 15{,}208 & 7 & 0 & 118\\
+Balak & 2--5 & 6{,}938 & 68 & 0 & 92\\
+The two guards & 2--5 & 13{,}804 & 10{,}685 & 17 & 10{,}792\\
+The three peasants & 5 & 6{,}579 & 0 & 0 & 11\\
+The Angel & 1, 6 & 635 & 0 & 0 & 8\\
+Stand-ins: Angel, Balak, Balaam's back & 1, 2, 6 & 302 & 302 & 0 & 302\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small Script and full results: \file{library/blender/plan-12/}.}
+
+\newpage
+\pagehead{What can be reused from Adam and Eve}
+\begin{tabular}{@{}P{1.4in}P{4.85in}@{}}
+\toprule
+Reuse & The skeleton and its bone names, the importer, the arm and sleeve
+builder with its elbow correction, matte paint, noses and ears, mitten hands
+with a thumb, the depth lift for limbs that point at the camera, and the
+Milestone 10 probe.\\
+\midrule
+Reuse with changes & The leg builder: these people have bare legs under a
+robe, not trousers. Its shapes are also baked for one clip; for twelve scenes
+they should follow the bend of the joint, as Eve's sleeve does.\\
+\midrule
+Not reusable & \file{build_figures.py} and \file{staging.py} name Adam, Eve and
+their one scene throughout. Their faces are flat profile drawings. There is no
+front view, robe, tunic, cape or hat.\\
+\bottomrule
+\end{tabular}
+
+\topic{How the parts would be built}
+\textbf{One builder, a file per person.} A shared builder reads each person's
+proportions, colors, hair and clothes from a small JSON file. Balak, Balaam and
+the Angel each have a second, front-view cast entry that shares the file.
+
+\textbf{Front view.} Add a third version of the skeleton, fitted to PAM's
+\file{standing_front}. PAM changes view in three to six frames; a study compares
+switching versions with really turning the body.
+
+\textbf{Clothes.} From the chest up, cloth is skinned to the shoulders like
+Adam's shirt. Below the belt, a robe or tunic follows the outline PAM already
+records, given real thickness. So girth, split seams and swinging hems still
+come from PAM.
+
+\textbf{Isaac's width.} He is scaled 15\% wider than tall, and the importer
+keeps height only. His own rest shape carries the width.
+
+\textbf{A new build option,} off by default like \opt{quadruped-skins}, for
+example \opt{people auto}. Without it every build is as today, and so are
+\opt{parity} builds and the Pebble Trouble figures.
+
+\topic{Not checked}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item I built Abraham 3 and 6 and Balaam 1 and 2 in Blender. The other eight
+scenes were measured from their recordings only.
+\item The leg clearance was measured in Balaam 1 only, along the middle of each
+leg, every 40th frame.
+\item Not tried: the Angel's ride, the front skeleton, a real turn, any finished
+mesh, and holding the barbell with PAM's constraints during a walk.
+\item No tests were run. Fable's check of Milestone 11h was not looked at.
+\end{itemize}
+
+\newpage
+\pagehead{Which changes reach Manim}
+\begin{tabular}{@{}P{2.3in}P{0.95in}P{0.72in}P{2.0in}@{}}
+\toprule
+Change & Manim & Blender & Traces\\
+\midrule
+Bodies, heads, faces, hair, hats & no & yes & unchanged\\
+Cloth over the shoulders & your choice (decision~3) & yes & unchanged for Blender; Manim's effect not worked out\\
+Barbell carry & \textbf{yes} & yes & Abraham 3 re-recorded, and the start of 4\\
+Barbell with a longer log & \textbf{yes} & yes & Abraham 2 to 6 re-recorded\\
+Balaam and the Angel astride & no & yes & unchanged\\
+Turning between views & no & yes & unchanged\\
+\bottomrule
+\end{tabular}
+
+I expect no change to the trace format, \file{rig.json} or the animals'
+skeleton. If the barbell cannot be marked as lying \emph{behind} the body with
+the attachment keys PAM has, I will stop and ask.
+
+\topic{Stages and order}
+Motion first, because meshes are fitted to it. Then the riskiest mesh question.
+Each stage is a pull request, left unmerged.
+
+\begin{tabular}{@{}lP{3.0in}P{2.6in}@{}}
+\toprule
+Stage & Work & To proceed\\
+\midrule
+12a & Reference frames, tests that fail today & You approve the reference scenes\\
+12b & Barbell carry in PAM & \textbf{Review A}: Manim and Blender clips\\
+12c & Front view and turning, on a plain Isaac & Measurements; my report of which method won\\
+12d & Heads: Abraham, Isaac, then the rest & \textbf{Review B}: stills, then a spoken line\\
+12e & Isaac and Abraham complete & \textbf{Review C}: walk, turn, altar, crawl, sit\\
+12f & The \textit{Balaam} cast, hats, cape, napkin & \textbf{Review D}: Scene 1 and the terrace\\
+12g & Balaam and the Angel astride & \textbf{Review E}: ride, mount, dismount\\
+12h & Independent check & Claude Fable's report\\
+12i & Both films rebuilt from a clean copy & You accept the films\\
+\bottomrule
+\end{tabular}
+
+I build; Fable referees each stage and does 12h alone; you decide the looks and
+merge. 12b does not depend on the meshes, so it can be shown first on today's
+figures.
+
+\textbf{Proposed reference scenes:} the three of Milestone 11 (Abraham 3 and 6,
+Balaam 1), plus Balaam 2 for the terrace, the steps and the hats. The other
+eight scenes are built and probed too, with stills.
+
+\newpage
+\pagehead{Limits to check}
+Scene units, on every Blender frame of the reference scenes unless stated. Most
+are the Milestone 10 and 11 limits.
+\begin{center}
+\begin{tabular}{@{}P{1.45in}P{4.8in}@{}}
+\toprule
+Check & Pass condition\\
+\midrule
+Joints & Within 0.002 of the trace in the picture, on recorded frames. Stated
+exceptions: a hand held on a prop, and depth given to a lifted or straddling
+leg.\\
+Bone length & 85\% to 115\% of rest, against the version shown. Frames outside
+are listed by person and pose.\\
+Shoulders & No skin seen between neckline and sleeve, from the film camera and
+at $35^\circ$ to either side. A sleeveless arm starts at the armhole.\\
+Clothes & No skin through cloth; no crossing layers.\\
+Turning & No collapsed limb or empty frame; one version shown at a time; feet
+do not slip more than they do today.\\
+Heads & Exactly one face shown, on every frame. No gap between a hat and a
+head. Hair on the back of the head.\\
+Feet & 0.005 off or into the floor while planted.\\
+Barbell & Each hand within 0.005 of its grip, except the hand that catches
+Abraham. Log and stones do not enter his head, neck or back.\\
+Riding & Seat within 0.005 of the saddle. No crossing of legs, robe or tunic
+with the donkey from seat to dismount. During the vault, crossings are listed
+by frame.\\
+Seeking & A frame reached out of order matches to 0.0001.\\
+Nothing else moves & Animal meshes, golden traces and builds without the new
+option identical. Manim identical in every scene without an approved change.\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Test the tests.} Bare a shoulder, hide a face, lift a hat, slip a hand
+off the log, push a knee into the donkey, show two versions at once. Each fault
+must set off its own check.
+
+Record build time and file size per scene. For scale, Milestone 11 rebuilt both
+films in about three hours on two cores, without the tests.
+
+\newpage
+\pagehead{Risks}
+\begin{tabular}{@{}P{2.2in}P{4.0in}@{}}
+\toprule
+Risk & What I would do\\
+\midrule
+\textbf{Turning.} PAM slides joints straight from one view to the other, so
+limbs shrink to nearly nothing for a frame or two. & Settle it in 12c on a plain
+body before any finished mesh. Fallback: a quick switch, as today.\\
+\midrule
+\textbf{Robes on bent bodies.} Abraham crawls, sits on the ground and tumbles in
+a long robe. & Test those poses first in 12e, not the standing one. Fallback:
+hand-tuned shapes for the worst poses.\\
+\midrule
+\textbf{Little room astride.} The thigh is at the 15\% limit, and the leg must
+be under 0.03 thick on the inner side. & Hips at their true front-view width; a
+flatter inner thigh. If it still touches, ask you about a PAM riding pose, which
+would change Manim.\\
+\midrule
+\textbf{The tilted camera} draws a knee 0.42 nearer about 0.06 lower. &
+Accept it; report it. The seat and saddle do not move.\\
+\midrule
+\textbf{Getting on and off.} Balaam changes lane in four frames and passes
+through Zophar once. & List the frames in 12g. Fixing the path is a staging
+change, so I would ask.\\
+\midrule
+\textbf{Size.} Up to ten people a scene, three versions each. & Measure in 12c.
+Build only the versions a scene shows.\\
+\midrule
+\textbf{Props sized for round heads and flat bodies}: sash, stylus, tablet,
+napkin, satchel, rope, phone. & Re-seat each on the finished body and check it
+in the reference scenes.\\
+\bottomrule
+\end{tabular}
+
+\newpage
+\pagehead{Looks to decide \quad 1--2}\label{decisions}
+The pictures from here on are quick sketches over today's scenes, to choose
+between. They are not designs, and their code is not in the repository.
+
+\topic{1 \quad Heads and faces}
+\includegraphics[width=\textwidth]{heads.jpg}
+
+A is closest to Adam and Eve, but a flat drawing needs separate art for profile,
+front and turning. B is one head that can be seen from anywhere, and it matches
+the donkey's eyes.
+
+\pick B, with Adam and Eve's nose, ears, brows and matte skin, at the head size
+Blender has today.
+
+\topic{2 \quad Hair and beards}
+You once asked for dark hair on Abraham and Isaac; the sketch tries Abraham in
+white. PAM already gives Balaam dark brown hair in the shot from behind.
+
+\pick Abraham gray with a full beard; Isaac short and dark, clean-shaven; Balaam
+dark brown with a short beard; Balak black with a pointed beard; Zophar bald with
+a beard and Kemuel with curly hair, so they can be told apart; the Angel fair;
+guards clean-shaven; peasants and relatives plain.
+
+\newpage
+\pagehead{Looks to decide \quad 3--4}
+\topic{3 \quad Shoulders and collars}\label{shoulders}
+\begin{center}\includegraphics[width=0.78\textwidth]{shoulders.jpg}\end{center}
+
+Your idea, in each character's own color. Three details to settle:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Neck.} Adam and Eve have none showing. \pick a short neck, with
+Abraham keeping his cream collar.
+\item \textbf{Isaac.} He is sleeveless. \pick cloth to the edge of the
+shoulder, the arm bare from there.
+\item \textbf{Manim.} There the cloth fits; only the round shoulder joint shows,
+above a short sleeve. \pick leave Manim alone.
+\end{itemize}
+
+\topic{4 \quad The barbell}
+\includegraphics[width=\textwidth]{barbell.jpg}
+
+\textbf{A} keeps the barbell and the altar as they are. The log lies across his
+upper back, but his hands hold the stones, not the log, and the stones are
+behind his shoulders, not beyond them.
+
+\textbf{B} is what \#112 asks for. The barbell must be about 1.65 times as long.
+At his present marks it would be cut off by the edge of the picture on 424
+frames of Scene 3 (48 today) and would reach Abraham as he dangles from Isaac's
+other hand. So it needs new marks or wider shots. The altar gets longer too,
+unless the log changes length between Scenes 3 and 4.
+
+\pick A. Choose B if hands on the log matter more than the staging.
+
+\textbf{In profile} the log would really point at the camera. \pick keep it drawn
+across him, as today, so it still reads as a barbell.
+
+\newpage
+\pagehead{Looks to decide \quad 5--8}
+\topic{5 \quad Balaam astride}
+\includegraphics[width=\textwidth]{astride.jpg}
+
+The sketch spreads his knees 0.33; clearing her takes 0.42. His near leg comes in front of the saddle, bare from the hem down. The tunic
+rides up and parts over the saddle. In Manim the donkey's body covers his legs.
+
+\pick as sketched, in Blender only. The Angel the same, his robe draped to the
+shin on each side.
+
+\topic{6 \quad Turning}
+Today a person changes from front to side in three to six frames, with no real
+turn. \pick a true turn in the same frames, if 12c shows it works; otherwise as
+today. No timing changes either way.
+
+\topic{7 \quad Hands and feet}
+\pick Adam and Eve's simple hands with a thumb, and bare feet in the sandals
+they already wear, in place of the brown shoe shapes.
+
+\topic{8 \quad Zophar and Kemuel's bellies}
+They grow in Scenes 3 to 5 (girth 1.1 to 1.9). \pick round bellies that follow
+the same numbers.
+
+\topic{Two permissions}\label{lastdecision}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{The human skeleton:} add a front-view version beside the two
+profiles. Adam's and Eve's do not change.
+\item \textbf{New names:} one build option, and one or two carrying poses for the
+barbell. No existing syntax changes.
+\end{itemize}
+
+\end{document}
