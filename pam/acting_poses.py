@@ -365,7 +365,8 @@ ACTING_POSES = {
                                "rankle": ("rhip", 1.22, -1.28),
                                "lwrist": ("lshoulder", 1.05, -0.52),
                                "rwrist": ("rshoulder", 1.05, -0.62)}},
-    # lying back, propped on his elbows, the (tied) hands on his chest
+    # lying back, propped on his elbows, the (tied) hands on his chest,
+    # the neck upright
     "recline_elbows": {"base": "standing_side",
                        "move": {"lower": (0.0, -1.0)}, "bend": -60,
                        "bends": {"lankle": 1, "rankle": 1,
@@ -374,7 +375,7 @@ ACTING_POSES = {
                                "rankle": ("rhip", 1.40, -1.28),
                                "lwrist": ("lshoulder", 0.80, -0.32),
                                "rwrist": ("rshoulder", 0.80, -0.40),
-                               "head":   ("neck", 0.52, 0.45)}},
+                               "head":   ("neck", 0.0, 0.70)}},
     # ... and pointing with both (tied) hands
     "recline_point": {"base": "standing_side",
                       "move": {"lower": (0.0, -1.0)}, "bend": -60,
@@ -384,7 +385,7 @@ ACTING_POSES = {
                               "rankle": ("rhip", 1.40, -1.28),
                               "lwrist": ("lshoulder", 1.55, 0.35),
                               "rwrist": ("rshoulder", 1.55, 0.27),
-                              "head":   ("neck", 0.52, 0.45)}},
+                              "head":   ("neck", 0.0, 0.70)}},
 
     # ── Stage 6c: Scene 5, live (side) ───────────────────────────────
     # one hand raised high (holding the knife handle aloft), the other
@@ -445,7 +446,7 @@ ACTING_POSES = {
     "look_down": {"base": "standing_side", "set": {
         "head": ("head", 0.24, -0.30),
         "neck": ("neck", 0.06, -0.08)}},
-    # lying back on the elbows, the head dropped forward: staring down at
+    # lying back on the elbows, the head tipped forward: staring down at
     # something beside him (the blade in the log)
     "recline_stare": {"base": "standing_side",
                       "move": {"lower": (0.0, -1.0)}, "bend": -60,
@@ -455,7 +456,7 @@ ACTING_POSES = {
                               "rankle": ("rhip", 1.40, -1.28),
                               "lwrist": ("lshoulder", 0.80, -0.32),
                               "rwrist": ("rshoulder", 0.80, -0.40),
-                              "head":   ("neck", 0.66, 0.02)}},
+                              "head":   ("neck", 0.28, 0.64)}},
 
     # ── Stage 6c: Scene 6, the revision (side) ───────────────────────
     # bent over a knot held at the height of his face, teeth on it

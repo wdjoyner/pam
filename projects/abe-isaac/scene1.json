@@ -75,7 +75,8 @@
     "action": "walk_to",
     "who": "abraham",
     "x": -1.2,
-    "frames": 36
+    "frames": 36,
+    "gait": "natural"
    },
    {
     "action": "trot_to",
@@ -629,7 +630,7 @@
  {
   "action": "parallel",
   "id": "s01_into_cave",
-  "frames": 36,
+  "frames": 53,
   "do": [
    {
     "action": "morph",
@@ -642,20 +643,21 @@
     "who": "abraham",
     "x": 8.2,
     "at": 6,
-    "frames": 28
+    "frames": 45,
+    "gait": "natural"
    },
    {
     "action": "morph",
     "who": "shepard",
     "pose": "dog_standing",
-    "at": 8,
+    "at": 25,
     "frames": 3
    },
    {
     "action": "trot_to",
     "who": "shepard",
     "x": 8.4,
-    "at": 11,
+    "at": 28,
     "frames": 24
    }
   ]

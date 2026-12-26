@@ -153,7 +153,7 @@ throughout, and Isaac's on his left in Scene 5 and his right in Scene 6.
 | `s05_knot_tightens` | `reach_and_tighten` without its reach: the knot cinches, the wrists jerked together; he tugs twice and each time they come back closer; he lies back |
 | `s05_wasnt_ready`, `s05_go` | palms up to his son; a nod toward the phone on "Go." |
 | `s05_faces_phone`, `s05_speech` | he turns to the phone and raises the handle, the other hand out to count on (`raise_count`); a finger counted off (`count_off_l`) on go to Mount Moriah, build an altar, tie down my son; the handle thrust up on Raise my knife (`raise_high`); the last bubble is cut off |
-| `s05_blade` | the satchel slips to the ground; the blade slides out and sticks in the log beside Isaac (CLATTER!); Isaac's head drops to stare at it (`recline_stare`). Abraham does not move |
+| `s05_blade` | the satchel slips to the ground; the blade slides out and sticks in the log beside Isaac (CLATTER!); Isaac's head tips forward to stare at it (`recline_stare`). Abraham does not move |
 | `s05_no_comeback`, `s05_count_doubles`, `s05_and_then` | the silence: nothing moves, the handle still raised over his son, through the medium shot on Isaac, the insert (the count doubles, IS THAT A REAL KNIFE) and a beat in the medium shot on Abraham; then "And then..." |
 | `s05_out_of_fingers` | the hand stared at (as in Scene 2), the handle coming down; he looks down at the blade, up at Isaac, and round at the phone, a long hold on each |
 | `s05_and_then_quietly` | in a two-shot, Isaac lifts his head to his father and says it quietly |
@@ -302,7 +302,7 @@ cast's `outfit` keys in `pam_sidecar.json`:
 | Character | Wears |
 |---|---|
 | Abraham | a robe with long sleeves (a region hull, Phase C3a: blue, as his torso was), a robe's collar (Isaac catches him by it in Scene 3), a belt (the scroll is tucked into it), sandals (one slips in Scene 3), and the strap of his satchel, from his right shoulder across his body |
-| Isaac | sandals and a championship belt |
+| Isaac | a red sleeveless shirt, sandals and a championship belt |
 
 The garments are props of the continuity ledger. When the satchel slips
 off Abraham's shoulder in Scene 5 (`s05_blade`), its strap goes with it

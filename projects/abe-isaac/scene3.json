@@ -99,7 +99,8 @@
     "who": "isaac",
     "x": 3.4,
     "frames": 36,
-    "beat": "isaac_strides"
+    "beat": "isaac_strides",
+    "gait": "natural"
    },
    {
     "phase": "action",
@@ -116,10 +117,17 @@
     "id": "abraham_staggers",
     "do": [
      {
+      "action": "morph",
+      "who": "abraham",
+      "pose": "standing_side_left",
+      "frames": 3
+     },
+     {
       "action": "walk_to",
       "who": "abraham",
       "x": 8.9,
-      "frames": 14
+      "frames": 11,
+      "gait": "natural"
      },
      {
       "action": "morph",
@@ -133,10 +141,17 @@
       "beat": "stagger"
      },
      {
+      "action": "morph",
+      "who": "abraham",
+      "pose": "standing_side_left",
+      "frames": 3
+     },
+     {
       "action": "walk_to",
       "who": "abraham",
       "x": 7.6,
-      "frames": 13
+      "frames": 10,
+      "gait": "natural"
      },
      {
       "action": "morph",
@@ -145,10 +160,17 @@
       "frames": 4
      },
      {
+      "action": "morph",
+      "who": "abraham",
+      "pose": "standing_side_left",
+      "frames": 3
+     },
+     {
       "action": "walk_to",
       "who": "abraham",
       "x": 6.6,
-      "frames": 12
+      "frames": 9,
+      "gait": "natural"
      }
     ]
    },
@@ -256,7 +278,8 @@
       "action": "walk_to",
       "who": "isaac",
       "x": 2.3,
-      "frames": 16
+      "frames": 16,
+      "gait": "natural"
      },
      {
       "action": "turn",
@@ -282,7 +305,8 @@
       "action": "walk_to",
       "who": "isaac",
       "x": 1.0,
-      "frames": 18
+      "frames": 18,
+      "gait": "natural"
      },
      {
       "action": "turn",
@@ -301,7 +325,8 @@
       "action": "walk_to",
       "who": "abraham",
       "x": 5.8,
-      "frames": 16
+      "frames": 16,
+      "gait": "natural"
      },
      {
       "action": "morph",
@@ -314,10 +339,17 @@
       "frames": 10
      },
      {
+      "action": "morph",
+      "who": "abraham",
+      "pose": "standing_side_left",
+      "frames": 3
+     },
+     {
       "action": "walk_to",
       "who": "abraham",
       "x": 4.8,
-      "frames": 16
+      "frames": 13,
+      "gait": "natural"
      },
      {
       "action": "morph",
@@ -330,10 +362,17 @@
       "frames": 8
      },
      {
+      "action": "morph",
+      "who": "abraham",
+      "pose": "standing_side_left",
+      "frames": 3
+     },
+     {
       "action": "walk_to",
       "who": "abraham",
       "x": 4.4,
-      "frames": 10
+      "frames": 7,
+      "gait": "natural"
      },
      {
       "action": "morph",
@@ -346,10 +385,17 @@
       "frames": 26
      },
      {
+      "action": "morph",
+      "who": "abraham",
+      "pose": "standing_side_left",
+      "frames": 3
+     },
+     {
       "action": "walk_to",
       "who": "abraham",
       "x": 3.4,
-      "frames": 16
+      "frames": 13,
+      "gait": "natural"
      }
     ]
    }
@@ -652,7 +698,8 @@
     "at": 3,
     "who": "isaac",
     "x": 0.05,
-    "frames": 11
+    "frames": 11,
+    "gait": "natural"
    },
    {
     "phase": "anticipation",
@@ -702,7 +749,8 @@
     "action": "walk_to",
     "who": "isaac",
     "x": -5.6,
-    "frames": 20
+    "frames": 20,
+    "gait": "natural"
    },
    {
     "phase": "recovery",
@@ -717,7 +765,8 @@
     "action": "walk_to",
     "who": "abraham",
     "x": 2.3,
-    "frames": 18
+    "frames": 18,
+    "gait": "natural"
    },
    {
     "phase": "action",
@@ -728,10 +777,19 @@
    },
    {
     "phase": "reaction",
+    "action": "morph",
+    "who": "abraham",
+    "pose": "standing_side_left",
+    "frames": 3
+   },
+   {
+    "phase": "reaction",
+    "at": 3,
     "action": "walk_to",
     "who": "abraham",
     "x": -0.5,
-    "until": "recovery"
+    "until": "recovery",
+    "gait": "natural"
    },
    {
     "phase": "recovery",
@@ -1192,7 +1250,8 @@
     "action": "walk_to",
     "who": "isaac",
     "x": -9.8,
-    "frames": 26
+    "frames": 26,
+    "gait": "natural"
    },
    {
     "phase": "recovery",
@@ -1207,10 +1266,17 @@
       "frames": 4
      },
      {
+      "action": "morph",
+      "who": "abraham",
+      "pose": "standing_side_left",
+      "frames": 3
+     },
+     {
       "action": "walk_to",
       "who": "abraham",
       "x": -9.2,
-      "frames": 28
+      "frames": 25,
+      "gait": "natural"
      }
     ]
    },

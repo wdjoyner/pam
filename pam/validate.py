@@ -1165,7 +1165,7 @@ class _Validator:
                             if k not in wardrobe.SHAPE_KEYS:
                                 self.add(ERROR, "bad-shape",
                                          f"'shape' has no key {k!r} (it has "
-                                         "'shoulders' and 'hips')", index,
+                                         "'shoulders', 'hips' and 'side')", index,
                                          "cast", f"{p}shape.{k}")
                             elif (isinstance(v, bool)
                                   or not isinstance(v, (int, float))

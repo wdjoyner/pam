@@ -795,7 +795,7 @@ Use `_comment` entries instead of trying to add JSON comments:
 | `uniforms` | Named uniform variants for `change_uniform` |
 | `tic_profile` | Optional triggered micro-motion profile |
 | `girth` | How round the figure is (1 as built); its garments refit |
-| `shape` | How wide its garments are at the shoulders and at the hips: `{"shoulders": 0.82, "hips": 1.25}`, each from 0.6 to 1.6 (see Figure proportions, under Faces and appearance) |
+| `shape` | How wide its garments are at the shoulders and at the hips: `{"shoulders": 0.82, "hips": 1.25}`, each from 0.6 to 1.6; `"side"` is how thick they are seen from the side (see Figure proportions, under Faces and appearance) |
 | `hidden` | Register without initially showing |
 
 ### Scaling convention

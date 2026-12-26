@@ -262,7 +262,9 @@ def test_the_new_poses_show_what_they_say():
     assert back["rankle"][0] < back["rhip"][0] - 0.4, "a foot reaching back"
     stare, _ = _build("recline_stare")
     lie, _ = _build("recline_elbows")
-    assert stare["head"][1] < lie["head"][1] - 0.2, "the head dropped"
+    assert lie["head"][0] == pytest.approx(lie["neck"][0]), "neck upright"
+    assert stare["head"][0] > lie["head"][0] + 0.2, "the head tipped forward"
+    assert stare["head"][1] > stare["neck"][1] + 0.5, "and not hanging"
     bite, bp = _build("bite_knot", "narrow")
     assert bite["head"][0] > bp["standing_side"]["head"][0] + 0.8
     assert bite["head"][1] < bp["standing_side"]["head"][1] - 0.3
