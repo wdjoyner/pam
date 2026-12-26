@@ -75,7 +75,8 @@
     "action": "walk_to",
     "who": "abraham",
     "x": -1.2,
-    "frames": 36
+    "frames": 36,
+    "gait": "natural"
    },
    {
     "action": "trot_to",
@@ -642,7 +643,8 @@
     "who": "abraham",
     "x": 8.2,
     "at": 6,
-    "frames": 28
+    "frames": 28,
+    "gait": "natural"
    },
    {
     "action": "morph",

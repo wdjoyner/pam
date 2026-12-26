@@ -208,7 +208,8 @@
     "action": "walk_to",
     "who": "isaac",
     "x": 1.0,
-    "frames": 15
+    "frames": 15,
+    "gait": "natural"
    },
    {
     "action": "morph",
@@ -266,7 +267,8 @@
     "action": "walk_to",
     "who": "abraham",
     "x": -1.2,
-    "frames": 24
+    "frames": 24,
+    "gait": "natural"
    },
    {
     "action": "trot_to",
@@ -1509,7 +1511,8 @@
     "action": "walk_to",
     "who": "abraham",
     "x": -1.1,
-    "until": "recovery"
+    "until": "recovery",
+    "gait": "natural"
    }
   ]
  },
@@ -1845,7 +1848,8 @@
       "action": "walk_to",
       "who": "isaac",
       "x": 3.0,
-      "frames": 12
+      "frames": 12,
+      "gait": "natural"
      },
      {
       "action": "morph",
@@ -1871,7 +1875,8 @@
     "who": "isaac",
     "x": -9.6,
     "at": 18,
-    "frames": 24
+    "frames": 24,
+    "gait": "natural"
    },
    {
     "action": "sequence",
@@ -1959,7 +1964,8 @@
     "action": "walk_to",
     "who": "abraham",
     "x": -2.6,
-    "frames": 12
+    "frames": 12,
+    "gait": "natural"
    },
    {
     "action": "morph",
