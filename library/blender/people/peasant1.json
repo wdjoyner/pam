@@ -1,0 +1,12 @@
+{
+  "person": "peasant1",
+  "head": {
+    "width": 0.76,
+    "hair": {
+      "color": "#6A4A2C",
+      "front": 40,
+      "thick": 0.08,
+      "part": -0.3
+    }
+  }
+}

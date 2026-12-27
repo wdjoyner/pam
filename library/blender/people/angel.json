@@ -1,0 +1,21 @@
+{
+  "person": "angel",
+  "head": {
+    "skin": "#E9D7A8",
+    "width": 0.78,
+    "iris": "#3F6FA0",
+    "lip": "#B9775E",
+    "nose": 0.9,
+    "hair": {
+      "color": "#E3C26B",
+      "front": 42,
+      "nape": 136,
+      "thick": 0.1,
+      "locks": 0.022
+    },
+    "brow": {
+      "color": "#C9A552",
+      "thick": 0.028
+    }
+  }
+}

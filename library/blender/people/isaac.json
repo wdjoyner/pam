@@ -1,0 +1,23 @@
+{
+  "person": "isaac",
+  "head": {
+    "width": 0.82,
+    "jaw": 0.1,
+    "hair": {
+      "color": "#2E2018",
+      "front": 45,
+      "thick": 0.075,
+      "locks": 0.016,
+      "part": 0.2,
+      "nape": 112,
+      "quiff": 0.085,
+      "fade": 0.45,
+      "side": 92
+    },
+    "brow": {
+      "thick": 0.04
+    },
+    "chin": 0.1,
+    "size": 0.58
+  }
+}

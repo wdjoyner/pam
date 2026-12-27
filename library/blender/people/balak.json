@@ -1,0 +1,24 @@
+{
+  "person": "balak",
+  "head": {
+    "width": 0.74,
+    "nose": 1.05,
+    "iris": "#2E1A10",
+    "hair": {
+      "color": "#14100E",
+      "front": 44,
+      "thick": 0.07
+    },
+    "beard": {
+      "color": "#14100E",
+      "thick": 0.06,
+      "long": 0.42,
+      "point": 1.8,
+      "cheek": 104
+    },
+    "brow": {
+      "tilt": -0.05,
+      "thick": 0.038
+    }
+  }
+}

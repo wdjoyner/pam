@@ -1,0 +1,15 @@
+{
+  "person": "zophar",
+  "head": {
+    "width": 0.86,
+    "jaw": 0.06,
+    "nose": 1.1,
+    "hair": null,
+    "beard": {
+      "color": "#5A4430",
+      "thick": 0.095,
+      "long": 0.14
+    },
+    "chin": 0.06
+  }
+}

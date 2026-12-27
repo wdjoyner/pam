@@ -1,0 +1,21 @@
+{
+  "person": "milcah",
+  "head": {
+    "width": 0.76,
+    "jaw": 0.2,
+    "nose": 0.85,
+    "lip": "#A8483E",
+    "hair": {
+      "color": "#4A2C1C",
+      "front": 42,
+      "temple": 62,
+      "side": 112,
+      "nape": 150,
+      "thick": 0.12,
+      "locks": 0.02
+    },
+    "brow": {
+      "thick": 0.026
+    }
+  }
+}

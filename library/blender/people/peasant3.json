@@ -1,0 +1,13 @@
+{
+  "person": "peasant3",
+  "head": {
+    "width": 0.78,
+    "nose": 0.95,
+    "hair": {
+      "color": "#8A8074",
+      "front": 60,
+      "temple": 74,
+      "thick": 0.06
+    }
+  }
+}

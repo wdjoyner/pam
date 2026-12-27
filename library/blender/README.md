@@ -418,3 +418,11 @@ turned from the traced shoulders, `turning.solid` gives the joints their depth,
 and `turning.frames_of`, `hands_of` and `feet_of` the axes of the bones. Adam and
 Eve do not use it, and no build option does yet. The study, its numbers and how
 to rebuild it: [review-12c/REPORT.md](review-12c/REPORT.md).
+
+## Heads (Milestone 12d)
+
+`human/heads.py` builds the head of a person from `people/<name>.json`: only the
+keys that differ from its `DEFAULT`, `HAIR`, `BEARD` and `BROW` tables need to be
+there, and an unknown key is an error. `human/faces.py` hangs it on the turning
+body and keys its mouth, eyes and blinks. See
+[review-12d/REPORT.md](review-12d/REPORT.md).
