@@ -309,6 +309,7 @@ def seat_props(bpy, T, people, spaces, opt, frames, loads, helpers, t2b):
     {prop: frames moved}."""
     fcurve, write_fcurve, _ = helpers
     who = {p.name: p for p in people}
+    shifts = {n: ride_shift(T, n, opt, frames) for n in who}
     line = ("LINEAR", "AUTO")
     done = {}
     for rec in T.get("prop_objects") or ():
@@ -347,6 +348,8 @@ def seat_props(bpy, T, people, spaces, opt, frames, loads, helpers, t2b):
                 lap = P[k + "knee"][i, 1] - P[k + "hip"][i, 1]
                 if lap < -0.3 * s:
                     want[i] = min(want[i], P[k + "knee"][i, 1] - .36 * s)
+        # what a rider holds is moved with today's figure besides
+        want = want - _hung(rec, shifts, frames, opt.fps)
         ok = ~np.isnan(want)
         if not ok.any():
             continue
@@ -387,6 +390,34 @@ def full_size(bpy, T):
             if o.type == "MESH":
                 o.scale = [v * k for v in o.scale]
         out.append(rec["name"])
+    return out
+
+
+def ride_shift(T, name, opt, frames):
+    """How far --quadrupeds moves today's figure of *name* toward us while
+    he rides, and with it what hangs on its joints."""
+    from ..quadruped import importer as animals
+    if not opt.quadrupeds:
+        return np.zeros(len(frames))
+    names = animals.asset_names(T, opt.quadrupeds)
+    rides = animals.riders(T, names)
+    if not any(q["who"] == name for q in rides):
+        return np.zeros(len(frames))
+    fps_t = float(T.get("fps", 15))
+    keys = animals.lane_keys(rides, animals.parse_lanes(
+        opt.quadruped_lanes, names), name,
+        int(math.floor(float(T["duration"]) * fps_t + 0.5)))
+    return np.interp((frames - 1) * fps_t / opt.fps, [k[0] for k in keys],
+                     [k[1] for k in keys])
+
+
+def _hung(rec, shifts, frames, fps):
+    """The shift (ride_shift) that a prop's holds give it on every frame."""
+    t, out = (frames - 1) / fps, np.zeros(len(frames))
+    for h in rec.get("holds") or ():
+        if h["char"] in shifts:
+            on = (t >= h["t0"] - 1e-6) & (t < h["t1"] - 1e-6)
+            out[on] = shifts[h["char"]][on]
     return out
 
 
@@ -685,10 +716,79 @@ def add_people(bpy, sc, T, rates, opt, names, sample, helpers, floors, t2b):
         p.stretch = stretch
     stats["_props"] = seat_props(bpy, T, people, spaces, opt, frames, loads,
                                  helpers, t2b)
+    for p in people:
+        for rec in recs:
+            if (rec.get("model") or {}).get("kind") == "knife_blade":
+                _tuck(bpy, T, p, rec, spaces[p.name], opt, frames, material,
+                      helpers, t2b)
     grown = full_size(bpy, T)
     if grown:
         stats["_props"]["made as big as drawn"] = grown
     return stats
+
+
+def tucked(p, rec, z, box, angle):
+    """Where the blade *rec* goes through the sash of *p*: ([from, to] in
+    seconds, x on every frame) or None.  z: the sash's height; box: the
+    blade's middle (x, z) on every frame; angle: its angle then."""
+    rows = rec.get("attachments") or ()
+    at = [i for i, (_, a) in enumerate(rows)
+          if a.get("to") == p.name + "_sash" and a.get("mode") == "in"]
+    if not at:
+        return None
+    t0 = rows[at[0]][0]
+    after = [t for t, a in rows[at[0]:] if a.get("to") != p.name + "_sash"]
+    a = np.radians(angle)
+    x = box[:, 0] + (z - box[:, 1]) * np.cos(a) / np.sin(a)
+    return [t0, after[0] if after else 1e9], x
+
+
+def _tuck(bpy, T, p, rec, space, opt, frames, material, helpers, t2b):
+    """A turn of the sash over a blade that is tucked in it."""
+    fcurve, write_fcurve, key_visibility = helpers
+    ts = (frames - 1) / opt.fps
+    z = space["pelvis"][:, 2] + p.cloth["belt_high"] * p.S
+    box = np.array([t2b.prop_box_at(rec, _RATES, t)[:2] for t in ts])
+    for h in rec.get("holds") or ():        # held, it goes with his joints
+        if h["char"] == p.name:
+            on = (ts >= h["t0"] - 1e-6) & (ts < h["t1"] + 1e-6)
+            box[on] = np.mean([p.track(j)[on] for j in h["joints"]], axis=0) \
+                + h["offset"]
+    end = next((r["to"] for r in reversed(rec.get("angles") or ())), 0.0)
+    got = tucked(p, rec, z, box, end)
+    root = bpy.data.objects.get(f"prop.{rec['name']}.{rec['id']}")
+    if got is None or root is None:
+        return None
+    span, x = got
+    s = float(np.median(p.S))
+    half = max(rec["geometry"]["box"][2:4]) * .127 + .035
+    m, rows = bodies.Shape(), []
+    for u in np.linspace(-1, 1, 19):
+        y = -.035 + .26 * abs(u) ** 3
+        rows.append(bodies._ring([half * u, y, 0], [0, .010, 0],
+                                 [0, 0, .105 * s], 3, 16))
+    m.tube(rows, lambda q, i: {}, "belt")
+    me = bpy.data.meshes.new(f"{p.name}.person.tuck")
+    me.from_pydata([tuple(map(float, q)) for q in m.points], [], m.faces)
+    me.materials.append(material(me.name, p.cloth["belt"], .7))
+    me.polygons.foreach_set("use_smooth", [True] * len(m.faces))
+    ob = bpy.data.objects.new(me.name, me)
+    bpy.data.collections[f"{p.name}_person"].objects.link(ob)
+    line = [("LINEAR", "AUTO")] * len(frames)
+    y = _depth(root, frames, t2b) + _hung(
+        rec, {p.name: ride_shift(T, p.name, opt, frames)}, frames, opt.fps)
+    for i, v in enumerate((x, y, z)):
+        write_fcurve(bpy, fcurve(ob, "location", i), frames, v, line)
+    seq, on = [(0.0, False)], False
+    for t, v in zip(ts, p.on):
+        if v != on:
+            seq.append((t, bool(v)))
+            on = v
+    key_visibility([ob], _while(seq, [tuple(span)]), opt.fps)
+    fades = (T.get("opacity") or {}).get(p.name)
+    if fades:
+        t2b.fade_objects(bpy, [ob], fades, opt.fps, ob.name, _RATES)
+    return ob
 
 
 def _taken_off(T, name):

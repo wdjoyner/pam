@@ -257,3 +257,49 @@ def test_every_file_says_what_it_is():
         assert "body" in raw, p.name
         bodies.load(p.stem)
         assert set(raw.get("behind", ())) <= set(raw.get("cast", ()))
+
+
+def test_the_sword_is_tucked_in_point_down():
+    """Scene 6: sheathed, its point is down, and the turn of sash that
+    holds it is where the blade crosses the sash."""
+    scene = json.loads((tt.REPO / "projects/balak-balaam/scene6.json")
+                       .read_text("utf8"))
+    steps = [q for s in scene if isinstance(s, dict)
+             for q in s.get("do", ()) if q.get("prop") in ("sword",
+                                                           "sword_pov")]
+    assert len(steps) == 2
+    assert all(np.sin(np.radians(q["attached"]["angle"])) < -.9
+               for q in steps)
+
+    class P:
+        name = "angel"
+    rec = {"attachments": [
+        [13.5, {"to": "angel", "mode": "held"}],
+        [15.0, {"to": "angel_sash", "mode": "in"}]]}
+    z, box = np.array([0.0]), np.array([[1.0, -0.2]])
+    span, x = people.tucked(P, rec, z, box, -90.0)
+    assert span == [15.0, 1e9] and x[0] == pytest.approx(1.0)
+    _, x = people.tucked(P, rec, z, box, -100.0)
+    assert x[0] == pytest.approx(1.0 + .2 / np.tan(np.radians(80)))
+    assert people.tucked(P, {"attachments": rec["attachments"][:1]}, z,
+                         box, 0.0) is None
+
+
+def test_what_a_rider_holds_is_not_moved_twice():
+    class Opt:
+        quadrupeds, quadruped_lanes, fps = "auto", None, 30
+    T = {"fps": 15, "duration": 4.0,
+         "cast": {"balaam": {"class": "HumanGraph"},
+                  "donkey": {"class": "QuadrupedGraph",
+                             "animal": {"build": "donkey"}}},
+         "constraints": [{"type": "root_lock", "who": "balaam",
+                          "target": "donkey", "id": "ride_balaam",
+                          "f0": 0, "f1": 30, "blend": 0}]}
+    frames = np.arange(1, 121)
+    y = people.ride_shift(T, "balaam", Opt, frames)
+    assert y[10] == y[58] == -1.0 and y[-1] == 0.0
+    rec = {"holds": [{"char": "balaam", "t0": 0.5, "t1": 9.0}]}
+    got = people._hung(rec, {"balaam": y}, frames, 30)
+    assert got[5] == 0 and got[20] == -1.0 and got[-1] == 0
+    Opt.quadrupeds = None
+    assert not people.ride_shift(T, "balaam", Opt, frames).any()

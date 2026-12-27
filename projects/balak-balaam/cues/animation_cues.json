@@ -5773,7 +5773,7 @@
         "to": "angel_sash",
         "point": "side",
         "mode": "in",
-        "angle": 80
+        "angle": -100
        },
        "frames": 6
       },
@@ -5809,7 +5809,7 @@
         "to": "angel_pov_sash",
         "point": "side",
         "mode": "in",
-        "angle": 80
+        "angle": -100
        },
        "frames": 6
       },
