@@ -35,7 +35,8 @@
   "action": "fade_in",
   "who": "isaac",
   "rt": 0.2,
-  "x": 1.18
+  "x": 1.18,
+  "pose": "yoke"
  },
  {
   "action": "fade_in",

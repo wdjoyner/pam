@@ -1,0 +1,149 @@
+{
+ "balak2_blender_0841.png": {
+  "between_pam_frames": null,
+  "blender": "4.5.18 LTS",
+  "blender_frame": 841,
+  "border": null,
+  "camera": {
+   "lens": null,
+   "location": [
+    -0.26,
+    -19.8054,
+    33.2264
+   ],
+   "ortho_scale": 9.5297,
+   "rotation_deg": [
+    82.0,
+    -0.0,
+    0.0
+   ],
+   "type": "ORTHO"
+  },
+  "color": {
+   "display": "sRGB",
+   "exposure": 0.0,
+   "gamma": 1.0,
+   "look": "None",
+   "view_transform": "Standard"
+  },
+  "engine": "BLENDER_EEVEE_NEXT",
+  "file_sha256": "dbf45d3fc906f4b756158a311e0e718ff7feecb40eaf4fe061776a760d07ff29",
+  "film_transparent": false,
+  "pam_frame": 420.0,
+  "pixels_sha256": "80b704d70ed89593eee40abaddceefb963bcb312b61c4badef039848521c10a0",
+  "samples": 32,
+  "scene_file": "balak-balaam-2.blend",
+  "scene_sha256": "3885b765ef2e6742484503a9ddba961500cf408f96a8b5311ad9ba82dae1ca87",
+  "seconds": 21.3,
+  "shift": null,
+  "size": [
+   960,
+   540
+  ],
+  "trace_sha256": "b1a9cd4e10bc2d003df2598dbed17b769e065d169c9f4647d0b81765f09f5b17",
+  "world_color": [
+   0.5029,
+   0.7157,
+   0.8714,
+   1.0
+  ]
+ },
+ "balak2_blender_1001.png": {
+  "between_pam_frames": null,
+  "blender": "4.5.18 LTS",
+  "blender_frame": 1001,
+  "border": null,
+  "camera": {
+   "lens": null,
+   "location": [
+    0.0,
+    -19.8054,
+    2.2835
+   ],
+   "ortho_scale": 14.2,
+   "rotation_deg": [
+    82.0,
+    -0.0,
+    0.0
+   ],
+   "type": "ORTHO"
+  },
+  "color": {
+   "display": "sRGB",
+   "exposure": 0.0,
+   "gamma": 1.0,
+   "look": "None",
+   "view_transform": "Standard"
+  },
+  "engine": "BLENDER_EEVEE_NEXT",
+  "file_sha256": "eda9837ed7ad95f89d8e13cbac93f0010288355078da27c07b2cee5d539de35c",
+  "film_transparent": false,
+  "pam_frame": 500.0,
+  "pixels_sha256": "8816588260b6ebee533b0978e681c8fdcd18a1ca6b0dca8e8c966569c751a014",
+  "samples": 32,
+  "scene_file": "balak-balaam-2.blend",
+  "scene_sha256": "3885b765ef2e6742484503a9ddba961500cf408f96a8b5311ad9ba82dae1ca87",
+  "seconds": 98.6,
+  "shift": null,
+  "size": [
+   960,
+   540
+  ],
+  "trace_sha256": "b1a9cd4e10bc2d003df2598dbed17b769e065d169c9f4647d0b81765f09f5b17",
+  "world_color": [
+   0.5029,
+   0.7157,
+   0.8714,
+   1.0
+  ]
+ },
+ "balak2_blender_1881.png": {
+  "between_pam_frames": null,
+  "blender": "4.5.18 LTS",
+  "blender_frame": 1881,
+  "border": null,
+  "camera": {
+   "lens": null,
+   "location": [
+    2.124,
+    -19.8054,
+    2.9609
+   ],
+   "ortho_scale": 9.952,
+   "rotation_deg": [
+    82.0,
+    -0.0,
+    0.0
+   ],
+   "type": "ORTHO"
+  },
+  "color": {
+   "display": "sRGB",
+   "exposure": 0.0,
+   "gamma": 1.0,
+   "look": "None",
+   "view_transform": "Standard"
+  },
+  "engine": "BLENDER_EEVEE_NEXT",
+  "file_sha256": "979ad7e4cc3708e4d3f8ebee33696d32f61a0fd250711453a95a2ece32993246",
+  "film_transparent": false,
+  "pam_frame": 940.0,
+  "pixels_sha256": "66398e2377a7f2338735f956a95856671f7672e618ab5b42ba32e0d2f1db0122",
+  "samples": 32,
+  "scene_file": "balak-balaam-2.blend",
+  "scene_sha256": "3885b765ef2e6742484503a9ddba961500cf408f96a8b5311ad9ba82dae1ca87",
+  "seconds": 34.4,
+  "shift": null,
+  "size": [
+   960,
+   540
+  ],
+  "trace_sha256": "b1a9cd4e10bc2d003df2598dbed17b769e065d169c9f4647d0b81765f09f5b17",
+  "world_color": [
+   0.5029,
+   0.7157,
+   0.8714,
+   1.0
+  ]
+ }
+}

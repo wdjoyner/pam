@@ -40,6 +40,11 @@
    "joints": [
     "lshoulder",
     "rshoulder"
+   ],
+   "mode": "on",
+   "offset": [
+    0,
+    0.3
    ]
   }
  },
@@ -48,7 +53,7 @@
   "who": "isaac",
   "rt": 0.2,
   "x": 8.8,
-  "pose": "standing_side_left"
+  "pose": "yoke_side_left"
  },
  {
   "action": "fade_in",
@@ -63,6 +68,30 @@
   "rt": 0.2,
   "x": 9.9,
   "pose": "dog_standing"
+ },
+ {
+  "action": "constrain",
+  "id": "bar_l",
+  "type": "joint_to_prop",
+  "who": "isaac",
+  "joint": "lwrist",
+  "prop": "barbell.left",
+  "point": [
+   -0.36,
+   -0.14
+  ]
+ },
+ {
+  "action": "constrain",
+  "id": "bar_r",
+  "type": "joint_to_prop",
+  "who": "isaac",
+  "joint": "rwrist",
+  "prop": "barbell.right",
+  "point": [
+   0.36,
+   -0.14
+  ]
  },
  {
   "_subscene_marker": "scene3_shot01",
@@ -104,10 +133,22 @@
    },
    {
     "phase": "action",
+    "at": 36,
+    "action": "release",
+    "id": "bar_l"
+   },
+   {
+    "phase": "action",
+    "at": 36,
+    "action": "release",
+    "id": "bar_r"
+   },
+   {
+    "phase": "action",
     "action": "morph",
     "at": 36,
     "who": "isaac",
-    "pose": "look_side_r",
+    "pose": "yoke_look_r",
     "frames": 5
    },
    {
@@ -271,8 +312,32 @@
      {
       "action": "turn",
       "who": "isaac",
-      "pose": "standing_side_left",
+      "pose": "yoke_side_left",
       "frames": 3
+     },
+     {
+      "action": "constrain",
+      "id": "bar_l",
+      "type": "joint_to_prop",
+      "who": "isaac",
+      "joint": "lwrist",
+      "prop": "barbell.left",
+      "point": [
+       -0.36,
+       -0.14
+      ]
+     },
+     {
+      "action": "constrain",
+      "id": "bar_r",
+      "type": "joint_to_prop",
+      "who": "isaac",
+      "joint": "rwrist",
+      "prop": "barbell.right",
+      "point": [
+       0.36,
+       -0.14
+      ]
      },
      {
       "action": "walk_to",
@@ -282,12 +347,60 @@
       "gait": "natural"
      },
      {
+      "action": "release",
+      "id": "bar_l"
+     },
+     {
+      "action": "release",
+      "id": "bar_r"
+     },
+     {
       "action": "turn",
       "who": "isaac",
-      "pose": "look_side_r",
+      "pose": "yoke_look_r",
       "frames": 4
      }
     ]
+   },
+   {
+    "phase": "action",
+    "at": 53,
+    "action": "constrain",
+    "id": "bar_l",
+    "type": "joint_to_prop",
+    "who": "isaac",
+    "joint": "lwrist",
+    "prop": "barbell.left",
+    "point": [
+     -0.36,
+     -0.14
+    ]
+   },
+   {
+    "phase": "action",
+    "at": 53,
+    "action": "constrain",
+    "id": "bar_r",
+    "type": "joint_to_prop",
+    "who": "isaac",
+    "joint": "rwrist",
+    "prop": "barbell.right",
+    "point": [
+     0.36,
+     -0.14
+    ]
+   },
+   {
+    "phase": "action",
+    "at": 96,
+    "action": "release",
+    "id": "bar_l"
+   },
+   {
+    "phase": "action",
+    "at": 96,
+    "action": "release",
+    "id": "bar_r"
    },
    {
     "phase": "action",
@@ -298,8 +411,32 @@
      {
       "action": "turn",
       "who": "isaac",
-      "pose": "standing_side_left",
+      "pose": "yoke_side_left",
       "frames": 3
+     },
+     {
+      "action": "constrain",
+      "id": "bar_l",
+      "type": "joint_to_prop",
+      "who": "isaac",
+      "joint": "lwrist",
+      "prop": "barbell.left",
+      "point": [
+       -0.36,
+       -0.14
+      ]
+     },
+     {
+      "action": "constrain",
+      "id": "bar_r",
+      "type": "joint_to_prop",
+      "who": "isaac",
+      "joint": "rwrist",
+      "prop": "barbell.right",
+      "point": [
+       0.36,
+       -0.14
+      ]
      },
      {
       "action": "walk_to",
@@ -309,9 +446,17 @@
       "gait": "natural"
      },
      {
+      "action": "release",
+      "id": "bar_l"
+     },
+     {
+      "action": "release",
+      "id": "bar_r"
+     },
+     {
       "action": "turn",
       "who": "isaac",
-      "pose": "look_side_r",
+      "pose": "yoke_look_r",
       "frames": 4
      }
     ]
@@ -449,7 +594,7 @@
     "phase": "anticipation",
     "action": "morph",
     "who": "isaac",
-    "pose": "look_side_r",
+    "pose": "yoke_look_r",
     "until": "anticipation"
    },
    {
@@ -559,7 +704,7 @@
     "phase": "recovery",
     "action": "morph",
     "who": "isaac",
-    "pose": "look_side_r",
+    "pose": "yoke_look_r",
     "until": "recovery"
    }
   ]
@@ -689,8 +834,36 @@
     "phase": "anticipation",
     "action": "turn",
     "who": "isaac",
-    "pose": "standing_side_left",
+    "pose": "yoke_side_left",
     "frames": 3
+   },
+   {
+    "phase": "anticipation",
+    "at": 3,
+    "action": "constrain",
+    "id": "bar_l",
+    "type": "joint_to_prop",
+    "who": "isaac",
+    "joint": "lwrist",
+    "prop": "barbell.left",
+    "point": [
+     -0.36,
+     -0.14
+    ]
+   },
+   {
+    "phase": "anticipation",
+    "at": 3,
+    "action": "constrain",
+    "id": "bar_r",
+    "type": "joint_to_prop",
+    "who": "isaac",
+    "joint": "rwrist",
+    "prop": "barbell.right",
+    "point": [
+     0.36,
+     -0.14
+    ]
    },
    {
     "phase": "anticipation",
@@ -754,10 +927,22 @@
    },
    {
     "phase": "recovery",
+    "at": 20,
+    "action": "release",
+    "id": "bar_l"
+   },
+   {
+    "phase": "recovery",
+    "at": 20,
+    "action": "release",
+    "id": "bar_r"
+   },
+   {
+    "phase": "recovery",
     "action": "morph",
     "at": 20,
     "who": "isaac",
-    "pose": "look_side_r",
+    "pose": "yoke_look_r",
     "until": "recovery"
    },
    {
@@ -1048,6 +1233,28 @@
     "until": "anticipation"
    },
    {
+    "phase": "anticipation",
+    "at": 8,
+    "action": "constrain",
+    "id": "bar_l",
+    "type": "joint_to_prop",
+    "who": "isaac",
+    "joint": "lwrist",
+    "prop": "barbell.left",
+    "point": [
+     -0.36,
+     -0.14
+    ]
+   },
+   {
+    "phase": "anticipation",
+    "action": "morph",
+    "at": 8,
+    "who": "isaac",
+    "pose": "look_side_r",
+    "until": "anticipation"
+   },
+   {
     "phase": "action",
     "action": "catch_by_collar",
     "id": "catch",
@@ -1240,10 +1447,41 @@
    },
    {
     "phase": "reaction",
+    "action": "release",
+    "id": "bar_l"
+   },
+   {
+    "phase": "reaction",
     "action": "turn",
     "who": "isaac",
-    "pose": "standing_side_left",
+    "pose": "yoke_side_left",
     "frames": 3
+   },
+   {
+    "phase": "recovery",
+    "action": "constrain",
+    "id": "bar_l",
+    "type": "joint_to_prop",
+    "who": "isaac",
+    "joint": "lwrist",
+    "prop": "barbell.left",
+    "point": [
+     -0.36,
+     -0.14
+    ]
+   },
+   {
+    "phase": "recovery",
+    "action": "constrain",
+    "id": "bar_r",
+    "type": "joint_to_prop",
+    "who": "isaac",
+    "joint": "rwrist",
+    "prop": "barbell.right",
+    "point": [
+     0.36,
+     -0.14
+    ]
    },
    {
     "phase": "recovery",

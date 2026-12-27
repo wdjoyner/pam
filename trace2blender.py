@@ -3222,6 +3222,25 @@ def hull_front(T, char):
     return front
 
 
+BACK_CLEAR = 0.08            # a load on the back this far behind the clothes
+
+
+def back_load_y(T, rec, h):
+    """The depth of a prop lying across its carrier's upper back while
+    hold *h* lasts (Milestone 12b: an attachment with ``mode`` "on" and
+    both shoulders), behind the chest and what is worn over it; None for
+    any other hold."""
+    att = attachment_at(rec, h["t0"]) or {}
+    if att.get("mode") != "on" \
+            or set(att.get("joints") or ()) != {"lshoulder", "rshoulder"}:
+        return None
+    char = h.get("char")
+    if char not in (T.get("cast") or {}):
+        return None
+    return (hull_front(T, char)
+            or CHEST_DEPTH / 2 * figure_scale(T, char)) + BACK_CLEAR
+
+
 def rope_front(T, rec, t):
     """Where a rope lies in depth at time *t*: just in front of the
     figures, or, tied round someone's wrists, in front of the clothes
@@ -3878,6 +3897,9 @@ def prop_keys(plan, plans, T, rates, opt, native, joints_of):
         cuff = phone_clear(T, rec, h.get("char"), js)
         if cuff is not None:
             hy = min(hy, -cuff)
+        back = back_load_y(T, rec, h)
+        if back is not None:
+            hy = back
         t_rel = h["t1"]
         ramp = None
         # (no release ramp for a hold another one takes over from at

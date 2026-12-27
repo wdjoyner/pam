@@ -714,6 +714,48 @@ def test_scene_4_abraham_takes_the_phone(scenes):
     assert abs(abe[end]["lwrist"][0] - rock[0]) < 0.6
 
 
+def test_isaac_carries_the_barbell_on_his_back_with_both_hands(scenes):
+    """Milestone 12b (#112): the log across his upper back, a hand on
+    each stone on every frame but three stretches: while he fades in,
+    the headline, and the right hand while it reaches for his father."""
+    from pam import wardrobe
+    trace = scenes[3]
+    isaac = tt.figure_frames(trace, "isaac")
+    bar = {p: tt.prop_object(trace, f"barbell.{p}")
+           for p in ("left", "log", "right")}
+    atts = [a for _, a in bar["log"]["attachments"]
+            if a.get("to") == "isaac"]
+    assert atts and all(wardrobe.on_the_back(a) for a in atts)
+    beats = _beats(trace)
+    off = {"l": [], "r": []}
+    last = max(f for f in isaac)
+    for f in range(14, last):
+        J = isaac[f]
+        for side, part, sx in (("l", "left", -1), ("r", "right", 1)):
+            x, y, w, h = tt.prop_box(trace, bar[part], f)
+            if dist(J[f"{side}wrist"], (x + sx * 0.36, y - 0.14)) > 0.005:
+                off[side].append(f)
+        # the log is above the shoulders and below the chin
+        y = tt.prop_box(trace, bar["log"], f)[1]
+        assert max(J["lshoulder"][1], J["rshoulder"][1]) < y < J["head"][1]
+    headline = [f for f in off["l"]]
+    assert headline == list(range(headline[0], headline[-1] + 1))
+    assert len(headline) < 80
+    fc, fd = beats["catch.slip"][0], sum(beats["catch.set_down"])
+    late = [f for f in off["r"] if f not in headline]
+    assert late == list(range(late[0], late[-1] + 1))
+    assert fc - 8 <= late[0] <= fc and fd <= late[-1] <= fd + 4
+
+
+def test_only_a_load_on_both_shoulders_is_on_the_back():
+    from pam.wardrobe import on_the_back
+    both = ["lshoulder", "rshoulder"]
+    assert on_the_back({"mode": "on", "joints": both})
+    assert not on_the_back({"mode": "held", "joints": both})
+    assert not on_the_back({"mode": "on", "joint": "rshoulder"})
+    assert not on_the_back(None)
+
+
 def test_scenes_3_and_4_end_where_the_ledger_says(scenes):
     ledger = json.loads((tt.PROJECT / "pam_sidecar.json").read_text()
                         )[-1]["ledger"]

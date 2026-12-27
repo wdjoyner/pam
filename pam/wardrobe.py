@@ -2457,6 +2457,8 @@ UNDER_Z = {"cape": -0.0012, "torso": -0.0010, "far_limb": -0.0009, "far_sleeve":
            "legs": -0.0006, "legwear": -0.0005, "hull": -0.0004,
            "strap": -0.0001}
 LAYER_STEP = 0.00001    # between two hulls, inner to outer
+BACK_Z = -0.0011        # a load lying on the shoulders: behind the body,
+                        # in front of a cape
 NEAR_HELD_Z = 0.0098    # a prop in the near hand, over the near sleeve
 FRONT_VIEW = 0.5        # frontness above which both arms are near
 TORSO_JOINTS = ("neck", "lshoulder", "rshoulder", "torso", "torso_left",
@@ -2606,6 +2608,14 @@ def layer_figure(fig, worn, held=()):
             del mob.pam_z_kept
 
 
+def on_the_back(att):
+    """True for an attachment that lays a prop across a character's upper
+    back (Milestone 12b): ``"mode": "on"`` with both shoulders as its
+    ``joints``.  It is drawn behind the body, and Blender puts it there."""
+    return bool(att) and att.get("mode") == "on" \
+        and set(att.get("joints") or ()) == {"lshoulder", "rshoulder"}
+
+
 def layer_figures(mgr):
     """Layer every figure on stage for what it wears now (called by the
     StateManager on every frame, after it has placed the props)."""
@@ -2624,6 +2634,13 @@ def layer_figures(mgr):
             base = str(target).split(".")[0]
             worn[who].append((info.get("type"), info.get("part"), mob,
                               order.get(base, 0)))
+        elif on_the_back(att):
+            fig = mgr.get_fig(who)
+            if fig is not None:
+                if not hasattr(mob, "pam_z_kept"):
+                    mob.pam_z_kept = float(getattr(mob, "z_index", 0.0))
+                _set_z(mob, float(getattr(fig, "depth", 0.0) or 0.0)
+                       + BACK_Z)
         elif att.get("mode") != "worn":
             joints = list(att.get("joints") or [att.get("joint")])
             if att.get("socket") in ("hand_l", "hand_r"):

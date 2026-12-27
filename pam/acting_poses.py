@@ -174,6 +174,31 @@ ACTING_POSES = {
         "lwrist": ("lshoulder", -0.25, 1.85),
         "rwrist": ("rshoulder", 0.25, 1.85),
         "head":   ("head", 0.0, 0.04)}},
+    # ── Milestone 12b: a weight across the upper back, a hand up at each
+    # end of it (Isaac's barbell).  The upper arms point partly at the
+    # camera, so they are drawn short: the elbows are set, not solved.
+    # A hand held on the weight (constrain, joint_to_prop) from this pose
+    # keeps the arm's drawn lengths as he walks and turns.
+    "yoke": {"base": "standing_front", "set": {
+        "lelbow": ("lshoulder", -0.53, -0.50),
+        "relbow": ("rshoulder", 0.53, -0.50),
+        "lwrist": ("lshoulder", -0.28, 0.20),
+        "rwrist": ("rshoulder", 0.28, 0.20)}},
+    # ... looking off to his left (stage right), as look_side_r does
+    "yoke_look_r": {"base": "standing_front", "set": {
+        "lelbow": ("lshoulder", -0.53, -0.50),
+        "relbow": ("rshoulder", 0.53, -0.50),
+        "lwrist": ("lshoulder", -0.28, 0.20),
+        "rwrist": ("rshoulder", 0.28, 0.20),
+        "head":   ("head", 0.30, -0.10)}},
+    # ... in profile, the weight still drawn across him.  Each hand is at
+    # the end it has when he turns from a left profile (yoke_side_left) to
+    # the camera.
+    "yoke_side": {"base": "standing_side", "set": {
+        "lelbow": ("neck", 0.63, -0.92),
+        "relbow": ("neck", -0.63, -0.92),
+        "lwrist": ("neck", 1.23, -0.40),
+        "rwrist": ("neck", -1.23, -0.40)}},
     # something carried under the right arm
     "tuck_r": {"base": "standing_front", "set": {
         "rwrist": ("rhip", 0.55, 0.45)}},
