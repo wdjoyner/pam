@@ -408,3 +408,13 @@ for the mechanical control.
 ## Milestone 11h
 
 [Both films rebuilt from a clean copy: commands, results and known limitations](review-11h/REPORT.md)
+
+## One turning body (Milestone 12c)
+
+`human/turning.py` (no Blender needed) and `human/plain.py` pose a person as one
+body as wide as PAM's front view, which turns about its spine, in place of the
+two flat profile versions above. `turning.yaw_track` reads how far the body is
+turned from the traced shoulders, `turning.solid` gives the joints their depth,
+and `turning.frames_of`, `hands_of` and `feet_of` the axes of the bones. Adam and
+Eve do not use it, and no build option does yet. The study, its numbers and how
+to rebuild it: [review-12c/REPORT.md](review-12c/REPORT.md).
