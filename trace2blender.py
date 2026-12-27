@@ -7564,6 +7564,12 @@ def build(trace_path, out_path, opt=None):
     if opt.quadrupeds:
         stats["_quadrupeds"] = build_quadrupeds(bpy, sc, T, rates, opt)
         print("quadrupeds:", stats["_quadrupeds"])
+        if opt.people:                  # (Milestone 12g) riders astride
+            from library.blender.human import astride
+            stats["_astride"] = astride.seat(
+                bpy, T, list(stats["_people"]), opt,
+                (_fcurve, write_fcurve, key_visibility))
+            print("astride:", stats["_astride"])
 
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out_path))
     print(f"wrote {out_path}: {len(T['cast'])} characters, {len(pstats)} props, "

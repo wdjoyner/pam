@@ -443,3 +443,9 @@ or a stand-in in another size) and `"behind"` (stand-ins seen from behind).
 `human/wear.py` makes what is worn besides a tunic: Balak's crown and cape, the
 guards' caps, Kemuel's napkin and his split seam. A person's girth comes from the
 film. See [review-12f/REPORT.md](review-12f/REPORT.md).
+
+## Riders astride (Milestone 12g)
+
+With `--people` and `--quadrupeds` a rider sits astride: `human/astride.py` puts a
+leg on either side of the animal and shapes thighs and tunic against her surface (the
+shape key "astride" of his body). See [review-12g/REPORT.md](review-12g/REPORT.md).
