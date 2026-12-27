@@ -12,5 +12,14 @@
       "color": "#6F6A62",
       "long": 0.12
     }
+  },
+  "body": {
+    "cloth": "#6B4F2A",
+    "belt": "#4A3520",
+    "buckle": null,
+    "sleeve": 1.86,
+    "hem": -2.05,
+    "depth": 0.25,
+    "muscle": 0.85
   }
 }

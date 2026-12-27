@@ -1,5 +1,9 @@
 {
   "person": "balak",
+  "cast": [
+    "balak",
+    "balak_front"
+  ],
   "head": {
     "width": 0.74,
     "nose": 1.05,
@@ -20,5 +24,18 @@
       "tilt": -0.05,
       "thick": 0.038
     }
+  },
+  "body": {
+    "cloth": "#5B2C6F",
+    "belt": "#D4AC0D",
+    "sash": 0,
+    "sandal": "#7A5230",
+    "sleeve": 1.86,
+    "hem": -2.15,
+    "flare": 0.12,
+    "depth": 0.23,
+    "muscle": 0.82,
+    "cape": "#B03040",
+    "hat": "crown"
   }
 }

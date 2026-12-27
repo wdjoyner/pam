@@ -163,6 +163,6 @@ def test_a_face_over_a_film():
 def test_a_person_file_is_plain():
     for n in PEOPLE:
         raw = json.loads((heads.PEOPLE / f"{n}.json").read_text())
-        assert raw["person"] == n and set(raw) - {"body"} == {"person",
-                                                           "head"}
+        assert raw["person"] == n
+        assert set(raw) - {"body", "cast", "behind"} == {"person", "head"}
         assert math.isfinite(heads.load(n)["size"])

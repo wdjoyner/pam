@@ -8,5 +8,15 @@
       "thick": 0.08,
       "part": -0.3
     }
+  },
+  "body": {
+    "cloth": "#A39171",
+    "belt": "#A39171",
+    "buckle": null,
+    "sandal": "#5A3B22",
+    "depth": 0.25,
+    "muscle": 0.85,
+    "hem": -1.46,
+    "flare": 0.09
   }
 }

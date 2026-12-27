@@ -1,5 +1,9 @@
 {
   "person": "guard",
+  "cast": [
+    "guard1",
+    "guard2"
+  ],
   "head": {
     "width": 0.82,
     "jaw": 0.08,
@@ -11,5 +15,16 @@
       "thick": 0.05
     },
     "chin": 0.08
+  },
+  "body": {
+    "cloth": "#7B241C",
+    "belt": "#3B2A1A",
+    "sandal": "#5A3B22",
+    "depth": 0.28,
+    "chest": 0.03,
+    "muscle": 1.1,
+    "hat": "cap",
+    "hem": -1.46,
+    "flare": 0.09
   }
 }
