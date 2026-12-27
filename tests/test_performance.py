@@ -795,7 +795,8 @@ def _ledger():
 def test_the_script_says_the_barbell_becomes_the_altar():
     script = " ".join((tt.PROJECT / "source" / "script.fountain")
                       .read_text().split())
-    assert "Isaac tucks the barbell under one arm and strides out" in script
+    assert ("Isaac hoists the barbell onto his shoulders and strides out"
+            in script)
     assert "Isaac carries the log barbell on his shoulders." in script
     assert "without putting down the barbell" in script
     assert ("Isaac drops the barbell. THUD. He pulls the two boulders off "
@@ -811,8 +812,7 @@ def test_the_barbell_goes_through_the_ledger():
     # 1: in the cave, out of sight (the THUD comes from it)
     assert bar["scene1"]["state"] == "assembled"
     assert bar["scene1"]["attached"]["hidden"] is True
-    # 2: "tucks the barbell under one arm and strides out of the cave":
-    # since Milestone 12b, on the front of his shoulders, as in Scene 3
+    # 2: "hoists the barbell onto his shoulders and strides out"
     assert bar["scene2"]["attached"]["to"] == "isaac"
     assert bar["scene2"]["attached"]["joints"] == ["lshoulder", "rshoulder"]
     assert bar["scene2"]["attached"]["mode"] == "on"

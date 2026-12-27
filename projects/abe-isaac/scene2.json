@@ -1833,7 +1833,7 @@
   "hold": 0.9
  },
  {
-  "_comment": "# CUE s02_into_satchel (1 step): Isaac tucks the barbell under one arm and strides out of the cave. Shepa"
+  "_comment": "# CUE s02_into_satchel (1 step): Isaac hoists the barbell onto his shoulders and strides out of the cave."
  },
  {
   "action": "parallel",
@@ -2072,7 +2072,7 @@
   ]
  },
  {
-  "_comment": "# CUE s02_slings_rope (1 step): Isaac tucks the barbell under one arm and strides out of the cave. Shepa"
+  "_comment": "# CUE s02_slings_rope (1 step): Isaac hoists the barbell onto his shoulders and strides out of the cave."
  },
  {
   "action": "parallel",
@@ -2115,7 +2115,7 @@
   ]
  },
  {
-  "_comment": "# CUE s02_pockets_phone (2 steps): Isaac tucks the barbell under one arm and strides out of the cave. Shepa"
+  "_comment": "# CUE s02_pockets_phone (2 steps): Isaac hoists the barbell onto his shoulders and strides out of the cave."
  },
  {
   "action": "wait",
@@ -2135,7 +2135,7 @@
   ]
  },
  {
-  "_comment": "# CUE s02_shepard_follows (0 steps): Isaac tucks the barbell under one arm and strides out of the cave. Shepa"
+  "_comment": "# CUE s02_shepard_follows (0 steps): Isaac hoists the barbell onto his shoulders and strides out of the cave."
  },
  {
   "action": "wait",
