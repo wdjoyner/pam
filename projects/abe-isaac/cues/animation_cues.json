@@ -157,6 +157,11 @@
       "joints": [
        "lshoulder",
        "rshoulder"
+      ],
+      "mode": "on",
+      "offset": [
+       0,
+       0.2
       ]
      }
     },
@@ -165,7 +170,7 @@
      "who": "isaac",
      "rt": 0.2,
      "x": 8.8,
-     "pose": "standing_side_left"
+     "pose": "yoke_side_left"
     },
     {
      "action": "fade_in",
@@ -180,6 +185,30 @@
      "rt": 0.2,
      "x": 9.9,
      "pose": "dog_standing"
+    },
+    {
+     "action": "constrain",
+     "id": "bar_l",
+     "type": "joint_to_prop",
+     "who": "isaac",
+     "joint": "lwrist",
+     "prop": "barbell.left",
+     "point": [
+      -0.05,
+      -0.37
+     ]
+    },
+    {
+     "action": "constrain",
+     "id": "bar_r",
+     "type": "joint_to_prop",
+     "who": "isaac",
+     "joint": "rwrist",
+     "prop": "barbell.right",
+     "point": [
+      -0.05,
+      -0.37
+     ]
     }
    ],
    "after": [
@@ -221,7 +250,8 @@
      "action": "fade_in",
      "who": "isaac",
      "rt": 0.2,
-     "x": 1.18
+     "x": 1.18,
+     "pose": "yoke"
     },
     {
      "action": "fade_in",
@@ -1159,40 +1189,159 @@
      "do": [
       {
        "action": "sequence",
-       "id": "isaac_takes_barbell",
+       "id": "isaac_lifts_barbell",
        "do": [
         {
          "action": "walk_to",
          "who": "isaac",
-         "x": 3.0,
-         "frames": 12,
+         "x": 3.6,
+         "frames": 10,
          "gait": "natural"
+        },
+        {
+         "action": "turn",
+         "who": "isaac",
+         "pose": "standing_side_left",
+         "frames": 1
         },
         {
          "action": "morph",
          "who": "isaac",
-         "pose": "tuck_r",
-         "frames": 6
+         "pose": "lift_squat",
+         "frames": 4
+        },
+        {
+         "action": "wait",
+         "frames": 2
+        },
+        {
+         "action": "morph",
+         "who": "isaac",
+         "pose": "yoke",
+         "frames": 4
         }
        ]
       },
       {
        "action": "prop_transition",
-       "prop": "barbell",
-       "at": 12,
-       "frames": 6,
-       "beat": "tucks_barbell",
+       "prop": "phone",
+       "at": 8,
+       "frames": 4,
+       "beat": "phone_away",
        "attached": {
         "to": "isaac",
-        "joint": "rwrist"
+        "joint": "rhip",
+        "hidden": true
        }
+      },
+      {
+       "action": "prop_transition",
+       "prop": "barbell",
+       "at": 15,
+       "frames": 2,
+       "beat": "takes_barbell",
+       "attached": {
+        "to": "isaac",
+        "joints": [
+         "lwrist",
+         "rwrist"
+        ]
+       }
+      },
+      {
+       "action": "prop_transition",
+       "prop": "barbell",
+       "at": 21,
+       "frames": 1,
+       "beat": "shoulders_barbell",
+       "attached": {
+        "to": "isaac",
+        "joints": [
+         "lshoulder",
+         "rshoulder"
+        ],
+        "mode": "on",
+        "offset": [
+         0,
+         0.2
+        ]
+       }
+      },
+      {
+       "action": "constrain",
+       "at": 22,
+       "id": "bar_l",
+       "type": "joint_to_prop",
+       "who": "isaac",
+       "joint": "lwrist",
+       "prop": "barbell.left",
+       "point": [
+        -0.08,
+        -0.14
+       ]
+      },
+      {
+       "action": "constrain",
+       "at": 22,
+       "id": "bar_r",
+       "type": "joint_to_prop",
+       "who": "isaac",
+       "joint": "rwrist",
+       "prop": "barbell.right",
+       "point": [
+        0.18,
+        -0.28
+       ]
+      },
+      {
+       "action": "release",
+       "at": 24,
+       "id": "bar_l"
+      },
+      {
+       "action": "release",
+       "at": 24,
+       "id": "bar_r"
+      },
+      {
+       "action": "turn",
+       "who": "isaac",
+       "pose": "yoke_side_left",
+       "at": 24,
+       "frames": 3
+      },
+      {
+       "action": "constrain",
+       "at": 27,
+       "id": "bar_l",
+       "type": "joint_to_prop",
+       "who": "isaac",
+       "joint": "lwrist",
+       "prop": "barbell.left",
+       "point": [
+        -0.05,
+        -0.37
+       ]
+      },
+      {
+       "action": "constrain",
+       "at": 27,
+       "id": "bar_r",
+       "type": "joint_to_prop",
+       "who": "isaac",
+       "joint": "rwrist",
+       "prop": "barbell.right",
+       "point": [
+        -0.05,
+        -0.37
+       ]
       },
       {
        "action": "walk_to",
        "who": "isaac",
-       "x": -9.6,
-       "at": 18,
-       "frames": 38,
+       "x": -7.8,
+       "at": 27,
+       "frames": 29,
        "gait": "natural"
       },
       {
@@ -1270,7 +1419,7 @@
      ]
     }
    ],
-   "note": "Isaac picks up the barbell, tucks it under his arm and strides out past his father; meanwhile Abraham gathers the two pieces of the knife from the bowl and drops them into his satchel (the Stage 4a steps, unchanged)."
+   "note": "Isaac pockets the phone, squats to the barbell as he did when we met him, lifts it in both hands to the front of his shoulders, then turns and strides out past his father, his hands on it (the carry of Scene 3); meanwhile Abraham gathers the two pieces of the knife from the bowl and drops them into his satchel (the Stage 4a steps, unchanged)."
   },
   "s02_slings_rope": {
    "scene": "scene2",
@@ -1322,15 +1471,8 @@
    "scene": "scene2",
    "steps": [
     {
-     "action": "prop_transition",
-     "prop": "phone",
-     "frames": 6,
-     "beat": "pockets_phone",
-     "attached": {
-      "to": "isaac",
-      "joint": "rhip",
-      "hidden": true
-     }
+     "action": "wait",
+     "frames": 6
     },
     {
      "action": "parallel",
@@ -1346,7 +1488,7 @@
      ]
     }
    ],
-   "note": "Isaac pockets the phone as he leaves (a Stage 4a blocking choice; he is off stage by now), and Abraham hurries after him."
+   "note": "Abraham hurries after Isaac (who put the phone away before he took the barbell)."
   },
   "s03_climb": {
    "scene": "scene3",
@@ -1377,10 +1519,22 @@
       },
       {
        "phase": "action",
+       "at": 36,
+       "action": "release",
+       "id": "bar_l"
+      },
+      {
+       "phase": "action",
+       "at": 36,
+       "action": "release",
+       "id": "bar_r"
+      },
+      {
+       "phase": "action",
        "action": "morph",
        "at": 36,
        "who": "isaac",
-       "pose": "look_side_r",
+       "pose": "yoke_look_r",
        "frames": 5
       },
       {
@@ -1463,7 +1617,7 @@
      ]
     }
    ],
-   "note": "Isaac strides in at an even pace with the barbell on his shoulders and stops to look back; Abraham staggers in after him in short walks, hunched over between them."
+   "note": "Isaac strides in at an even pace with the barbell on his shoulders and stops to look back; Abraham staggers in after him in short walks, hunched over between them.  The log rests on the front of his shoulders, a hand on each stone, and turns when he turns."
   },
   "s04_props_phone": {
    "scene": "scene4",
@@ -4413,8 +4567,32 @@
         {
          "action": "turn",
          "who": "isaac",
-         "pose": "standing_side_left",
+         "pose": "yoke_side_left",
          "frames": 3
+        },
+        {
+         "action": "constrain",
+         "id": "bar_l",
+         "type": "joint_to_prop",
+         "who": "isaac",
+         "joint": "lwrist",
+         "prop": "barbell.left",
+         "point": [
+          -0.05,
+          -0.37
+         ]
+        },
+        {
+         "action": "constrain",
+         "id": "bar_r",
+         "type": "joint_to_prop",
+         "who": "isaac",
+         "joint": "rwrist",
+         "prop": "barbell.right",
+         "point": [
+          -0.05,
+          -0.37
+         ]
         },
         {
          "action": "walk_to",
@@ -4424,12 +4602,60 @@
          "gait": "natural"
         },
         {
+         "action": "release",
+         "id": "bar_l"
+        },
+        {
+         "action": "release",
+         "id": "bar_r"
+        },
+        {
          "action": "turn",
          "who": "isaac",
-         "pose": "look_side_r",
+         "pose": "yoke_look_r",
          "frames": 4
         }
        ]
+      },
+      {
+       "phase": "action",
+       "at": 53,
+       "action": "constrain",
+       "id": "bar_l",
+       "type": "joint_to_prop",
+       "who": "isaac",
+       "joint": "lwrist",
+       "prop": "barbell.left",
+       "point": [
+        -0.08,
+        -0.14
+       ]
+      },
+      {
+       "phase": "action",
+       "at": 53,
+       "action": "constrain",
+       "id": "bar_r",
+       "type": "joint_to_prop",
+       "who": "isaac",
+       "joint": "rwrist",
+       "prop": "barbell.right",
+       "point": [
+        0.18,
+        -0.28
+       ]
+      },
+      {
+       "phase": "action",
+       "at": 96,
+       "action": "release",
+       "id": "bar_l"
+      },
+      {
+       "phase": "action",
+       "at": 96,
+       "action": "release",
+       "id": "bar_r"
       },
       {
        "phase": "action",
@@ -4440,8 +4666,32 @@
         {
          "action": "turn",
          "who": "isaac",
-         "pose": "standing_side_left",
+         "pose": "yoke_side_left",
          "frames": 3
+        },
+        {
+         "action": "constrain",
+         "id": "bar_l",
+         "type": "joint_to_prop",
+         "who": "isaac",
+         "joint": "lwrist",
+         "prop": "barbell.left",
+         "point": [
+          -0.05,
+          -0.37
+         ]
+        },
+        {
+         "action": "constrain",
+         "id": "bar_r",
+         "type": "joint_to_prop",
+         "who": "isaac",
+         "joint": "rwrist",
+         "prop": "barbell.right",
+         "point": [
+          -0.05,
+          -0.37
+         ]
         },
         {
          "action": "walk_to",
@@ -4451,9 +4701,17 @@
          "gait": "natural"
         },
         {
+         "action": "release",
+         "id": "bar_l"
+        },
+        {
+         "action": "release",
+         "id": "bar_r"
+        },
+        {
          "action": "turn",
          "who": "isaac",
-         "pose": "look_side_r",
+         "pose": "yoke_look_r",
          "frames": 4
         }
        ]
@@ -4594,7 +4852,7 @@
        "phase": "anticipation",
        "action": "morph",
        "who": "isaac",
-       "pose": "look_side_r",
+       "pose": "yoke_look_r",
        "until": "anticipation"
       },
       {
@@ -4680,6 +4938,19 @@
      "do": [
       {
        "phase": "anticipation",
+       "action": "constrain",
+       "id": "bar_l",
+       "type": "joint_to_prop",
+       "who": "isaac",
+       "joint": "lwrist",
+       "prop": "barbell.left",
+       "point": [
+        -0.08,
+        -0.14
+       ]
+      },
+      {
+       "phase": "anticipation",
        "action": "morph",
        "who": "isaac",
        "pose": "headline",
@@ -4710,13 +4981,13 @@
        "phase": "recovery",
        "action": "morph",
        "who": "isaac",
-       "pose": "look_side_r",
+       "pose": "yoke_look_r",
        "until": "recovery"
       }
      ]
     }
    ],
-   "note": "Both hands up and apart: the headline in lights."
+   "note": "His left hand up and out: the headline in lights.  His right hand keeps hold of the barbell on his shoulders."
   },
   "s03_no_improvising": {
    "scene": "scene3",
@@ -4801,10 +5072,43 @@
      "do": [
       {
        "phase": "anticipation",
+       "action": "release",
+       "id": "bar_l"
+      },
+      {
+       "phase": "anticipation",
        "action": "turn",
        "who": "isaac",
-       "pose": "standing_side_left",
+       "pose": "yoke_side_left",
        "frames": 3
+      },
+      {
+       "phase": "anticipation",
+       "at": 3,
+       "action": "constrain",
+       "id": "bar_l",
+       "type": "joint_to_prop",
+       "who": "isaac",
+       "joint": "lwrist",
+       "prop": "barbell.left",
+       "point": [
+        -0.05,
+        -0.37
+       ]
+      },
+      {
+       "phase": "anticipation",
+       "at": 3,
+       "action": "constrain",
+       "id": "bar_r",
+       "type": "joint_to_prop",
+       "who": "isaac",
+       "joint": "rwrist",
+       "prop": "barbell.right",
+       "point": [
+        -0.05,
+        -0.37
+       ]
       },
       {
        "phase": "anticipation",
@@ -4868,10 +5172,22 @@
       },
       {
        "phase": "recovery",
+       "at": 20,
+       "action": "release",
+       "id": "bar_l"
+      },
+      {
+       "phase": "recovery",
+       "at": 20,
+       "action": "release",
+       "id": "bar_r"
+      },
+      {
+       "phase": "recovery",
        "action": "morph",
        "at": 20,
        "who": "isaac",
-       "pose": "look_side_r",
+       "pose": "yoke_look_r",
        "until": "recovery"
       },
       {
@@ -5140,6 +5456,28 @@
        "until": "anticipation"
       },
       {
+       "phase": "anticipation",
+       "at": 8,
+       "action": "constrain",
+       "id": "bar_l",
+       "type": "joint_to_prop",
+       "who": "isaac",
+       "joint": "lwrist",
+       "prop": "barbell.left",
+       "point": [
+        -0.08,
+        -0.14
+       ]
+      },
+      {
+       "phase": "anticipation",
+       "action": "morph",
+       "at": 8,
+       "who": "isaac",
+       "pose": "look_side_r",
+       "until": "anticipation"
+      },
+      {
        "phase": "action",
        "action": "catch_by_collar",
        "id": "catch",
@@ -5159,7 +5497,7 @@
      ]
     }
    ],
-   "note": "catch_by_collar: he stands up on the rock (anticipation), his sandal slips and Isaac catches him by the collar (action: the slip and the catch), he kicks in the air and goes limp (reaction: the dangle), and hangs there (recovery).  Isaac's other hand stays on the barbell.  The hold lasts until s03_sets_down."
+   "note": "catch_by_collar: he stands up on the rock (anticipation), his sandal slips and Isaac catches him by the collar (action: the slip and the catch), he kicks in the air and goes limp (reaction: the dangle), and hangs there (recovery).  Isaac's other hand stays on the barbell.  The hold lasts until s03_sets_down.  He takes his right hand off the barbell just before."
   },
   "s03_lamb": {
    "scene": "scene3",
@@ -5340,10 +5678,41 @@
       },
       {
        "phase": "reaction",
+       "action": "release",
+       "id": "bar_l"
+      },
+      {
+       "phase": "reaction",
        "action": "turn",
        "who": "isaac",
-       "pose": "standing_side_left",
+       "pose": "yoke_side_left",
        "frames": 3
+      },
+      {
+       "phase": "recovery",
+       "action": "constrain",
+       "id": "bar_l",
+       "type": "joint_to_prop",
+       "who": "isaac",
+       "joint": "lwrist",
+       "prop": "barbell.left",
+       "point": [
+        -0.05,
+        -0.37
+       ]
+      },
+      {
+       "phase": "recovery",
+       "action": "constrain",
+       "id": "bar_r",
+       "type": "joint_to_prop",
+       "who": "isaac",
+       "joint": "rwrist",
+       "prop": "barbell.right",
+       "point": [
+        -0.05,
+        -0.37
+       ]
       },
       {
        "phase": "recovery",

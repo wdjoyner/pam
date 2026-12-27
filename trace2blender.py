@@ -3222,6 +3222,132 @@ def hull_front(T, char):
     return front
 
 
+LOAD_CLEAR = 0.14            # a load on the shoulders, off the clothes
+LOAD_HANDOVER = 1.0          # seconds, at most, from the hands to there
+
+
+def is_shoulder_load(rec, h):
+    """True when hold *h* rests the prop on its carrier's shoulders
+    (Milestone 12b: an attachment with ``mode`` "on" and both
+    shoulders)."""
+    att = attachment_at(rec, h["t0"]) or {}
+    return att.get("mode") == "on" \
+        and set(att.get("joints") or ()) == {"lshoulder", "rshoulder"}
+
+
+def shoulder_load(T, rec, h, rates, opt, ts):
+    """Rows ``(dx, y, dz, width)`` at the times *ts* for a load that
+    turns with its carrier's shoulders: its traced box measured from the
+    shoulders, its depth, and its traced width over its built one.  It is
+    in front of the chest facing the camera; in profile its near end
+    stays there and its far end is beyond him."""
+    char = h["char"]
+    joints = T["cast"][char]["joints"]
+    ix = [joints.index(j) for j in ("lshoulder", "rshoulder")]
+    X = sample_character(char, T, rates, opt, [1 + t * opt.fps for t in ts])
+    kin = [r for r in T.get("prop_objects") or ()
+           if rec.get("part_of") and r.get("part_of") == rec["part_of"]]
+    kin = kin or [rec]
+    front = (hull_front(T, char)
+             or CHEST_DEPTH / 2 * figure_scale(T, char)) + LOAD_CLEAR
+    built = [r["initial"] for r in kin]
+    span0 = max(b[0] for b in built) - min(b[0] for b in built)
+    mid0 = (max(b[0] for b in built) + min(b[0] for b in built)) / 2
+    side = rec["initial"][0] - mid0                 # where it is along it
+    out = []
+    for k, t in enumerate(ts):
+        b = prop_box_at(rec, rates, t)
+        sx, sz = np.mean([X[k][i] for i in ix], axis=0)
+        cs = [prop_box_at(r, rates, t)[0] for r in kin]
+        across = (max(cs) - min(cs)) / span0 if span0 > 1e-6 \
+            else b[2] / rec["initial"][2]
+        across = min(1.0, max(0.0, across))
+        ahead = (max(cs) + min(cs)) / 2 - sx
+        if abs(side) < 0.1 * span0 or span0 <= 1e-6:
+            y = 0.05 - front                    # the log, behind its near end
+        elif side * ahead > 0:
+            # the end going far: past the shoulder only once he is well
+            # round, so that it does not sink into him on the way
+            y = front * (2.0 * max(0.0, 1.0 - across / 0.6) - 1.0)
+        else:
+            y = -front                          # the end that stays near
+        out.append((b[0] - sx, y, b[1] - sz, b[2] / rec["initial"][2]))
+    return out
+
+
+def built_load(rec):
+    """Give a load on the shoulders its built width again: its outline is
+    recorded when it is first drawn, end-on if its carrier comes on in
+    profile."""
+    geo = rec.get("geometry") or {}
+    box = geo.get("box")
+    if not box or box[2] <= 1e-6 or not any(
+            is_shoulder_load(rec, h) for h in rec.get("holds") or ()):
+        return
+    k = rec["initial"][2] / box[2]
+    if k <= 1.01:
+        return
+    parts = [dict(p, paths=[[v * k if i % 2 == 0 else v
+                             for i, v in enumerate(flat)]
+                            for flat in p["paths"]])
+             for p in geo.get("parts") or ()]
+    rec["geometry"] = dict(geo, box=[box[0], box[1], rec["initial"][2],
+                                     box[3]], parts=parts)
+
+
+def hands_to_load(bpy, T, rates, opt, empties):
+    """Bring the hands that hold up a load on the shoulders forward to
+    it, and the elbows half as far (depth only: the picture is drawn by
+    the trace).  A hand counts while it is on its end of the load."""
+    fps = float(T.get("fps", 15))
+    out = {}
+    recs = T.get("prop_objects") or ()
+    for rec in recs:
+        side = {"left": "l", "right": "r"}.get(rec.get("part"))
+        for h in rec.get("holds") or ():
+            if side is None or h.get("t1") is None \
+                    or h["t1"] - h["t0"] < 1.0 / fps \
+                    or h["char"] not in empties \
+                    or not is_shoulder_load(rec, h):
+                continue
+            ts = [n / fps for n in range(round(h["t0"] * fps),
+                                         round(h["t1"] * fps) + 1)]
+            ts[-1] = min(ts[-1], h["t1"] - 1e-4)
+            char = h["char"]
+            j = T["cast"][char]["joints"].index(side + "wrist")
+            X = sample_character(char, T, rates, opt,
+                                 [1 + t * opt.fps for t in ts])
+            rows = shoulder_load(T, rec, h, rates, opt, ts)
+            w = []
+            for k, t in enumerate(ts):
+                b = prop_box_at(rec, rates, t)
+                w.append(float(abs(X[k][j][0] - b[0]) <= b[2] / 2 + 0.08
+                               and abs(X[k][j][1] - b[1]) <= b[3] / 2 + 0.08))
+            # two frames to reach it and to leave it, none for a turn
+            w = np.array(w)
+            for k in range(1, len(w) - 1):
+                if w[k] == 0 and w[max(0, k - 3):k].any() \
+                        and w[k + 1:k + 4].any():
+                    w[k] = 1.0
+            pad = np.pad(w, 2, mode="edge")
+            w = np.minimum(w, np.convolve(pad, np.ones(5) / 5, "valid"))
+            for joint, part in (("wrist", 1.0), ("elbow", 0.5)):
+                e = empties[char].get(side + joint)
+                if e is None:
+                    continue
+                base = float(e.location[1])
+                keys = KeyList(opt.fps)
+                keys.add(max(ts[0] - 1.0 / fps, 0.0), [base],
+                         ("LINEAR", "AUTO"))
+                for k, t in enumerate(ts):
+                    y = base + w[k] * part * (rows[k][1] - 0.12 - base)
+                    keys.add(t, [y], ("LINEAR", "AUTO"))
+                keys.add(ts[-1] + 1.0 / fps, [base], ("LINEAR", "AUTO"))
+                apply_keys(bpy, e, "location", [(1, 0, lambda v: v)], keys)
+                out[f"{char}.{side}{joint}"] = int(w.sum())
+    return out
+
+
 def rope_front(T, rec, t):
     """Where a rope lies in depth at time *t*: just in front of the
     figures, or, tied round someone's wrists, in front of the clothes
@@ -3470,6 +3596,7 @@ class PropPlan:
         self.type = prop_type(rec)
         self.meta = rec.get("meta") or {}
         self.spec = rec.get("spec") or {}
+        built_load(rec)
         box = (rec.get("geometry") or {}).get("box") or rec["initial"]
         self.box = box                       # geometry reference box
         self.cx, self.cy, self.w, self.h = box
@@ -3615,6 +3742,9 @@ def prop_blender_xz(plan, plans, T, rates, opt, t):
         X = sample_character(h["char"], T, rates, opt, [1 + t * opt.fps])[0]
         xy = np.mean([X[joints.index(j)] for j in js], axis=0)
         off = h.get("offset") or [0.0, 0.0]
+        if is_shoulder_load(rec, h):
+            dx, _, dz, _ = shoulder_load(T, rec, h, rates, opt, [t])[0]
+            off = [dx, dz]
         return float(xy[0] + off[0]), float(xy[1] + off[1])
     box = prop_box_at(rec, rates, t)
     _, zo, dz, _ = prop_placement(plan, plans, _parent_changes(rec), t)
@@ -3863,8 +3993,8 @@ def prop_keys(plan, plans, T, rates, opt, native, joints_of):
                 break
         return list(v)
 
-    # hold spans
-    spans = []
+    # hold spans (and, for a load on the shoulders, a row per frame)
+    spans, loads = [], {}
     hold_starts = {round(h["t0"], 6) for h, _ in holds}
     for h, js in holds:
         vec_h = None
@@ -3878,6 +4008,7 @@ def prop_keys(plan, plans, T, rates, opt, native, joints_of):
         cuff = phone_clear(T, rec, h.get("char"), js)
         if cuff is not None:
             hy = min(hy, -cuff)
+        load = is_shoulder_load(rec, h) and h.get("char") in T["cast"]
         t_rel = h["t1"]
         ramp = None
         # (no release ramp for a hold another one takes over from at
@@ -3894,7 +4025,32 @@ def prop_keys(plan, plans, T, rates, opt, native, joints_of):
         for j in js:
             infl[cons.index((h["char"], j))] = 1.0 / len(js)
         vec_h = [off[0], hy, off[1], 0.0, 1.0] + infl
+        if load:
+            fps = float(T.get("fps", 15))
+            n0, n1 = round(h["t0"] * fps), round(h["t1"] * fps)
+            ts = [n / fps for n in range(n0, n1 + 1)]
+            ts[-1] = min(ts[-1], h["t1"] - 1e-4)
+            rows = [[dx, y, dz, 0.0, w] + infl for dx, y, dz, w in
+                    shoulder_load(T, rec, h, rates, opt, ts)]
+            loads[id(h)] = (ts, rows)
+            vec_h = rows[0]
         spans.append((h, vec_h, ramp))
+
+    # a load that goes from its carrier's hands to the shoulders stays in
+    # front of the chest on the way (between two holds a prop is free,
+    # and a free prop is behind the figures)
+    handed = set()
+    for h, vec_h, _ in spans:
+        if id(h) not in loads:
+            continue
+        for p, vec_p, _ in spans:
+            if p["char"] == h["char"] \
+                    and 0.0 < h["t0"] - p["t1"] <= LOAD_HANDOVER:
+                handed.add(id(h))
+                y = min(vec_p[1], vec_h[1])
+                for tk, vk, _ in free:
+                    if p["t1"] - 1e-6 <= tk <= h["t0"] + 1e-6:
+                        vk[1] = y
 
     # (Phase C4b2) a hat's box keeps its bottom middle on the head-top
     # socket as the hat turns: the middle of its box, which the hold's
@@ -3936,7 +4092,9 @@ def prop_keys(plan, plans, T, rates, opt, native, joints_of):
               if ramp is None}
     for h, vec_h, ramp in spans:
         if round(h["t0"], 6) not in ends:
-            events.append((h["t0"], 1, free_at(h["t0"] - 1e-4),
+            # (a load arrives on the shoulders where its slide ends)
+            before = 0.0 if id(h) in handed else 1e-4
+            events.append((h["t0"], 1, free_at(h["t0"] - before),
                            ("CONSTANT", "AUTO")))
         # (Phase C4b2) a garment held again after its wearer turns by a
         # morph: Manim slides it to its new place over a short move that
@@ -3975,6 +4133,11 @@ def prop_keys(plan, plans, T, rates, opt, native, joints_of):
                         events.append((tk, 2, hat_vec(h, vec_h, tk),
                                        ("LINEAR", "AUTO")))
             vec_end = hat_vec(h, vec_h, h["t1"])
+        elif id(h) in loads:
+            for tk, row in zip(*loads[id(h)]):
+                if h["t0"] + 1e-6 < tk < h["t1"] - 1e-3:
+                    events.append((tk, 2, row, ("LINEAR", "AUTO")))
+            vec_end = loads[id(h)][1][-1]
         else:
             vec_end = vec_h
         # (a hold that ends on the time another begins, as when a
@@ -5629,8 +5792,11 @@ class PropBuilder:
                            [(i, 4, lambda v: v) for i in range(3)], keys)
                 self.governor_anim(plan, gov[0], gov[2], bubbles)
             elif k == "cutout" and any(abs(v[4] - 1) > 1e-3 for v in keys.v):
+                # (a load that turns is only seen shorter, not smaller)
+                axes = (0,) if any(is_shoulder_load(rec, h) for h in
+                                   rec.get("holds") or ()) else range(3)
                 apply_keys(self.bpy, root, "scale",
-                           [(i, 4, lambda v: v) for i in range(3)], keys)
+                           [(i, 4, lambda v: v) for i in axes], keys)
             for o in parts:
                 if hasattr(o, "visible_shadow") and k == "cutout" and \
                         plan.type in BACK_TYPES:
@@ -7364,6 +7530,10 @@ def build(trace_path, out_path, opt=None):
 
     pstats = build_props(bpy, sc, T, rates, opt, native, all_empties) \
         if opt.props else {}
+    if opt.props and pstats:
+        hands = hands_to_load(bpy, T, rates, opt, all_empties)
+        if hands:
+            pstats["hands on a shoulder load (frames)"] = hands
     ostats = ob_builder.build() if ob_builder is not None and opt.overlays \
         else {}
     nb = build_bubbles(bpy, sc, T, rates, opt, native, tilt) if opt.bubbles else 0

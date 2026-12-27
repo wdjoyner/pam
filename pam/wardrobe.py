@@ -2457,6 +2457,12 @@ UNDER_Z = {"cape": -0.0012, "torso": -0.0010, "far_limb": -0.0009, "far_sleeve":
            "legs": -0.0006, "legwear": -0.0005, "hull": -0.0004,
            "strap": -0.0001}
 LAYER_STEP = 0.00001    # between two hulls, inner to outer
+LOAD_Z = 0.0002         # a load on the shoulders: in front of the body,
+LOAD_ARM_Z = 0.0004     # behind the forearms that hold it up,
+LOAD_FAR_Z = -0.0011    # its far end, in profile, behind the body
+LOAD_FRONT = 0.80        # frontness from which a load is seen full length
+#                         (some front poses hold the shoulders this narrow)
+LOAD_FORWARD = 0.36     # how far in front of the neck it lies (body units)
 NEAR_HELD_Z = 0.0098    # a prop in the near hand, over the near sleeve
 FRONT_VIEW = 0.5        # frontness above which both arms are near
 TORSO_JOINTS = ("neck", "lshoulder", "rshoulder", "torso", "torso_left",
@@ -2606,11 +2612,80 @@ def layer_figure(fig, worn, held=()):
             del mob.pam_z_kept
 
 
+def on_the_shoulders(att):
+    """True for an attachment that rests a prop on the front of a
+    character's shoulders (Milestone 12b): ``"mode": "on"`` with both
+    shoulders as its ``joints``.  The prop lies in front of the body and
+    turns with it (``place_load``)."""
+    return bool(att) and att.get("mode") == "on" \
+        and set(att.get("joints") or ()) == {"lshoulder", "rshoulder"}
+
+
+def load_turn(fig):
+    """``(across, ahead)`` of a load on *fig*'s shoulders: how much of
+    its length is seen (1 facing the camera, 0 in profile), and how far
+    it lies to the side the figure faces, in stage units."""
+    fr = body_frame(fig)
+    if fr is None:
+        return 1.0, 0.0
+    across = min(1.0, float(fr[5]) / LOAD_FRONT)
+    ahead = math.sqrt(max(0.0, 1.0 - across * across))
+    return across, facing_sign(fig) * ahead * LOAD_FORWARD * float(fr[3])
+
+
+def place_load(mob, across):
+    """Turn a load with the shoulders it is on: its parts close up toward
+    its middle, and a long part (a log) is seen shorter, down to its own
+    thickness end-on.  ``across`` 1 puts it back as it was built."""
+    parts = getattr(mob, "pam_parts", None) or {"": mob}
+    built = getattr(mob, "pam_load", None)
+    if built is None:
+        if across >= 1.0:
+            return
+        cx = float(mob.get_center()[0])
+        built = mob.pam_load = {
+            n: (float(m.get_center()[0]) - cx, float(m.width),
+                float(m.height)) for n, m in parts.items()}
+    cx = float(mob.get_center()[0])
+    for n, m in parts.items():
+        dx, w, h = built[n]
+        if w > 2.0 * h:
+            want = max(across * w, h)
+            if abs(want - float(m.width)) > 1e-9:
+                m.stretch_to_fit_width(want)
+        x = cx + dx * across
+        m.shift([x - float(m.get_center()[0]), 0.0, 0.0])
+    if across >= 1.0:
+        del mob.pam_load
+
+
+def layer_load(fig, mob):
+    """Draw a load in front of the body and behind the forearms under
+    it; in profile its far end goes behind the body."""
+    z0 = float(getattr(fig, "depth", 0.0) or 0.0)
+    if not hasattr(mob, "pam_z_kept"):
+        mob.pam_z_kept = float(getattr(mob, "z_index", 0.0))
+    _set_z(mob, z0 + LOAD_Z)
+    near = near_sides(fig)
+    parts = getattr(mob, "pam_parts", None) or {}
+    built = getattr(mob, "pam_load", None) or {}
+    for n, m in parts.items():
+        far = len(near) == 1 and built.get(n, (0.0,))[0] \
+            * facing_sign(fig) > 1e-6
+        _set_z(m, z0 + (LOAD_FAR_Z if far else LOAD_Z))
+    lines = getattr(fig, "lines", None) or {}
+    dots = getattr(fig, "dots", None) or {}
+    for side in near:
+        for m in (lines.get((f"{side}elbow", f"{side}wrist")),
+                  dots.get(f"{side}elbow"), dots.get(f"{side}wrist")):
+            _set_z(m, z0 + LOAD_ARM_Z)
+
+
 def layer_figures(mgr):
     """Layer every figure on stage for what it wears now (called by the
     StateManager on every frame, after it has placed the props)."""
     from collections import defaultdict
-    worn, held = defaultdict(list), defaultdict(list)
+    worn, held, loads = defaultdict(list), defaultdict(list), []
     order = {n: int(r.get("layer", 0) or 0)
              for n, r in mgr.world.props.items()}
     for target, link in list(mgr.links.items()):
@@ -2624,6 +2699,8 @@ def layer_figures(mgr):
             base = str(target).split(".")[0]
             worn[who].append((info.get("type"), info.get("part"), mob,
                               order.get(base, 0)))
+        elif on_the_shoulders(att):
+            loads.append((who, mob))
         elif att.get("mode") != "worn":
             joints = list(att.get("joints") or [att.get("joint")])
             if att.get("socket") in ("hand_l", "hand_r"):
@@ -2636,6 +2713,10 @@ def layer_figures(mgr):
         if fig is None or getattr(fig, "dots", None) is None:
             continue
         layer_figure(fig, worn.get(who, []), held.get(who, []))
+    for who, mob in loads:
+        fig = mgr.get_fig(who)
+        if fig is not None and getattr(fig, "dots", None):
+            layer_load(fig, mob)
     mgr._layered = {w for w in worn}
 
 

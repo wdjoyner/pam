@@ -714,6 +714,83 @@ def test_scene_4_abraham_takes_the_phone(scenes):
     assert abs(abe[end]["lwrist"][0] - rock[0]) < 0.6
 
 
+def _grips(side, box):
+    """On the stone: facing the camera (his right hand, "l", on the front
+    of it, his left under it), and in a left profile."""
+    x, y = box[:2]
+    return ((x - 0.08, y - 0.14) if side == "l" else (x + 0.18, y - 0.28),
+            (x - 0.05, y - 0.37))
+
+
+def _runs(frames):
+    """[(first, how many), ...] of the consecutive runs in *frames*."""
+    out = []
+    for f in frames:
+        if out and f == out[-1][0] + out[-1][1]:
+            out[-1][1] += 1
+        else:
+            out.append([f, 1])
+    return [tuple(r) for r in out]
+
+
+def test_isaac_carries_the_barbell_in_front_and_it_turns_with_him(scenes):
+    """Milestone 12b (#112): the log rests on the front of his shoulders,
+    his right hand (PAM's "l") on it the whole time, and he cannot turn
+    without it."""
+    from pam import wardrobe
+    trace = scenes[3]
+    isaac = tt.figure_frames(trace, "isaac")
+    bar = {p: tt.prop_object(trace, f"barbell.{p}")
+           for p in ("left", "log", "right")}
+    atts = [a for _, a in bar["log"]["attachments"]
+            if a.get("to") == "isaac"]
+    assert atts and all(wardrobe.on_the_shoulders(a) for a in atts)
+    beats = _beats(trace)
+    off = {"l": [], "r": []}
+    profile = front = 0
+    for f in range(21, max(isaac)):
+        J = isaac[f]
+        box = {p: tt.prop_box(trace, bar[p], f) for p in bar}
+        apart = J["rshoulder"][0] - J["lshoulder"][0]
+        ends = box["right"][0] - box["left"][0]
+        if apart > 1.7:
+            front += 1                  # facing us: its whole length
+            assert ends > 1.5 and box["log"][2] > 1.8, f
+        elif abs(apart) < 0.35:
+            profile += 1                # in profile: end-on, ahead of him
+            mid = (J["rshoulder"][0] + J["lshoulder"][0]) / 2
+            assert abs(ends) < 0.01 and box["log"][2] < 0.25, f
+            assert box["log"][0] < mid - 0.2, f
+        assert max(J["lshoulder"][1], J["rshoulder"][1]) \
+            < box["log"][1] < J["head"][1]
+        for side, part in (("l", "left"), ("r", "right")):
+            if min(dist(J[f"{side}wrist"], g)
+                   for g in _grips(side, box[part])) > 0.005:
+                off[side].append(f)
+        # his right hand is on the stone on every frame, turns included
+        x, y, w, h = box["left"]
+        assert abs(J["lwrist"][0] - x) < w / 2 \
+            and abs(J["lwrist"][1] - y) < h / 2 + 0.01, f
+    assert profile > 100 and front > 500
+    # it keeps its grip but in a turn (a few frames); the left hand is
+    # off it for the headline, and to catch his father and set him down
+    assert not [r for r in _runs(off["l"]) if r[1] > 7]
+    right = [r for r in _runs(off["r"]) if r[1] > 7]
+    assert len(right) == 2 and right[0][1] < 80             # the headline
+    fc, fd = beats["catch.slip"][0], sum(beats["catch.set_down"])
+    assert fc - 8 <= right[1][0] <= fc
+    assert fd <= sum(right[1]) - 1 <= fd + 8
+
+
+def test_only_a_load_on_both_shoulders_is_on_the_shoulders():
+    from pam.wardrobe import on_the_shoulders
+    both = ["lshoulder", "rshoulder"]
+    assert on_the_shoulders({"mode": "on", "joints": both})
+    assert not on_the_shoulders({"mode": "held", "joints": both})
+    assert not on_the_shoulders({"mode": "on", "joint": "rshoulder"})
+    assert not on_the_shoulders(None)
+
+
 def test_scenes_3_and_4_end_where_the_ledger_says(scenes):
     ledger = json.loads((tt.PROJECT / "pam_sidecar.json").read_text()
                         )[-1]["ledger"]

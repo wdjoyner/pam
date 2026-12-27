@@ -1842,40 +1842,159 @@
   "do": [
    {
     "action": "sequence",
-    "id": "isaac_takes_barbell",
+    "id": "isaac_lifts_barbell",
     "do": [
      {
       "action": "walk_to",
       "who": "isaac",
-      "x": 3.0,
-      "frames": 12,
+      "x": 3.6,
+      "frames": 10,
       "gait": "natural"
+     },
+     {
+      "action": "turn",
+      "who": "isaac",
+      "pose": "standing_side_left",
+      "frames": 1
      },
      {
       "action": "morph",
       "who": "isaac",
-      "pose": "tuck_r",
-      "frames": 6
+      "pose": "lift_squat",
+      "frames": 4
+     },
+     {
+      "action": "wait",
+      "frames": 2
+     },
+     {
+      "action": "morph",
+      "who": "isaac",
+      "pose": "yoke",
+      "frames": 4
      }
     ]
    },
    {
     "action": "prop_transition",
-    "prop": "barbell",
-    "at": 12,
-    "frames": 6,
-    "beat": "tucks_barbell",
+    "prop": "phone",
+    "at": 8,
+    "frames": 4,
+    "beat": "phone_away",
     "attached": {
      "to": "isaac",
-     "joint": "rwrist"
+     "joint": "rhip",
+     "hidden": true
     }
+   },
+   {
+    "action": "prop_transition",
+    "prop": "barbell",
+    "at": 15,
+    "frames": 2,
+    "beat": "takes_barbell",
+    "attached": {
+     "to": "isaac",
+     "joints": [
+      "lwrist",
+      "rwrist"
+     ]
+    }
+   },
+   {
+    "action": "prop_transition",
+    "prop": "barbell",
+    "at": 21,
+    "frames": 1,
+    "beat": "shoulders_barbell",
+    "attached": {
+     "to": "isaac",
+     "joints": [
+      "lshoulder",
+      "rshoulder"
+     ],
+     "mode": "on",
+     "offset": [
+      0,
+      0.2
+     ]
+    }
+   },
+   {
+    "action": "constrain",
+    "at": 22,
+    "id": "bar_l",
+    "type": "joint_to_prop",
+    "who": "isaac",
+    "joint": "lwrist",
+    "prop": "barbell.left",
+    "point": [
+     -0.08,
+     -0.14
+    ]
+   },
+   {
+    "action": "constrain",
+    "at": 22,
+    "id": "bar_r",
+    "type": "joint_to_prop",
+    "who": "isaac",
+    "joint": "rwrist",
+    "prop": "barbell.right",
+    "point": [
+     0.18,
+     -0.28
+    ]
+   },
+   {
+    "action": "release",
+    "at": 24,
+    "id": "bar_l"
+   },
+   {
+    "action": "release",
+    "at": 24,
+    "id": "bar_r"
+   },
+   {
+    "action": "turn",
+    "who": "isaac",
+    "pose": "yoke_side_left",
+    "at": 24,
+    "frames": 3
+   },
+   {
+    "action": "constrain",
+    "at": 27,
+    "id": "bar_l",
+    "type": "joint_to_prop",
+    "who": "isaac",
+    "joint": "lwrist",
+    "prop": "barbell.left",
+    "point": [
+     -0.05,
+     -0.37
+    ]
+   },
+   {
+    "action": "constrain",
+    "at": 27,
+    "id": "bar_r",
+    "type": "joint_to_prop",
+    "who": "isaac",
+    "joint": "rwrist",
+    "prop": "barbell.right",
+    "point": [
+     -0.05,
+     -0.37
+    ]
    },
    {
     "action": "walk_to",
     "who": "isaac",
-    "x": -9.6,
-    "at": 18,
-    "frames": 38,
+    "x": -7.8,
+    "at": 27,
+    "frames": 29,
     "gait": "natural"
    },
    {
@@ -1999,15 +2118,8 @@
   "_comment": "# CUE s02_pockets_phone (2 steps): Isaac tucks the barbell under one arm and strides out of the cave. Shepa"
  },
  {
-  "action": "prop_transition",
-  "prop": "phone",
-  "frames": 6,
-  "beat": "pockets_phone",
-  "attached": {
-   "to": "isaac",
-   "joint": "rhip",
-   "hidden": true
-  }
+  "action": "wait",
+  "frames": 6
  },
  {
   "action": "parallel",

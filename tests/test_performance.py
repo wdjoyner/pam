@@ -811,9 +811,11 @@ def test_the_barbell_goes_through_the_ledger():
     # 1: in the cave, out of sight (the THUD comes from it)
     assert bar["scene1"]["state"] == "assembled"
     assert bar["scene1"]["attached"]["hidden"] is True
-    # 2: "tucks the barbell under one arm and strides out of the cave"
+    # 2: "tucks the barbell under one arm and strides out of the cave":
+    # since Milestone 12b, on the front of his shoulders, as in Scene 3
     assert bar["scene2"]["attached"]["to"] == "isaac"
-    assert bar["scene2"]["attached"]["joint"] == "rwrist"
+    assert bar["scene2"]["attached"]["joints"] == ["lshoulder", "rshoulder"]
+    assert bar["scene2"]["attached"]["mode"] == "on"
     # 3: "carries the log barbell on his shoulders"
     assert bar["scene3"]["state"] == "assembled"
     assert bar["scene3"]["attached"]["joints"] == ["lshoulder", "rshoulder"]
@@ -833,6 +835,32 @@ def test_the_barbell_goes_through_the_ledger():
     # one barbell, no altar prop beside it
     for sid, e in ledger.items():
         assert "altar" not in e["props"], sid
+
+
+def test_isaac_leaves_scene_2_with_his_hands_on_the_barbell(scenes):
+    """Milestone 12b: he lifts it in both hands to his shoulders; from
+    then on his right hand (PAM's "l") is on it, and it is ahead of him
+    when he turns to go."""
+    trace = scenes[2]
+    beats = _beats(trace)
+    isaac = tt.figure_frames(trace, "isaac")
+    bar = {p: tt.prop_object(trace, f"barbell.{p}")
+           for p in ("left", "log", "right")}
+    f0 = sum(beats["takes_barbell"])
+    walking = 0
+    for f in range(f0, max(isaac)):
+        J = isaac[f]
+        x, y, w, h = tt.prop_box(trace, bar["left"], f)
+        assert abs(J["lwrist"][0] - x) < w / 2 \
+            and abs(J["lwrist"][1] - y) < h / 2 + 0.01, f
+        if abs(J["rshoulder"][0] - J["lshoulder"][0]) < 0.35:
+            walking += 1
+            assert tt.prop_box(trace, bar["log"], f)[0] < J["neck"][0], f
+    assert walking > 25
+    # the phone is put away before he takes hold
+    phone = tt.prop_object(trace, "phone")
+    assert phone["visibility"][-1][1] is False
+    assert phone["visibility"][-1][0] * 15 <= f0
 
 
 def test_an_altar_does_not_turn_back_into_a_barbell():

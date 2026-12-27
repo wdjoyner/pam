@@ -1425,6 +1425,9 @@ Use them with `morph`, `turn` or `fade_in`'s `pose`.
 | `finger_up_r` | front | the right forefinger up: an idea |
 | `lift_squat`, `lift_chest`, `lift_overhead` | front | a weight lifted from the floor to overhead |
 | `tuck_r` | front | something carried under the right arm |
+| `yoke` *(12b)* | front | a weight resting on the front of the shoulders: his right hand (the left of the picture) holds one end, his left hand is under the other |
+| `yoke_look_r` *(12b)* | front | the same, looking off to his left (stage right) |
+| `yoke_side` *(12b)* | side | the same in profile: the weight has turned with him, and both hands are on its near end |
 | `sit_write`, `sit_admire`, `sit_study`, `sit_startle`, `sit_look_r`, `sit_reach_satchel` | sitting | seated with a scroll on the lap: writing, the quill lifted, bent over it, startled, looking off, reaching to the satchel |
 | `stagger` *(6b)* | side | hunched and heavy-footed, arms hanging |
 | `catch_breath` *(6b)* | side | bent over, hands on the knees |
@@ -1531,7 +1534,7 @@ Put a prop in a state, move it or its parts to new attachments, change what its 
 - `offset` — `[dx, dy]` added to the target
 - `x`, `y` — with `"to": null`: where on the stage (default: where it is)
 - `angle` — the prop's orientation in degrees, counterclockwise (default: as it is). The knife's blade points to +x at 0
-- `mode` — what kind of attachment: `held` (default on a character), `on` (default on a prop), `in`, `embedded`, `free` (default at rest), `around` (wound round the joints or the prop: a rope; not at rest)
+- `mode` — what kind of attachment: `held` (default on a character), `on` (default on a prop), `in`, `embedded`, `free` (default at rest), `around` (wound round the joints or the prop: a rope; not at rest). On a character, `on` with both shoulders as its `joints` rests the prop on the front of the shoulders: it is drawn in front of the body and turns with it, so a barbell is seen full length from the front and end-on in profile *(12b)*
 - `hidden` — `true`: out of sight (in a satchel, in a pocket). The prop is not drawn, and is still there
 
 ### Notes

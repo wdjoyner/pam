@@ -124,6 +124,7 @@ def built(tmp_path_factory):
             cache[n, mode] = (trace, json.loads(probe.read_text()),
                               Replay(trace))
         return cache[n, mode]
+    get.traces = traces
     return get
 
 
@@ -345,6 +346,10 @@ def test_props(built, n, mode):
             if abs(d["scale"] - 1.0) > 1e-6:
                 ref = ((rec.get("geometry") or {}).get("box")
                        or rec["initial"])[2]
+                if any(t2b.is_shoulder_load(rec, h) for h in holders[pid]):
+                    # (Milestone 12b) built at its full width, though its
+                    # outline may be recorded end-on
+                    ref = max(ref, rec["initial"][2])
                 want = q["box"][2] / ref
                 assert abs(d["scale"] - want) <= TOL["prop_size"] * want, \
                     (n, f, rec["name"])
@@ -355,6 +360,28 @@ def test_props(built, n, mode):
                     stol = TOL["screen"] + tol / row["camera"]["width"]
                     assert max(abs(u - mu), abs(v - mv)) <= stol, \
                         (n, f, rec["name"], (u, v), (mu, mv))
+
+
+def test_a_load_stays_in_front_from_the_hands_to_the_shoulders(built):
+    """Milestone 12b: between Isaac's hands and his shoulders the
+    barbell is free for a moment at the end of Scene 2; it does not drop
+    behind him, where a free prop stands."""
+    trace = t2b.load_trace(built.traces[2])
+    rates, opt = t2b.load_rates(trace), t2b.Options()
+    joints_of = {c: d["joints"] for c, d in trace["cast"].items()}
+    plans = t2b.make_prop_plans(trace)
+    checked = 0
+    for plan in plans:
+        loads = [h for h in plan.rec.get("holds") or ()
+                 if t2b.is_shoulder_load(plan.rec, h)]
+        if not loads:
+            continue
+        keys, _ = t2b.prop_keys(plan, plans, trace, rates, opt, {}, joints_of)
+        f1 = keys.frame(loads[0]["t0"])
+        depth = [v[1] for f, v in zip(keys.f, keys.v) if f1 - 6 <= f <= f1]
+        assert len(depth) > 2 and max(depth) < -0.2, plan.rec["name"]
+        checked += 1
+    assert checked == 3
 
 
 @pytest.mark.parametrize("mode", MODES)
