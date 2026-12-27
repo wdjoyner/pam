@@ -16,5 +16,15 @@
       "mustache": 0
     },
     "chin": 0.07
+  },
+  "body": {
+    "cloth": "#A39171",
+    "belt": "#A39171",
+    "buckle": null,
+    "sandal": "#5A3B22",
+    "depth": 0.25,
+    "muscle": 0.9,
+    "hem": -1.46,
+    "flare": 0.09
   }
 }

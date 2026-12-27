@@ -17,5 +17,15 @@
     "brow": {
       "thick": 0.026
     }
+  },
+  "body": {
+    "cloth": "#7A3B5C",
+    "belt": "#C9A46A",
+    "buckle": null,
+    "sleeve": 1.86,
+    "hem": -2.25,
+    "flare": 0.14,
+    "depth": 0.23,
+    "muscle": 0.78
   }
 }

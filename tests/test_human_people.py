@@ -88,9 +88,9 @@ def test_there_is_no_skin_where_cloth_always_covers_it(made):
 
 def test_an_unknown_word_is_an_error(monkeypatch, tmp_path):
     from library.blender.human import heads
-    (tmp_path / "x.json").write_text('{"head": {}, "body": {"cape": 1}}')
+    (tmp_path / "x.json").write_text('{"head": {}, "body": {"wings": 1}}')
     monkeypatch.setattr(heads, "PEOPLE", tmp_path)
-    with pytest.raises(ValueError, match="cape"):
+    with pytest.raises(ValueError, match="wings"):
         bodies.load("x")
 
 

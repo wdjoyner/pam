@@ -1,5 +1,12 @@
 {
   "person": "balaam",
+  "cast": [
+    "balaam",
+    "balaam_back"
+  ],
+  "behind": [
+    "balaam_back"
+  ],
   "head": {
     "width": 0.8,
     "nose": 1.1,
@@ -13,5 +20,16 @@
       "thick": 0.075,
       "long": 0.04
     }
+  },
+  "body": {
+    "cloth": "#6C3483",
+    "belt": "#D4AC0D",
+    "sash": 1,
+    "sandal": "#7A5230",
+    "sleeve": 1.86,
+    "depth": 0.25,
+    "muscle": 0.95,
+    "hem": -1.46,
+    "flare": 0.09
   }
 }

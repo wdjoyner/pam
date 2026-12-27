@@ -1,5 +1,9 @@
 {
   "person": "angel",
+  "cast": [
+    "angel",
+    "angel_pov"
+  ],
   "head": {
     "skin": "#E9D7A8",
     "width": 0.78,
@@ -17,5 +21,16 @@
       "color": "#C9A552",
       "thick": 0.028
     }
+  },
+  "body": {
+    "cloth": "#FBF8EE",
+    "belt": "#E2B93B",
+    "sash": 1,
+    "sandal": null,
+    "sleeve": 1.9,
+    "hem": -2.2,
+    "flare": 0.14,
+    "depth": 0.26,
+    "muscle": 0.95
   }
 }

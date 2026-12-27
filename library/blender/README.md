@@ -434,3 +434,12 @@ body and keys its mouth, eyes and blinks. See
 its clothes, `human/heads.py` the head, and `human/people.py` puts them on the
 turning skeleton, moves props to their hands and keeps people from walking
 through each other. See [review-12e/REPORT.md](review-12e/REPORT.md).
+
+## The Balaam cast (Milestone 12f)
+
+`--people auto` now dresses everybody in *The Donkey and Balaam*, and Nahor and
+Milcah. A person's file may say `"cast"` (the names it is for, such as both guards,
+or a stand-in in another size) and `"behind"` (stand-ins seen from behind).
+`human/wear.py` makes what is worn besides a tunic: Balak's crown and cape, the
+guards' caps, Kemuel's napkin and his split seam. A person's girth comes from the
+film. See [review-12f/REPORT.md](review-12f/REPORT.md).

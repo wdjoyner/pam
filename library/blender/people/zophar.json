@@ -11,5 +11,16 @@
       "long": 0.14
     },
     "chin": 0.06
+  },
+  "body": {
+    "cloth": "#F0E6D0",
+    "belt": "#2E86C1",
+    "sash": -1,
+    "sandal": "#7A5230",
+    "sleeve": 1.86,
+    "depth": 0.29,
+    "muscle": 1.0,
+    "hem": -1.46,
+    "flare": 0.09
   }
 }
