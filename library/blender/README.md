@@ -426,3 +426,11 @@ keys that differ from its `DEFAULT`, `HAIR`, `BEARD` and `BROW` tables need to b
 there, and an unknown key is an error. `human/faces.py` hangs it on the turning
 body and keys its mouth, eyes and blinks. See
 [review-12d/REPORT.md](review-12d/REPORT.md).
+
+## Finished people (Milestone 12e)
+
+`trace2blender.py ... --people auto` shows everybody who has a `"body"` in
+`people/<name>.json` as a finished person: `human/bodies.py` makes the body and
+its clothes, `human/heads.py` the head, and `human/people.py` puts them on the
+turning skeleton, moves props to their hands and keeps people from walking
+through each other. See [review-12e/REPORT.md](review-12e/REPORT.md).

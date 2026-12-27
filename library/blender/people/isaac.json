@@ -19,5 +19,17 @@
     },
     "chin": 0.1,
     "size": 0.58
+  },
+  "body": {
+    "cloth": "#B3261E",
+    "belt": "#7A1F1F",
+    "buckle": "#D9AE2E",
+    "sandal": "#5A3B22",
+    "hem": -0.86,
+    "flare": 0.03,
+    "depth": 0.3,
+    "chest": 0.07,
+    "muscle": 1.18,
+    "belt_big": true
   }
 }
