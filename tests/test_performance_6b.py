@@ -715,9 +715,10 @@ def test_scene_4_abraham_takes_the_phone(scenes):
 
 
 def _grips(side, box):
-    """Under the stone: facing the camera, and in a left profile."""
+    """On the stone: facing the camera (his right hand, "l", on the front
+    of it, his left under it), and in a left profile."""
     x, y = box[:2]
-    return ((x + (-0.18 if side == "l" else 0.18), y - 0.33),
+    return ((x - 0.08, y - 0.14) if side == "l" else (x + 0.18, y - 0.28),
             (x - 0.05, y - 0.37))
 
 
@@ -734,7 +735,8 @@ def _runs(frames):
 
 def test_isaac_carries_the_barbell_in_front_and_it_turns_with_him(scenes):
     """Milestone 12b (#112): the log rests on the front of his shoulders,
-    a hand under each stone, and he cannot turn without it."""
+    his right hand (PAM's "l") on it the whole time, and he cannot turn
+    without it."""
     from pam import wardrobe
     trace = scenes[3]
     isaac = tt.figure_frames(trace, "isaac")
@@ -765,13 +767,16 @@ def test_isaac_carries_the_barbell_in_front_and_it_turns_with_him(scenes):
             if min(dist(J[f"{side}wrist"], g)
                    for g in _grips(side, box[part])) > 0.005:
                 off[side].append(f)
+        # his right hand is on the stone on every frame, turns included
+        x, y, w, h = box["left"]
+        assert abs(J["lwrist"][0] - x) < w / 2 \
+            and abs(J["lwrist"][1] - y) < h / 2 + 0.01, f
     assert profile > 100 and front > 500
-    # his hands leave it only in a turn (a few frames), for the headline,
-    # and the right one to catch his father and set him down
-    left = [r for r in _runs(off["l"]) if r[1] > 7]
+    # it keeps its grip but in a turn (a few frames); the left hand is
+    # off it for the headline, and to catch his father and set him down
+    assert not [r for r in _runs(off["l"]) if r[1] > 7]
     right = [r for r in _runs(off["r"]) if r[1] > 7]
-    assert len(left) == 1 and left[0][1] < 80           # the headline
-    assert right[0] == left[0] and len(right) == 2
+    assert len(right) == 2 and right[0][1] < 80             # the headline
     fc, fd = beats["catch.slip"][0], sum(beats["catch.set_down"])
     assert fc - 8 <= right[1][0] <= fc
     assert fd <= sum(right[1]) - 1 <= fd + 8

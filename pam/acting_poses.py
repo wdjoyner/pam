@@ -175,18 +175,19 @@ ACTING_POSES = {
         "rwrist": ("rshoulder", 0.25, 1.85),
         "head":   ("head", 0.0, 0.04)}},
     # ── Milestone 12b: a weight resting on the front of the shoulders, a
-    # hand under each end of it (Isaac's barbell).
+    # hand on each end of it (Isaac's barbell): his right hand (on the
+    # left as we see him) holds the end, his left is under the other.
     "yoke": {"base": "standing_front", "set": {
-        "lelbow": ("lshoulder", -0.37, -0.92),
-        "relbow": ("rshoulder", 0.37, -0.92),
-        "lwrist": ("lshoulder", -0.085, -0.1625),
-        "rwrist": ("rshoulder", 0.085, -0.1625)}},
+        "lelbow": ("lshoulder", -0.342, -0.625),
+        "relbow": ("rshoulder", 0.364, -0.8375),
+        "lwrist": ("lshoulder", 0.027, 0.075),
+        "rwrist": ("rshoulder", 0.0815, -0.10)}},
     # ... looking off to his left (stage right), as look_side_r does
     "yoke_look_r": {"base": "standing_front", "set": {
-        "lelbow": ("lshoulder", -0.37, -0.92),
-        "relbow": ("rshoulder", 0.37, -0.92),
-        "lwrist": ("lshoulder", -0.085, -0.1625),
-        "rwrist": ("rshoulder", 0.085, -0.1625),
+        "lelbow": ("lshoulder", -0.342, -0.625),
+        "relbow": ("rshoulder", 0.364, -0.8375),
+        "lwrist": ("lshoulder", 0.027, 0.075),
+        "rwrist": ("rshoulder", 0.0815, -0.10),
         "head":   ("head", 0.30, -0.10)}},
     # ... in profile: the weight has turned with him, so its near end is
     # in front of his chest and both hands are under it.

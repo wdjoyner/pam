@@ -1,74 +1,86 @@
 # Milestone 12b: Isaac carries the barbell (#112)
 
-Claude (Opus 5.6) · December 27, 2026. **Second version, for David's Review A.**
+Claude (Opus 5.6) · December 27, 2026. **Third version, for David's Review A.**
 Fable's review is still to come. The bodies are today's; the finished people
 come later.
 
-[Clip: Manim above, Blender below](review-a.mp4) ·
-[Before and after](before_and_after.jpg)
+[Clip: Manim above, Blender below](review-a.mp4) (the end of Scene 2, then
+Scene 3) · [Pictures](before_and_after.jpg)
 
-**Why a second version.** David rejected the first: the barbell was drawn behind
-Isaac, and it stayed side-on when he turned. Neither is possible for a person.
+**What David asked for.** The height of the barbell and the way it turns are
+approved. One hand should hold it, best his right one; and the end of Scene 2
+should be put right too.
 
-**What it is now.** Same barbell, same altar. The log rests on the front of his
-shoulders, with a hand under each stone and his elbows down. When he turns, it
-turns with him, frame by frame: full length facing us, end-on in profile, where
-the near stone hides the log and the far stone is beyond him.
+**What it is now.** Isaac's right hand (on the left when he faces us) is on the
+front of the stone, in plain view, whenever he carries the barbell. It stays
+there through the headline and the catch. His left hand is under the other stone
+when it has nothing else to do.
 
-## What he does with it in Scene 3
+## His hands
 
-| When | Hands |
-|---|---|
-| Walking, talking, the bound over the rock | both under the stones |
-| "A challenge!" and the headline | both in the air, as before; the barbell stays on his shoulders |
-| Just before the catch | his right hand comes down, six frames ahead |
-| Holding Abraham by the collar | left under its stone, right on the collar |
-| After he sets Abraham down | both back under the stones |
+| When | Right hand | Left hand |
+|---|---|---|
+| Walking, talking, the bound over the rock | on the stone | under the other stone |
+| "A challenge!" and the headline | on the stone | up, as before |
+| Holding Abraham by the collar | on the stone | on the collar |
+| End of Scene 2 | lifts it, then on the stone | lifts it, then under the other stone |
 
-Scene 4 opens with him in the same carry, before he drops it.
+In profile the far hand is hidden by his body: walking left, we see his left hand
+on the near stone.
+
+## The end of Scene 2
+
+Before, the barbell flew into one hand and stayed side-on when he turned. Now he
+puts the phone away, squats as he does in his first lift, raises the barbell in
+both hands to his shoulders, turns, and strides out. Scene 3 opens with the same
+carry. Scene 2 is as long as it was, and Abraham and Shepard are unchanged.
+
+**This departs from the script**, which says he "tucks the barbell under one arm."
+Under his right arm it would be on his far side as he walks out to the left, with
+that hand hidden. The script is not changed here.
 
 ## What changed
 
-* **Films.** Scene 3, and the opening of Scene 4, in Manim and Blender. In Scene
-  3 nothing of Isaac but his arms has moved, Abraham has not moved at all, and
-  no timing has changed.
-* **New pose names:** `yoke`, `yoke_look_r` and `yoke_side`.
-* **One meaning to approve.** `"mode": "on"` with both shoulders as `joints` was
-  already valid and did nothing special. It now means *resting on the front of
-  the shoulders, turning with the body*. No scene, gallery or test trace used
-  it.
-* The trace format, `rig.json` and the armatures are unchanged. The turn is in
-  the prop positions and widths the trace already records.
+* **Films.** The last 56 frames of Scene 2 and the short beat after it (he has
+  put the phone away sooner); Scene 3; the opening of Scene 4. In Manim and
+  Blender. No scene has changed length.
+* **Pose names:** `yoke`, `yoke_look_r` and `yoke_side` (approved).
+* **Approved meaning:** `"mode": "on"` with both shoulders as `joints` is
+  *resting on the front of the shoulders, turning with the body*.
+* **Blender:** a load passing from the hands to the shoulders stays in front of
+  the chest. It fell behind him for a frame.
+* The trace format, `rig.json` and the armatures are unchanged.
 
-## Measured
+## Measured on the recorded frames
 
 | Check | Result |
 |---|---|
-| Hand to its grip, recorded frames after the fade-in | within 0.005, except during turns (3 to 5 frames), the headline, and the right hand's catch and release |
-| Log facing us, and in profile | 1.83 long, and 0.21 (its own thickness) |
-| Barbell against Isaac's head, neck, body, shirt and upper arms, every 24th Blender frame | clear, except on the one sampled frame in the middle of a turn |
-| Other joints of Isaac, and all of Abraham's, against the old recording | 0 |
+| Right hand within the outline of its stone, Scene 3 from the fade-in, and Scene 2 from the lift | every frame, turns included |
+| Right hand to its exact grip in Scene 3 | within 0.005, except for a few frames in each turn |
+| Left hand off its stone for more than 7 frames | twice: the headline, and the catch |
+| Abraham and Shepard in Scene 2, and Isaac before he goes to the barbell, against the old recording (every fifth frame) | 0 |
 
 In mid-turn PAM's flat body gets narrower instead of rotating, so the far stone
 passes through it for a frame or so. That belongs to stage 12c.
 
 ## Tests
 
-898 related cases ran on this version. Five failed, for three causes: a forearm
-0.3% too long in profile; the barbell turned about 35 degrees while Isaac faced
-us, on 40 frames of Scene 3 and at the opening of Scene 4; and the Blender
-parity test, which measured the log against its end-on width. The first two are
-fixed. The parity test now uses the log's full width for this kind of load.
-The files these touch then passed again, 691 cases, Blender parity included. The
-remaining files were not run again. Two tests check the carry through Scene 3.
+698 cases pass on this version: 427 on the two films' performances, Blender
+parity and replay, and 271 on poses, props, constraints and wardrobe. In the
+first group one new test failed at first, from an error in the test itself; it
+was fixed and run again. It fails, as it should, without the Blender fix. The
+carry test now asks that his right hand be on the stone on every frame, and a new
+one checks the end of Scene 2.
 
 ## Not checked
 
-* The full test suite, and in-between frames for the grip.
-* At his last mark his left elbow comes near the edge of the picture.
+* The full test suite.
+* Scene 4 was recorded and validated again, but not rendered again.
+* The check of the barbell against Isaac's body was made on the second version;
+  only his hands have moved in Scene 3 since then.
+* As in his first lift, the barbell on the floor is a little behind his feet, and
+  comes to the front as he takes hold of it.
 * The clip leaves out the long standing stretches.
-* **Scene 2 has a similar fault, not changed here:** he tucks the barbell under
-  his arm facing us, then turns and walks off, and it does not turn with him.
 
 ## Stage 12a
 
@@ -83,6 +95,7 @@ be written with the stage each one judges.
 export PYTHONPATH=. PYTHONHASHSEED=0 OPENBLAS_NUM_THREADS=1
 python fountain2pam.py --project projects/abe-isaac
 python library/blender/review-11a/record_baseline.py abe-isaac /tmp/abe
+python trace2blender.py /tmp/abe/scene2.trace.json /tmp/abe2.blend --quadrupeds auto --quadruped-skins auto
 python trace2blender.py /tmp/abe/scene3.trace.json /tmp/abe3.blend --quadrupeds auto --quadruped-skins auto
-python -m pytest -q tests/test_performance_6b.py
+python -m pytest -q tests/test_performance.py tests/test_performance_6b.py
 ```

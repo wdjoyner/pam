@@ -372,8 +372,8 @@
     "joint": "lwrist",
     "prop": "barbell.left",
     "point": [
-     -0.18,
-     -0.33
+     -0.08,
+     -0.14
     ]
    },
    {
@@ -387,7 +387,7 @@
     "prop": "barbell.right",
     "point": [
      0.18,
-     -0.33
+     -0.28
     ]
    },
    {
@@ -674,6 +674,19 @@
   "do": [
    {
     "phase": "anticipation",
+    "action": "constrain",
+    "id": "bar_l",
+    "type": "joint_to_prop",
+    "who": "isaac",
+    "joint": "lwrist",
+    "prop": "barbell.left",
+    "point": [
+     -0.08,
+     -0.14
+    ]
+   },
+   {
+    "phase": "anticipation",
     "action": "morph",
     "who": "isaac",
     "pose": "headline",
@@ -830,6 +843,11 @@
    "recovery": 26
   },
   "do": [
+   {
+    "phase": "anticipation",
+    "action": "release",
+    "id": "bar_l"
+   },
    {
     "phase": "anticipation",
     "action": "turn",
@@ -1242,8 +1260,8 @@
     "joint": "lwrist",
     "prop": "barbell.left",
     "point": [
-     -0.18,
-     -0.33
+     -0.08,
+     -0.14
     ]
    },
    {

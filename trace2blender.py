@@ -3223,6 +3223,7 @@ def hull_front(T, char):
 
 
 LOAD_CLEAR = 0.14            # a load on the shoulders, off the clothes
+LOAD_HANDOVER = 1.0          # seconds, at most, from the hands to there
 
 
 def is_shoulder_load(rec, h):
@@ -4035,6 +4036,22 @@ def prop_keys(plan, plans, T, rates, opt, native, joints_of):
             vec_h = rows[0]
         spans.append((h, vec_h, ramp))
 
+    # a load that goes from its carrier's hands to the shoulders stays in
+    # front of the chest on the way (between two holds a prop is free,
+    # and a free prop is behind the figures)
+    handed = set()
+    for h, vec_h, _ in spans:
+        if id(h) not in loads:
+            continue
+        for p, vec_p, _ in spans:
+            if p["char"] == h["char"] \
+                    and 0.0 < h["t0"] - p["t1"] <= LOAD_HANDOVER:
+                handed.add(id(h))
+                y = min(vec_p[1], vec_h[1])
+                for tk, vk, _ in free:
+                    if p["t1"] - 1e-6 <= tk <= h["t0"] + 1e-6:
+                        vk[1] = y
+
     # (Phase C4b2) a hat's box keeps its bottom middle on the head-top
     # socket as the hat turns: the middle of its box, which the hold's
     # offset gives on the hold's first frame, rises and falls with the
@@ -4075,7 +4092,9 @@ def prop_keys(plan, plans, T, rates, opt, native, joints_of):
               if ramp is None}
     for h, vec_h, ramp in spans:
         if round(h["t0"], 6) not in ends:
-            events.append((h["t0"], 1, free_at(h["t0"] - 1e-4),
+            # (a load arrives on the shoulders where its slide ends)
+            before = 0.0 if id(h) in handed else 1e-4
+            events.append((h["t0"], 1, free_at(h["t0"] - before),
                            ("CONSTANT", "AUTO")))
         # (Phase C4b2) a garment held again after its wearer turns by a
         # morph: Manim slides it to its new place over a short move that
