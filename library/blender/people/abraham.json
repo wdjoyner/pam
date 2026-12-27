@@ -1,0 +1,28 @@
+{
+  "person": "abraham",
+  "head": {
+    "width": 0.78,
+    "nose": 1.08,
+    "hair": {
+      "color": "#8B8780",
+      "front": 36,
+      "temple": 55,
+      "nape": 126,
+      "thick": 0.095,
+      "locks": 0.02,
+      "quiff": 0.03
+    },
+    "beard": {
+      "color": "#99958D",
+      "long": 0.36,
+      "thick": 0.12,
+      "locks": 0.02,
+      "mustache": 1.15,
+      "point": 0.82
+    },
+    "brow": {
+      "color": "#76726B",
+      "thick": 0.045
+    }
+  }
+}

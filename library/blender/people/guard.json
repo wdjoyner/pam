@@ -1,0 +1,15 @@
+{
+  "person": "guard",
+  "head": {
+    "width": 0.82,
+    "jaw": 0.08,
+    "hair": {
+      "color": "#2A1D14",
+      "front": 50,
+      "nape": 112,
+      "side": 88,
+      "thick": 0.05
+    },
+    "chin": 0.08
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "person": "peasant2",
+  "head": {
+    "width": 0.84,
+    "nose": 1.12,
+    "hair": {
+      "color": "#3A2A1E",
+      "front": 54,
+      "temple": 66,
+      "thick": 0.06
+    },
+    "beard": {
+      "color": "#3A2A1E",
+      "thick": 0.05,
+      "cheek": 106,
+      "mustache": 0
+    },
+    "chin": 0.07
+  }
+}

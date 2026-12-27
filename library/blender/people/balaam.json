@@ -1,0 +1,17 @@
+{
+  "person": "balaam",
+  "head": {
+    "width": 0.8,
+    "nose": 1.1,
+    "hair": {
+      "color": "#3B2A1A",
+      "front": 42,
+      "thick": 0.09
+    },
+    "beard": {
+      "color": "#3B2A1A",
+      "thick": 0.075,
+      "long": 0.04
+    }
+  }
+}

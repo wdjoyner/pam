@@ -184,7 +184,8 @@ def _trunk(rest, k):
 
 
 def body(bpy, col, obj, rest, colors, head=0.42):
-    """The plain mesh on armature *obj*; colors: {"skin", "cloth"}."""
+    """The plain mesh on armature *obj*; colors: {"skin", "cloth"}.
+    head None: no head (heads.py makes one)."""
     parts = []                          # (verts, faces, groups, material)
 
     def add(rows, weights, mat, close=(True, True)):
@@ -235,16 +236,17 @@ def body(bpy, col, obj, rest, colors, head=0.42):
             for t in (-0.45, 0.0, 0.5)]
     add(rows, lambda p, i: {"torso-neck": max(0, 1 - i), "neck-head":
                             min(1, i)}, "skin")
-    rows = [(top + np.array([0, 0, -head * math.cos(a)]),
-             (head * 0.92 * math.sin(a) + 1e-4, 0, 0),
-             (0, head * math.sin(a) + 1e-4, 0))
-            for a in np.linspace(0.06, math.pi - 0.06, 15)]
-    add(rows, lambda p, i: {"skull": 1.0}, "skin")
-    rows = [(top + np.array([0, -head * (0.88 + 0.30 * t), -0.05]),
-             (0.085 * (1 - t * t) + 1e-3, 0, 0),
-             (0, 0, 0.085 * (1 - t * t) + 1e-3))
-            for t in np.linspace(0, 1, 7)]
-    add(rows, lambda p, i: {"skull": 1.0}, "skin")
+    if head:
+        rows = [(top + np.array([0, 0, -head * math.cos(a)]),
+                 (head * 0.92 * math.sin(a) + 1e-4, 0, 0),
+                 (0, head * math.sin(a) + 1e-4, 0))
+                for a in np.linspace(0.06, math.pi - 0.06, 15)]
+        add(rows, lambda p, i: {"skull": 1.0}, "skin")
+        rows = [(top + np.array([0, -head * (0.88 + 0.30 * t), -0.05]),
+                 (0.085 * (1 - t * t) + 1e-3, 0, 0),
+                 (0, 0, 0.085 * (1 - t * t) + 1e-3))
+                for t in np.linspace(0, 1, 7)]
+        add(rows, lambda p, i: {"skull": 1.0}, "skin")
 
     verts, faces, groups, mats = [], [], [], []
     names = list(colors)
@@ -277,7 +279,7 @@ def body(bpy, col, obj, rest, colors, head=0.42):
 
 
 def add_person(bpy, sc, T, opt, name, sample, helpers, turns="body",
-               hands=None, floor=None, colors=None):
+               hands=None, floor=None, colors=None, head=0.42):
     """A plain turning body for cast member *name*, keyed over the film.
 
     sample(name, frames): the rigid figure's joints; helpers:
@@ -307,7 +309,7 @@ def add_person(bpy, sc, T, opt, name, sample, helpers, turns="body",
     obj, bones, specs = rig(bpy, col, f"{name}.{turns}", rest)
     space, stretch = key(bpy, obj, bones, specs, X, joints, S, rest, yaw,
                          about, frames, fcurve, write_fcurve, hands, floor)
-    mesh = body(bpy, col, obj, rest, colors)
+    mesh = body(bpy, col, obj, rest, colors, head)
     fps_t = int(T.get("fps", 15))
     seq, on = [(0.0, False)], False
     for b in frames:
@@ -319,4 +321,5 @@ def add_person(bpy, sc, T, opt, name, sample, helpers, turns="body",
     key_visibility([mesh], seq, opt.fps)
     return obj, mesh, {"yaw": yaw, "about": about, "breadth": np.array(c),
                        "space": space, "stretch": stretch, "traced": X,
-                       "scale": S, "joints": joints}
+                       "scale": S, "joints": joints, "rest": rest,
+                       "shown": seq}

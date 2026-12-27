@@ -1,0 +1,18 @@
+{
+  "person": "kemuel",
+  "head": {
+    "width": 0.86,
+    "jaw": 0.06,
+    "nose": 0.95,
+    "hair": {
+      "color": "#5B3A20",
+      "front": 46,
+      "thick": 0.075,
+      "locks": 0,
+      "curls": 0.075,
+      "nape": 116
+    },
+    "beard": null,
+    "chin": 0.07
+  }
+}

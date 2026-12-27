@@ -1,0 +1,16 @@
+{
+  "person": "nahor",
+  "head": {
+    "width": 0.8,
+    "hair": {
+      "color": "#6F6A62",
+      "front": 50,
+      "temple": 64,
+      "thick": 0.07
+    },
+    "beard": {
+      "color": "#6F6A62",
+      "long": 0.12
+    }
+  }
+}
