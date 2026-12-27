@@ -161,7 +161,7 @@
       "mode": "on",
       "offset": [
        0,
-       0.3
+       0.2
       ]
      }
     },
@@ -194,8 +194,8 @@
      "joint": "lwrist",
      "prop": "barbell.left",
      "point": [
-      -0.36,
-      -0.14
+      -0.05,
+      -0.37
      ]
     },
     {
@@ -206,8 +206,8 @@
      "joint": "rwrist",
      "prop": "barbell.right",
      "point": [
-      0.36,
-      -0.14
+      -0.05,
+      -0.37
      ]
     }
    ],
@@ -1505,7 +1505,7 @@
      ]
     }
    ],
-   "note": "Isaac strides in at an even pace with the barbell on his shoulders and stops to look back; Abraham staggers in after him in short walks, hunched over between them.  His hands are on the stones at the ends of the log; it lies across his upper back."
+   "note": "Isaac strides in at an even pace with the barbell on his shoulders and stops to look back; Abraham staggers in after him in short walks, hunched over between them.  The log rests on the front of his shoulders, a hand under each stone, and turns when he turns."
   },
   "s04_props_phone": {
    "scene": "scene4",
@@ -4466,8 +4466,8 @@
          "joint": "lwrist",
          "prop": "barbell.left",
          "point": [
-          -0.36,
-          -0.14
+          -0.05,
+          -0.37
          ]
         },
         {
@@ -4478,8 +4478,8 @@
          "joint": "rwrist",
          "prop": "barbell.right",
          "point": [
-          0.36,
-          -0.14
+          -0.05,
+          -0.37
          ]
         },
         {
@@ -4515,8 +4515,8 @@
        "joint": "lwrist",
        "prop": "barbell.left",
        "point": [
-        -0.36,
-        -0.14
+        -0.18,
+        -0.33
        ]
       },
       {
@@ -4529,8 +4529,8 @@
        "joint": "rwrist",
        "prop": "barbell.right",
        "point": [
-        0.36,
-        -0.14
+        0.18,
+        -0.33
        ]
       },
       {
@@ -4565,8 +4565,8 @@
          "joint": "lwrist",
          "prop": "barbell.left",
          "point": [
-          -0.36,
-          -0.14
+          -0.05,
+          -0.37
          ]
         },
         {
@@ -4577,8 +4577,8 @@
          "joint": "rwrist",
          "prop": "barbell.right",
          "point": [
-          0.36,
-          -0.14
+          -0.05,
+          -0.37
          ]
         },
         {
@@ -4962,8 +4962,8 @@
        "joint": "lwrist",
        "prop": "barbell.left",
        "point": [
-        -0.36,
-        -0.14
+        -0.05,
+        -0.37
        ]
       },
       {
@@ -4976,8 +4976,8 @@
        "joint": "rwrist",
        "prop": "barbell.right",
        "point": [
-        0.36,
-        -0.14
+        -0.05,
+        -0.37
        ]
       },
       {
@@ -5335,8 +5335,8 @@
        "joint": "lwrist",
        "prop": "barbell.left",
        "point": [
-        -0.36,
-        -0.14
+        -0.18,
+        -0.33
        ]
       },
       {
@@ -5567,8 +5567,8 @@
        "joint": "lwrist",
        "prop": "barbell.left",
        "point": [
-        -0.36,
-        -0.14
+        -0.05,
+        -0.37
        ]
       },
       {
@@ -5580,8 +5580,8 @@
        "joint": "rwrist",
        "prop": "barbell.right",
        "point": [
-        0.36,
-        -0.14
+        -0.05,
+        -0.37
        ]
       },
       {

@@ -44,7 +44,7 @@
    "mode": "on",
    "offset": [
     0,
-    0.3
+    0.2
    ]
   }
  },
@@ -77,8 +77,8 @@
   "joint": "lwrist",
   "prop": "barbell.left",
   "point": [
-   -0.36,
-   -0.14
+   -0.05,
+   -0.37
   ]
  },
  {
@@ -89,8 +89,8 @@
   "joint": "rwrist",
   "prop": "barbell.right",
   "point": [
-   0.36,
-   -0.14
+   -0.05,
+   -0.37
   ]
  },
  {
@@ -323,8 +323,8 @@
       "joint": "lwrist",
       "prop": "barbell.left",
       "point": [
-       -0.36,
-       -0.14
+       -0.05,
+       -0.37
       ]
      },
      {
@@ -335,8 +335,8 @@
       "joint": "rwrist",
       "prop": "barbell.right",
       "point": [
-       0.36,
-       -0.14
+       -0.05,
+       -0.37
       ]
      },
      {
@@ -372,8 +372,8 @@
     "joint": "lwrist",
     "prop": "barbell.left",
     "point": [
-     -0.36,
-     -0.14
+     -0.18,
+     -0.33
     ]
    },
    {
@@ -386,8 +386,8 @@
     "joint": "rwrist",
     "prop": "barbell.right",
     "point": [
-     0.36,
-     -0.14
+     0.18,
+     -0.33
     ]
    },
    {
@@ -422,8 +422,8 @@
       "joint": "lwrist",
       "prop": "barbell.left",
       "point": [
-       -0.36,
-       -0.14
+       -0.05,
+       -0.37
       ]
      },
      {
@@ -434,8 +434,8 @@
       "joint": "rwrist",
       "prop": "barbell.right",
       "point": [
-       0.36,
-       -0.14
+       -0.05,
+       -0.37
       ]
      },
      {
@@ -847,8 +847,8 @@
     "joint": "lwrist",
     "prop": "barbell.left",
     "point": [
-     -0.36,
-     -0.14
+     -0.05,
+     -0.37
     ]
    },
    {
@@ -861,8 +861,8 @@
     "joint": "rwrist",
     "prop": "barbell.right",
     "point": [
-     0.36,
-     -0.14
+     -0.05,
+     -0.37
     ]
    },
    {
@@ -1242,8 +1242,8 @@
     "joint": "lwrist",
     "prop": "barbell.left",
     "point": [
-     -0.36,
-     -0.14
+     -0.18,
+     -0.33
     ]
    },
    {
@@ -1466,8 +1466,8 @@
     "joint": "lwrist",
     "prop": "barbell.left",
     "point": [
-     -0.36,
-     -0.14
+     -0.05,
+     -0.37
     ]
    },
    {
@@ -1479,8 +1479,8 @@
     "joint": "rwrist",
     "prop": "barbell.right",
     "point": [
-     0.36,
-     -0.14
+     -0.05,
+     -0.37
     ]
    },
    {

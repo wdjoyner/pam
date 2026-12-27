@@ -3196,6 +3196,8 @@ class StateManager:
         if mob is None:
             return None
         prior = None
+        if getattr(mob, "pam_load", None) is not None:
+            _wardrobe.place_load(mob, 1.0)      # off the shoulders
         old = self.links.get(target)
         was_around = old is not None and old.attach is not None \
             and old.attach.get("mode") == "around"
@@ -3432,6 +3434,12 @@ class StateManager:
                 if link.shown is not False:
                     self._show(link, False)
                 continue
+            if link.start is None and _wardrobe.on_the_shoulders(att):
+                # a load on the shoulders turns with them (Milestone 12b)
+                across, ahead = _wardrobe.load_turn(
+                    self.get_fig(att.get("to")))
+                _wardrobe.place_load(mob, across)
+                tgt = tgt + np.array([ahead, 0.0])
             tilt = None
             if getattr(mob, "pam_garment", None) is not None:
                 # a garment (Phase C2): sized to its wearer, in its

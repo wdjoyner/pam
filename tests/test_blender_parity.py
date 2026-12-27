@@ -345,6 +345,10 @@ def test_props(built, n, mode):
             if abs(d["scale"] - 1.0) > 1e-6:
                 ref = ((rec.get("geometry") or {}).get("box")
                        or rec["initial"])[2]
+                if any(t2b.is_shoulder_load(rec, h) for h in holders[pid]):
+                    # (Milestone 12b) built at its full width, though its
+                    # outline may be recorded end-on
+                    ref = max(ref, rec["initial"][2])
                 want = q["box"][2] / ref
                 assert abs(d["scale"] - want) <= TOL["prop_size"] * want, \
                     (n, f, rec["name"])
