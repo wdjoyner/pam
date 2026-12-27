@@ -24,5 +24,17 @@
       "color": "#76726B",
       "thick": 0.045
     }
+  },
+  "body": {
+    "cloth": "#3D5A80",
+    "belt": "#5A3B22",
+    "collar": "#E8DCC0",
+    "sandal": "#7A5230",
+    "sleeve": 1.86,
+    "hem": -2.02,
+    "flare": 0.1,
+    "depth": 0.25,
+    "muscle": 0.9,
+    "strap": "#5A3B22"
   }
 }

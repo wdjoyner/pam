@@ -108,6 +108,12 @@ Options:
                        where the animal is authored up to 0.06 off it.
                        The rigid animal is hidden.  Without the option
                        nothing changes.
+    --people SPEC      (Milestone 12e) show these people finished, with
+                       faces, hands, feet and clothes, in place of today's
+                       rigid figures: auto (everybody of the cast with a
+                       body in library/blender/people/), or
+                       name[=person],...  Not with --parity.  Without it
+                       a build is as before.
     --quadruped-skins SPEC
                        (Milestone 11e) put the finished skins on the
                        animals of --quadrupeds in place of the
@@ -306,6 +312,7 @@ class Options:
     lift_band = None        # --lift-band A,B (None: pose.LIFT_BAND)
     quadrupeds = None       # (Milestone 11b.2) --quadrupeds SPEC
     quadruped_skins = None  # (Milestone 11e) --quadruped-skins SPEC
+    people = None           # (Milestone 12e) --people SPEC
     quadruped_lanes = None  # --quadruped-lanes name=dy,...
     quadruped_control = False   # --quadruped-control: show the rigid animal
 
@@ -372,6 +379,8 @@ def parse_args(argv):
             opt.lift = True
         elif k == "--quadrupeds":
             opt.quadrupeds = a[i + 1]; i += 1
+        elif k == "--people":
+            opt.people = a[i + 1]; i += 1
         elif k == "--quadruped-skins":
             opt.quadruped_skins = a[i + 1]; i += 1
         elif k == "--quadruped-lanes":
@@ -423,6 +432,9 @@ def parse_args(argv):
     if not pos:
         sys.exit("usage: trace2blender.py trace.json [out.blend] [options]")
     check_lift(opt)
+    if opt.people and opt.parity:
+        sys.exit("--people cannot be used with --parity: the strict parity "
+                 "build keeps everybody in the picture plane")
     if opt.quadruped_skins and not opt.quadrupeds:
         sys.exit("--quadruped-skins needs --quadrupeds: it dresses those "
                  "animals")
@@ -7544,6 +7556,10 @@ def build(trace_path, out_path, opt=None):
     # (Milestone 10b) the human armatures, only when asked for
     astats = build_armatures(bpy, sc, T, rates, opt) if opt.armatures \
         else None
+    # (Milestone 12e) the finished people, only when asked for
+    if opt.people:
+        stats["_people"] = build_people(bpy, sc, T, rates, opt)
+        print("people:", stats["_people"])
     # (Milestone 11b.2) the quadruped armatures, only when asked for
     if opt.quadrupeds:
         stats["_quadrupeds"] = build_quadrupeds(bpy, sc, T, rates, opt)
@@ -7599,6 +7615,27 @@ def build_armatures(bpy, sc, T, rates, opt):
                                    rates, lift_obstacles(T, opt))
     note_tilt(stats, opt, T)
     return stats
+
+
+def build_people(bpy, sc, T, rates, opt):
+    """(Milestone 12e) Show the people --people names as finished people
+    (library/blender/human/people.py) in place of the rigid figures, from
+    the same joints: sample_character on every Blender frame."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    from library.blender.human import people
+    names = people.names_of(T, opt.people)
+    sched = floor_schedule(T) or [(0.0, ground_level(T))]
+
+    # every height the film has a floor at: a person stands on the one that
+    # is nearest (Scene 6 of Abraham and Isaac has the cave far below)
+    floors = sorted({g for _, g in sched if g is not None})
+    return people.add_people(
+        bpy, sc, T, rates, opt, names,
+        lambda name, frames: sample_character(name, T, rates, opt, frames),
+        (_fcurve, write_fcurve, key_visibility), floors,
+        sys.modules[__name__])
 
 
 def animal_visibility(T, name, replay):

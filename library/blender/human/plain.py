@@ -62,9 +62,12 @@ def rig(bpy, col, name, rest):
 
 
 def key(bpy, obj, bones, specs, X, joints, S, rest, yaw, about, frames,
-        fcurve, write_fcurve, hands=None, floor=None):
+        fcurve, write_fcurve, hands=None, floor=None, lane=None,
+        chest=turning.CHEST):
     """Key the bones from the traced joints.  Returns the joints in space
-    of every frame, {joint: (n, 3)}, and the stretch of every bone."""
+    of every frame, {joint: (n, 3)}, and the stretch of every bone.
+    lane: how far back he stands, per frame; hands: {"l", "r": (depths,
+    weights)}, depths from where he stands."""
     from mathutils import Matrix
     n, B = len(X), obj.data.bones
     ch = {k: (np.zeros((n, 3)), np.zeros((n, 4)), np.ones((n, 3)))
@@ -74,7 +77,10 @@ def key(bpy, obj, bones, specs, X, joints, S, rest, yaw, about, frames,
     for i in range(n):
         J = {j: X[i, k] for k, j in enumerate(joints)}
         held = {k: (y[i], w[i]) for k, (y, w) in (hands or {}).items()}
-        P, R = turning.solid(J, rest, bones, S[i], yaw[i], about[i], held)
+        P, R = turning.solid(J, rest, bones, S[i], yaw[i], about[i], held,
+                             chest)
+        if lane is not None:
+            P = {k: v + [0.0, lane[i], 0.0] for k, v in P.items()}
         for j, v in P.items():
             space.setdefault(j, np.zeros((n, 3)))[i] = v
         poses = turning.frames_of(P, bones, R, S[i])

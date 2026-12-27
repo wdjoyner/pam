@@ -1,0 +1,559 @@
+"""PAM 12e. The finished people of a film, inside Blender.
+
+trace2blender.py calls add_people() when it is given --people; a build
+without that option never imports this module.  For each person named:
+
+* one turning body (turning.py) with the clothes of bodies.py and the head
+  of heads.py, keyed on every Blender frame from the same joints as
+  today's figure, which is hidden with what it wears.  Today's figure
+  stays in the file: its joint empties carry the props and the bubbles;
+* the props a person holds or wears are moved in depth to where the hand,
+  the hip or the shoulder of the new body is (seat_props);
+* two people who pass each other are kept apart: the bigger one steps
+  back while they are at the same place in the picture (lanes).
+
+Everything keeps its place in the picture, seen level.
+"""
+import math
+
+import numpy as np
+
+from . import (armature, bodies, faces, heads, importer, plain, pose,
+               turning)
+
+SOLE = 0.12                      # an ankle's joint over the floor, world
+RAMP = 7                         # frames over which a hand's depth eases
+LANE_EASE = 25                   # and over which somebody steps back
+CARRIED = ("belt",)              # constraints of one who carries the other
+
+
+def names_of(T, spec):
+    """[(cast name, person file)] for --people SPEC: "auto" (everybody
+    with a file that has a body), or "name[=file],..."."""
+    import json
+    have = {p.stem for p in heads.PEOPLE.glob("*.json")
+            if "body" in json.loads(p.read_text("utf8"))}
+    cast = T.get("cast") or {}
+    if spec == "auto":
+        return [(n, n) for n, c in cast.items()
+                if n in have and c.get("class") == "HumanGraph"]
+    out = []
+    for item in filter(None, (i.strip() for i in spec.split(","))):
+        name, _, who = item.partition("=")
+        who = who or name
+        if name not in cast:
+            raise ValueError(f"--people: {name} is not in the cast")
+        if who not in have:
+            raise ValueError(f"--people: no finished person "
+                             f"library/blender/people/{who}.json")
+        out.append((name, who))
+    return out
+
+
+def _ease(v, n):
+    """*v* smoothed over n frames (a bell, so nothing jumps)."""
+    w = np.hanning(n + 2)[1:-1]
+    return np.convolve(np.pad(v, n // 2, mode="edge"), w / w.sum(), "valid"
+                       )[:len(v)]
+
+
+class Person:
+    """One person's joints, turn and place, before anything is built."""
+
+    def __init__(self, T, R, name, who, frames, fps, sample):
+        self.name, self.who = name, who
+        self.look, self.cloth = heads.load(who), bodies.load(who)
+        info = T["cast"][name]
+        rows = (T.get("body_scales") or {}).get(name) or [[0, 1., 1., 1.]]
+        self.rest = turning.rest_joints(info["build"], rows[0][1] / rows[0][2])
+        self.joints = info["joints"]
+        self.bones = armature.bones({k: tuple(v) for k, v in
+                                     self.rest.items()})
+        self.X = np.asarray(sample(name, frames), float)
+        self.S = importer.scale_curve(T, name, R, (frames - 1) / fps,
+                                      pose.smooth)
+        width = 2 * self.rest["rshoulder"][0]
+        c = [turning.breadth(pose.points(self.at(i)), width * self.S[i])
+             for i in range(len(frames))]
+        self.yaw, self.about = turning.yaw_track(c, fps)
+        fps_t = int(T.get("fps", 15))
+        self.on = np.array([R.figure_opacity(name, int(
+            (b - 1) * fps_t / fps + 1e-6)) > 0.01 for b in frames])
+        self.lane = np.zeros(len(frames))
+        self.hands = {k: [np.zeros(len(frames)), np.zeros(len(frames))]
+                      for k in "lr"}
+        self.chest = self.cloth["depth"] * 1.12 + self.cloth["chest"] * 1.2 \
+            + self.cloth["belly"]
+
+    def at(self, i):
+        return {j: self.X[i, k] for k, j in enumerate(self.joints)}
+
+    def track(self, joint):
+        return self.X[:, self.joints.index(joint)]
+
+    def solve(self, i):
+        held = {k: (y[i] - self.lane[i], w[i])
+                for k, (y, w) in self.hands.items()}
+        P, _ = turning.solid(self.at(i), self.rest, self.bones, self.S[i],
+                             self.yaw[i], self.about[i], held, self.chest)
+        return {k: v + [0, self.lane[i], 0] for k, v in P.items()}
+
+    def reach(self, breadth, depth):
+        """How far toward us he goes on every frame, from the middle of his
+        body: a slab of half breadth and half depth, turned."""
+        a = np.radians(self.yaw)
+        return self.S * np.sqrt((breadth * np.sin(a)) ** 2
+                                + (depth * np.cos(a)) ** 2)
+
+    def hold(self, k, depth, on):
+        """His hand *k* at *depth* on the frames *on*, eased."""
+        y, w = self.hands[k]
+        w1 = _ease(on.astype(float), RAMP)
+        fill = np.where(on, depth, np.nan)
+        seen = np.flatnonzero(on)
+        if not len(seen):
+            return
+        near = np.interp(np.arange(len(on)), seen, fill[seen])
+        take = w1 > w
+        y[take], w[take] = near[take], w1[take]
+
+
+def lanes(T, people, fps):
+    """Keep people apart who are at the same place in the picture: the
+    bigger one goes back, by as much as both are thick; a little less in
+    a hug.  Not while he carries the other."""
+    if len(people) < 2:
+        return
+    fps_t = float(T.get("fps", 15))
+    order = sorted(people, key=lambda p: float(np.median(p.S)))
+    for a, front in enumerate(order):
+        for back in order[a + 1:]:
+            n = len(front.S)
+
+            def span(p):
+                xs = np.stack([p.track(j)[:, 0] for j in (
+                    "lshoulder", "rshoulder", "lhip", "rhip", "neck")])
+                return xs.min(0) - .22 * p.S, xs.max(0) + .22 * p.S
+            (l1, h1), (l2, h2) = span(front), span(back)
+            gap = np.maximum(l1 - h2, l2 - h1)
+            w = np.clip(-gap / 0.12 + 1.0, 0, 1) * (front.on & back.on)
+            for c in T.get("constraints") or ():
+                kind = c["id"].split(".")[0]
+                if c.get("f0") is None or c.get("who") not in (
+                        front.name, back.name):
+                    continue
+                f0 = max(int(c["f0"] / fps_t * fps) - 6, 0)
+                f1 = min(int(c["f1"] / fps_t * fps) + 6, n)
+                if kind in CARRIED:
+                    w[f0:f1] = 0
+                elif kind == "hug":
+                    w[f0:f1] = np.minimum(w[f0:f1], 0.8)
+            apart = front.reach(front.rest["rshoulder"][0] + .16, .34) \
+                + back.reach(back.rest["rshoulder"][0] + .20, .42)
+            # step back before they meet, and return after
+            k = LANE_EASE
+            wide = np.array([w[max(0, i - k // 2):i + k // 2 + 1].max()
+                             for i in range(n)])
+            back.lane += _ease(wide * apart, k)
+
+
+def barbell_depths(T, person, recs, rates, t2b, opt, frames):
+    """Depths of the parts of a load on his shoulders, turned with him:
+    {part: (depths, on)}.  Its near end is nearer than his chest, its far
+    end beyond him."""
+    out = {}
+    for rec in recs:
+        on = np.zeros(len(frames), bool)
+        for h in rec.get("holds") or ():
+            if h["char"] == person.name and t2b.is_shoulder_load(rec, h):
+                b0, b1 = h["t0"] * opt.fps + 1, h["t1"] * opt.fps + 1
+                on |= (frames >= b0 - 1e-6) & (frames <= b1 + 1e-6)
+        if not on.any():
+            continue
+        mates = [r for r in recs if r.get("part_of") == rec.get("part_of")]
+        xs = [r["initial"][0] for r in mates]
+        side = rec["initial"][0] - (max(xs) + min(xs)) / 2
+        a = np.radians(person.yaw)
+        front = (person.chest * person.S + 0.13) * np.cos(a)
+        # the log goes into the stones, not over them
+        back = 0.07 if rec.get("part") not in ("left", "right") else 0.0
+        out[rec["id"]] = (person.lane - front + back + side * np.sin(a), on)
+    return out
+
+
+def _attached(rec, frames, fps, T):
+    """The person a prop hangs on and by which joints, on every frame:
+    [(name, joints, mode)] or None.  A prop in or on another prop goes
+    with that one."""
+    by = {}
+    for r in T.get("prop_objects") or ():
+        by.setdefault(r["name"], r)
+
+    def at(r, t, deep=0):
+        cur = None
+        for t0, a in r.get("attachments") or ():
+            if t0 <= t + 1e-6:
+                cur = a
+        if not cur or cur.get("to") is None:
+            return None
+        if cur.get("kind") == "character":
+            js = cur.get("joints") or [cur.get("joint")]
+            return cur["to"], tuple(j for j in js if j), cur.get("mode")
+        other = by.get(cur["to"])
+        return at(other, t, deep + 1) if other and deep < 4 else None
+    return [at(rec, (b - 1) / fps) for b in frames]
+
+
+def seat_props(bpy, T, people, spaces, opt, frames, loads, helpers, t2b):
+    """Give every held or worn prop the depth of the new body.  Returns
+    {prop: frames moved}."""
+    fcurve, write_fcurve, _ = helpers
+    who = {p.name: p for p in people}
+    line = ("LINEAR", "AUTO")
+    done = {}
+    for rec in T.get("prop_objects") or ():
+        garment = (rec.get("model") or {}).get("kind", "").startswith(
+            "garment")
+        root = bpy.data.objects.get(f"prop.{rec['name']}.{rec['id']}")
+        if root is None:
+            continue
+        att = _attached(rec, frames, opt.fps, T)
+        want = np.full(len(frames), np.nan)
+        if rec["id"] in loads:
+            y, on = loads[rec["id"]]
+            want[on] = y[on]
+        for i, a in enumerate(att):
+            if a is None or a[0] not in who or not np.isnan(want[i]):
+                continue
+            p, P = who[a[0]], spaces[a[0]]
+            js, mode = a[1], a[2]
+            s = p.S[i]
+            if garment and mode == "worn":
+                continue
+            if any("wrist" in j for j in js):
+                ys = [P[j][i, 1] for j in js if "wrist" in j]
+                want[i] = (min(ys) if mode == "around" else np.mean(ys)) \
+                    - (0.16 if mode == "around" else 0.075) * s - 0.03
+            elif any("shoulder" in j for j in js):
+                want[i] = p.lane[i] - p.out_arm[i] - 0.03
+            else:
+                want[i] = p.lane[i] - p.out_hip[i] - 0.05
+                # over his lap, when he sits facing us
+                k = js[0][0] if js[0][0] in "lr" else "l"
+                lap = P[k + "knee"][i, 1] - P[k + "hip"][i, 1]
+                if lap < -0.3 * s:
+                    want[i] = min(want[i], P[k + "knee"][i, 1] - .36 * s)
+        ok = ~np.isnan(want)
+        if not ok.any():
+            continue
+        rope = bpy.data.objects.get(root.name + ".rope")
+        if rope is not None and not garment:
+            base = _point_depth(rope, frames, t2b)
+            dy = np.where(ok, want - base, 0.0)
+            write_fcurve(bpy, fcurve(rope, "location", 1), frames, dy,
+                         [line] * len(frames))
+        elif not garment:
+            old = _depth(root, frames, t2b)
+            y = np.where(ok, want, old)
+            for fc in t2b._id_fcurves(root):
+                if fc.data_path == "location" and fc.array_index == 1:
+                    fc.keyframe_points.clear()
+                    write_fcurve(bpy, fc, frames, y, [line] * len(frames))
+        else:
+            continue
+        done[rec["name"]] = int(ok.sum())
+    return done
+
+
+def _depth(ob, frames, t2b):
+    y = np.full(len(frames), float(ob.location[1]))
+    if ob.animation_data:
+        for fc in t2b._id_fcurves(ob):
+            if fc.data_path == "location" and fc.array_index == 1:
+                y = np.array([fc.evaluate(float(b)) for b in frames])
+    return y
+
+
+def _point_depth(rope, frames, t2b):
+    """The depth of a rope's first point on every frame."""
+    sp = rope.data.splines[0]
+    pt = (list(sp.bezier_points) + list(sp.points))[0]
+    y = np.full(len(frames), float(pt.co[1]))
+    if rope.data.animation_data:
+        for fc in t2b._id_fcurves(rope.data):
+            if fc.data_path.endswith("_points[0].co") \
+                    and "splines[0]" in fc.data_path and fc.array_index == 1:
+                y = np.array([fc.evaluate(float(b)) for b in frames])
+    return y
+
+
+def hands_together(T, people, loads, frames, fps):
+    """Where each hand has to be in depth: on the barbell, tied to the
+    other hand, or at the other person's joint."""
+    fps_t = float(T.get("fps", 15))
+    who = {p.name: p for p in people}
+    n = len(frames)
+    for rec in T.get("prop_objects") or ():
+        if rec["id"] in loads and rec.get("part") in ("left", "right"):
+            y, on = loads[rec["id"]]
+            for p in people:
+                if any(h["char"] == p.name for h in rec.get("holds") or ()):
+                    k = rec["part"][0]
+                    x = np.array([rec_x(rec, b, fps) for b in frames])
+                    near = np.abs(p.track(k + "wrist")[:, 0] - x) < 0.48
+                    p.hold(k, y - 0.05 - 0.05 * p.S, on & near)
+        if "rope" in rec["name"]:
+            att = _attached(rec, frames, fps, T)
+            for p in people:
+                on = np.array([a is not None and a[0] == p.name
+                               and a[2] == "around" for a in att])
+                if on.any():
+                    front = p.lane - p.chest * p.S * np.abs(
+                        np.cos(np.radians(p.yaw))) - 0.10
+                    # the near hand a little nearer; beside him, not in
+                    # him, where it is drawn over his body
+                    s = np.sin(np.radians(p.yaw))
+                    for k, side in (("l", s), ("r", -s)):
+                        y = front - 0.16 * side
+                        beside = p.lane - (p.rest["rhip"][0] + .36) * p.S
+                        over = _over(p, k) * np.clip(2 * side, 0, 1)
+                        p.hold(k, y + over * (np.minimum(beside, y) - y), on)
+    spaces = {p.name: _space(p) for p in people}
+    for c in T.get("constraints") or ():
+        p = who.get(c.get("who"))
+        k = (c.get("joint") or "")[:1]
+        if p is None or not (c.get("joint") or "").endswith("wrist") \
+                or c.get("f0") is None:
+            continue
+        on = np.zeros(n, bool)
+        on[int(c["f0"] / fps_t * fps):int(c["f1"] / fps_t * fps) + 1] = True
+        if c["type"] == "joint_to_joint" and c.get("target") in who:
+            p.hold(k, spaces[c["target"]][c["target_joint"]][:, 1] - 0.04,
+                   on)
+        elif c["type"] == "joint_to_prop" and "collar" in c.get("prop", ""):
+            for q in people:
+                if c["prop"].startswith(q.name):
+                    p.hold(k, q.lane + 0.02, on)
+        elif c["type"] == "joint_to_point":
+            for q in people:            # at the other one's hands: the knot
+                if q is p:
+                    continue
+                me = p.track(k + "wrist")
+                d = np.min([np.hypot(*(q.track(j) - me).T)
+                            for j in ("lwrist", "rwrist")], axis=0)
+                tied = q.hands["l"][1] > 0.5
+                y = (q.hands["l"][0] + q.hands["r"][0]) / 2
+                p.hold(k, y - 0.10, on & (d < 0.45) & tied)
+
+
+def _over(p, k):
+    """0 to 1: how far inside the side view of his trunk hand *k* is."""
+    out = np.zeros(len(p.S))
+    for i in range(len(p.S)):
+        P = pose.points(p.at(i))
+        e, up = turning.side_axis(P)
+        q = P[k + "wrist"] - P["pelvis"]
+        tall = float((P["neck"] - P["pelvis"]) @ up)
+        ahead = abs(float(q @ e)) - p.chest * p.S[i]
+        along = min(float(q @ up) + .3 * p.S[i], tall - float(q @ up))
+        out[i] = turning._smooth(.5 - ahead / (.3 * p.S[i])) \
+            * turning._smooth(along / (.2 * p.S[i]))
+    return _ease(out, RAMP)
+
+
+def rec_x(rec, b, fps):
+    import trace2blender as t2b
+    global _RATES
+    return t2b.prop_box_at(rec, _RATES, (b - 1) / fps)[0]
+
+
+_RATES = None
+
+
+def _space(p):
+    out = {}
+    for i in range(len(p.S)):
+        for j, v in p.solve(i).items():
+            out.setdefault(j, np.zeros((len(p.S), 3)))[i] = v
+    return out
+
+
+def strap(bpy, col, p, rig, material, name):
+    """The satchel's strap: over the shoulder on the picture's right as he
+    faces us, across, to the other hip."""
+    rest, look = p.rest, p.cloth
+    sh, hip = rest["rshoulder"], rest["rhip"]
+    top, low = sh[2] + 0.24, hip[2] - 0.02
+    m = bodies.Shape()
+    rows = []
+    n = 40
+    for i in range(n + 1):
+        a = 2 * math.pi * i / n
+        u = 0.5 + 0.5 * math.cos(a)             # 1 over the shoulder
+        z = low + (top - low) * u
+        x = -(hip[0] + 0.13) + (hip[0] + 0.13 + sh[0] * 0.62) * u
+        front, back = bodies.surface(rest, look, x, min(z, sh[2] + .10))
+        side = math.sin(a)
+        y = (front - .022 if side > 0 else back + .022) \
+            * min(1.0, abs(side) * 1.9) ** .6
+        c = np.array([x, y, z])
+        t = np.array([-(hip[0] + 0.13 + sh[0] * .62) * .5 * math.sin(a),
+                      -math.cos(a) * look["depth"],
+                      -(top - low) * .5 * math.sin(a)])
+        t = t / np.linalg.norm(t)
+        o = np.array([0.35 * (x - 0.0), y * 1.6, 0.25 * (u - .5)])
+        o = o - (o @ t) * t
+        o = o / np.linalg.norm(o)
+        rows.append(bodies._ring(c, np.cross(t, o) * .060, o * .018, 3, 10))
+    lo, hi = rest["torso"][2] - 0.40, rest["torso"][2] + 0.30
+
+    def weight(q, _):
+        up = bodies._s((q[2] - lo) / (hi - lo))
+        return {"pelvis-torso": 1 - up, "torso-neck": up}
+    m.tube(rows, weight, "strap", (False, False))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(map(float, q)) for q in m.points], [], m.faces)
+    me.materials.append(material(name, look["strap"], 0.75))
+    me.polygons.foreach_set("use_smooth", [True] * len(m.faces))
+    ob = bpy.data.objects.new(name, me)
+    col.objects.link(ob)
+    ob.parent = rig
+    for i, w in enumerate(m.weights):
+        for bone, share in w.items():
+            g = ob.vertex_groups.get(bone) or ob.vertex_groups.new(name=bone)
+            g.add([i], float(share), "REPLACE")
+    ob.modifiers.new("Armature", "ARMATURE").object = rig
+    return ob
+
+
+def hide_today(bpy, T, name, t2b, keep=()):
+    """Hide the figure trace2blender built and what it wears, for good."""
+    objs = list(bpy.data.collections[name].objects)
+    for rec in T.get("prop_objects") or ():
+        worn = [a for _, a in rec.get("attachments") or ()
+                if a.get("to") == name and a.get("mode") == "worn"]
+        if worn and rec["name"] not in keep:
+            tag = f"prop.{rec['name']}.{rec['id']}"
+            objs += [o for o in bpy.data.objects if o.name.startswith(tag)]
+    n = 0
+    for o in objs:
+        if o.type not in ("MESH", "CURVE", "FONT"):
+            continue
+        if o.animation_data:
+            for fc in list(t2b._id_fcurves(o)):
+                if fc.data_path in ("hide_render", "hide_viewport"):
+                    fc.mute = True
+        o.hide_render = o.hide_viewport = True
+        n += 1
+    return n
+
+
+def _floor_under(p, floors):
+    """floor(Blender frame): the film floor nearest to his lower ankle."""
+    if not floors:
+        return None
+    low = np.minimum(p.track("lankle")[:, 1], p.track("rankle")[:, 1])
+    f = np.array(floors)
+    at = f[np.abs(low[:, None] - f[None]).argmin(1)]
+    return lambda b: float(at[b - 1])
+
+
+def add_people(bpy, sc, T, rates, opt, names, sample, helpers, floors, t2b):
+    """Build, dress and key the people *names* [(cast name, person)].
+    Returns {name: report}."""
+    global _RATES
+    import trace_replay
+    _RATES = rates
+    fcurve, write_fcurve, key_visibility = helpers
+    R = trace_replay.Replay(T)
+    frames = np.arange(1, sc.frame_end + 1)
+    people = [Person(T, R, n, w, frames, opt.fps, sample) for n, w in names]
+    lanes(T, people, opt.fps)
+    recs = T.get("prop_objects") or []
+    loads = {}
+    for p in people:
+        p.out_hip = p.reach(p.rest["rhip"][0] + .25, p.cloth["depth"] + .16)
+        p.out_arm = p.reach(p.rest["rshoulder"][0] + .20,
+                            p.cloth["depth"] + .12)
+        loads.update(barbell_depths(T, p, recs, rates, t2b, opt, frames))
+    hands_together(T, people, loads, frames, opt.fps)
+
+    def material(name, color, roughness):
+        return t2b.material(bpy, name, t2b.hex_rgba(color),
+                            roughness=roughness)
+    stats, spaces = {}, {}
+    for p in people:
+        col = bpy.data.collections.new(f"{p.name}_person")
+        sc.collection.children.link(col)
+        rig, bones, specs = plain.rig(bpy, col, f"{p.name}.person", p.rest)
+        spaces[p.name], stretch = plain.key(
+            bpy, rig, bones, specs, p.X, p.joints, p.S, p.rest, p.yaw,
+            p.about, frames, fcurve, write_fcurve,
+            {k: (y - p.lane, w) for k, (y, w) in p.hands.items()},
+            _floor_under(p, floors),
+            p.lane, p.chest)
+        points = {k: np.array(v) for k, v in p.rest.items()}
+        points["pelvis"] = (points["lhip"] + points["rhip"]) / 2
+        axes = turning.frames_of(points, bones, np.eye(3))
+        ends = {k + "hand": M for k, M in
+                turning.hands_of(axes, np.eye(3)).items()}
+        body = bodies.build(bpy, col, rig, p.rest, ends, p.cloth,
+                            p.look["skin"], SOLE / float(np.median(p.S)),
+                            f"{p.name}.person.body", material)
+        head = faces.put(bpy, col, rig, p.rest, p.look,
+                         f"{p.name}.person.head", material)
+        spans = t2b.speech_spans(T, p.name)
+        faces.animate(bpy, head, p.name, p.yaw,
+                      t2b.mouth_keys(spans) if spans else None, opt.fps,
+                      fcurve, write_fcurve)
+        seq, on = [(0.0, False)], False
+        for b, v in zip(frames, p.on):
+            if v != on:
+                seq.append(((b - 1) / opt.fps, bool(v)))
+                on = v
+        objs = [body, head]
+        bag = next((r for r in recs if r["name"] == p.name + "_strap"), None)
+        keep = ()
+        if bag is not None and p.cloth["strap"]:
+            band = strap(bpy, col, p, rig, material, f"{p.name}.person.strap")
+            off = [t for t, a in bag["attachments"] if a.get("to") != p.name]
+            keep = (bag["name"],) if off else ()
+            worn = [q for q in seq if not off or q[0] < off[0]]
+            if off:
+                worn.append((max(off[0], 0.0), False))
+                _only_from(bpy, bag, off[0], opt.fps, t2b, key_visibility)
+            key_visibility([band], worn, opt.fps)
+        key_visibility(objs, seq, opt.fps)
+        fades = (T.get("opacity") or {}).get(p.name)
+        if fades:
+            t2b.fade_objects(bpy, objs, fades, opt.fps, f"{p.name}.person",
+                             rates)
+        hidden = hide_today(bpy, T, p.name, t2b, keep)
+        out = {k: (int(((v < .85) | (v > 1.15))[p.on].sum()),
+                   round(float(v[p.on].min()), 2),
+                   round(float(v[p.on].max()), 2))
+               for k, v in stretch.items()}
+        stats[p.name] = {"person": p.who, "hidden": hidden,
+                         "vertices": len(body.data.vertices)
+                         + len(head.data.vertices),
+                         "furthest back": round(float(p.lane.max()), 3),
+                         "stretched": {k: v for k, v in out.items() if v[0]}}
+        p.stretch = stretch
+    stats["_props"] = seat_props(bpy, T, people, spaces, opt, frames, loads,
+                                 helpers, t2b)
+    return stats
+
+
+def _only_from(bpy, rec, t, fps, t2b, key_visibility):
+    """Show today's own prop only from time *t*: the strap once it is off."""
+    tag = f"prop.{rec['name']}.{rec['id']}"
+    for o in bpy.data.objects:
+        if o.name.startswith(tag) and o.type in ("MESH", "CURVE"):
+            if t <= 0:
+                continue
+            if o.animation_data:
+                for fc in list(t2b._id_fcurves(o)):
+                    if fc.data_path in ("hide_render", "hide_viewport"):
+                        for kp in list(fc.keyframe_points):
+                            if kp.co[0] < 1 + t * fps - 1e-3:
+                                kp.co[1] = 1.0

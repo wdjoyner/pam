@@ -190,12 +190,12 @@ def turn(yaw, up):
     return np.column_stack([x, back, up])
 
 
-def solid(J, rest, bones, s, yaw, about=0.0, hands=None):
+def solid(J, rest, bones, s, yaw, about=0.0, hands=None, chest=CHEST):
     """The joints in space of one frame, and the body's axes: (P, R).
 
     J: traced joints {name: (x, y)}; rest: rest_joints; s: his scale;
     hands: {"l" or "r": (depth, weight)} of a hand that holds something
-    at that depth."""
+    at that depth; chest: half the depth of his trunk."""
     P = pose.points(J)
     e, up = side_axis(P)
     R = turn(yaw, up)
@@ -220,7 +220,7 @@ def solid(J, rest, bones, s, yaw, about=0.0, hands=None):
         # the camera's side of the body, or both sides when he faces us:
         # toward us; the far side: away
         near = -1.0 if (k == "l") == (yaw > 0) else 1.0
-        toward = max(-1.0, min(1.0, near * abs(sn) - c))
+        toward = max(-1.0, min(1.0, 2.0 * near * abs(sn) - 1.2 * c))
         L1, L2 = (s * bones[u + "-" + v]["length"]
                   for u, v in ((a, b), (b, d)))
         lift = []
@@ -232,7 +232,8 @@ def solid(J, rest, bones, s, yaw, about=0.0, hands=None):
         ys = [y0 + toward * lift[0], y0 + toward * (lift[0] + lift[1])]
         want = (hands or {}).get(k) if kind == "arm" else None
         if kind == "arm" and not (want and want[1] >= 1):
-            want = over_chest(P, d, ys[1], rest, s, e, up, c, want)
+            want = over_chest(P, d, ys[1], rest, s, e, up, c, want,
+                              chest)
         if want and want[1] > 0:
             held = _held(P, (a, b, d), y0, want[0], L1, L2)
             ys = [(1 - want[1]) * v + want[1] * h
@@ -253,7 +254,7 @@ def solid(J, rest, bones, s, yaw, about=0.0, hands=None):
     return P, R
 
 
-def over_chest(P, wrist, y, rest, s, e, up, facing, want):
+def over_chest(P, wrist, y, rest, s, e, up, facing, want, chest=CHEST):
     """(depth, weight) for a hand drawn over the trunk while he faces us:
     in front of it, never inside.  *facing*: cosine of the yaw."""
     q = P[wrist] - P["pelvis"]
@@ -263,7 +264,7 @@ def over_chest(P, wrist, y, rest, s, e, up, facing, want):
         * _smooth(float(q @ up) / (0.2 * s) + 1.0) \
         * _smooth((tall - float(q @ up)) / (0.2 * s)) \
         * _smooth((facing - 0.3) / 0.4)
-    front = -(CHEST + HAND) * s
+    front = -(chest + HAND) * s
     if inside <= 0 or y <= front:
         return want
     if want:
