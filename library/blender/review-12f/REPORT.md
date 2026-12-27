@@ -36,6 +36,14 @@ python trace2blender.py SCENE.trace.json SCENE.blend --quadrupeds auto --quadrup
 * **The Angel's sword is whole, and the Angel is barefoot,** as in PAM. Today Blender makes it 2.6 times too small, so
   the blade floats above the handle. With `--people` it is as big as in Manim.
 
+## After Review D
+
+David approved the cast; Kemuel stays in profile for the napkin; the sword is to be
+tucked in with its point down. So in Scene 6 the cue turns it over as the Angel
+sheathes it (in Manim too), and in Blender a turn of the sash goes over the blade
+([picture](sword.jpg)). Also corrected: what a rider holds was moved into the
+donkey's lane twice, which drew Balaam's tablet a little low (0.14).
+
 ## Not right yet
 
 * **Balaam's legs go through the donkey.** That is 12g.
