@@ -27,8 +27,10 @@ LANE_EASE = 25                   # and over which somebody steps back
 CARRIED = ("belt",)              # constraints of one who carries the other
 RIDER = -1.0                     # a rider is where the donkey is, in depth
 AHEAD = -0.2                     # in front of scenery: everybody's place
-FORWARD = -1.25                  # as far as anybody comes forward
+FORWARD = -2.3                   # as far as anybody comes forward: room
+                                 # for three in profile on one spot
 BY_ANIMAL = -0.3                 # and as far as one goes behind an animal
+HEAD = 0.57                      # half a head's breadth in the picture, of S
 
 
 def names_of(T, spec):
@@ -216,6 +218,11 @@ def lanes(T, people, fps, frames=None, sample=None):
             return xs.min(0) - .22 * p.S, xs.max(0) + .22 * p.S
         (l1, h1), (l2, h2) = span(front), span(back)
         gap = np.maximum(l1 - h2, l2 - h1)
+        # heads lean out of that: one head against the other, not against
+        # a body, which is lower
+        a, b = front.track("head"), back.track("head")
+        gap = np.minimum(gap, np.hypot(*(a - b)[:, :2].T)
+                         - HEAD * (front.S + back.S))
         w = np.clip(-gap / 0.12 + 1.0, 0, 1) * (front.on & back.on) \
             * (riding[front.name] + riding[back.name] <= 0)
         for c in T.get("constraints") or ():
