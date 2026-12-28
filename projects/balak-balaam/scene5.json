@@ -136,7 +136,7 @@
    "crowd": {
     "type": "crowd",
     "build": "narrow",
-    "x": -1.7,
+    "x": 5.7,
     "y": -2.3,
     "count": 6,
     "spacing": 0.22,
@@ -184,28 +184,28 @@
   "action": "fade_in",
   "who": "peasant1",
   "rt": 0.2,
-  "x": -2.3,
+  "x": 1.5,
   "pose": "standing_side",
   "y": 0.12,
-  "z_index": -1
+  "z_index": 1
  },
  {
   "action": "fade_in",
   "who": "peasant2",
   "rt": 0.2,
-  "x": -1.7,
+  "x": 2.1,
   "pose": "standing_side",
   "y": 0.12,
-  "z_index": -1
+  "z_index": 1
  },
  {
   "action": "fade_in",
   "who": "peasant3",
   "rt": 0.2,
-  "x": -1.1,
+  "x": 2.7,
   "pose": "standing_side",
   "y": 0.12,
-  "z_index": -1
+  "z_index": 1
  },
  {
   "action": "fade_in",
@@ -397,35 +397,35 @@
    {
     "action": "morph",
     "who": "guard1",
-    "pose": "shoo_left",
+    "pose": "shoo",
     "frames": 5,
     "at": 4
    },
    {
     "action": "morph",
     "who": "guard1",
-    "pose": "standing_side_left",
+    "pose": "standing_side",
     "frames": 5,
     "at": 12
    },
    {
     "action": "morph",
     "who": "guard1",
-    "pose": "shoo_left",
+    "pose": "shoo",
     "frames": 5,
     "at": 20
    },
    {
     "action": "morph",
     "who": "guard2",
-    "pose": "shoo_left",
+    "pose": "shoo",
     "frames": 5,
     "at": 8
    },
    {
     "action": "morph",
     "who": "guard2",
-    "pose": "standing_side_left",
+    "pose": "standing_side",
     "frames": 5,
     "at": 16
    },
@@ -490,6 +490,13 @@
     },
     "frames": 6,
     "at": 22
+   },
+   {
+    "action": "morph",
+    "who": "guard1",
+    "pose": "standing_side_left",
+    "frames": 4,
+    "at": 34
    }
   ]
  },
@@ -529,6 +536,51 @@
      "tick": 84
     },
     "frames": 64
+   },
+   {
+    "action": "walk_to",
+    "who": "peasant3",
+    "x": 6.2,
+    "frames": 56,
+    "at": 0,
+    "gait": "natural"
+   },
+   {
+    "action": "morph",
+    "who": "peasant3",
+    "pose": "point_up_left",
+    "frames": 6,
+    "at": 58
+   },
+   {
+    "action": "walk_to",
+    "who": "peasant2",
+    "x": 5.6,
+    "frames": 56,
+    "at": 3,
+    "gait": "natural"
+   },
+   {
+    "action": "morph",
+    "who": "peasant2",
+    "pose": "point_up_left",
+    "frames": 6,
+    "at": 61
+   },
+   {
+    "action": "walk_to",
+    "who": "peasant1",
+    "x": 5.0,
+    "frames": 56,
+    "at": 6,
+    "gait": "natural"
+   },
+   {
+    "action": "morph",
+    "who": "peasant1",
+    "pose": "point_up_left",
+    "frames": 6,
+    "at": 64
    }
   ]
  },
@@ -1034,18 +1086,32 @@
     "gait": "run"
    },
    {
+    "action": "run_to",
+    "who": "balaam",
+    "x": -2.7,
+    "frames": 8,
+    "at": 48
+   },
+   {
     "action": "climb",
     "who": "kemuel",
     "prop": "steps",
     "gait": "run",
-    "at": 3
+    "at": 24
+   },
+   {
+    "action": "run_to",
+    "who": "kemuel",
+    "x": -2.05,
+    "frames": 7,
+    "at": 57
    },
    {
     "action": "climb",
     "who": "zophar",
     "prop": "steps",
     "gait": "run",
-    "at": 6
+    "at": 42
    }
   ]
  },
@@ -1078,16 +1144,16 @@
    {
     "action": "run_to",
     "who": "kemuel",
-    "x": -4.6,
-    "frames": 14,
-    "at": 3
+    "x": -5.4,
+    "frames": 16,
+    "at": 0
    },
    {
     "action": "run_to",
     "who": "zophar",
-    "x": -5.4,
+    "x": -4.6,
     "frames": 16,
-    "at": 5
+    "at": 3
    }
   ]
  },
