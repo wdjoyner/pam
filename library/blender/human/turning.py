@@ -190,12 +190,14 @@ def turn(yaw, up):
     return np.column_stack([x, back, up])
 
 
-def solid(J, rest, bones, s, yaw, about=0.0, hands=None, chest=CHEST):
+def solid(J, rest, bones, s, yaw, about=0.0, hands=None, chest=CHEST,
+          legs=None):
     """The joints in space of one frame, and the body's axes: (P, R).
 
     J: traced joints {name: (x, y)}; rest: rest_joints; s: his scale;
     hands: {"l" or "r": (depth, weight)} of a hand that holds something
-    at that depth; chest: half the depth of his trunk."""
+    at that depth; chest: half the depth of his trunk; legs: (knee, ankle,
+    weight) of a rider: how far to either side of him they are."""
     P = pose.points(J)
     e, up = side_axis(P)
     R = turn(yaw, up)
@@ -238,6 +240,10 @@ def solid(J, rest, bones, s, yaw, about=0.0, hands=None, chest=CHEST):
             held = _held(P, (a, b, d), y0, want[0], L1, L2)
             ys = [(1 - want[1]) * v + want[1] * h
                   for v, h in zip(ys, held)]
+        if kind == "leg" and legs is not None and legs[2] > 0:
+            side = math.copysign(1.0, P[a][1]) if abs(sn) > .2 else 0.0
+            ys = [(1 - legs[2]) * v + legs[2] * side * out
+                  for v, out in zip(ys, legs[:2])]
         P[b][1], P[d][1] = ys
     P["pelvis"] = (P["lhip"] + P["rhip"]) / 2
     # PAM's "torso" is a corner of its drawing, not a joint: it slides up

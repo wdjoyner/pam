@@ -18,7 +18,7 @@ import math
 
 import numpy as np
 
-from . import (armature, bodies, faces, heads, importer, plain, pose,
+from . import (armature, astride, bodies, faces, heads, importer, plain, pose,
                turning, wear)
 
 SOLE = 0.12                      # an ankle's joint over the floor, world
@@ -124,6 +124,8 @@ class Person:
         self.on = np.array([R.figure_opacity(name, int(
             (b - 1) * fps_t / fps + 1e-6)) > 0.01 for b in frames])
         self.lane = np.zeros(len(frames))
+        self.legs = astride.legs(T, name, frames, fps, self.S,
+                                 self.cloth["muscle"])
         self.hands = {k: [np.zeros(len(frames)), np.zeros(len(frames))]
                       for k in "lr"}
         # (one belly for the film: it grows before anybody sees him)
@@ -142,7 +144,8 @@ class Person:
         held = {k: (y[i] - self.lane[i], w[i])
                 for k, (y, w) in self.hands.items()}
         P, _ = turning.solid(self.at(i), self.rest, self.bones, self.S[i],
-                             self.yaw[i], self.about[i], held, self.chest)
+                             self.yaw[i], self.about[i], held, self.chest,
+                             self.legs[i])
         return {k: v + [0, self.lane[i], 0] for k, v in P.items()}
 
     def reach(self, breadth, depth):
@@ -194,14 +197,8 @@ def lanes(T, people, fps, frames=None, sample=None):
     fps_t = float(T.get("fps", 15))
     riding = {}
     for p in people:
-        on = np.zeros(len(p.S), bool)
-        for c in T.get("constraints") or ():
-            if c["type"] == "root_lock" and c.get("who") == p.name \
-                    and c["id"].startswith("ride") \
-                    and c.get("f0") is not None:
-                on[int(c["f0"] / fps_t * fps):
-                   int(c["f1"] / fps_t * fps) + 1] = True
-        riding[p.name] = _ease(on.astype(float), LANE_EASE)
+        riding[p.name] = astride.weight(T, p.name, np.arange(
+            1, len(p.S) + 1), fps)
     order = sorted(people, key=lambda p: float(np.median(p.S)))
     ahead = in_front_of_scenery(T)
     pairs = [(f, b) for a, f in enumerate(order) for b in order[a + 1:]]
@@ -346,10 +343,18 @@ def seat_props(bpy, T, people, spaces, opt, frames, loads, helpers, t2b):
                 # over his lap, when he sits facing us
                 k = js[0][0] if js[0][0] in "lr" else "l"
                 lap = P[k + "knee"][i, 1] - P[k + "hip"][i, 1]
-                if lap < -0.3 * s:
+                if lap < -0.3 * s and p.legs[i, 2] == 0:
                     want[i] = min(want[i], P[k + "knee"][i, 1] - .36 * s)
         # what a rider holds is moved with today's figure besides
         want = want - _hung(rec, shifts, frames, opt.fps)
+        if (rec.get("model") or {}).get("kind", "").startswith("knife"):
+            for p in people:                # a sword outside a rider's leg
+                on = np.array([a is not None and a[0] == p.name
+                               and "hip" in a[1][0] for a in att])
+                out_ = p.lane - p.legs[:, 0] - .128 * p.S - .05 \
+                    - _hung(rec, shifts, frames, opt.fps)
+                want = np.where(on & (p.legs[:, 2] > 0), want + p.legs[:, 2]
+                                * (np.minimum(out_, want) - want), want)
         ok = ~np.isnan(want)
         if not ok.any():
             continue
@@ -647,7 +652,7 @@ def add_people(bpy, sc, T, rates, opt, names, sample, helpers, floors, t2b):
             p.about, frames, fcurve, write_fcurve,
             {k: (y - p.lane, w) for k, (y, w) in p.hands.items()},
             _floor_under(p, floors),
-            p.lane, p.chest)
+            p.lane, p.chest, p.legs)
         points = {k: np.array(v) for k, v in p.rest.items()}
         points["pelvis"] = (points["lhip"] + points["rhip"]) / 2
         axes = turning.frames_of(points, bones, np.eye(3))
