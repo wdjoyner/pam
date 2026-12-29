@@ -128,6 +128,11 @@ ACTING_POSES = {
     "hands_low": {"base": "standing_side", "set": {
         "lwrist": ("lshoulder", 0.80, -1.25),
         "rwrist": ("rshoulder", 0.75, -1.15)}},
+    # the same with the left elbow bent back, as an elbow bends: dusting
+    # off his hands (The Donkey and Balaam)
+    "dust_hands": {"base": "standing_side", "bends": {"lwrist": -1}, "set": {
+        "lwrist": ("lshoulder", 0.80, -1.25),
+        "rwrist": ("rshoulder", 0.75, -1.15)}},
     # a little crouch to pick something up from the floor
     "stoop_pick": {"base": "standing_side", "move": {"lower": (0.0, -0.45),
                                                      "head": (0.25, -0.10)},
@@ -425,15 +430,16 @@ ACTING_POSES = {
     # (Phase C4b2) climbing: a knee up for the next step, the trunk
     # leaning a little into the climb, the arms swinging against the
     # legs.  The climb macro puts the feet on the treads; these give the
-    # knees, the trunk and the arms.
+    # knees, the trunk and the arms.  (The left elbow is told to bend back:
+    # standing_side has it the other way, and a solved elbow follows it.)
     "climb_l": {"base": "standing_side", "bend": 8,
-                "bends": {"lankle": 1, "rankle": 1},
+                "bends": {"lankle": 1, "rankle": 1, "lwrist": -1},
                 "set": {"lankle": ("lhip", 0.30, -0.95),
                         "rankle": ("rhip", -0.12, -1.95),
                         "lwrist": ("lshoulder", -0.32, -1.25),
                         "rwrist": ("rshoulder", 0.42, -1.20)}},
     "climb_r": {"base": "standing_side", "bend": 8,
-                "bends": {"lankle": 1, "rankle": 1},
+                "bends": {"lankle": 1, "rankle": 1, "lwrist": -1},
                 "set": {"rankle": ("rhip", 0.30, -0.95),
                         "lankle": ("lhip", -0.12, -1.95),
                         "rwrist": ("rshoulder", -0.32, -1.25),

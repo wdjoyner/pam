@@ -1416,6 +1416,7 @@ Use them with `morph`, `turn` or `fade_in`'s `pose`.
 | `reach_satchel` | side | a hand at the satchel on the left hip |
 | `offer_r` | side | a hand held out in front |
 | `hands_low` | side | both hands low in front |
+| `dust_hands` | side | the same with the left elbow bent back: dusting off his hands |
 | `stoop_pick` | side | a crouch to pick something up |
 | `phone_check` | front | a phone held up at the chest, head bent to it |
 | `hold_up_r` | front | the right hand up beside the head |
