@@ -3599,6 +3599,14 @@ def _floor_at(sched, t):
     return g - LIMB_R * 0.6
 
 
+def near_backdrop(kind, meta):
+    """True for a backdrop that somebody stands on: one with a "depth"
+    between -1 and 0.  It is put just behind the cast, not on the back
+    wall, where a camera that looks down would draw it higher up the
+    picture than the feet on it (painted steps seen from the front)."""
+    return kind == "backdrop" and -1.0 < float(meta.get("depth") or 0) < 0.0
+
+
 class PropPlan:
     """Layout decisions for one prop record (pure Python; no bpy)."""
 
@@ -3621,6 +3629,8 @@ class PropPlan:
             self.depth, self.dsize = CHAIR_Y, CHAIR_D
         elif k in ("governor", "dodecahedron"):
             self.depth, self.dsize = GOV_Y, self.w
+        elif near_backdrop(self.type, self.meta):
+            self.depth, self.dsize = LOOSE_Y, 0.06
         elif self.type in BACK_TYPES:
             self.depth, self.dsize = BACK_TYPES[self.type], 0.1
         else:
@@ -3702,6 +3712,11 @@ def make_prop_plans(T):
             is not None]
     lift = T.get("_floor_lift", True)
     plans = [PropPlan(r, sched, lift) for r in recs]
+    # near backdrops lie on one another in the order they were made
+    # (each a little nearer the camera, or they would fight over the picture)
+    near = [p for p in plans if near_backdrop(p.type, p.meta)]
+    for k, p in enumerate(near):
+        p.depth -= 0.2 * k / len(near)
     # unparented props resting on a snapped table/desk share its lift
     for p in plans:
         if p.kind in ("desk", "table", "door", "chair") or p.rec.get("parents"):

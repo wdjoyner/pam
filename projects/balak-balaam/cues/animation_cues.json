@@ -1816,7 +1816,7 @@
        "width": 16.0,
        "height": 3.4,
        "color": "#cdb27c",
-       "depth": -5
+       "depth": -0.5
       },
       "rv_terrace": {
        "type": "backdrop",
@@ -1825,7 +1825,7 @@
        "width": 16.0,
        "height": 3.36,
        "color": "#c9b48e",
-       "depth": -5
+       "depth": -0.5
       },
       "rv_plain": {
        "type": "backdrop",
@@ -1834,7 +1834,16 @@
        "width": 16.0,
        "height": 0.9,
        "color": "#e3d3a6",
-       "depth": -5
+       "depth": -0.5
+      },
+      "rv_floor": {
+       "type": "backdrop",
+       "x": 0.0,
+       "y": 30.82,
+       "width": 16.0,
+       "height": 0.45,
+       "color": "#dccba4",
+       "depth": -0.5
       },
       "rv_riser0": {
        "type": "backdrop",
@@ -1843,7 +1852,7 @@
        "width": 3.0,
        "height": 0.3,
        "color": "#a98f66",
-       "depth": -5
+       "depth": -0.5
       },
       "rv_tread0": {
        "type": "backdrop",
@@ -1852,7 +1861,7 @@
        "width": 3.0,
        "height": 0.12,
        "color": "#e0cda5",
-       "depth": -5
+       "depth": -0.5
       },
       "rv_riser1": {
        "type": "backdrop",
@@ -1861,7 +1870,7 @@
        "width": 2.88,
        "height": 0.3,
        "color": "#a98f66",
-       "depth": -5
+       "depth": -0.5
       },
       "rv_tread1": {
        "type": "backdrop",
@@ -1870,7 +1879,7 @@
        "width": 2.88,
        "height": 0.12,
        "color": "#e0cda5",
-       "depth": -5
+       "depth": -0.5
       },
       "rv_riser2": {
        "type": "backdrop",
@@ -1879,7 +1888,7 @@
        "width": 2.76,
        "height": 0.3,
        "color": "#a98f66",
-       "depth": -5
+       "depth": -0.5
       },
       "rv_tread2": {
        "type": "backdrop",
@@ -1888,7 +1897,7 @@
        "width": 2.76,
        "height": 0.12,
        "color": "#e0cda5",
-       "depth": -5
+       "depth": -0.5
       },
       "rv_riser3": {
        "type": "backdrop",
@@ -1897,7 +1906,7 @@
        "width": 2.64,
        "height": 0.3,
        "color": "#a98f66",
-       "depth": -5
+       "depth": -0.5
       },
       "rv_tread3": {
        "type": "backdrop",
@@ -1906,7 +1915,7 @@
        "width": 2.64,
        "height": 0.12,
        "color": "#e0cda5",
-       "depth": -5
+       "depth": -0.5
       },
       "rv_riser4": {
        "type": "backdrop",
@@ -1915,7 +1924,7 @@
        "width": 2.52,
        "height": 0.3,
        "color": "#a98f66",
-       "depth": -5
+       "depth": -0.5
       },
       "rv_tread4": {
        "type": "backdrop",
@@ -1924,7 +1933,7 @@
        "width": 2.52,
        "height": 0.12,
        "color": "#e0cda5",
-       "depth": -5
+       "depth": -0.5
       },
       "rv_riser5": {
        "type": "backdrop",
@@ -1933,7 +1942,7 @@
        "width": 2.4,
        "height": 0.3,
        "color": "#a98f66",
-       "depth": -5
+       "depth": -0.5
       },
       "rv_tread5": {
        "type": "backdrop",
@@ -1942,7 +1951,7 @@
        "width": 2.4,
        "height": 0.12,
        "color": "#e0cda5",
-       "depth": -5
+       "depth": -0.5
       },
       "rv_riser6": {
        "type": "backdrop",
@@ -1951,7 +1960,7 @@
        "width": 2.28,
        "height": 0.3,
        "color": "#a98f66",
-       "depth": -5
+       "depth": -0.5
       },
       "rv_tread6": {
        "type": "backdrop",
@@ -1960,7 +1969,7 @@
        "width": 2.28,
        "height": 0.12,
        "color": "#e0cda5",
-       "depth": -5
+       "depth": -0.5
       },
       "rv_riser7": {
        "type": "backdrop",
@@ -1969,7 +1978,7 @@
        "width": 2.16,
        "height": 0.3,
        "color": "#a98f66",
-       "depth": -5
+       "depth": -0.5
       },
       "rv_tread7": {
        "type": "backdrop",
@@ -1978,16 +1987,32 @@
        "width": 2.16,
        "height": 0.12,
        "color": "#e0cda5",
-       "depth": -5
+       "depth": -0.5
       }
      }
+    },
+    {
+     "action": "fade_in",
+     "who": "guard1_front",
+     "rt": 0.1,
+     "x": -1.35,
+     "y": 33.72,
+     "pose": "standing_front"
+    },
+    {
+     "action": "fade_in",
+     "who": "guard2_front",
+     "rt": 0.1,
+     "x": 2.35,
+     "y": 33.72,
+     "pose": "standing_front"
     },
     {
      "action": "fade_in",
      "who": "balak_front",
      "rt": 0.1,
      "x": 0.55,
-     "y": 33.36,
+     "y": 33.64,
      "pose": "arms_crossed_front"
     },
     {
@@ -1995,7 +2020,7 @@
      "who": "balaam_back",
      "rt": 0.1,
      "x": 0.0,
-     "y": 30.0,
+     "y": 30.15,
      "pose": "standing_front"
     }
    ]
@@ -2015,6 +2040,16 @@
      "rt": 0.05
     },
     {
+     "action": "fade_out",
+     "who": "guard1_front",
+     "rt": 0.05
+    },
+    {
+     "action": "fade_out",
+     "who": "guard2_front",
+     "rt": 0.05
+    },
+    {
      "action": "remove_prop",
      "prop": "rv_ground",
      "rt": 0
@@ -2027,6 +2062,11 @@
     {
      "action": "remove_prop",
      "prop": "rv_plain",
+     "rt": 0
+    },
+    {
+     "action": "remove_prop",
+     "prop": "rv_floor",
      "rt": 0
     },
     {
@@ -5971,7 +6011,7 @@
   },
   "s01_pov_steps": {
    "scene": "scene2",
-   "note": "(The Donkey's view from the foot of the steps, looking up: a reverse angle, built 30 units above the stage, with stand-ins.) Balaam's back (balaam_back) climbs the frontal steps, a tread every five frames, rising and growing smaller as he goes, toward Balak (balak_front, arms crossed) at the top.  Meanwhile, off camera on the stage, the associates walk in and the real Balaam climbs, so that the wide shot that follows finds him at the top.",
+   "note": "(The Donkey's view from the foot of the steps, looking up: a reverse angle, built 30 units above the stage, with stand-ins.) Balaam's back (balaam_back) climbs the frontal steps, a tread every five frames, rising and growing smaller as he goes, toward Balak (balak_front, arms crossed) on the terrace, his guards either side of him.  He stops a step below the king, nearer to us.  Meanwhile, off camera on the stage, the associates walk in and the real Balaam climbs, so that the wide shot that follows finds him at the top.",
    "steps": [
     {
      "action": "parallel",
@@ -6125,27 +6165,9 @@
       {
        "action": "morph",
        "who": "balaam_back",
-       "pose": "climb_front_r",
-       "dy": 0.42,
-       "frames": 4,
-       "at": 39,
-       "dx": -0.06
-      },
-      {
-       "action": "scale",
-       "who": "balaam_back",
-       "sy": 0.3,
-       "sx": 0.3,
-       "anchor": "lankle",
-       "frames": 1,
-       "at": 43
-      },
-      {
-       "action": "morph",
-       "who": "balaam_back",
        "pose": "standing_front",
        "frames": 4,
-       "at": 44
+       "at": 39
       },
       {
        "action": "wait",
