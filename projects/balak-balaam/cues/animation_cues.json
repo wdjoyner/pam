@@ -3,7 +3,7 @@
  "_comment": [
   "Choreography cues for The Donkey and Balaam, Draft 6 (the Donkey's point of view).  Migrated from the Draft 3 cues (Phase C4b2 to C7b) by scene: Draft 3's scene1 is scene2, its scene2 scene3, its scene3's morning and its scene4 scene4, its scene5 scene5.  (The rides home were cut, Dec 11-12; scene6 is the ending on the vineyard road.)",
   "A cue is a list of PAM steps, compiled in place of the screenplay element whose [[beat: id]] note names it; 'scenes' holds what each scene file starts and ends with, and the bubble side of each character's uncued lines.",
-  "The terrace stage, left to right: the taxi stand's wall (the notice pinned to it) and the sign; the donkey at x = -2.9; the steps (foot -1.24, top tread 0.86, eight treads 0.2 high); the terrace (a wall from x = 1.0 to 7.2, its top at y = -1.0); behind, three hills with 21 altars and the livestock pen, the featured ram in front of its rail.  The road below the hills: the same hills and altars, a road along the bottom; the donkey comes in from the right and leaves to the left.",
+  "The terrace stage, left to right: the taxi stand's wall (the notice pinned to it) and the sign; the donkey at x = -2.9; the steps (foot -1.24, top tread 0.86, eight treads 0.2 high); the terrace (a wall from x = 1.0 to 7.2, its top at y = -1.0, with a strip of floor in front of it whose near edge is at y = -1.26, under everybody's feet); the king at x = 4.0 with both guards behind him, at 5.2 and 6.48 (scenes 2 to 4); behind, three hills with 21 altars and the livestock pen, the featured ram in front of its rail.  The road below the hills: the same hills and altars, a road along the bottom; the donkey comes in from the right and leaves to the left.",
   "Opening title (scene1 'before', over the empty vineyard road before the cast enters) and closing credits (scene6 'after', after the Donkey and the Angel leave, then the fade to black): on_screen_text cards in Papyrus (falling back to Cinzel, then DejaVu Serif), dark bronze, no backing, plain opacity fades, about 6 s each."
  ],
  "scenes": {
@@ -309,7 +309,7 @@
       "pen": {
        "type": "pen",
        "x": -4.6,
-       "y": 0.25,
+       "y": -0.27,
        "width": 2.6,
        "height": 0.42,
        "posts": 8
@@ -321,6 +321,15 @@
        "width": 6.2,
        "height": 1.6,
        "color": "#c9b48e"
+      },
+      "terrace_floor": {
+       "type": "wall",
+       "x": 4.1,
+       "y": -1.26,
+       "width": 6.2,
+       "height": 0.26,
+       "color": "#dccba4",
+       "courses": 1
       },
       "steps": {
        "type": "steps",
@@ -345,7 +354,7 @@
      "action": "fade_in",
      "who": "balak",
      "rt": 0.2,
-     "x": 4.6,
+     "x": 4.0,
      "pose": "standing_side_left",
      "y": 1.6
     },
@@ -353,7 +362,7 @@
      "action": "fade_in",
      "who": "guard2",
      "rt": 0.2,
-     "x": 3.7,
+     "x": 5.2,
      "pose": "standing_front",
      "y": 1.6
     },
@@ -361,7 +370,7 @@
      "action": "fade_in",
      "who": "guard1",
      "rt": 0.2,
-     "x": 6.4,
+     "x": 6.48,
      "pose": "standing_front",
      "y": 1.6
     },
@@ -406,7 +415,7 @@
      "action": "fade_in",
      "who": "ram",
      "rt": 0.2,
-     "x": -3.55,
+     "x": -3.0,
      "y": 0.12,
      "facing": "left",
      "z_index": -1
@@ -506,7 +515,7 @@
       "pen": {
        "type": "pen",
        "x": -4.6,
-       "y": 0.25,
+       "y": -0.27,
        "width": 2.6,
        "height": 0.42,
        "posts": 8
@@ -518,6 +527,15 @@
        "width": 6.2,
        "height": 1.6,
        "color": "#c9b48e"
+      },
+      "terrace_floor": {
+       "type": "wall",
+       "x": 4.1,
+       "y": -1.26,
+       "width": 6.2,
+       "height": 0.26,
+       "color": "#dccba4",
+       "courses": 1
       },
       "steps": {
        "type": "steps",
@@ -551,7 +569,7 @@
      "action": "fade_in",
      "who": "balak",
      "rt": 0.2,
-     "x": 4.6,
+     "x": 4.0,
      "pose": "standing_side_left",
      "y": 1.6
     },
@@ -559,7 +577,7 @@
      "action": "fade_in",
      "who": "guard2",
      "rt": 0.2,
-     "x": 3.7,
+     "x": 5.2,
      "pose": "standing_front",
      "y": 1.6
     },
@@ -567,7 +585,7 @@
      "action": "fade_in",
      "who": "guard1",
      "rt": 0.2,
-     "x": 6.4,
+     "x": 6.48,
      "pose": "standing_front",
      "y": 1.6
     },
@@ -636,7 +654,7 @@
      "action": "fade_in",
      "who": "ram",
      "rt": 0.2,
-     "x": -3.55,
+     "x": -3.0,
      "y": 0.12,
      "facing": "left",
      "z_index": -1
@@ -736,7 +754,7 @@
       "pen": {
        "type": "pen",
        "x": -4.6,
-       "y": 0.25,
+       "y": -0.27,
        "width": 2.6,
        "height": 0.42,
        "posts": 8
@@ -748,6 +766,15 @@
        "width": 6.2,
        "height": 1.6,
        "color": "#c9b48e"
+      },
+      "terrace_floor": {
+       "type": "wall",
+       "x": 4.1,
+       "y": -1.26,
+       "width": 6.2,
+       "height": 0.26,
+       "color": "#dccba4",
+       "courses": 1
       },
       "steps": {
        "type": "steps",
@@ -772,7 +799,7 @@
      "action": "fade_in",
      "who": "balak",
      "rt": 0.2,
-     "x": 4.6,
+     "x": 4.0,
      "pose": "standing_side_left",
      "y": 1.6
     },
@@ -780,7 +807,7 @@
      "action": "fade_in",
      "who": "guard2",
      "rt": 0.2,
-     "x": 3.95,
+     "x": 5.2,
      "pose": "standing_front",
      "y": 1.6
     },
@@ -788,7 +815,7 @@
      "action": "fade_in",
      "who": "guard1",
      "rt": 0.2,
-     "x": 6.4,
+     "x": 6.48,
      "pose": "standing_front",
      "y": 1.6
     },
@@ -964,7 +991,7 @@
       "pen": {
        "type": "pen",
        "x": -4.6,
-       "y": 0.25,
+       "y": -0.27,
        "width": 2.6,
        "height": 0.42,
        "posts": 8
@@ -976,6 +1003,15 @@
        "width": 6.2,
        "height": 1.6,
        "color": "#c9b48e"
+      },
+      "terrace_floor": {
+       "type": "wall",
+       "x": 4.1,
+       "y": -1.26,
+       "width": 6.2,
+       "height": 0.26,
+       "color": "#dccba4",
+       "courses": 1
       },
       "steps": {
        "type": "steps",
@@ -997,7 +1033,7 @@
       "tumbleweed": {
        "type": "tumbleweed",
        "x": -6.2,
-       "y": 0.25,
+       "y": -0.27,
        "size": 0.8
       },
       "ribs_z": {
@@ -1550,7 +1586,7 @@
   },
   "s01_rides_in": {
    "scene": "scene2",
-   "note": "Balaam rides in on the donkey from the left (mounted off stage), Kemuel and Zophar behind her, as far as the pen.",
+   "note": "Only the Donkey's nose and ears come in at the left before the close-up of the pen, so that nobody rides past in front of the animals; she rides in after it (the next beat).",
    "steps": [
     {
      "action": "parallel",
@@ -1559,24 +1595,9 @@
       {
        "action": "ride_to",
        "who": "balaam",
-       "x": -4.6,
-       "frames_ride": 48,
+       "x": -7.7,
+       "frames_ride": 20,
        "gait": "straight"
-      },
-      {
-       "action": "walk_to",
-       "who": "kemuel",
-       "x": -6.3,
-       "frames": 48,
-       "gait": "natural"
-      },
-      {
-       "action": "walk_to",
-       "who": "zophar",
-       "x": -7.0,
-       "frames": 48,
-       "at": 3,
-       "gait": "natural"
       },
       {
        "action": "prop_transition",
@@ -1584,7 +1605,7 @@
        "display": {
         "tick": 10
        },
-       "frames": 48
+       "frames": 20
       }
      ]
     }
@@ -1592,7 +1613,7 @@
   },
   "s01_pen_insert": {
    "scene": "scene2",
-   "note": "(The insert on the pen.) The bulls and rams crowd the rail; the ram in front of it turns his head to stare at the donkey (off camera, she walks on).",
+   "note": "(The insert on the pen.) The bulls and rams crowd the rail; the ram in front of it turns his head to stare at the donkey, who is coming from the left (off camera).",
    "steps": [
     {
      "action": "parallel",
@@ -1611,13 +1632,6 @@
        "action": "wait",
        "frames": 20,
        "beat": "the_ram_stares"
-      },
-      {
-       "action": "ride_to",
-       "who": "balaam",
-       "x": -3.6,
-       "frames_ride": 16,
-       "gait": "straight"
       }
      ]
     }
@@ -1635,22 +1649,24 @@
        "action": "ride_to",
        "who": "balaam",
        "x": -2.9,
-       "frames_ride": 12,
+       "frames_ride": 52,
        "gait": "straight"
       },
       {
        "action": "walk_to",
        "who": "kemuel",
        "x": -4.6,
-       "frames": 14,
-       "gait": "natural"
+       "frames": 46,
+       "gait": "natural",
+       "at": 8
       },
       {
        "action": "walk_to",
        "who": "zophar",
        "x": -5.3,
-       "frames": 14,
-       "gait": "natural"
+       "frames": 46,
+       "gait": "natural",
+       "at": 10
       },
       {
        "action": "face",
@@ -1667,7 +1683,7 @@
        "display": {
         "tick": 14
        },
-       "frames": 12
+       "frames": 52
       }
      ]
     },
@@ -1775,7 +1791,7 @@
   },
   "s01_balak_paces": {
    "scene": "scene2",
-   "note": "(Over the donkey's ears, up the steps.) Balak paces between his guards and stops facing the steps.  (Then, out of sight 30 units above the stage, the reverse-angle set for the Donkey's view up the steps is built, with its stand-ins.)",
+   "note": "(Over the donkey's ears, up the steps.) Balak paces in front of his guards and stops facing the steps.  (Then, out of sight 30 units above the stage, the reverse-angle set for the Donkey's view up the steps is built, with its stand-ins.)",
    "steps": [
     {
      "action": "parallel",
@@ -1784,14 +1800,14 @@
       {
        "action": "walk_to",
        "who": "balak",
-       "x": 5.3,
+       "x": 3.2,
        "frames": 15,
        "gait": "natural"
       },
       {
        "action": "walk_to",
        "who": "balak",
-       "x": 4.25,
+       "x": 4.0,
        "frames": 18,
        "at": 18,
        "gait": "natural"
@@ -2514,7 +2530,7 @@
   },
   "s02_rides_in": {
    "scene": "scene3",
-   "note": "She trots in with Balaam (ride_to), the associates behind her, as far as the pen.",
+   "note": "Only the Donkey's nose and ears come in at the left before the close-up of the pen, so that nobody rides past in front of the animals; she rides in after it (the next beat).",
    "steps": [
     {
      "action": "parallel",
@@ -2523,24 +2539,9 @@
       {
        "action": "ride_to",
        "who": "balaam",
-       "x": -4.6,
-       "frames_ride": 48,
+       "x": -7.7,
+       "frames_ride": 20,
        "gait": "straight"
-      },
-      {
-       "action": "walk_to",
-       "who": "kemuel",
-       "x": -6.3,
-       "frames": 48,
-       "gait": "natural"
-      },
-      {
-       "action": "walk_to",
-       "who": "zophar",
-       "x": -7.0,
-       "frames": 48,
-       "at": 4,
-       "gait": "natural"
       },
       {
        "action": "prop_transition",
@@ -2549,7 +2550,7 @@
         "tick": 44,
         "fare": 28
        },
-       "frames": 48
+       "frames": 20
       }
      ]
     }
@@ -2557,7 +2558,7 @@
   },
   "s02_pen_insert": {
    "scene": "scene3",
-   "note": "(The insert on the pen: fourteen of each.) The ram stares at the donkey again; she looks away (off camera, she walks on).",
+   "note": "(The insert on the pen: fourteen of each.) The ram stares at the donkey, who is coming from the left (off camera).",
    "steps": [
     {
      "action": "parallel",
@@ -2576,13 +2577,6 @@
        "action": "wait",
        "frames": 20,
        "beat": "the_ram_stares"
-      },
-      {
-       "action": "ride_to",
-       "who": "balaam",
-       "x": -3.6,
-       "frames_ride": 16,
-       "gait": "straight"
       }
      ]
     }
@@ -2600,22 +2594,24 @@
        "action": "ride_to",
        "who": "balaam",
        "x": -2.9,
-       "frames_ride": 12,
+       "frames_ride": 52,
        "gait": "straight"
       },
       {
        "action": "walk_to",
        "who": "kemuel",
        "x": -4.6,
-       "frames": 14,
-       "gait": "natural"
+       "frames": 46,
+       "gait": "natural",
+       "at": 8
       },
       {
        "action": "walk_to",
        "who": "zophar",
        "x": -5.3,
-       "frames": 14,
-       "gait": "natural"
+       "frames": 46,
+       "gait": "natural",
+       "at": 10
       },
       {
        "action": "face",
@@ -2633,7 +2629,7 @@
         "tick": 48,
         "fare": 30
        },
-       "frames": 12
+       "frames": 52
       }
      ]
     },
@@ -3000,14 +2996,14 @@
       {
        "action": "walk_to",
        "who": "balak",
-       "x": 5.3,
+       "x": 3.2,
        "frames": 10,
        "gait": "natural"
       },
       {
        "action": "walk_to",
        "who": "balak",
-       "x": 4.6,
+       "x": 4.0,
        "frames": 10,
        "at": 12,
        "gait": "natural"
@@ -3743,7 +3739,7 @@
        "attached": {
         "to": null,
         "x": -3.1,
-        "y": 0.25
+        "y": -0.27
        },
        "frames": 45,
        "rate": "linear",
