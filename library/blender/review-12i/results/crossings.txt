@@ -1,0 +1,54 @@
+abe-isaac-1
+abe-isaac-2
+abraham | isaac: 2486-2531, most 669
+abraham | isaac: 2601-2601, most 425
+abraham | isaac: 2611-2616, most 641
+abraham | isaac: 2651-2771, most 1144
+abraham | isaac: 2786-2786, most 615
+abe-isaac-3
+abraham | isaac: 1366-1711, most 1808
+abe-isaac-4
+abraham | isaac: 91-91, most 301
+abraham | isaac: 756-756, most 489
+abraham | isaac: 926-931, most 422
+abraham | isaac: 1171-1171, most 470
+abe-isaac-5
+abe-isaac-6
+abraham | isaac: 341-341, most 347
+abraham | isaac: 376-536, most 1266
+abraham | isaac: 721-791, most 808
+abraham | isaac: 921-946, most 322
+abraham | isaac: 2531-2531, most 648
+abraham | isaac: 2541-2576, most 2998
+balak-balaam-1
+balaam | donkey: 366-506, most 697
+balaam | donkey: 561-1386, most 1744
+balaam | donkey: 1471-1626, most 1336
+balak-balaam-2
+balaam | donkey: 256-311, most 959
+balaam | donkey: 356-406, most 1531
+balaam | donkey: 3541-3626, most 1443
+balak-balaam-3
+balaam | donkey: 311-371, most 991
+balaam | donkey: 416-451, most 2075
+balaam | donkey: 2356-2356, most 1223
+balaam | donkey: 2366-2441, most 1026
+donkey | kemuel: 2261-2261, most 307
+balak-balaam-4
+balaam | donkey: 271-326, most 951
+balaam | donkey: 371-551, most 2070
+balaam | donkey: 3246-3331, most 1463
+kemuel | zophar: 3136-3136, most 1045
+donkey | kemuel: 3146-3146, most 1117
+balak-balaam-5
+balaam | donkey: 441-556, most 2207
+balaam | donkey: 2481-2481, most 725
+balaam | kemuel: 2471-2471, most 1795
+donkey | zophar: 2496-2496, most 738
+donkey | guard1: 3291-3291, most 389
+balak-balaam-6
+angel | donkey: 696-866, most 1768
+abe-isaac-3
+abe-isaac-6
+balak-balaam-1
+balak-balaam-2

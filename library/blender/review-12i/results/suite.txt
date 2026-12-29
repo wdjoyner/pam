@@ -1,0 +1,19 @@
+main at 72b33db (after #139). Python 3.11, review-11h/requirements-both.txt,
+PYTHONHASHSEED=0, OPENBLAS_NUM_THREADS=1, PAM_FILM_REPO = alg-graph-thry fa53d05.
+Run from the branch of #139 (5b90547), whose files are the same as 72b33db's.
+
+python -m pytest -q -rsxXfE
+  2387 passed, 8 skipped, 4 xfailed in 12709.29s (3:31:49)
+
+Skipped in that run, then run by themselves:
+  tests/test_full_figures.py (7)         7 passed, with PAM_FIGURES_DIR
+     (the first try had 6 passed, 1 failed: the skin probe, whose report
+      that test reads, had not been run. It passed once it had.)
+
+Not run:
+  tests/test_human_armature.py:66 (1)    needs the "blender" program
+
+Expected failures (strict or documented), the same four as in 11h:
+  test_11g_acceptance.py (3), test_adam_seat.py (1)
+
+Total: 2394 passed, 4 expected failures, 1 not run, 0 unexplained failures.
