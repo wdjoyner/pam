@@ -1487,6 +1487,20 @@
        "font_size": 24,
        "gap_before": 0.3,
        "text": "https://www.manim.community/"
+      },
+      {
+       "text": "and Blender",
+       "gap_before": 0.35
+      },
+      {
+       "font": "Times New Roman",
+       "font_fallback": [
+        "Liberation Serif",
+        "DejaVu Serif"
+       ],
+       "font_size": 24,
+       "gap_before": 0.3,
+       "text": "https://www.blender.org/"
       }
      ],
      "font_size": 40,

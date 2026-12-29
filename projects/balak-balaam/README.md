@@ -169,7 +169,7 @@ player manual), in the cues file's `scenes` block: the title at the end
 of scene 1's `before` (the cast is placed off-stage, the road is empty),
 the credits in scene 6's `after`, followed by the fade to black. Each
 card is Papyrus in dark bronze (`#624224`), no backing, a plain opacity
-fade, about 6 seconds (1.5 s in, 3 s held, 1.5 s out); the two URLs are
+fade, about 6 seconds (1.5 s in, 3 s held, 1.5 s out); the URLs are
 in a smaller serif. Where Papyrus is not installed (most Linux
 machines), the cards fall back to Cinzel, then DejaVu Serif.
 
@@ -179,7 +179,8 @@ machines), the cards fall back to Cinzel, then DejaVu Serif.
 3. Directed and edited by David Joyner
 4. Based on Numbers 22–24
 5. Animated with PAM (Pose And Motion), https://github.com/wdjoyner/pam
-6. Rendered with Manim Community, https://www.manim.community/
+6. Rendered with Manim Community, https://www.manim.community/, and
+   Blender, https://www.blender.org/
 
 To change the wording, edit the cards in `cues/animation_cues.json` and
 recompile (`fountain2pam.py --project projects/balak-balaam`).
