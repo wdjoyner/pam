@@ -7,7 +7,7 @@
 # Needs uv, ffmpeg, Pango's headers (libpango1.0-dev on Debian and Ubuntu;
 # "brew install pango" on a Mac) and Courier New (or Liberation Mono, which
 # stands in for it here).  Nothing outside the repository is read.
-# About four hours on two cores, without the test suite.
+# About three hours on two cores, without the test suite.
 set -e
 out=$(mkdir -p "$1" && cd "$1" && pwd); L=library/blender
 export PYTHONPATH=. PYTHONHASHSEED=0 OPENBLAS_NUM_THREADS=1

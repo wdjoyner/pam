@@ -1,0 +1,86 @@
+{
+ "abe-isaac_scene1": {
+  "trace_sha256": "c1fb6a98a2ff4fa89ce8b8589875a4efd8e713fc8b93bea3c2342f06a742cf1c",
+  "seconds": 29.7333,
+  "pam_frames": 446,
+  "build_seconds": 18,
+  "blend_mb": 77
+ },
+ "abe-isaac_scene2": {
+  "trace_sha256": "09ff90a165337a00d671a2e9302fee4dc5ee987a5ac95af14702137319d033e6",
+  "seconds": 115.3333,
+  "pam_frames": 1730,
+  "build_seconds": 166,
+  "blend_mb": 263
+ },
+ "abe-isaac_scene3": {
+  "trace_sha256": "71175587026b84b5917eea923f8f84cd9c4e19a1193f4712dea520c4f3dd56d9",
+  "seconds": 60.8667,
+  "pam_frames": 913,
+  "build_seconds": 82,
+  "blend_mb": 171
+ },
+ "abe-isaac_scene4": {
+  "trace_sha256": "8c330aaac4f732f3661cfe186ee2e89038095a1b3e0ae34fbf93205dd9bee7b2",
+  "seconds": 56.8667,
+  "pam_frames": 853,
+  "build_seconds": 70,
+  "blend_mb": 156
+ },
+ "abe-isaac_scene5": {
+  "trace_sha256": "408be9245ede2635c200a50b8e4622e8b332df8f77aa559e31e04cc2f77d6d04",
+  "seconds": 37.9333,
+  "pam_frames": 569,
+  "build_seconds": 40,
+  "blend_mb": 113
+ },
+ "abe-isaac_scene6": {
+  "trace_sha256": "502e6747b3d280519563ccb4c5766463086328cf938b6f4f9412aaf43cb8024c",
+  "seconds": 106.6,
+  "pam_frames": 1599,
+  "build_seconds": 153,
+  "blend_mb": 346
+ },
+ "balak-balaam_scene1": {
+  "trace_sha256": "2984d807579d2037d29a4c3582a7dbb3f7285c28dc7889d7ba47fb7af751b4ce",
+  "seconds": 57.2,
+  "pam_frames": 858,
+  "build_seconds": 105,
+  "blend_mb": 256
+ },
+ "balak-balaam_scene2": {
+  "trace_sha256": "b1a9cd4e10bc2d003df2598dbed17b769e065d169c9f4647d0b81765f09f5b17",
+  "seconds": 122.6,
+  "pam_frames": 1839,
+  "build_seconds": 272,
+  "blend_mb": 648
+ },
+ "balak-balaam_scene3": {
+  "trace_sha256": "059212aec16a2f5098879245fa5bb68ef8c0cef5dca360b715319037782ebd50",
+  "seconds": 83.0,
+  "pam_frames": 1245,
+  "build_seconds": 185,
+  "blend_mb": 394
+ },
+ "balak-balaam_scene4": {
+  "trace_sha256": "a82e5bdb065b214a0a25404e6d3fcd297ec1669b3ada31e8083b0cf477e01b72",
+  "seconds": 112.7333,
+  "pam_frames": 1691,
+  "build_seconds": 234,
+  "blend_mb": 493
+ },
+ "balak-balaam_scene5": {
+  "trace_sha256": "72c85940c765f5dac9a11e4327a167c1942913f2d9de811070da68abec25a56c",
+  "seconds": 150.2667,
+  "pam_frames": 2254,
+  "build_seconds": 403,
+  "blend_mb": 819
+ },
+ "balak-balaam_scene6": {
+  "trace_sha256": "b3baba563110a0ac1810c88707531df42879dc4f62d840ccb79530990340c70c",
+  "seconds": 65.0,
+  "pam_frames": 975,
+  "build_seconds": 120,
+  "blend_mb": 169
+ }
+}
