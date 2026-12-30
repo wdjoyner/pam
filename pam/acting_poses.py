@@ -503,7 +503,7 @@ ACTING_POSES = {
 
     # lying face down on top of someone, head to the right, knees bent
     # and the feet kicked up behind (the end of the tumble in Scene 6)
-    "pile_on": {"base": "lying_flat_right",
+    "pile_on": {"base": "lying_flat_right", "turn_over": True,
                 "bends": {"lankle": 1, "rankle": 1},
                 "set": {"lankle": ("lhip", -0.55, 1.15),
                         "rankle": ("rhip", -0.35, 1.10)}},
@@ -689,6 +689,10 @@ def build(name, base):
     """Pose *name* built on *base* (a pose dict: the build's base pose).
     Returns a new dict."""
     spec = ACTING_POSES[name]
+    if spec.get("turn_over"):       # lying on his front: l and r change
+        other = {"l": "r", "r": "l"}
+        base = {other[j[0]] + j[1:] if j[1:] in SIDED else j: p
+                for j, p in base.items()}
     out = {j: np.array(p, dtype=float) for j, p in base.items()}
     moves = dict(spec.get("move", {}))
     lower = moves.pop("lower", None)
@@ -747,6 +751,9 @@ def build(name, base):
         if (root, mid, end) in ARMS or end in sets:
             out[end] = e
     return out
+
+
+SIDED = ("shoulder", "elbow", "wrist", "hip", "knee", "ankle")
 
 
 def mirror(pose):

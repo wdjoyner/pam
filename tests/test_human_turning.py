@@ -223,3 +223,16 @@ def test_nothing_that_shows_it_spins(isaac):
             back = turning.swing(M[:, 1], N[:, 1]) @ M
             roll = math.acos(min(1, max(-1, float(back[:, 2] @ N[:, 2]))))
             assert roll < math.radians(10) + 2 * (swung + lean), (i, k)
+
+
+@pytest.mark.parametrize("bent", range(-120, 121, 15))
+def test_a_bent_neck_does_not_turn_the_face_round(bent):
+    """Isaac lies back and looks along his body (Scene 5): the head stays
+    the way his shoulders are, however far the neck bends."""
+    a = math.radians(bent)
+    bones = {"neck-head": {"head": "neck", "tail": "head", "limb": False,
+                           "length": 1.0}}
+    P = {"neck": np.zeros(3),
+         "head": np.array([0.0, -math.sin(a), math.cos(a)])}
+    M = turning.frames_of(P, bones, np.eye(3))["neck-head"][0]
+    assert abs(M[0, 0] + 1) < 1e-9          # as at rest (bent = 0)
