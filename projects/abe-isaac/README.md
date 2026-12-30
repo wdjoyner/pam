@@ -326,3 +326,23 @@ keeps it there until he takes it out in Scene 6), and in Scene 3 Isaac
 catches him by the robe collar he wears (`catch_by_collar` holds
 `abraham_collar` by its `grab` place).
 
+## Title and credits
+
+Both are `on_screen_text` cards in the cues file, in the style of *The
+Donkey and Balaam*: Papyrus in dark bronze (`#624224`), about 6 seconds
+each (1.5 s in, 3 s held, 1.5 s out). Where Papyrus is not installed they
+fall back to Cinzel, then DejaVu Serif. The title is in Scene 1's `before`,
+over the empty road. The credits open the cue `s06_fade_out`, over the
+empty path, and the fade to black follows them.
+
+1. *Abraham and Isaac, Revisited*, with "(a biblical comedy)" below it
+2. Written by David Joyner, with AI assistance from Claude, ChatGPT and
+   Gemini
+3. Directed and edited by David Joyner
+4. Based on Genesis 22
+5. Animated with PAM (Pose And Motion), https://github.com/wdjoyner/pam
+6. Rendered with Manim Community, https://www.manim.community/, and
+   Blender, https://www.blender.org/
+
+To change the wording, edit the cards in `cues/animation_cues.json` and
+recompile (`fountain2pam.py --project projects/abe-isaac`).
