@@ -294,8 +294,6 @@ def _fingerprint(pose):
 _WALK_KEYFRAMES = ("walk_r_lift", "walk_r_swing", "walk_r_extend",
                    "walk_r_plant", "walk_l_lift", "walk_l_swing",
                    "walk_l_extend", "walk_l_plant")
-_RUN_KEYFRAMES = ("run_r_push", "run_r_flight", "run_r_land",
-                  "run_l_push", "run_l_flight", "run_l_land")
 
 
 def pose_name(fig, pose) -> str | None:
@@ -321,8 +319,6 @@ def pose_name(fig, pose) -> str | None:
             # same names (and the same foot contacts and gait)
             cands += list(zip(_WALK_KEYFRAMES,
                               bp.get("walk_cycle_right") or ()))
-            for k in ("run_cycle_right", "run_cycle_left"):
-                cands += list(zip(_RUN_KEYFRAMES, bp.get(k) or ()))
         # DogGraph keeps its own standing pose / trot cycle
         v = getattr(fig, "_standing_pose", None)
         if isinstance(v, dict):

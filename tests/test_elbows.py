@@ -43,9 +43,8 @@ def test_a_solved_elbow_bends_the_forearm_forward(fig, name, side):
 
 
 @pytest.mark.parametrize("dx", [2.0, -2.0])
-def test_the_arm_that_swings_forward_in_a_run_is_not_bent_back(fig, dx):
-    way = 1 if dx > 0 else -1
+def test_the_arms_of_a_run_bend_forward(fig, dx):
+    # a runner faces +x whichever way he runs
     for pose, _ in fig._run_plan(dx)[:-1]:
         for side in "lr":
-            if way * (pose[side + "wrist"][0] - pose[side + "shoulder"][0]) > 0.05:
-                assert bend(pose, side, way) > -1.0
+            assert bend(pose, side, 1) > -1.0
