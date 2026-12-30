@@ -117,7 +117,7 @@ ACTING_POSES = {
         "rwrist": ("abs", 1.45, -0.35)}},
     # a thumb over the shoulder, at the way out behind him: "Come on."
     "thumb_back": {"base": "standing_side", "set": {
-        "rwrist": ("rshoulder", -0.55, 0.40)}},
+        "rwrist": ("rshoulder", -1.70, -0.10)}},
     # a hand at the satchel on his left hip
     "reach_satchel": {"base": "standing_side", "set": {
         "rwrist": ("lhip", 0.10, 0.05)}},
@@ -482,10 +482,11 @@ ACTING_POSES = {
 
     # ── Stage 6c: Scene 6, the revision (side) ───────────────────────
     # bent over a knot held at the height of his face, teeth on it
-    "bite_knot": {"base": "standing_side", "bend": 38,
-                  "set": {"lwrist": ("neck", 0.70, -0.55),
-                          "rwrist": ("neck", 0.80, -0.70),
-                          "head":   ("neck", 0.52, 0.42)}},
+    "bite_knot": {"base": "standing_side", "bend": 20,
+                  "move": {"lower": (-0.55, -0.65)},
+                  "set": {"lwrist": ("neck", 0.95, 0.10),
+                          "rwrist": ("neck", 1.05, -0.05),
+                          "head":   ("neck", 0.22, 0.65)}},
     # standing, the scroll held open in front in the left hand, the
     # quill at it in the right
     "hold_write": {"base": "standing_side", "set": {
@@ -685,6 +686,22 @@ def _seen_from_side(base):
     return abs(base["rshoulder"][0] - base["lshoulder"][0]) < 0.33 * trunk
 
 
+def _seen_from_front(base):
+    return (all(j in base for j in ("lshoulder", "rshoulder", "neck", "lhip"))
+            and not _seen_from_side(base))
+
+
+def _front_elbow(root, end, base):
+    """The side an elbow goes to seen from the front: out from the body,
+    or down when the hand is more beside the shoulder than above or below
+    it.  Never in over the shoulder."""
+    mid = (base["lshoulder"][0] + base["rshoulder"][0]) / 2
+    dx, dy = float(end[0] - root[0]), float(end[1] - root[1])
+    if abs(dx) > abs(dy):
+        return -1 if dx > 0 else 1      # +1: left of the line to the hand
+    return -1 if (root[0] > mid) == (dy > 0) else 1
+
+
 def build(name, base):
     """Pose *name* built on *base* (a pose dict: the build's base pose).
     Returns a new dict."""
@@ -738,6 +755,8 @@ def build(name, base):
         side = sides.get(end)
         if side is None and mid.endswith("elbow") and _seen_from_side(base):
             side = -1       # an elbow bends the forearm forward, on both arms
+        elif side is None and mid.endswith("elbow") and _seen_from_front(base):
+            side = _front_elbow(out[root], out[end], base)
         elif side is None:
             side = _bend_side(base[root], base[mid], base[end])
         if (root, mid, end) in LEGS and lower is None and end not in sets:
