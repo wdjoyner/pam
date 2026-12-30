@@ -83,7 +83,7 @@
    "pen": {
     "type": "pen",
     "x": -4.6,
-    "y": 0.25,
+    "y": -0.27,
     "width": 2.6,
     "height": 0.42,
     "posts": 8
@@ -95,6 +95,15 @@
     "width": 6.2,
     "height": 1.6,
     "color": "#c9b48e"
+   },
+   "terrace_floor": {
+    "type": "wall",
+    "x": 4.1,
+    "y": -1.26,
+    "width": 6.2,
+    "height": 0.26,
+    "color": "#dccba4",
+    "courses": 1
    },
    "steps": {
     "type": "steps",
@@ -128,7 +137,7 @@
   "action": "fade_in",
   "who": "balak",
   "rt": 0.2,
-  "x": 4.6,
+  "x": 4.0,
   "pose": "standing_side_left",
   "y": 1.6
  },
@@ -136,7 +145,7 @@
   "action": "fade_in",
   "who": "guard2",
   "rt": 0.2,
-  "x": 3.7,
+  "x": 5.2,
   "pose": "standing_front",
   "y": 1.6
  },
@@ -144,7 +153,7 @@
   "action": "fade_in",
   "who": "guard1",
   "rt": 0.2,
-  "x": 6.4,
+  "x": 6.48,
   "pose": "standing_front",
   "y": 1.6
  },
@@ -213,7 +222,7 @@
   "action": "fade_in",
   "who": "ram",
   "rt": 0.2,
-  "x": -3.55,
+  "x": -3.0,
   "y": 0.12,
   "facing": "left",
   "z_index": -1
@@ -269,24 +278,9 @@
    {
     "action": "ride_to",
     "who": "balaam",
-    "x": -4.6,
-    "frames_ride": 48,
+    "x": -7.7,
+    "frames_ride": 20,
     "gait": "straight"
-   },
-   {
-    "action": "walk_to",
-    "who": "kemuel",
-    "x": -6.3,
-    "frames": 48,
-    "gait": "natural"
-   },
-   {
-    "action": "walk_to",
-    "who": "zophar",
-    "x": -7.0,
-    "frames": 48,
-    "at": 4,
-    "gait": "natural"
    },
    {
     "action": "prop_transition",
@@ -295,7 +289,7 @@
      "tick": 44,
      "fare": 28
     },
-    "frames": 48
+    "frames": 20
    }
   ]
  },
@@ -332,13 +326,6 @@
     "action": "wait",
     "frames": 20,
     "beat": "the_ram_stares"
-   },
-   {
-    "action": "ride_to",
-    "who": "balaam",
-    "x": -3.6,
-    "frames_ride": 16,
-    "gait": "straight"
    }
   ]
  },
@@ -364,22 +351,24 @@
     "action": "ride_to",
     "who": "balaam",
     "x": -2.9,
-    "frames_ride": 12,
+    "frames_ride": 52,
     "gait": "straight"
    },
    {
     "action": "walk_to",
     "who": "kemuel",
     "x": -4.6,
-    "frames": 14,
-    "gait": "natural"
+    "frames": 46,
+    "gait": "natural",
+    "at": 8
    },
    {
     "action": "walk_to",
     "who": "zophar",
     "x": -5.3,
-    "frames": 14,
-    "gait": "natural"
+    "frames": 46,
+    "gait": "natural",
+    "at": 10
    },
    {
     "action": "face",
@@ -397,7 +386,7 @@
      "tick": 48,
      "fare": 30
     },
-    "frames": 12
+    "frames": 52
    }
   ]
  },

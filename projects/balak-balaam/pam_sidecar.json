@@ -723,7 +723,7 @@
         "type": "herd",
         "build": "bull",
         "x": -4.6,
-        "y": 0.27,
+        "y": -0.25,
         "positions": [
           [
             -1.15,
@@ -839,14 +839,14 @@
         "attached": {
           "to": null,
           "x": -4.6,
-          "y": 0.27
+          "y": -0.25
         }
       },
       "rams": {
         "type": "herd",
         "build": "ram",
         "x": -4.6,
-        "y": 0.27,
+        "y": -0.25,
         "positions": [
           [
             -0.99,
@@ -962,7 +962,7 @@
         "attached": {
           "to": null,
           "x": -4.6,
-          "y": 0.27
+          "y": -0.25
         }
       }
     },
@@ -2056,7 +2056,7 @@
               "to": null,
               "kind": "world",
               "x": -4.6,
-              "y": 0.27,
+              "y": -0.25,
               "mode": "free"
             },
             "display": {
@@ -2070,7 +2070,7 @@
               "to": null,
               "kind": "world",
               "x": -4.6,
-              "y": 0.27,
+              "y": -0.25,
               "mode": "free"
             },
             "display": {
@@ -3168,7 +3168,7 @@
               "to": null,
               "kind": "world",
               "x": -4.6,
-              "y": 0.27,
+              "y": -0.25,
               "mode": "free"
             },
             "display": {
@@ -3182,7 +3182,7 @@
               "to": null,
               "kind": "world",
               "x": -4.6,
-              "y": 0.27,
+              "y": -0.25,
               "mode": "free"
             },
             "display": {
@@ -4280,7 +4280,7 @@
               "to": null,
               "kind": "world",
               "x": -4.6,
-              "y": 0.27,
+              "y": -0.25,
               "mode": "free"
             },
             "display": {
@@ -4294,7 +4294,7 @@
               "to": null,
               "kind": "world",
               "x": -4.6,
-              "y": 0.27,
+              "y": -0.25,
               "mode": "free"
             },
             "display": {
@@ -5394,7 +5394,7 @@
               "to": null,
               "kind": "world",
               "x": -4.6,
-              "y": 0.27,
+              "y": -0.25,
               "mode": "free"
             },
             "display": {
@@ -5408,7 +5408,7 @@
               "to": null,
               "kind": "world",
               "x": -4.6,
-              "y": 0.27,
+              "y": -0.25,
               "mode": "free"
             },
             "display": {
