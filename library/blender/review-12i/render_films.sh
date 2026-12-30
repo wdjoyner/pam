@@ -42,11 +42,11 @@ for n in $SCENES; do
   "$BLENDER" --background "$b" --python-exit-code 1 --python $L/review-12i/render_scene.py -- \
     "$p" --step $step --res $RES ${FRAMES:+--frames $FRAMES} > >(tee "$out/render$n.log" | grep "minutes to go") 2>&1 ||
     { echo "scene $n did not render; see $out/render$n.log"; exit 1; }
-  ffmpeg -y -loglevel error -framerate $FPS -pattern_type glob -i "$p/[0-9]*.png" \
+  ffmpeg -nostdin -y -loglevel error -framerate $FPS -pattern_type glob -i "$p/[0-9]*.png" \
     -c:v libx264 -crf 16 -pix_fmt yuv420p "$out/scene$n-$FPS.mp4"
   echo "file 'scene$n-$FPS.mp4'" >> "$out/list.txt"
 done
-ffmpeg -y -loglevel error -f concat -safe 0 -i "$out/list.txt" -c copy "$out/$film.mp4"
+ffmpeg -nostdin -y -loglevel error -f concat -safe 0 -i "$out/list.txt" -c copy "$out/$film.mp4"
 echo "the film: $out/$film.mp4"
 echo
 cat $L/review-12i/WATCH.md
