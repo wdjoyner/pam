@@ -2,7 +2,9 @@
   "person": "guard",
   "cast": [
     "guard1",
-    "guard2"
+    "guard2",
+    "guard1_front",
+    "guard2_front"
   ],
   "head": {
     "width": 0.82,

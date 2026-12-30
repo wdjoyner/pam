@@ -483,6 +483,62 @@
         "torso_color": "#5b2c6f",
         "_comment": "Balak at the top of the steps, facing down them, in the Donkey's view up them (scene2, s01_pov_steps); a stand-in on the reverse-angle set."
       },
+      "guard1_front": {
+        "figure_type": "human",
+        "build": "medium",
+        "gender": "male",
+        "pose": "standing_front",
+        "scale": {
+          "sy": 0.28,
+          "sx": 0.28,
+          "anchor": "lankle"
+        },
+        "offset": [
+          -1.35,
+          33.72,
+          0
+        ],
+        "style": {
+          "head_label": "G1",
+          "edge_color": "#b07d48",
+          "edge_width": 4.0,
+          "node_color": "#a67c52",
+          "node_stroke": "#e0bc94",
+          "head_color": "#c69c6d",
+          "head_stroke": "#5a3b22",
+          "highlight_color": "#e0bc94"
+        },
+        "outfit": "palace_guard",
+        "torso_color": "#7b241c"
+      },
+      "guard2_front": {
+        "figure_type": "human",
+        "build": "medium",
+        "gender": "male",
+        "pose": "standing_front",
+        "scale": {
+          "sy": 0.28,
+          "sx": 0.28,
+          "anchor": "lankle"
+        },
+        "offset": [
+          2.35,
+          33.72,
+          0
+        ],
+        "style": {
+          "head_label": "G2",
+          "edge_color": "#b07d48",
+          "edge_width": 4.0,
+          "node_color": "#a67c52",
+          "node_stroke": "#e0bc94",
+          "head_color": "#c69c6d",
+          "head_stroke": "#5a3b22",
+          "highlight_color": "#e0bc94"
+        },
+        "outfit": "palace_guard",
+        "torso_color": "#7b241c"
+      },
       "angel_pov": {
         "figure_type": "human",
         "build": "medium",
@@ -1884,6 +1940,152 @@
             "size": 0.24,
             "layer": 1
           },
+          "guard1_front_tunic": {
+            "type": "tunic",
+            "state": "worn",
+            "attached": {
+              "to": "guard1_front",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.28,
+            "layer": 0
+          },
+          "guard1_front_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "guard1_front",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.1176
+          },
+          "guard1_front_cap": {
+            "type": "cap",
+            "state": "worn",
+            "attached": {
+              "to": "guard1_front",
+              "kind": "character",
+              "socket": "head_top",
+              "joint": "head",
+              "mode": "worn",
+              "grip": "bottom",
+              "by": "bottom"
+            },
+            "size": 0.532
+          },
+          "guard1_front_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "guard1_front",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "guard1_front",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.084
+          },
+          "guard2_front_tunic": {
+            "type": "tunic",
+            "state": "worn",
+            "attached": {
+              "to": "guard2_front",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.28,
+            "layer": 0
+          },
+          "guard2_front_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "guard2_front",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.1176
+          },
+          "guard2_front_cap": {
+            "type": "cap",
+            "state": "worn",
+            "attached": {
+              "to": "guard2_front",
+              "kind": "character",
+              "socket": "head_top",
+              "joint": "head",
+              "mode": "worn",
+              "grip": "bottom",
+              "by": "bottom"
+            },
+            "size": 0.532
+          },
+          "guard2_front_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "guard2_front",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "guard2_front",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.084
+          },
           "angel_pov_robe": {
             "type": "robe",
             "state": "worn",
@@ -2995,6 +3197,152 @@
             },
             "size": 0.24,
             "layer": 1
+          },
+          "guard1_front_tunic": {
+            "type": "tunic",
+            "state": "worn",
+            "attached": {
+              "to": "guard1_front",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.28,
+            "layer": 0
+          },
+          "guard1_front_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "guard1_front",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.1176
+          },
+          "guard1_front_cap": {
+            "type": "cap",
+            "state": "worn",
+            "attached": {
+              "to": "guard1_front",
+              "kind": "character",
+              "socket": "head_top",
+              "joint": "head",
+              "mode": "worn",
+              "grip": "bottom",
+              "by": "bottom"
+            },
+            "size": 0.532
+          },
+          "guard1_front_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "guard1_front",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "guard1_front",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.084
+          },
+          "guard2_front_tunic": {
+            "type": "tunic",
+            "state": "worn",
+            "attached": {
+              "to": "guard2_front",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.28,
+            "layer": 0
+          },
+          "guard2_front_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "guard2_front",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.1176
+          },
+          "guard2_front_cap": {
+            "type": "cap",
+            "state": "worn",
+            "attached": {
+              "to": "guard2_front",
+              "kind": "character",
+              "socket": "head_top",
+              "joint": "head",
+              "mode": "worn",
+              "grip": "bottom",
+              "by": "bottom"
+            },
+            "size": 0.532
+          },
+          "guard2_front_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "guard2_front",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "guard2_front",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.084
           },
           "angel_pov_robe": {
             "type": "robe",
@@ -4108,6 +4456,152 @@
             "size": 0.24,
             "layer": 1
           },
+          "guard1_front_tunic": {
+            "type": "tunic",
+            "state": "worn",
+            "attached": {
+              "to": "guard1_front",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.28,
+            "layer": 0
+          },
+          "guard1_front_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "guard1_front",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.1176
+          },
+          "guard1_front_cap": {
+            "type": "cap",
+            "state": "worn",
+            "attached": {
+              "to": "guard1_front",
+              "kind": "character",
+              "socket": "head_top",
+              "joint": "head",
+              "mode": "worn",
+              "grip": "bottom",
+              "by": "bottom"
+            },
+            "size": 0.532
+          },
+          "guard1_front_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "guard1_front",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "guard1_front",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.084
+          },
+          "guard2_front_tunic": {
+            "type": "tunic",
+            "state": "worn",
+            "attached": {
+              "to": "guard2_front",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.28,
+            "layer": 0
+          },
+          "guard2_front_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "guard2_front",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.1176
+          },
+          "guard2_front_cap": {
+            "type": "cap",
+            "state": "worn",
+            "attached": {
+              "to": "guard2_front",
+              "kind": "character",
+              "socket": "head_top",
+              "joint": "head",
+              "mode": "worn",
+              "grip": "bottom",
+              "by": "bottom"
+            },
+            "size": 0.532
+          },
+          "guard2_front_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "guard2_front",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "guard2_front",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.084
+          },
           "angel_pov_robe": {
             "type": "robe",
             "state": "worn",
@@ -5218,6 +5712,152 @@
             },
             "size": 0.24,
             "layer": 1
+          },
+          "guard1_front_tunic": {
+            "type": "tunic",
+            "state": "worn",
+            "attached": {
+              "to": "guard1_front",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.28,
+            "layer": 0
+          },
+          "guard1_front_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "guard1_front",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.1176
+          },
+          "guard1_front_cap": {
+            "type": "cap",
+            "state": "worn",
+            "attached": {
+              "to": "guard1_front",
+              "kind": "character",
+              "socket": "head_top",
+              "joint": "head",
+              "mode": "worn",
+              "grip": "bottom",
+              "by": "bottom"
+            },
+            "size": 0.532
+          },
+          "guard1_front_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "guard1_front",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "guard1_front",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.084
+          },
+          "guard2_front_tunic": {
+            "type": "tunic",
+            "state": "worn",
+            "attached": {
+              "to": "guard2_front",
+              "kind": "character",
+              "socket": "chest",
+              "joint": "lshoulder",
+              "mode": "worn"
+            },
+            "size": 0.28,
+            "layer": 0
+          },
+          "guard2_front_belt": {
+            "type": "belt",
+            "state": "worn",
+            "attached": {
+              "to": "guard2_front",
+              "kind": "character",
+              "socket": "belt",
+              "joint": "lhip",
+              "mode": "worn"
+            },
+            "display": {
+              "notch": 0
+            },
+            "size": 0.1176
+          },
+          "guard2_front_cap": {
+            "type": "cap",
+            "state": "worn",
+            "attached": {
+              "to": "guard2_front",
+              "kind": "character",
+              "socket": "head_top",
+              "joint": "head",
+              "mode": "worn",
+              "grip": "bottom",
+              "by": "bottom"
+            },
+            "size": 0.532
+          },
+          "guard2_front_sandals": {
+            "type": "sandals",
+            "state": "worn",
+            "parts": {
+              "l": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "guard2_front",
+                  "kind": "character",
+                  "socket": "foot_l",
+                  "joint": "lankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              },
+              "r": {
+                "type": "garment_piece",
+                "attached": {
+                  "to": "guard2_front",
+                  "kind": "character",
+                  "socket": "foot_r",
+                  "joint": "rankle",
+                  "mode": "worn",
+                  "grip": "ankle",
+                  "by": "ankle"
+                }
+              }
+            },
+            "size": 0.084
           },
           "angel_pov_robe": {
             "type": "robe",
