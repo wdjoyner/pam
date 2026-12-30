@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from pam import acting_poses
+from pam.actions import _lookup_pose
 from pam.figure import HumanGraph
 
 
@@ -26,8 +27,7 @@ def fig():
 def solved_arms():
     """(pose, side) for every side pose whose wrist is placed and whose
     elbow is left to the solver."""
-    front = acting_poses.ACTING_POSES
-    for name, spec in front.items():
+    for name, spec in acting_poses.ACTING_POSES.items():
         for side in "lr":
             if (str(spec["base"]).startswith("standing_side")
                     and side + "wrist" in spec.get("set", {})
@@ -38,10 +38,8 @@ def solved_arms():
 
 @pytest.mark.parametrize("name,side", list(solved_arms()))
 def test_a_solved_elbow_bends_the_forearm_forward(fig, name, side):
-    poses = fig._bp["poses"]
-    assert bend(poses[name], side, 1) > -1.0
-    if name + "_left" in poses:
-        assert bend(poses[name + "_left"], side, -1) > -1.0
+    assert bend(_lookup_pose(name, fig=fig), side, 1) > -1.0
+    assert bend(_lookup_pose(name + "_left", fig=fig), side, -1) > -1.0
 
 
 @pytest.mark.parametrize("dx", [2.0, -2.0])
