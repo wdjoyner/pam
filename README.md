@@ -1953,6 +1953,7 @@ The full scene is `abe-isaac_scene2-gags.json`; render it with `./pam-render --s
 | `"frames_<phase>": n` | One phase lasts `n` frames (`"frames_strain": 20`); `0` skips it. |
 | `joint`, `target_joint` | `pull_immovable`, `cork_pop_up`: the hand that is used, and what it takes hold of. Chosen from the figures when omitted. |
 | `cycles` | `pull_immovable`, `mismatched_hug`, `catch_by_collar`, `tie_wrist_loop`: number of heaves, squeezes, kicks (default 2) or loops (default 3). |
+| `apart` | `mismatched_hug`: how far from `target`'s side `who` stops, as a fraction of the length of his arm (default 0.06). A little more keeps two solid bodies in Blender side by side. |
 | `release` | `pull_immovable`, `mismatched_hug`, `catch_by_collar`, `tie_wrist_loop`: `false` keeps the contact after the routine, until a `release` step (or, for the two Stage 6b routines, a later step of the same routine with only its last phase). |
 | `target_joint`, `lift`, `pose` | `catch_by_collar`: what the hand takes hold of (default `neck`, the collar); how far the hanging feet clear the ground at least (fraction of `target`'s leg length, default 0.25); the pose he is set down in. |
 | `lock` | `pull_immovable`: `false` leaves `target` free to move. |

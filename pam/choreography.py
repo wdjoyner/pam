@@ -983,7 +983,10 @@ class MismatchedHug(_Routine):
         lo, hi = _extent(wb, sh[1])
         near, far = (lo, hi) if toward > 0 else (hi, lo)
         gap = 0.06 * arm
-        self.dx = float(near - toward * gap - sh[0])
+        # "apart": how far from the target's side he stops, over the
+        # length of his arm (a solid body is thicker than a line)
+        apart = float(self.step.get("apart", 0.06)) * arm
+        self.dx = float(near - toward * apart - sh[0])
         self.offset = np.array(a.offset, dtype=float) \
             + np.array([self.dx, 0.0, 0.0])
         self.push = np.array([toward * 0.5 * gap, 0.0, 0.0])

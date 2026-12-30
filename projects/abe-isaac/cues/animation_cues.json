@@ -4031,6 +4031,7 @@
        "id": "hug",
        "who": "abraham",
        "target": "isaac",
+       "apart": 0.3,
        "frames_approach": "anticipation",
        "frames_reach": "action",
        "frames_squeeze": "reaction",

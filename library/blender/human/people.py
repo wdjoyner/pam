@@ -170,6 +170,9 @@ class Person:
         y[take], w[take] = near[take], w1[take]
 
 
+SIDE_HUG = ("hug.upper", "hug.lower")   # mismatched_hug
+
+
 def in_front_of_scenery(T):
     """True in a film whose hills, walls and steps are cutouts right behind
     the people: nobody can step back there without going behind them."""
@@ -234,6 +237,8 @@ def lanes(T, people, fps, frames=None, sample=None):
             f1 = min(int(c["f1"] / fps_t * fps) + 6, n)
             if kind in CARRIED:
                 w[f0:f1] = 0
+            elif c["id"] in SIDE_HUG:       # from the side, one arm behind
+                w[f0:f1] = np.minimum(w[f0:f1], 0.3)
             elif kind == "hug":
                 w[f0:f1] = np.minimum(w[f0:f1], 0.8)
         apart = front.reach(front.rest["rshoulder"][0] + .16,
@@ -283,6 +288,49 @@ def barbell_depths(T, person, recs, rates, t2b, opt, frames):
         back = 0.07 if rec.get("part") not in ("left", "right") else 0.0
         out[rec["id"]] = (person.lane - front + back + side * np.sin(a), on)
     return out
+
+
+def loose_barbell(T, people, recs, rates, t2b, opt, frames, loads):
+    """(the same table as barbell_depths, and the part of it that is in his
+    hands) for a barbell in somebody's hands or on the ground: in front of
+    him, where he takes it up and puts it down, not behind his feet.  Only while it is one: once its log and
+    stones are apart, or are an altar, they are where they were."""
+    who = {p.name: p for p in people}
+    out, gripped = {}, {}
+    for rec in recs:
+        if not rec.get("part_of"):
+            continue
+        mates = {r.get("part"): r for r in recs
+                 if r.get("part_of") == rec["part_of"]}
+        if not {"log", "left", "right"} <= set(mates):
+            continue
+        at = {k: np.array([t2b.prop_box_at(r, rates, (b - 1) / opt.fps)
+                           for b in frames]) for k, r in mates.items()
+              if k in ("log", "left", "right")}
+        mid = (at["left"] + at["right"]) / 2
+        wide = np.abs(at["right"][:, 0] - at["left"][:, 0])
+        whole = (np.hypot(*(mid - at["log"])[:, :2].T) < .1) \
+            & (np.abs(at["right"][:, 1] - at["left"][:, 1]) < .1) \
+            & (np.abs(wide - wide[0]) < .1)
+        att = [_attached(r, frames, opt.fps, T) for r in mates.values()]
+        holders = [who[a[0]] for rows in att for a in rows
+                   if a is not None and a[0] in who]
+        if not holders:
+            continue
+        p = max(holders, key=holders.count)
+        front = p.chest * p.S + 0.13
+        y, on = loads.get(rec["id"], (np.zeros(len(frames)),
+                                      np.zeros(len(frames), bool)))
+        free = ~on & whole
+        grip = np.zeros(len(frames), bool)
+        for i, a in enumerate(_attached(rec, frames, opt.fps, T)):
+            if a is not None:
+                grip[i] = any("wrist" in j for j in a[1])
+                free[i] &= grip[i]
+        depth = np.where(on, y, np.minimum(p.lane, 0) - front)
+        out[rec["id"]] = (depth, on | free)
+        gripped[rec["id"]] = (depth, on | (free & grip))
+    return out, gripped
 
 
 def _attached(rec, frames, fps, T):
@@ -506,6 +554,11 @@ def hands_together(T, people, loads, frames, fps):
             for q in people:            # at the other one's hands: the knot
                 if q is p:
                     continue
+                if c["id"] in SIDE_HUG:
+                    # one hand before the other one's body, one behind it
+                    near = np.where((p.yaw > 0) == (k == "l"), -1.0, 1.0)
+                    p.hold(k, q.lane + near * (q.chest * q.S + .10), on)
+                    continue
                 me = p.track(k + "wrist")
                 d = np.min([np.hypot(*(q.track(j) - me).T)
                             for j in ("lwrist", "rwrist")], axis=0)
@@ -644,7 +697,10 @@ def add_people(bpy, sc, T, rates, opt, names, sample, helpers, floors, t2b):
         p.out_arm = p.reach(p.rest["rshoulder"][0] + .20,
                             p.cloth["depth"] + .12)
         loads.update(barbell_depths(T, p, recs, rates, t2b, opt, frames))
-    hands_together(T, people, loads, frames, opt.fps)
+    loose, grips = loose_barbell(T, people, recs, rates, t2b, opt, frames,
+                                 loads)
+    loads.update(loose)
+    hands_together(T, people, {**loads, **grips}, frames, opt.fps)
 
     def material(name, color, roughness):
         return t2b.material(bpy, name, t2b.hex_rgba(color),
