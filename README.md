@@ -2214,7 +2214,7 @@ The full scene is `abe-isaac_overlap_timeline.json`; render it with `./pam-rende
 | `sequence` in the block | A track: its steps follow one another, the first starting on the sequence's `at`. Use one track per actor. |
 | `"beat": "name"` | Names the frame a step starts on; reported and written to the trace. |
 | `morph`, `turn`, `scale`, `slip_on_back`, `fade_out` | One move over the step's frames. |
-| `walk_to`, `run_to`, `trot_to` | With `frames`, the whole move takes exactly that long. Without, each keyframe takes 3 frames (`rt_per_kf`) and the length depends on the distance. |
+| `walk_to`, `run_to`, `trot_to` | With `frames`, the whole move takes exactly that long. Without, each keyframe takes 3 frames (`rt_per_kf`) and the length depends on the distance. A runner faces the way he runs, and stops facing that way (December 2026). |
 | `say` | The bubble fades in, holds, and fades out as three timed pieces. `frames` is the whole line; `frames_in` and `frames_out` are the fades (defaults 6 and 5). With `"persist": true` there is no fade-out. Human, alien and dog characters. |
 | `wait` | Stillness. With a `sound` key and no duration it is a sound effect on an exact frame. |
 | `constrain`, `release` | The contact starts or ends on that frame. |
