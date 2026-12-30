@@ -146,8 +146,8 @@
   "phases": {
    "anticipation": 10,
    "action": 9,
-   "reaction": 8,
-   "recovery": 6
+   "reaction": 12,
+   "recovery": 2
   },
   "do": [
    {
@@ -185,6 +185,12 @@
       "action": "morph",
       "who": "abraham",
       "pose": "standing_side_left",
+      "frames": 4
+     },
+     {
+      "action": "turn",
+      "who": "abraham",
+      "pose": "standing_front",
       "frames": 4
      },
      {
