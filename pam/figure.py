@@ -1354,6 +1354,20 @@ class HumanGraph:
             return self._bp["walk_cycle_right"]
         return self._bp["walk_cycle"]
 
+    def _run_cycle_for(self, dx_total: float):
+        """The run keyframes for a move of *dx_total*: mirrored toward -x,
+        so that he faces the way he runs (Dec 2026)."""
+        if dx_total < 0 and "run_cycle_left" in self._bp:
+            return self._bp["run_cycle_left"]
+        return self._bp["run_cycle"]
+
+    def _settled(self, dx_total: float):
+        """The pose a run ends in, facing the way he ran."""
+        if dx_total >= 0:
+            return self._bp["standing_side"]
+        from .actions import _lookup_pose
+        return _lookup_pose("standing_side_left", fig=self)
+
     def _walk_plan(self, x_target: float, rt_per_kf=0.22):
         """Return a list of (pose, dx) tuples for walking to x_target,
         without playing any animations.  Used by the parallel handler."""
@@ -1377,7 +1391,7 @@ class HumanGraph:
         dx_total = x_target - self.offset[0]
         if abs(dx_total) < 0.01:
             return []
-        cycle = self._bp["run_cycle"]
+        cycle = self._run_cycle_for(dx_total)
         n_kf = len(cycle)
         steps = max(n_kf, int(round(abs(dx_total) / 0.35)))
         dx_per_kf = dx_total / steps
@@ -1385,7 +1399,7 @@ class HumanGraph:
         plan = []
         for i in range(steps):
             plan.append((cycle[i % n_kf], dx_per_kf))
-        plan.append((self._bp["standing_side"], 0.0))  # settle
+        plan.append((self._settled(dx_total), 0.0))  # settle
         return plan
 
     def _lerp_depth_state(self, d0: float, depth_target: float,
@@ -1495,7 +1509,7 @@ class HumanGraph:
         if abs(dx_total) < 0.01:
             return
         self.facing = "right" if dx_total > 0 else "left"
-        cycle = self._bp["run_cycle"]
+        cycle = self._run_cycle_for(dx_total)
         n_kf = len(cycle)
         steps = max(n_kf, int(round(abs(dx_total) / 0.35)))
         dx_per_kf = dx_total / steps
@@ -1516,7 +1530,7 @@ class HumanGraph:
             if self.depth_rescale:
                 k = getattr(self, "_depth_k", 0.08)
                 self.depth_scale = 1.0 / (1.0 - k * depth)
-        self.morph_to(self._bp["standing_side"], scene, rt=0.20, rate=smooth)
+        self.morph_to(self._settled(dx_total), scene, rt=0.20, rate=smooth)
         if depth is not None and hasattr(self, "apply_depth_z"):
             self.apply_depth_z()   # 2.5D step 7 — see walk_to
 

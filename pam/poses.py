@@ -660,8 +660,8 @@ RUN_L_LAND = side_pose(
 )
 
 # The forward arm bent the way an arm bends (Dec 2026), as in
-# WALK_CYCLE_RIGHTWARD.  A runner faces +x whichever way he runs, so one
-# cycle serves both directions.
+# WALK_CYCLE_RIGHTWARD.  A runner faces the way he runs: toward -x he runs
+# the mirror image (pam/figure.py, _run_cycle_for).
 RUN_CYCLE = [_forward_arm_bent(kf) for kf in (
     RUN_R_PUSH, RUN_R_FLIGHT, RUN_R_LAND,
     RUN_L_PUSH, RUN_L_FLIGHT, RUN_L_LAND,
@@ -2131,6 +2131,8 @@ def build_poses(proportions: dict, torso_y_override: float | None = None) -> dic
         "walk_cycle":     walk_cycle,
         "walk_cycle_right": walk_cycle_right,
         "run_cycle":      run_cycle,
+        "run_cycle_left": [{j: v * np.array([-1.0, 1.0, 1.0])
+                            for j, v in kf.items()} for kf in run_cycle],
         "sit_cycle":      sit_cycle,
         "stand_cycle":    stand_cycle,
         "wave_cycle":     wave_cycle,
