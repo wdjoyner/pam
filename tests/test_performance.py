@@ -284,6 +284,10 @@ def test_an_acting_pose_keeps_the_bones_of_its_base(name):
         bp = build_poses(get_build(build)["proportions"])["poses"]
         pose = ap.resolve(name, bp.__getitem__)
         base = bp[ap.ACTING_POSES[name]["base"]]
+        if ap.ACTING_POSES[name].get("turn_over"):
+            base = {{"l": "r", "r": "l"}[j[0]] + j[1:]
+                    if j[1:] in ap.SIDED else j: p
+                    for j, p in base.items()}
         for (a1, a2), (b1, b2), chain in zip(_limbs(pose), _limbs(base),
                                              ap.ARMS + ap.LEGS):
             # a limb is never longer than in the base pose; it is

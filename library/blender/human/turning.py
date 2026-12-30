@@ -337,7 +337,10 @@ def frames_of(P, bones, R, s=1.0):
         if length < pose.MIN_LENGTH:
             raise ValueError(f"zero-length target for {name}")
         y = d / length
-        if not b["limb"]:
+        if name == "neck-head":         # a neck can bend a quarter turn:
+            M = _bone_axes(R[:, 2], R @ BACK)    # his face goes with it
+            M = swing(M[:, 1], y) @ M
+        elif not b["limb"]:
             M = _bone_axes(y, R @ BACK)
         elif b["head"][1:] in ("shoulder", "hip"):
             ref = OUT[name[0]] if b["head"][1:] == "shoulder" else DOWN

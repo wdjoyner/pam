@@ -569,9 +569,11 @@ def _lying_flat(direction: str = "right"):
     direction : "right" — head points screen-right, feet screen-left
                 "left"  — mirror image (head left, feet right)
 
-    The "near-side" limbs (lshoulder/lhip/lknee/lankle for the right-facing
-    version) sit slightly above the spine, the far side slightly below, so
+    The "near-side" limbs (rshoulder/rhip/rknee/rankle) sit slightly above
+    the spine, the far side slightly below, so
     paired joints don't visually overlap in the 2D Schlegel rendering.
+    A side view has its r joints toward where it faces, so with those on
+    top he lies on his back, face up (Dec 2026).
     """
     s = +1.0 if direction == "right" else -1.0
     spine_y = -2.30                        # body lies just above floor
@@ -581,21 +583,21 @@ def _lying_flat(direction: str = "right"):
         # spine, head→feet along x (multiplied by s for direction)
         "head":      _v( 2.30 * s, -2.20),
         "neck":      _v( 1.65 * s, spine_y),
-        "lshoulder": _v( 1.30 * s, near),
-        "rshoulder": _v( 1.30 * s, far),
+        "rshoulder": _v( 1.30 * s, near),
+        "lshoulder": _v( 1.30 * s, far),
         "torso":     _v( 0.50 * s, spine_y),
-        "lhip":      _v(-0.30 * s, near),
-        "rhip":      _v(-0.30 * s, far),
-        "lknee":     _v(-1.30 * s, near + 0.05),
-        "rknee":     _v(-1.30 * s, far + 0.05),
-        "lankle":    _v(-2.30 * s, near + 0.05),
-        "rankle":    _v(-2.30 * s, far + 0.05),
+        "rhip":      _v(-0.30 * s, near),
+        "lhip":      _v(-0.30 * s, far),
+        "rknee":     _v(-1.30 * s, near + 0.05),
+        "lknee":     _v(-1.30 * s, far + 0.05),
+        "rankle":    _v(-2.30 * s, near + 0.05),
+        "lankle":    _v(-2.30 * s, far + 0.05),
         # arms — hands rest on/near the torso, near-arm bent up onto chest,
         # far-arm extended along the body
-        "lelbow":    _v( 0.80 * s, near + 0.10),
-        "lwrist":    _v( 0.20 * s, near + 0.15),
-        "relbow":    _v( 0.80 * s, far - 0.05),
-        "rwrist":    _v( 0.20 * s, far - 0.05),
+        "relbow":    _v( 0.80 * s, near + 0.10),
+        "rwrist":    _v( 0.20 * s, near + 0.15),
+        "lelbow":    _v( 0.80 * s, far - 0.05),
+        "lwrist":    _v( 0.20 * s, far - 0.05),
     }
 
 
