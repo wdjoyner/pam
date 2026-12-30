@@ -690,8 +690,12 @@ def _members(mob):
 
 
 def _opacity(mob, limit=16):
-    """Largest fill or stroke opacity among the first few drawn parts."""
+    """Largest fill or stroke opacity among the first few drawn parts.
+    A prop drawn in layers (a herd, a row of altars) is looked at whole:
+    the parts that come first may be the ones that have gone."""
     best = 0.0
+    if getattr(mob, "pam_layers", None):
+        limit = None
     for m in _members(mob)[:limit]:
         for fn in ("get_fill_opacity", "get_stroke_opacity"):
             try:
