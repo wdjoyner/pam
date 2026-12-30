@@ -1023,7 +1023,7 @@
    {
     "action": "morph",
     "who": "kemuel",
-    "pose": "dust_hands",
+    "pose": "hands_low",
     "frames": 4
    },
    {
@@ -1036,7 +1036,7 @@
    {
     "action": "morph",
     "who": "kemuel",
-    "pose": "dust_hands",
+    "pose": "hands_low",
     "frames": 4,
     "at": 11
    },
@@ -1050,7 +1050,7 @@
    {
     "action": "morph",
     "who": "zophar",
-    "pose": "dust_hands",
+    "pose": "hands_low",
     "frames": 4,
     "at": 3
    },
@@ -1064,7 +1064,7 @@
    {
     "action": "morph",
     "who": "zophar",
-    "pose": "dust_hands",
+    "pose": "hands_low",
     "frames": 4,
     "at": 14
    },

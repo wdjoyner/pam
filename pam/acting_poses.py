@@ -128,11 +128,6 @@ ACTING_POSES = {
     "hands_low": {"base": "standing_side", "set": {
         "lwrist": ("lshoulder", 0.80, -1.25),
         "rwrist": ("rshoulder", 0.75, -1.15)}},
-    # the same with the left elbow bent back, as an elbow bends: dusting
-    # off his hands (The Donkey and Balaam)
-    "dust_hands": {"base": "standing_side", "bends": {"lwrist": -1}, "set": {
-        "lwrist": ("lshoulder", 0.80, -1.25),
-        "rwrist": ("rshoulder", 0.75, -1.15)}},
     # a little crouch to pick something up from the floor
     "stoop_pick": {"base": "standing_side", "move": {"lower": (0.0, -0.45),
                                                      "head": (0.25, -0.10)},
@@ -430,16 +425,15 @@ ACTING_POSES = {
     # (Phase C4b2) climbing: a knee up for the next step, the trunk
     # leaning a little into the climb, the arms swinging against the
     # legs.  The climb macro puts the feet on the treads; these give the
-    # knees, the trunk and the arms.  (The left elbow is told to bend back:
-    # standing_side has it the other way, and a solved elbow follows it.)
+    # knees, the trunk and the arms.
     "climb_l": {"base": "standing_side", "bend": 8,
-                "bends": {"lankle": 1, "rankle": 1, "lwrist": -1},
+                "bends": {"lankle": 1, "rankle": 1},
                 "set": {"lankle": ("lhip", 0.30, -0.95),
                         "rankle": ("rhip", -0.12, -1.95),
                         "lwrist": ("lshoulder", -0.32, -1.25),
                         "rwrist": ("rshoulder", 0.42, -1.20)}},
     "climb_r": {"base": "standing_side", "bend": 8,
-                "bends": {"lankle": 1, "rankle": 1, "lwrist": -1},
+                "bends": {"lankle": 1, "rankle": 1},
                 "set": {"rankle": ("rhip", 0.30, -0.95),
                         "lankle": ("lhip", -0.12, -1.95),
                         "rwrist": ("rshoulder", -0.32, -1.25),
@@ -682,6 +676,15 @@ def _bend_side(root, mid, end):
     return 1 if c > 0 else -1
 
 
+def _seen_from_side(base):
+    """True for a base pose in profile: the shoulders nearly in line."""
+    if not all(j in base for j in ("lshoulder", "rshoulder", "neck", "lhip")):
+        return False
+    trunk = np.linalg.norm((np.asarray(base["neck"], dtype=float)
+                            - np.asarray(base["lhip"], dtype=float))[:2])
+    return abs(base["rshoulder"][0] - base["lshoulder"][0]) < 0.33 * trunk
+
+
 def build(name, base):
     """Pose *name* built on *base* (a pose dict: the build's base pose).
     Returns a new dict."""
@@ -732,7 +735,11 @@ def build(name, base):
             continue
         l1 = float(np.linalg.norm(base[mid] - base[root]))
         l2 = float(np.linalg.norm(base[end] - base[mid]))
-        side = sides.get(end) or _bend_side(base[root], base[mid], base[end])
+        side = sides.get(end)
+        if side is None and mid.endswith("elbow") and _seen_from_side(base):
+            side = -1       # an elbow bends the forearm forward, on both arms
+        elif side is None:
+            side = _bend_side(base[root], base[mid], base[end])
         if (root, mid, end) in LEGS and lower is None and end not in sets:
             continue
         m, e = _two_bone(out[root], out[end], l1, l2, side)

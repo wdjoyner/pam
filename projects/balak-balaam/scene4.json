@@ -1010,7 +1010,7 @@
    {
     "action": "morph",
     "who": "kemuel",
-    "pose": "dust_hands",
+    "pose": "hands_low",
     "frames": 5,
     "at": 6
    },
@@ -1131,7 +1131,7 @@
    {
     "action": "morph",
     "who": "guard1",
-    "pose": "dust_hands_left",
+    "pose": "hands_low_left",
     "frames": 6,
     "at": 14
    },

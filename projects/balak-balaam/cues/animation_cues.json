@@ -3483,7 +3483,7 @@
       {
        "action": "morph",
        "who": "kemuel",
-       "pose": "dust_hands",
+       "pose": "hands_low",
        "frames": 5,
        "at": 6
       },
@@ -3568,7 +3568,7 @@
       {
        "action": "morph",
        "who": "guard1",
-       "pose": "dust_hands_left",
+       "pose": "hands_low_left",
        "frames": 6,
        "at": 14
       },
@@ -5583,7 +5583,7 @@
       {
        "action": "morph",
        "who": "kemuel",
-       "pose": "dust_hands",
+       "pose": "hands_low",
        "frames": 4
       },
       {
@@ -5596,7 +5596,7 @@
       {
        "action": "morph",
        "who": "kemuel",
-       "pose": "dust_hands",
+       "pose": "hands_low",
        "frames": 4,
        "at": 11
       },
@@ -5610,7 +5610,7 @@
       {
        "action": "morph",
        "who": "zophar",
-       "pose": "dust_hands",
+       "pose": "hands_low",
        "frames": 4,
        "at": 3
       },
@@ -5624,7 +5624,7 @@
       {
        "action": "morph",
        "who": "zophar",
-       "pose": "dust_hands",
+       "pose": "hands_low",
        "frames": 4,
        "at": 14
       },

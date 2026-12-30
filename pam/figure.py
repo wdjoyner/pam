@@ -1354,6 +1354,12 @@ class HumanGraph:
             return self._bp["walk_cycle_right"]
         return self._bp["walk_cycle"]
 
+    def _run_cycle_for(self, dx_total: float):
+        """The run keyframes for a move of *dx_total*, with the forward
+        arm bent the right way (Dec 2026; see RUN_CYCLE in pam/poses.py)."""
+        key = "run_cycle_right" if dx_total > 0 else "run_cycle_left"
+        return self._bp.get(key) or self._bp["run_cycle"]
+
     def _walk_plan(self, x_target: float, rt_per_kf=0.22):
         """Return a list of (pose, dx) tuples for walking to x_target,
         without playing any animations.  Used by the parallel handler."""
@@ -1377,7 +1383,7 @@ class HumanGraph:
         dx_total = x_target - self.offset[0]
         if abs(dx_total) < 0.01:
             return []
-        cycle = self._bp["run_cycle"]
+        cycle = self._run_cycle_for(dx_total)
         n_kf = len(cycle)
         steps = max(n_kf, int(round(abs(dx_total) / 0.35)))
         dx_per_kf = dx_total / steps
@@ -1495,7 +1501,7 @@ class HumanGraph:
         if abs(dx_total) < 0.01:
             return
         self.facing = "right" if dx_total > 0 else "left"
-        cycle = self._bp["run_cycle"]
+        cycle = self._run_cycle_for(dx_total)
         n_kf = len(cycle)
         steps = max(n_kf, int(round(abs(dx_total) / 0.35)))
         dx_per_kf = dx_total / steps

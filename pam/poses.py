@@ -416,8 +416,9 @@ WALK_CYCLE = [
 ]
 
 
-def _forward_arm_bent(pose):
-    """*pose* with the arm swinging toward +x bent the way an arm bends.
+def _forward_arm_bent(pose, toward=1):
+    """*pose* with the arm swinging toward +x (*toward* 1; -1: toward -x)
+    bent the way an arm bends.
 
     In the walk keyframes the arm swinging forward (toward +x) has its
     elbow ahead of the line from the shoulder to the wrist, so it bends
@@ -428,8 +429,8 @@ def _forward_arm_bent(pose):
     out = {k: v.copy() for k, v in pose.items()}
     for side in "lr":
         sh, w = pose[side + "shoulder"], pose[side + "wrist"]
-        if w[0] > sh[0] + 0.02:
-            k = max(0.0, float(w[0]) / _AWF)
+        if toward * (w[0] - sh[0]) > 0.02:
+            k = max(0.0, toward * float(w[0]) / _AWF)
             out[side + "elbow"][0] = sh[0] + 0.35 * (w[0] - sh[0])
             out[side + "wrist"][1] = w[1] + 0.15 * k
     return out
@@ -663,6 +664,11 @@ RUN_CYCLE = [
     RUN_R_PUSH, RUN_R_FLIGHT, RUN_R_LAND,
     RUN_L_PUSH, RUN_L_FLIGHT, RUN_L_LAND,
 ]
+# The same with the forward arm bent the way an arm bends, for running
+# toward +x and toward -x (Dec 2026).  As with the walk, the legs of the
+# cycle serve both directions.
+RUN_CYCLE_RIGHTWARD = [_forward_arm_bent(kf) for kf in RUN_CYCLE]
+RUN_CYCLE_LEFTWARD = [_forward_arm_bent(kf, -1) for kf in RUN_CYCLE]
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  CARRYING POSE  (side view — both arms forward, wrists close)
@@ -1942,6 +1948,8 @@ def build_poses(proportions: dict, torso_y_override: float | None = None) -> dic
     walk_cycle = [_adapt_side(kf) for kf in WALK_CYCLE]
     walk_cycle_right = [_adapt_side(kf) for kf in WALK_CYCLE_RIGHTWARD]
     run_cycle  = [_adapt_side(kf) for kf in RUN_CYCLE]
+    run_cycle_right = [_adapt_side(kf) for kf in RUN_CYCLE_RIGHTWARD]
+    run_cycle_left = [_adapt_side(kf) for kf in RUN_CYCLE_LEFTWARD]
 
     carry_hold       = _adapt_side(CARRY_HOLD)
     carry_walk_cycle = [_adapt_side(kf) for kf in CARRY_WALK_CYCLE]
@@ -2128,6 +2136,8 @@ def build_poses(proportions: dict, torso_y_override: float | None = None) -> dic
         "walk_cycle":     walk_cycle,
         "walk_cycle_right": walk_cycle_right,
         "run_cycle":      run_cycle,
+        "run_cycle_right": run_cycle_right,
+        "run_cycle_left": run_cycle_left,
         "sit_cycle":      sit_cycle,
         "stand_cycle":    stand_cycle,
         "wave_cycle":     wave_cycle,
