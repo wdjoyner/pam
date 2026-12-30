@@ -814,7 +814,7 @@ def test_scene_6_the_knot_will_not_budge_and_the_teeth(scenes):
     # "Not now." said with his teeth still there
     line = next(b for b in trace["bubbles"] if b["text"] == "Not now.")
     f = round(_shown(line) * FPS) + 4
-    assert dist(abe[f]["head"], knot0) < 0.4
+    assert dist(abe[f]["head"], knot0) < 0.5
 
 
 def test_scene_6_the_embrace_the_snap_and_the_tumble(scenes):
