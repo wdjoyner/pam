@@ -659,10 +659,13 @@ RUN_L_LAND = side_pose(
     lelbow_x=_RA_F*0.3, lelbow_y=_AEY, lwrist_x=_RA_WF*0.3, lwrist_y=_AWY,
 )
 
-RUN_CYCLE = [
+# The forward arm bent the way an arm bends (Dec 2026), as in
+# WALK_CYCLE_RIGHTWARD.  A runner faces +x whichever way he runs, so one
+# cycle serves both directions.
+RUN_CYCLE = [_forward_arm_bent(kf) for kf in (
     RUN_R_PUSH, RUN_R_FLIGHT, RUN_R_LAND,
     RUN_L_PUSH, RUN_L_FLIGHT, RUN_L_LAND,
-]
+)]
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  CARRYING POSE  (side view — both arms forward, wrists close)
