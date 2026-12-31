@@ -6,9 +6,9 @@
   "copy_of": {
    "repository": "wdjoyner/writing-guides",
    "path": "shorts/balak-and-balaam/balak-and-balaam.fountain",
-   "commit": "576ae408b690efe2d093fe6fb6661870aaffd856",
-   "sha256": "e1540be7911795ceba5cfa4a11267863b0928af2d52f9adee567281d0df04414",
-   "_comment": "Draft 7 with the minor line edits of writing-guides commit 576ae40; the file is copied byte for byte."
+   "commit": "462ff6ca0dfe616637c780c5daf493582514b9b8",
+   "sha256": "d3f9ca82e3557eacd9b68a40e16ade0ba5200140b005c198899e4c8813fb8ada",
+   "_comment": "Draft 7 with \"my rival Jacob\" and the Sihon line back on Day 1 (December 31, 2026); the file is copied byte for byte."
   },
   "_comment": "The script in writing-guides is the authoritative literary version; this is a copy of it with the commit it was taken from.  To update it, copy the file again and record the new commit and sha256."
  },

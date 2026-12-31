@@ -149,7 +149,7 @@
  },
  "s2.l06": {
   "who": "balak",
-  "text": "Balaam. I want to curse the Israelites.",
+  "text": "Balaam. I want to curse my rival Jacob.",
   "voice": {
    "blend": {
     "am_santa": 0.6,
@@ -178,7 +178,7 @@
  },
  "s2.l08": {
   "who": "balak",
-  "text": "Give me the same curse you sold Sihon against Moab.",
+  "text": "I want you to curse Jacob like you did with Sihon.",
   "voice": {
    "blend": {
     "am_santa": 0.6,
