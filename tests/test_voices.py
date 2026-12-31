@@ -11,6 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "library" / "voices"))
+import add_sound  # noqa: E402
 import lines  # noqa: E402
 import speak                                    # noqa: E402
 
@@ -99,6 +100,38 @@ def test_every_sound_word_has_its_sound():
     assert words == set(sounds)
     for name in [*sounds.values(), "ruff"]:
         assert lines.seconds(lines.SOUNDS / f"{name}.wav") < 1
+
+
+def test_sounds_at_a_moment():
+    trace = {"blocks": [{"id": "stop", "f0": 30}], "duration": 9.0,
+             "events": [{"beat": "ding", "frame": 60}, {"frame": 1}],
+             "camera": [{"t0": 0.0}, {"t0": 6.0}]}
+    cfg = {"at": {"1": [{"start": "stop", "frames": 3, "sound": "pop"},
+                        {"start": "ding", "cut": True, "sound": "slap"},
+                        {"start": "stop", "until_cut": True,
+                         "sound": "tick"}]}}
+    out = add_sound.moments(trace, "1", cfg)
+    assert out[:2] == [(2.2, "pop"), (6.0, "slap")]
+    ticks = [t for t, _ in out[2:]]
+    assert ticks[0] == 2.0 and len(ticks) == 5
+    assert ticks[-1] + lines.seconds(lines.SOUNDS / "tick.wav") <= 6.0
+    cfg["at"]["1"][0]["start"] = "gone"
+    with pytest.raises(SystemExit):
+        add_sound.moments(trace, "1", cfg)
+
+
+def test_a_finished_film_gets_new_sounds_and_nothing_else(tmp_path):
+    film = ROOT / "projects" / "balak-balaam"
+    now = json.loads((film / "voices.json").read_text("utf-8"))
+    (tmp_path / "project").mkdir()
+    path = tmp_path / "project" / "voices.json"
+    path.write_text(json.dumps({"gap": 9, "cast": {}}))
+    lines.main(["--sounds", str(film), str(tmp_path)])
+    assert json.loads(path.read_text("utf-8")) == {
+        "gap": 9, "cast": {}, "at": now["at"]}
+    for scene in now["at"].values():
+        assert all((lines.SOUNDS / f"{m['sound']}.wav").exists()
+                   for m in scene)
 
 
 def test_a_sentence_cut_for_its_bubbles_is_one_line():

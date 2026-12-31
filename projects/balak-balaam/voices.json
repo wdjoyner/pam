@@ -5,6 +5,26 @@
  "lines": {
   "Don't forget to rate me five stars on the survey you'll be getting by email tomorrow!": {"speed": 1.15}
  },
+ "at": {
+  "1": [{"start": "s00_smack1", "frames": 2, "sound": "smack"},
+        {"start": "s00_crunch", "frames": 6, "sound": "crunch"},
+        {"start": "s00_smack2", "frames": 2, "sound": "smack"},
+        {"start": "s00_smack3", "frames": 11, "sound": "thwack"},
+        {"start": "s00_toss", "frames": 7, "sound": "flag"},
+        {"start": "s00_toss", "frames": 12, "sound": "tick", "until_cut": true}],
+  "2": [{"start": "s01_stop", "sound": "tick", "until_cut": true},
+        {"start": "dismount_balaam", "sound": "tick", "until_cut": true}],
+  "3": [{"start": "s02_read", "sound": "tick", "until_cut": true}],
+  "4": [{"start": "s03_ding", "frames": 8, "sound": "ding"},
+        {"start": "s04_stomp", "frames": 6, "sound": "stomp"},
+        {"start": "s04_seam", "sound": "pop"}],
+  "5": [{"start": "s04_ready", "sound": "tick", "until_cut": true},
+        {"start": "s05_throw", "frames": 18, "sound": "sandal"},
+        {"start": "s04_flick", "frames": 7, "sound": "whip"},
+        {"start": "s04_toss", "frames": 7, "sound": "flag"},
+        {"start": "produce_receipt", "sound": "receipt"},
+        {"start": "produce_receipt", "cut": true, "sound": "slap"}]
+ },
  "cast": {
   "balaam": {"blend": {"am_michael": 1.0, "zm_yunxia": 0.6, "zm_yunxi": -0.6}, "speed": 0.95},
   "balak": {"blend": {"am_santa": 0.6, "am_michael": 0.4, "zm_yunxia": 0.9, "zm_yunxi": -0.9}, "speed": 0.95},

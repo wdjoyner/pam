@@ -23,7 +23,12 @@ nothing gets less time than it had.
 
 **Sounds.** `voices.json` gives each sound word on the screen (`THUD!`) its
 sound, and a voice can have a sound `before` it: Shepard barks before he
-talks, once each time he starts. They are in `sounds/`, and all may be used
+talks, once each time he starts. Under `"at"`, a scene's
+other sounds start some frames after a block or a beat (`"start"`), at the
+next change of shot (`"cut"`), or go on until then (`"until_cut"`). Sounds
+change no timing, so running the render again in the same folder adds new ones
+to a finished film in a minute or two; a new `before` needs a new folder.
+They are in `sounds/`, and all may be used
 freely; `sounds/CREDITS.md` says where they are from.
 
 Who sounds like what is in `projects/FILM/voices.json`. Rendering needs only
