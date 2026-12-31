@@ -17,7 +17,9 @@
   "text": "The road is that way!",
   "voice": {
    "blend": {
-    "am_michael": 1.0
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
    },
    "speed": 0.95
   },
@@ -39,7 +41,9 @@
   "text": "My foot!",
   "voice": {
    "blend": {
-    "am_michael": 1.0
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
    },
    "speed": 0.95
   },
@@ -61,7 +65,9 @@
   "text": "I don't see anything, you lazy donkey!",
   "voice": {
    "blend": {
-    "am_michael": 1.0
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
    },
    "speed": 0.95
   },
