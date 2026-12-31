@@ -43,13 +43,35 @@ def phonemes(k, text, respell):
     return re.sub(r"\s+([,.!?])", r"\1", "".join(out)).strip()
 
 
+def without_hiss(x, last):
+    """The line without the breath of hiss that some voices let out after
+    it.  Only a line that ends in a vowel, m, n, l or r is cut: an s, f, t
+    or d ends in a hiss of its own."""
+    if last not in "mnŋlɹɾɚəɐaæɑɒɔoʊuʌɛeɪiɜIAOWYᵊːˈˌ":
+        return x
+    n, hop = SR // 50, SR // 200
+    f = np.fft.rfftfreq(n, 1 / SR)
+    power = [np.abs(np.fft.rfft(x[i:i + n] * np.hanning(n))) ** 2
+             for i in range(0, len(x) - n + 1, hop)]
+    hiss = np.array([p[f > 4000].sum() for p in power])
+    voice = np.array([p[(f > 80) & (f <= 4000)].sum() for p in power])
+    voiced = np.flatnonzero((voice > 2 * hiss)
+                            & (voice > 1e-3 * voice.max()))
+    end = voiced[-1] * hop + n // 2
+    x, fade = x[:end + n].copy(), SR // 60
+    x[-fade:] *= np.linspace(1, 0, fade)
+    return x
+
+
 def say(k, text, voice, respell):
     blend = sum(np.asarray(k.voices[n]) * w
                 for n, w in voice["blend"].items()).astype(np.float32)
-    x, sr = k.create(phonemes(k, text, respell), voice=blend, lang="en-us",
+    sounds = phonemes(k, text, respell)
+    x, sr = k.create(sounds, voice=blend, lang="en-us",
                      speed=voice.get("speed", 1.0), is_phonemes=True)
     assert sr == SR
-    x = np.asarray(x, float)
+    x = without_hiss(np.asarray(x, float),
+                     re.sub(r"[^\w]", "", sounds)[-1:])
     loud = np.flatnonzero(np.abs(x) > 0.004 * np.abs(x).max())
     x = x[max(loud[0] - SR // 16, 0):loud[-1] + SR // 12]
     level = np.sqrt(np.mean(x[np.abs(x) > 0.02 * np.abs(x).max()] ** 2))

@@ -17,7 +17,9 @@ players can turn on or off). Add `SCENES=1` in front for one scene.
 
 A sentence that was cut to fit two speech bubbles is spoken as one line. In a
 timed block, what starts partway through a line still does when the line is
-longer.
+longer. In a gag with phases, what is done during a line starts later or
+earlier with it, a long walk or wait goes on for as long as the line, and
+nothing gets less time than it had.
 
 Who sounds like what is in `projects/FILM/voices.json`. Rendering needs only
 the clips, not Kokoro; changing a voice needs `speak.py`.
