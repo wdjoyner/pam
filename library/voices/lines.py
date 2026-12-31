@@ -33,6 +33,28 @@ def scene_lines(steps, n):
     return [(f"s{n}.l{i:02d}", s) for i, s in enumerate(out, 1)]
 
 
+SOUNDS = Path(__file__).resolve().parent / "sounds"
+PAUSE = 0.2             # seconds from a bark to the words
+
+
+def before(steps, n, cfg):
+    """{line id: the sound that comes before it}, for a voice with a
+    "before" in voices.json (a dog barks, then talks).  Only the first line
+    of a turn has it, not one that follows the same voice's last."""
+    out, last = {}, None
+    for lid, s in scene_lines(steps, n):
+        sound = cfg["cast"].get(s["who"], {}).get("before")
+        if sound and s["who"] != last:
+            out[lid] = sound
+        last = s["who"]
+    return out
+
+
+def lead(sound):
+    """Seconds from the start of a line to its words."""
+    return seconds(SOUNDS / f"{sound['sound']}.wav") + PAUSE if sound else 0
+
+
 def join(steps):
     """A sentence that was cut to fit two speech bubbles is one line again:
     the scene's *steps*, changed in place."""
@@ -109,7 +131,7 @@ def stretch(block, clip_frames, gap):
     block["phases"]["action"] = new(block["phases"]["action"])
 
 
-def retime(steps, n, clips, gap):
+def retime(steps, n, clips, gap, sounds=None):
     """The scene with every line as long as its clip; returns the lines
     inside a timed block that became longer, which need a look.  In such a
     block, what started partway through the line still does."""
@@ -125,7 +147,8 @@ def retime(steps, n, clips, gap):
         clip = clips / f"{lid}.wav"
         if not clip.exists():
             sys.exit(f"no clip for {lid}: {s['text']!r}; run speak.py")
-        frames = math.ceil(seconds(clip) * FPS)
+        frames = math.ceil(
+            (lead((sounds or {}).get(lid)) + seconds(clip)) * FPS)
         if id(s) in acted:
             length[id(s)] = frames
             continue
@@ -170,7 +193,8 @@ def main(argv):
         if scenes and n not in scenes:
             continue
         steps = join(json.loads(path.read_text(encoding="utf-8")))
-        look = retime(steps, n, src / "voices", cfg.get("gap", 4))
+        look = retime(steps, n, src / "voices", cfg.get("gap", 4),
+                      before(steps, n, cfg))
         path.write_text(json.dumps(steps, indent=1, ensure_ascii=False)
                         + "\n", encoding="utf-8")
         for lid in look:

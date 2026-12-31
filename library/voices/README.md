@@ -21,6 +21,11 @@ longer. In a gag with phases, what is done during a line starts later or
 earlier with it, a long walk or wait goes on for as long as the line, and
 nothing gets less time than it had.
 
+**Sounds.** `voices.json` gives each sound word on the screen (`THUD!`) its
+sound, and a voice can have a sound `before` it: Shepard barks before he
+talks, once each time he starts. They are in `sounds/`, and all may be used
+freely; `sounds/CREDITS.md` says where they are from.
+
 Who sounds like what is in `projects/FILM/voices.json`. Rendering needs only
 the clips, not Kokoro; changing a voice needs `speak.py`.
 

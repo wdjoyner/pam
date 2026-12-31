@@ -3,9 +3,11 @@
  "gap": 4,
  "respell": {"Moooom": "mˈɑːm"},
  "lines": {"Moooom!": {"speed": 0.6}},
+ "sounds": {"THUD!": "thud", "BZZZ": "bzzz", "CLATTER!": "clatter"},
  "cast": {
   "isaac": {"blend": {"am_puck": 0.5, "am_liam": 0.5, "zm_yunxia": 0.4, "zm_yunxi": -0.4}, "speed": 1.05},
   "abraham": {"blend": {"pm_santa": 0.5, "am_michael": 0.5}, "speed": 0.85},
-  "shepard": {"blend": {"am_onyx": 1.0}, "speed": 0.95}
+  "shepard": {"blend": {"am_onyx": 1.0}, "speed": 0.95,
+              "before": {"sound": "ruff", "caption": "Ruff!"}}
  }
 }
