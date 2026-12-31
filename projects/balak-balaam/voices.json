@@ -1,0 +1,9 @@
+{
+ "_comment": "Who sounds like what, for library/voices.  blend: Kokoro voices and how much of each.  speed: below 1 is slower.  respell: words Kokoro says wrong, in its phonemes.  gap: silence after a line, in base frames (15 a second).",
+ "gap": 4,
+ "respell": {"Balaam": "bˈeɪləm", "smitings": "smˈaɪtɪŋz"},
+ "cast": {
+  "balaam": {"blend": {"am_michael": 1.0}, "speed": 0.95},
+  "donkey": {"blend": {"bm_lewis": 1.0}, "speed": 0.95}
+ }
+}

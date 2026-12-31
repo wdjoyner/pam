@@ -12,6 +12,8 @@
 #   RES=1920x1080  the size (default 1280x720)
 #   SCENES="5 6"   only these scenes
 #   FRAMES=1-150  only these Blender frames of each scene, for a quick look
+#   VOICES=1      spoken lines instead of speech bubbles (library/voices);
+#                  use a folder of its own
 #   BLENDER=...    where Blender is, if not in the usual place on a Mac
 set -e
 film=$1; mkdir -p "$2"; out=$(cd "$2" && pwd); L=library/blender
@@ -23,8 +25,13 @@ command -v "$BLENDER" > /dev/null || { echo "Blender is not at $BLENDER"; exit 1
 command -v ffmpeg > /dev/null || { echo "ffmpeg is not installed"; exit 1; }
 export PYTHONPATH=. PYTHONHASHSEED=0 OPENBLAS_NUM_THREADS=1
 
+from=$film; bubbles=
+if [ -n "$VOICES" ]; then from=$out/project; bubbles=--no-bubbles; fi
 if [ ! -f "$out/recorded" ]; then
-  python $L/review-11a/record_baseline.py "$film" "$out/recordings"
+  if [ -n "$VOICES" ]; then
+    python library/voices/lines.py "projects/$film" "$out" $SCENES
+  fi
+  python $L/review-11a/record_baseline.py "$from" "$out/recordings" ${VOICES:+$SCENES}
   touch "$out/recorded"
 fi
 rm -f "$out/list.txt"
@@ -34,7 +41,7 @@ for n in $SCENES; do
     echo "building scene $n"
     "$BLENDER" --background --python-exit-code 1 --python trace2blender.py -- \
       "$out/recordings/scene$n.trace.json" "$out/unfinished.blend" \
-      --quadrupeds auto --quadruped-skins auto --people auto > "$out/scene$n.log" 2>&1 ||
+      --quadrupeds auto --quadruped-skins auto --people auto $bubbles > "$out/scene$n.log" 2>&1 ||
       { echo "scene $n did not build; see $out/scene$n.log"; exit 1; }
     mv "$out/unfinished.blend" "$b"
   fi
@@ -47,6 +54,11 @@ for n in $SCENES; do
   echo "file 'scene$n-$FPS.mp4'" >> "$out/list.txt"
 done
 ffmpeg -nostdin -y -loglevel error -f concat -safe 0 -i "$out/list.txt" -c copy "$out/$film.mp4"
+if [ -n "$VOICES" ]; then
+  mv "$out/$film.mp4" "$out/silent.mp4"
+  python library/voices/add_sound.py "$out/project" "$out/recordings" "$out/silent.mp4" \
+    "$out/$film.mp4" $(for n in $SCENES; do echo "$out/scene$n-$FPS.mp4"; done)
+fi
 echo "the film: $out/$film.mp4"
 echo
 cat $L/review-12i/WATCH.md
