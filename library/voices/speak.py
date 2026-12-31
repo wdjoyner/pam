@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lines import scene_lines                   # noqa: E402
+from lines import join, scene_lines                   # noqa: E402
 
 SR = 24000
 
@@ -69,8 +69,8 @@ def main(argv):
         n = re.search(r"\d+", path.name)[0]
         if scenes and n not in scenes:
             continue
-        for lid, step in scene_lines(json.loads(path.read_text(
-                encoding="utf-8")), n):
+        steps = join(json.loads(path.read_text(encoding="utf-8")))
+        for lid, step in scene_lines(steps, n):
             who, text = step["who"], " ".join(step["text"].split())
             row = {"who": who, "text": text}
             if old.get(lid, {}).get("own"):
@@ -80,7 +80,8 @@ def main(argv):
                 continue
             if who not in cfg["cast"]:
                 sys.exit(f"voices.json has no voice for {who}")
-            row["voice"] = cfg["cast"][who]
+            row["voice"] = {**cfg["cast"][who],
+                            **cfg.get("lines", {}).get(text, {})}
             row["respell"] = {w: p for w, p in cfg["respell"].items()
                               if w in text}
             if old.get(lid) == row and (out / f"{lid}.wav").exists():

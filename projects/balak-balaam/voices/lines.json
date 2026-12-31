@@ -85,5 +85,1328 @@
   "respell": {
    "smitings": "smˈaɪtɪŋz"
   }
+ },
+ "s2.l01": {
+  "who": "donkey",
+  "text": "I'm leaving the meter running.",
+  "voice": {
+   "blend": {
+    "bm_lewis": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l02": {
+  "who": "balaam",
+  "text": "Bill it to the Moabites.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l03": {
+  "who": "donkey",
+  "text": "My favorite words.",
+  "voice": {
+   "blend": {
+    "bm_lewis": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l04": {
+  "who": "balaam",
+  "text": "Your highness, King Balak.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l05": {
+  "who": "balaam",
+  "text": "What can I do for you?",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l06": {
+  "who": "balak",
+  "text": "Balaam. I want to curse the Israelites.",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {
+   "Balaam": "bˈeɪləm"
+  }
+ },
+ "s2.l07": {
+  "who": "balaam",
+  "text": "Technically speaking, aren't you Jewish?",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l08": {
+  "who": "balak",
+  "text": "Give me the same curse you sold Sihon against Moab.",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l09": {
+  "who": "balak",
+  "text": "Can you do that, yes or no?",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l10": {
+  "who": "balaam",
+  "text": "You know me too well, your highness.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l11": {
+  "who": "balaam",
+  "text": "Yes your highness, with God's permission.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l12": {
+  "who": "balaam",
+  "text": "However, your highness, I do see that your Balaam Buddies membership has expired.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {
+   "Balaam": "bˈeɪləm"
+  }
+ },
+ "s2.l13": {
+  "who": "balak",
+  "text": "Do you have any specials?",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l14": {
+  "who": "balaam",
+  "text": "Yes, let's get you started with the Deluxe Curse Number Two.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l15": {
+  "who": "balaam",
+  "text": "Club members earn free points on every smiting.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l16": {
+  "who": "balak",
+  "text": "What's Number One?",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l17": {
+  "who": "balaam",
+  "text": "That's for individual curses. You want the bulk rate.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l18": {
+  "who": "balak",
+  "text": "Fine, sign me up. What's Deluxe Curse Number Two?",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l19": {
+  "who": "balaam",
+  "text": "Look over there.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l20": {
+  "who": "balaam",
+  "text": "On that hill, build seven altars of stone.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l21": {
+  "who": "balaam",
+  "text": "On each altar, sacrifice one bull and one ram.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l22": {
+  "who": "balaam",
+  "text": "Then I'll pray to God to deliver that curse you want.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l23": {
+  "who": "balaam",
+  "text": "How does that sound, your highness?",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l24": {
+  "who": "balak",
+  "text": "Seven bulls and seven rams?",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l25": {
+  "who": "balak",
+  "text": "That's a lot of meat.",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l26": {
+  "who": "balaam",
+  "text": "None shall appear before the altar empty-handed.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l27": {
+  "who": "balaam",
+  "text": "You know the way God is.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l28": {
+  "who": "balak",
+  "text": "Okay. We have a deal.",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l29": {
+  "who": "balak",
+  "text": "Get to your prayers and meet me back here tomorrow.",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s3.l01": {
+  "who": "balaam",
+  "text": "Good day, your highness.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s3.l02": {
+  "who": "balak",
+  "text": "So?",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s3.l03": {
+  "who": "balak",
+  "text": "Is my rival Jacob cursed to hell and damnation?",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s3.l04": {
+  "who": "balaam",
+  "text": "I'm so sorry.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s3.l05": {
+  "who": "balaam",
+  "text": "God did not approve a curse at this time.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s3.l06": {
+  "who": "balaam",
+  "text": "I completely understand your frustration.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s3.l07": {
+  "who": "balak",
+  "text": "What went wrong?",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s3.l08": {
+  "who": "balaam",
+  "text": "Wrong hill. Easy fix.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s3.l09": {
+  "who": "balak",
+  "text": "Can we move those?",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s3.l10": {
+  "who": "balaam",
+  "text": "They're used.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s3.l11": {
+  "who": "balaam",
+  "text": "On the next hill over, build seven altars of stone, and on each sacrifice one bull and one ram.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s3.l12": {
+  "who": "balaam",
+  "text": "Then I'll pray to God for that curse I know you want.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s3.l13": {
+  "who": "balak",
+  "text": "Seven more bulls and seven more rams?",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s3.l14": {
+  "who": "balak",
+  "text": "Because they don't grow on trees, Balaam!",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {
+   "Balaam": "bˈeɪləm"
+  }
+ },
+ "s3.l15": {
+  "who": "balaam",
+  "text": "Same as before. See you back here tomorrow.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s3.l16": {
+  "who": "balak",
+  "text": "Get me that curse, Goddammit!",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l01": {
+  "who": "donkey",
+  "text": "I just drive.",
+  "voice": {
+   "blend": {
+    "bm_lewis": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l02": {
+  "who": "balaam",
+  "text": "What a fine day, your highness!",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l03": {
+  "who": "balak",
+  "text": "There you are! Finally --",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l04": {
+  "who": "balak",
+  "text": "did God curse my rival Jacob to hell and damnation?",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l05": {
+  "who": "balaam",
+  "text": "No. I'm sorry, not this time.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l06": {
+  "who": "balak",
+  "text": "Are you kidding me?!",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l07": {
+  "who": "balaam",
+  "text": "I think I know the problem.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l08": {
+  "who": "balak",
+  "text": "What went wrong this time?",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l09": {
+  "who": "balaam",
+  "text": "Small technicality. One of your altars had a crack.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l10": {
+  "who": "balak",
+  "text": "They're made of fieldstone!",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l11": {
+  "who": "balak",
+  "text": "Of course there's going to be a crack somewhere!",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l12": {
+  "who": "balaam",
+  "text": "No cracks. It's a rule.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l13": {
+  "who": "balaam",
+  "text": "Sorry to be a stickler. Don't worry --",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l14": {
+  "who": "balaam",
+  "text": "easy fix. Third hill.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l15": {
+  "who": "balaam",
+  "text": "Seven stone altars, one bull and one ram each.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l16": {
+  "who": "balaam",
+  "text": "No cracks this time, okay?",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l17": {
+  "who": "balak",
+  "text": "Got it. Wait -- I'm almost out of animals.",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l18": {
+  "who": "balaam",
+  "text": "If you can't pay, you can't pray.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l19": {
+  "who": "balak",
+  "text": "No, no! Stop! I can pay!",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l20": {
+  "who": "balak",
+  "text": "After this, though, that's it.",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l21": {
+  "who": "balak",
+  "text": "I have a kingdom to feed.",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l22": {
+  "who": "balak",
+  "text": "Unless my people can eat the sacrificed --",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l23": {
+  "who": "balaam",
+  "text": "Whoa, no. Ritual protocol.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l24": {
+  "who": "balaam",
+  "text": "The sacrificed meat feeds me and my associates.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l25": {
+  "who": "balaam",
+  "text": "I don't work for soup.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l26": {
+  "who": "balaam",
+  "text": "Do you want the curse or not??",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l27": {
+  "who": "balak",
+  "text": "I want that Goddamned curse! Let my people starve!",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l28": {
+  "who": "balaam",
+  "text": "Love the commitment.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s4.l29": {
+  "who": "balaam",
+  "text": "See you tomorrow, your highness.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l01": {
+  "who": "balaam",
+  "text": "Your highness. I have good news and bad news.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l02": {
+  "who": "balak",
+  "text": "Give me the curse!",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l03": {
+  "who": "balaam",
+  "text": "The bad news is that God says \"no\" to cursing the Jews.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l04": {
+  "who": "balaam",
+  "text": "And I'm not asking him again --",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l05": {
+  "who": "balaam",
+  "text": "frankly, he's getting annoyed.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l06": {
+  "who": "balaam",
+  "text": "The good news is you've earned three points on your Balaam Buddies loyalty card!",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {
+   "Balaam": "bˈeɪləm"
+  }
+ },
+ "s5.l07": {
+  "who": "balaam",
+  "text": "Seven more points and your tenth curse is on the house!",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l08": {
+  "who": "balak",
+  "text": "You give me a stupid punch card?!",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l09": {
+  "who": "balak",
+  "text": "I gave you all my food and still no curse!",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l10": {
+  "who": "balak",
+  "text": "You thief! I'm going to kill you!",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l11": {
+  "who": "balaam",
+  "text": "I always strive for the best service.",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l12": {
+  "who": "balaam",
+  "text": "The donkey has your bill!",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l13": {
+  "who": "balaam",
+  "text": "Sorry things didn't work out!",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l14": {
+  "who": "balaam",
+  "text": "Don't forget to rate me five stars on the survey you'll be getting by email tomorrow!",
+  "voice": {
+   "blend": {
+    "am_michael": 1.0,
+    "zm_yunxia": 0.6,
+    "zm_yunxi": -0.6
+   },
+   "speed": 1.15
+  },
+  "respell": {}
+ },
+ "s5.l15": {
+  "who": "donkey",
+  "text": "Hey! What are you whipping me for?",
+  "voice": {
+   "blend": {
+    "bm_lewis": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l16": {
+  "who": "donkey",
+  "text": "I'm parked here.",
+  "voice": {
+   "blend": {
+    "bm_lewis": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l17": {
+  "who": "guard1",
+  "text": "Move it.",
+  "voice": {
+   "blend": {
+    "am_onyx": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l18": {
+  "who": "donkey",
+  "text": "I've been known to accidentally crush a foot.",
+  "voice": {
+   "blend": {
+    "bm_lewis": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l19": {
+  "who": "donkey",
+  "text": "\"A righteous man cares about his animal's health.\" Proverbs.",
+  "voice": {
+   "blend": {
+    "bm_lewis": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l20": {
+  "who": "guard1",
+  "text": "Stubborn mule.",
+  "voice": {
+   "blend": {
+    "am_onyx": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l21": {
+  "who": "donkey",
+  "text": "Bill it to the Moabites. And I'm a Donkey!",
+  "voice": {
+   "blend": {
+    "bm_lewis": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l22": {
+  "who": "balak",
+  "text": "Balaam billed me for four days!",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {
+   "Balaam": "bˈeɪləm"
+  }
+ },
+ "s5.l23": {
+  "who": "guard1",
+  "text": "Your highness. That Donkey also charged you for parking.",
+  "voice": {
+   "blend": {
+    "am_onyx": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s5.l24": {
+  "who": "balak",
+  "text": "AAAAAAAGH!",
+  "voice": {
+   "blend": {
+    "am_santa": 0.6,
+    "am_michael": 0.4,
+    "zm_yunxia": 0.9,
+    "zm_yunxi": -0.9
+   },
+   "speed": 0.95
+  },
+  "respell": {
+   "AAAAAAAGH": "ˈɑːːːːːːːː"
+  }
+ },
+ "s6.l01": {
+  "who": "angel",
+  "text": "Taxi?",
+  "voice": {
+   "blend": {
+    "am_puck": 1.0,
+    "zm_yunxia": 0.7,
+    "zm_yunxi": -0.7
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s6.l02": {
+  "who": "donkey",
+  "text": "For you, the meter's off.",
+  "voice": {
+   "blend": {
+    "bm_lewis": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
  }
 }
