@@ -1,0 +1,15 @@
+{
+ "_comment": "Who sounds like what, for library/voices.  blend: Kokoro voices and how much of each; adding zm_yunxia and taking away as much zm_yunxi makes a man's voice higher and still a man's.  speed: below 1 is slower.  respell: words Kokoro says wrong, in its phonemes.  lines: how one line, in full, is said differently.  gap: silence after a line, in base frames (15 a second).",
+ "gap": 4,
+ "respell": {"Balaam": "bˈeɪləm", "smitings": "smˈaɪtɪŋz", "AAAAAAAGH": "ˈɑːːːːːːːː"},
+ "lines": {
+  "Don't forget to rate me five stars on the survey you'll be getting by email tomorrow!": {"speed": 1.15}
+ },
+ "cast": {
+  "balaam": {"blend": {"am_michael": 1.0, "zm_yunxia": 0.6, "zm_yunxi": -0.6}, "speed": 0.95},
+  "balak": {"blend": {"am_santa": 0.6, "am_michael": 0.4, "zm_yunxia": 0.9, "zm_yunxi": -0.9}, "speed": 0.95},
+  "donkey": {"blend": {"bm_lewis": 1.0}, "speed": 0.95},
+  "guard1": {"blend": {"am_onyx": 1.0}, "speed": 0.95},
+  "angel": {"blend": {"am_puck": 1.0, "zm_yunxia": 0.7, "zm_yunxi": -0.7}, "speed": 0.95}
+ }
+}
