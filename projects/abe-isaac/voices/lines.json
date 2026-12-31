@@ -1,0 +1,1261 @@
+{
+ "s1.l01": {
+  "who": "shepard",
+  "text": "It's dinnertime. I just have that feeling in my gut.",
+  "voice": {
+   "blend": {
+    "am_onyx": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s1.l02": {
+  "who": "shepard",
+  "text": "Or are those hunger pangs?",
+  "voice": {
+   "blend": {
+    "am_onyx": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s1.l03": {
+  "who": "abraham",
+  "text": "I need to see Isaac about this.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l01": {
+  "who": "isaac",
+  "text": "Dad! What about knocking? What if I was changing?",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s2.l02": {
+  "who": "abraham",
+  "text": "I've been working on the Torah.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l03": {
+  "who": "abraham",
+  "text": "Isaac, we must talk.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l04": {
+  "who": "isaac",
+  "text": "Can it wait? I have a match to study.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s2.l05": {
+  "who": "abraham",
+  "text": "I just spoke with God.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l06": {
+  "who": "isaac",
+  "text": "Again with God?",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s2.l07": {
+  "who": "abraham",
+  "text": "Watch that attitude.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l08": {
+  "who": "abraham",
+  "text": "He says I have to sacrifice a son.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l09": {
+  "who": "shepard",
+  "text": "Say what?",
+  "voice": {
+   "blend": {
+    "am_onyx": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l10": {
+  "who": "isaac",
+  "text": "What about Ishmael?",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s2.l11": {
+  "who": "abraham",
+  "text": "Hagar said if I sacrifice Ishmael, I have to sleep outside.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l12": {
+  "who": "isaac",
+  "text": "Moooom!",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 0.6
+  },
+  "respell": {
+   "Moooom": "mˈɑːm"
+  }
+ },
+ "s2.l13": {
+  "who": "abraham",
+  "text": "Sarah's gathering rocks.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l14": {
+  "who": "shepard",
+  "text": "My master, the rock star! Or something.",
+  "voice": {
+   "blend": {
+    "am_onyx": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s2.l15": {
+  "who": "isaac",
+  "text": "Dad, I'm Isaac the Invincible.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s2.l16": {
+  "who": "isaac",
+  "text": "\"Sacrificial lamb\" doesn't fit my online persona.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s2.l17": {
+  "who": "abraham",
+  "text": "I know. But it's the word of God.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l18": {
+  "who": "isaac",
+  "text": "What were the exact words?",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s2.l19": {
+  "who": "abraham",
+  "text": "Go to Mount Moriah.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l20": {
+  "who": "abraham",
+  "text": "Build an altar.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l21": {
+  "who": "abraham",
+  "text": "Tie you down.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l22": {
+  "who": "abraham",
+  "text": "Raise my knife.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l23": {
+  "who": "abraham",
+  "text": "Say a few words to teach Israel a lesson.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l24": {
+  "who": "abraham",
+  "text": "And then...",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l25": {
+  "who": "isaac",
+  "text": "And then?",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s2.l26": {
+  "who": "abraham",
+  "text": "That part escapes me.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l27": {
+  "who": "isaac",
+  "text": "My manager wants me to wrestle Friday. Can you drive me to Ocean City?",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s2.l28": {
+  "who": "abraham",
+  "text": "Not if you're being sacrificed.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l29": {
+  "who": "abraham",
+  "text": "Come on.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l30": {
+  "who": "abraham",
+  "text": "Have you thought about a diet?",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l31": {
+  "who": "isaac",
+  "text": "What are you sacrificing me with?",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s2.l32": {
+  "who": "isaac",
+  "text": "That'll be a short ceremony.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s2.l33": {
+  "who": "abraham",
+  "text": "God's going to be furious.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s2.l34": {
+  "who": "isaac",
+  "text": "Wait. I got it.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s2.l35": {
+  "who": "abraham",
+  "text": "Got what?",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s3.l01": {
+  "who": "isaac",
+  "text": "We go up the mountain. I build the altar.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s3.l02": {
+  "who": "isaac",
+  "text": "You tie me up.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s3.l03": {
+  "who": "isaac",
+  "text": "You raise what's left of that knife and tell everybody God doesn't want people sacrificing people.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s3.l04": {
+  "who": "isaac",
+  "text": "Then we substitute a lamb.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s3.l05": {
+  "who": "abraham",
+  "text": "A morality lesson?",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s3.l06": {
+  "who": "isaac",
+  "text": "A challenge!",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s3.l07": {
+  "who": "isaac",
+  "text": "\"Sacrifice a Lamb for God.\" It'll be huge on TikTok.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s3.l08": {
+  "who": "shepard",
+  "text": "Just to be perfectly clear, I am not a lamb.",
+  "voice": {
+   "blend": {
+    "am_onyx": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s3.l09": {
+  "who": "shepard",
+  "text": "I'm a sheepdog.",
+  "voice": {
+   "blend": {
+    "am_onyx": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ },
+ "s3.l10": {
+  "who": "abraham",
+  "text": "We'll try it.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s3.l11": {
+  "who": "abraham",
+  "text": "But no improvising.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s3.l12": {
+  "who": "isaac",
+  "text": "You sure you're up for this, Dad?",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s3.l13": {
+  "who": "abraham",
+  "text": "I am the father of nations.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s3.l14": {
+  "who": "isaac",
+  "text": "Where's the lamb?",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s3.l15": {
+  "who": "abraham",
+  "text": "I thought you brought the lamb.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s3.l16": {
+  "who": "isaac",
+  "text": "I brought the altar.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s3.l17": {
+  "who": "abraham",
+  "text": "God will provide.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s3.l18": {
+  "who": "isaac",
+  "text": "He provided the knife.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s4.l01": {
+  "who": "isaac",
+  "text": "Remember: raise the handle, not the blade.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s4.l02": {
+  "who": "isaac",
+  "text": "Looser.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s4.l03": {
+  "who": "isaac",
+  "text": "I'm supposed to escape after the speech.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s4.l04": {
+  "who": "abraham",
+  "text": "I'm tying a bow.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s4.l05": {
+  "who": "isaac",
+  "text": "That's a square knot.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s4.l06": {
+  "who": "isaac",
+  "text": "Give it here, I'll tie myself up.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s4.l07": {
+  "who": "abraham",
+  "text": "I was tying knots before you were born.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s4.l08": {
+  "who": "isaac",
+  "text": "Press the red button when you're ready.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s4.l09": {
+  "who": "isaac",
+  "text": "Then I'll say my part.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s5.l01": {
+  "who": "isaac",
+  "text": "Dad. We're on.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s5.l02": {
+  "who": "abraham",
+  "text": "I wasn't ready.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s5.l03": {
+  "who": "isaac",
+  "text": "Nobody's ever ready. Go.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s5.l04": {
+  "who": "abraham",
+  "text": "People of Israel.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s5.l05": {
+  "who": "abraham",
+  "text": "God said to me: go to Mount Moriah.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s5.l06": {
+  "who": "abraham",
+  "text": "Build an altar.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s5.l07": {
+  "who": "abraham",
+  "text": "Tie down my son.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s5.l08": {
+  "who": "abraham",
+  "text": "Raise my knife --",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s5.l09": {
+  "who": "abraham",
+  "text": "And then...",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s5.l10": {
+  "who": "isaac",
+  "text": "And then?",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s6.l01": {
+  "who": "abraham",
+  "text": "I can't remember what God said next.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s6.l02": {
+  "who": "abraham",
+  "text": "So I'll say it.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s6.l03": {
+  "who": "abraham",
+  "text": "And then I take my son home.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s6.l04": {
+  "who": "isaac",
+  "text": "Told you. Square knot.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s6.l05": {
+  "who": "abraham",
+  "text": "Not now.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s6.l06": {
+  "who": "isaac",
+  "text": "Dad, you're still live.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s6.l07": {
+  "who": "abraham",
+  "text": "Then let them hear it.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s6.l08": {
+  "who": "abraham",
+  "text": "God doesn't want us sacrificing one another.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s6.l09": {
+  "who": "isaac",
+  "text": "That was awesome.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s6.l10": {
+  "who": "isaac",
+  "text": "I'm calling it the \"Don't Sacrifice Your Son\" challenge.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s6.l11": {
+  "who": "abraham",
+  "text": "What about sacrificing the lamb?",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s6.l12": {
+  "who": "isaac",
+  "text": "No, Shepard's a dog.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s6.l13": {
+  "who": "isaac",
+  "text": "I tried to tell you back at the house but you were too focused on --",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s6.l14": {
+  "who": "abraham",
+  "text": "When God talks, Abraham listens.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s6.l15": {
+  "who": "isaac",
+  "text": "Cool. So... Ocean City Friday?",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s6.l16": {
+  "who": "abraham",
+  "text": "I'll drive.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s6.l17": {
+  "who": "isaac",
+  "text": "Uncle Nahor and Aunt Milcah commented. \"Saw the stream.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s6.l18": {
+  "who": "isaac",
+  "text": "We're at your cave. Where is everybody?\"",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s6.l19": {
+  "who": "abraham",
+  "text": "They're at the cave?",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s6.l20": {
+  "who": "isaac",
+  "text": "With luggage.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s6.l21": {
+  "who": "isaac",
+  "text": "Home's that way.",
+  "voice": {
+   "blend": {
+    "am_puck": 0.5,
+    "am_liam": 0.5,
+    "zm_yunxia": 0.4,
+    "zm_yunxi": -0.4
+   },
+   "speed": 1.05
+  },
+  "respell": {}
+ },
+ "s6.l22": {
+  "who": "abraham",
+  "text": "I know.",
+  "voice": {
+   "blend": {
+    "pm_santa": 0.5,
+    "am_michael": 0.5
+   },
+   "speed": 0.85
+  },
+  "respell": {}
+ },
+ "s6.l23": {
+  "who": "shepard",
+  "text": "Guys? Dinner's the other way.",
+  "voice": {
+   "blend": {
+    "am_onyx": 1.0
+   },
+   "speed": 0.95
+  },
+  "respell": {}
+ }
+}

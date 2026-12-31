@@ -43,7 +43,11 @@ def join(steps):
                 and s.get("who") == last.get("who")
                 and last["text"].rstrip()[-1:].isalnum()):
             last["text"] = last["text"].rstrip() + " " + s["text"].lstrip()
+            if "frames" in last and "frames" in s:
+                last["frames"] += s["frames"]
         else:
+            if isinstance(s.get("do"), list):
+                join(s["do"])
             out.append(s)
     steps[:] = out
     return steps
@@ -54,6 +58,57 @@ def seconds(path):
         return w.getnframes() / w.getframerate()
 
 
+def stretched(says, gap):
+    """How the clock of a phase runs when its lines take as long as their
+    clips: a function from old frames to new.  *says* is [(start, old
+    length, clip length, silence after it), ...].  A line never gets less
+    time than it had, since what is done during it needs that."""
+    knots = [(0, 0)]
+    for at, old, clip, after in sorted(says):
+        a, b = knots[-1]
+        start = b + max(at - a, 0)
+        knots += [(at, start), (at + old, start + max(old, clip + after))]
+
+    def new(t):
+        for (a, b), (c, d) in zip(knots, knots[1:]):
+            if a <= t < c:
+                return b + round((t - a) * (d - b) / (c - a))
+        a, b = knots[-1]
+        return b + t - a
+    return new
+
+
+LONG = 12       # a movement this long goes on through the line
+
+
+def stretch(block, clip_frames, gap):
+    """A `perform` block with its "action" phase stretched to its lines."""
+    do = block["do"]
+    says = []
+    for s in do:
+        if id(s) in clip_frames:
+            assert s.get("phase") == "action", s
+            cut = s.get("frames_out") == 0 or s["text"].rstrip()[-2:] == "--"
+            says.append((s.get("at", 0), s["frames"], clip_frames[id(s)],
+                         0 if cut else gap))
+    new = stretched(says, gap)
+    for s in do:
+        if s.get("phase") != "action":
+            continue
+        at = s.get("at", 0)
+        if "at" in s:
+            s["at"] = new(at)
+        if id(s) in clip_frames:
+            s["frames"] = clip_frames[id(s)]
+        elif s.get("frames", 0) >= LONG:
+            s["frames"] = new(at + s["frames"]) - new(at)
+        for step in s.get("do") or ():      # a sequence, one after another
+            if step.get("frames"):
+                end = at + step["frames"]
+                step["frames"], at = new(end) - new(at), end
+    block["phases"]["action"] = new(block["phases"]["action"])
+
+
 def retime(steps, n, clips, gap):
     """The scene with every line as long as its clip; returns the lines
     inside a timed block that became longer, which need a look.  In such a
@@ -61,13 +116,19 @@ def retime(steps, n, clips, gap):
     look = []
     top = {id(s) for s in steps}
     beside = {id(s): b["do"] for b in steps
-              if isinstance(b.get("do"), list) for s in b["do"]}
+              if isinstance(b.get("do"), list) and "phases" not in b
+              for s in b["do"]}
+    acted = {id(s): b for b in steps if "phases" in b for s in b["do"]}
+    length = {}
     after = {}
     for lid, s in scene_lines(steps, n):
         clip = clips / f"{lid}.wav"
         if not clip.exists():
             sys.exit(f"no clip for {lid}: {s['text']!r}; run speak.py")
         frames = math.ceil(seconds(clip) * FPS)
+        if id(s) in acted:
+            length[id(s)] = frames
+            continue
         if id(s) in top:
             after[id(s)] = gap
         elif frames > s.get("frames", 0):
@@ -84,6 +145,11 @@ def retime(steps, n, clips, gap):
             if s.get("at", 0) + frames >= max(ends):
                 block = next(b for b in steps if b.get("do") is beside[id(s)])
                 after[id(block)] = gap
+                if "frames" in block:
+                    block["frames"] = max(ends)
+    for block in {id(b): b for b in acted.values()}.values():
+        if any(id(s) in length for s in block["do"]):
+            stretch(block, length, gap)
     out = []
     for s in steps:
         out.append(s)
