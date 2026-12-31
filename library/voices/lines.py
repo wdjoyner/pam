@@ -182,7 +182,20 @@ def retime(steps, n, clips, gap, sounds=None):
     return look
 
 
+def new_sounds(film, out):
+    """Give a film that is already recorded today's sounds, which change
+    nothing else."""
+    path = out / "project" / "voices.json"
+    cfg = json.loads(path.read_text(encoding="utf-8"))
+    now = json.loads((film / "voices.json").read_text(encoding="utf-8"))
+    cfg.update({k: now[k] for k in ("sounds", "at") if k in now})
+    path.write_text(json.dumps(cfg, indent=1, ensure_ascii=False) + "\n",
+                    encoding="utf-8")
+
+
 def main(argv):
+    if argv[0] == "--sounds":
+        return new_sounds(Path(argv[1]), Path(argv[2]))
     src, out, scenes = Path(argv[0]), Path(argv[1]) / "project", argv[2:]
     cfg = json.loads((src / "voices.json").read_text(encoding="utf-8"))
     if out.exists():

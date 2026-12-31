@@ -56,6 +56,7 @@ done
 ffmpeg -nostdin -y -loglevel error -f concat -safe 0 -i "$out/list.txt" -c copy "$out/$film.mp4"
 if [ -n "$VOICES" ]; then
   mv "$out/$film.mp4" "$out/silent.mp4"
+  python library/voices/lines.py --sounds "projects/$film" "$out"
   python library/voices/add_sound.py "$out/project" "$out/recordings" "$out/silent.mp4" \
     "$out/$film.mp4" $(for n in $SCENES; do echo "$out/scene$n-$FPS.mp4"; done)
 fi

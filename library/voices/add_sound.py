@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lines import SOUNDS, before, lead, scene_lines      # noqa: E402
+from lines import SOUNDS, before, lead, scene_lines, seconds   # noqa: E402
 
 SR, FPS = 24000, 15
 
@@ -65,9 +65,34 @@ def placed(project, recordings, n):
     return out
 
 
+def moments(trace, n, cfg):
+    """[(when, sound), ...]: what voices.json has "at" a moment of scene
+    *n*: some frames after a block or a beat starts, at the next change of
+    shot ("cut"), or over and over until then ("until_cut")."""
+    starts = {b["id"]: b["f0"] for b in trace["blocks"]}
+    for e in trace["events"]:
+        if e.get("beat"):
+            starts.setdefault(e["beat"], e["frame"])
+    cuts = sorted(c["t0"] for c in trace["camera"])
+    out = []
+    for m in cfg.get("at", {}).get(n, []):
+        if m["start"] not in starts:
+            sys.exit(f"voices.json: scene {n} has no {m['start']!r}")
+        t = (starts[m["start"]] + m.get("frames", 0)) / FPS
+        cut = next((c for c in cuts if c > t + 0.1), trace["duration"])
+        if m.get("cut"):
+            t = cut
+        out.append((t, m["sound"]))
+        if m.get("until_cut"):
+            step = seconds(SOUNDS / f"{m['sound']}.wav")
+            out += [(t + i * step, m["sound"])
+                    for i in range(1, int((cut - t) / step))]
+    return out
+
+
 def cues(project, recordings, n, cfg):
-    """[(when, sound), ...]: the sound words of scene *n*, and what comes
-    before its lines."""
+    """[(when, sound), ...]: the sound words of scene *n*, its other
+    sounds, and what comes before its lines."""
     steps = json.loads((project / f"scene{n}.json").read_text(
         encoding="utf-8"))
     trace = json.loads((recordings / f"scene{n}.trace.json").read_text())
@@ -79,6 +104,7 @@ def cues(project, recordings, n, cfg):
             else:
                 print(f"scene {n}: no sound for {e['label']!r} in "
                       "voices.json")
+    out += moments(trace, n, cfg)
     first = before(steps, n, cfg)
     return out + [(a, first[lid]["sound"]) for a, _, lid, _ in
                   placed(project, recordings, n) if lid in first]
