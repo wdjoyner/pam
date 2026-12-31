@@ -102,7 +102,9 @@ def main(argv):
                 continue
             if who not in cfg["cast"]:
                 sys.exit(f"voices.json has no voice for {who}")
-            row["voice"] = {**cfg["cast"][who],
+            voice = {k_: v for k_, v in cfg["cast"][who].items()
+                     if k_ != "before"}
+            row["voice"] = {**voice,
                             **cfg.get("lines", {}).get(text, {})}
             row["respell"] = {w: p for w, p in cfg["respell"].items()
                               if w in text}

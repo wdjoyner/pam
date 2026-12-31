@@ -1,6 +1,7 @@
 """The voiced version of a film (library/voices)."""
 
 import json
+import re
 import sys
 import wave
 from pathlib import Path
@@ -75,6 +76,29 @@ def test_only_the_hiss_after_a_line_is_cut():
     assert 0.79 < len(cut) / speak.SR < 0.85
     assert np.allclose(cut[:int(0.75 * speak.SR)], x[:int(0.75 * speak.SR)])
     assert speak.without_hiss(x, "s") is x
+
+
+def test_a_dog_barks_before_it_talks(tmp_path):
+    write(tmp_path / "s1.l01.wav", 1.0)
+    write(tmp_path / "s1.l02.wav", 1.0)
+    cfg = {"cast": {"dog": {"before": {"sound": "ruff", "caption": "Ruff!"}}}}
+    steps = [{"action": "say", "who": "dog", "text": t} for t in ("A.", "B.")]
+    first = lines.before(steps, "1", cfg)
+    assert list(first) == ["s1.l01"]            # once, for the two lines
+    lines.retime(steps, "1", tmp_path, 4, first)
+    said = [s["frames"] for s in steps if s["action"] == "say"]
+    assert said[1] == 15 and 20 <= said[0] <= 24
+
+
+def test_every_sound_word_has_its_sound():
+    P = ROOT / "projects" / "abe-isaac"
+    sounds = json.loads((P / "voices.json").read_text("utf-8"))["sounds"]
+    words = set()
+    for path in P.glob("scene[0-9]*.json"):
+        words |= set(re.findall(r'"label": "([^"]+)"', path.read_text("utf-8")))
+    assert words == set(sounds)
+    for name in [*sounds.values(), "ruff"]:
+        assert lines.seconds(lines.SOUNDS / f"{name}.wav") < 1
 
 
 def test_a_sentence_cut_for_its_bubbles_is_one_line():

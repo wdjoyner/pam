@@ -6,7 +6,8 @@
 SCENE.mp4 are the film's scenes in order (scene1-15.mp4, ...); how long each
 of them is says where the next one starts.  Each clip starts when its line's
 speech bubble would have opened, which the recording (sceneN.trace.json)
-knows.  Also writes OUT.srt, captions that can be turned on or off.
+knows.  A sound that comes before a line (a bark) and the film's sound words
+(THUD!) are in library/voices/sounds; voices.json says which.  Also writes OUT.srt, captions that can be turned on or off.
 Needs ffmpeg.
 """
 import json
@@ -19,9 +20,9 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lines import scene_lines                   # noqa: E402
+from lines import SOUNDS, before, lead, scene_lines      # noqa: E402
 
-SR = 24000
+SR, FPS = 24000, 15
 
 
 def length(video):
@@ -64,6 +65,25 @@ def placed(project, recordings, n):
     return out
 
 
+def cues(project, recordings, n, cfg):
+    """[(when, sound), ...]: the sound words of scene *n*, and what comes
+    before its lines."""
+    steps = json.loads((project / f"scene{n}.json").read_text(
+        encoding="utf-8"))
+    trace = json.loads((recordings / f"scene{n}.trace.json").read_text())
+    out = []
+    for e in trace["events"]:
+        if e["event"] == "sound":
+            if e["label"] in cfg.get("sounds", {}):
+                out.append((e["frame"] / FPS, cfg["sounds"][e["label"]]))
+            else:
+                print(f"scene {n}: no sound for {e['label']!r} in "
+                      "voices.json")
+    first = before(steps, n, cfg)
+    return out + [(a, first[lid]["sound"]) for a, _, lid, _ in
+                  placed(project, recordings, n) if lid in first]
+
+
 def stamp(t):
     ms = round(t * 1000)
     return "%02d:%02d:%02d,%03d" % (ms // 3600000, ms // 60000 % 60,
@@ -72,15 +92,24 @@ def stamp(t):
 
 def main(argv):
     project, recordings, silent, out = map(Path, argv[:4])
-    at, rows = 0.0, []
+    cfg = json.loads((project / "voices.json").read_text(encoding="utf-8"))
+    at, rows, clips = 0.0, [], []
     for video in argv[4:]:
         n = re.match(r"scene(\d+)", Path(video).name)[1]
-        rows += [(at + a, at + b, lid, text)
-                 for a, b, lid, text in placed(project, recordings, n)]
+        first = before(json.loads((project / f"scene{n}.json").read_text(
+            encoding="utf-8")), n, cfg)
+        for a, b, lid, text in placed(project, recordings, n):
+            sound = first.get(lid)
+            rows.append((at + a, at + b,
+                         f"({sound['caption']}) {text}" if sound else text))
+            clips.append((at + a + lead(sound),
+                          project / "voices" / f"{lid}.wav"))
+        clips += [(at + t, SOUNDS / f"{s}.wav")
+                  for t, s in cues(project, recordings, n, cfg)]
         at += length(video)
     sound = np.zeros(int(at * SR) + SR)
-    for a, _, lid, _ in rows:
-        x = clip(project / "voices" / f"{lid}.wav")
+    for a, path in clips:
+        x = clip(path)
         i = round(a * SR)
         x = x[:max(len(sound) - i, 0)]
         sound[i:i + len(x)] += x
@@ -98,7 +127,7 @@ def main(argv):
     wav.unlink()
     out.with_suffix(".srt").write_text("".join(
         f"{i}\n{stamp(a)} --> {stamp(max(b, a + 1.2))}\n{text}\n\n"
-        for i, (a, b, _, text) in enumerate(rows, 1)), encoding="utf-8")
+        for i, (a, b, text) in enumerate(rows, 1)), encoding="utf-8")
 
 
 if __name__ == "__main__":
